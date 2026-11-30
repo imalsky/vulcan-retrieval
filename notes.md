@@ -205,15 +205,16 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - Kzz has two branches, split near 10^10.5 [M, posterior file]: below it (weight 0.39 at the 10x ceiling, 0.48 at
   100x) S/O is 8.6 [5.8, 12.5] and O/H 3.5 [2.9, 4.3]; above it S/O 4.4 [2.5, 8.6] and O/H 7.8 [4.1, 14.3] (the
   100x run). The median moved 0.8 dex with the S/O ceiling alone, so no single Kzz is quotable for this planet.
-- Which molecule carries the sulfur [M, laptop CPU, the same vulcan3 and vulcan-forward, cold solves at six
-  weighted rows of the 100x posterior, three per Kzz branch, each molecule's opacity removed in turn; of eight rows
-  tried one ran out of steps and one cold start was refused; `scratch/sulfur_carriers/carriers.py`]: H2S, in every
-  row. Its contribution is +94 to +164 ppm at 3.78 um and 67-129 ppm in the mean over 3.5-4.1 um, against SO2 at
-  most 37 ppm (4.05 um; at most 7 ppm in the high-Kzz rows), OCS 10-45 ppm (4.86 um) and SH, SO and CS at most 8
-  ppm. On this planet's own bins and errors, at fixed parameters, the five bins inside 3.72-3.82 um (the detector
-  gap of the three G395H planets) hold 0.16-0.18 of the H2S signal (the sum of (contribution / sigma)^2). That
-  bounds what the gap alone removes; it does not measure what a G395H fit keeps, whose free NRS1-NRS2 offset sits
-  across the same gap, inside the H2S band.
+- Which molecule carries the sulfur [M, laptop CPU, the same vulcan3 and vulcan-forward, cold solves at twelve
+  weighted rows of the 100x posterior with each molecule's opacity removed in turn: three below Kzz 10^9, five at
+  10^9-10^10.5 and four above; of fourteen rows tried one ran out of steps and one cold start was refused;
+  `scratch/sulfur_carriers/carriers.py`]: H2S, in every row. Its largest contribution is +94 to +225 ppm at
+  3.78-3.92 um, against SO2 at most 37 ppm (4.01-4.05 um; at most 7 ppm above 10^10.5) and OCS 10-45 ppm (4.86 um).
+  In the first six rows SH, SO and CS are at most 8 ppm and H2S is 67-129 ppm in the mean over 3.5-4.1 um. On this
+  planet's own bins and errors, at fixed parameters, the five bins inside 3.72-3.82 um (the detector gap of the
+  three G395H planets) hold 0.16-0.18 of the H2S signal (the sum of (contribution / sigma)^2; the first six rows).
+  That bounds what the gap alone removes; it does not measure what a G395H fit keeps, whose free NRS1-NRS2 offset
+  sits across the same gap, inside the H2S band.
 - Not done: the forward checks and the accepted joint prior (todo).
 
 ## Low-Kzz hole
