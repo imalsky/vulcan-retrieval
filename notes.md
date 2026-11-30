@@ -30,7 +30,11 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   at 100x solar, also finished (n_eff 6245, its report job 128960 done; no guard or spot-check warning) [M, its
   summary]: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of the weight in the top tenth of the
   prior range, and under the wider prior it turns over, with 0.22 of the weight above 10x and none above 30x [M, the
-  two posterior files]. Its numbers are owed to "Runs" with the six (todo). The first-campaign
+  two posterior files]. Its numbers are owed to "Runs" with the six (todo). Running: `runs/survey/wasp39b_soss.yaml`
+  (NAS job 129226, retrieval `d2d26da`, the same `src/` and `validation/`; its report job 129227 chained after it),
+  WASP-39b with the NIRISS SOSS spectrum added, the second sensitivity run ("Design records", sulfur survey case):
+  152 bins over 1.03-5.13 um in three groups (NIRISS 93, NRS1 30, NRS2 29) against the survey run's 59 [M, the
+  loader on the two specs]. The first-campaign
   submissions (retrieval `49badf9`) were stopped before any finished. The maintainer decided: at most two survey runs
   at a time.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
@@ -984,6 +988,15 @@ HPC
     25 first states (the nominal state where it is in the window, and prior draws) and 3 of the 9 HD 189733b draws did
     not certify; the 3 stopped at the 5000-step cap (stop reason 3 after 5001 steps), and the first screen's logs do not
     record the 15's stop reason.
+  - Sensitivity runs beside the six (the maintainer decided; each is its own spec, restating its planet's keys, and
+    changes one thing). `hd189733b_so_wide.yaml`: the S/O ceiling at 100x solar, because the survey run's S/O
+    posterior rises to the 10x ceiling. `wasp39b_soss.yaml`: the NIRISS SOSS orders of the same Carter & May product
+    added as the bluest group (the offset reference), the window's blue edge at 1.02 um, the survey's model and
+    priors otherwise (the grey deck, where the earlier WASP-39b case fitted a power-law cloud over this band);
+    `obs_max_bin_R` 500 keeps the two masked-gap remnant bins (R 252 and 464) that the earlier case's 200 dropped.
+    It asks whether S/O, which returns its prior on G395H alone, is fixed once the water bands below 2.3 um fix
+    O/H. The maintainer decided against adding short-wavelength spectra to the other planets: the survey would
+    then not have them for every planet.
 
 ## Physics assumptions and limitations (read before publishing a number)
 
