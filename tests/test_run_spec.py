@@ -93,7 +93,16 @@ def _write(path: Path, doc) -> Path:
         ],
         *[
             ("survey", n, 10)
-            for n in ("wasp39b", "wasp107b", "wasp96b", "wasp166b", "hd189733b", "hd209458b", "hd189733b_so_wide")
+            for n in (
+                "wasp39b",
+                "wasp107b",
+                "wasp96b",
+                "wasp166b",
+                "hd189733b",
+                "hd209458b",
+                "hd189733b_so_wide",
+                "wasp39b_soss",
+            )
         ],
     ],
 )

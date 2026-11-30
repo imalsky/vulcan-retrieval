@@ -1,0 +1,19 @@
+# WASP-39b with the NIRISS SOSS spectrum added to the survey's G395H data: a sensitivity run beside
+# wasp39b.yaml, whose S/O posterior returns its prior (notes "Runs"). The model and every prior are
+# the survey's; the data groups and the window's blue edge change. Every other key is wasp39b.yaml's
+# (a base has no base of its own, so they are restated).
+#
+#   python tools/submit.py runs/survey/wasp39b_soss.yaml [--dry-run]
+base: survey_base.yaml
+config:
+  run_label: WASP-39b
+  vulcan_cfg_name: data/survey/w39b/W39b.yaml
+  rp_cm: 9.552527e+09                # wasp39b.yaml's value, so the chemistry column is that run's (lnR0 is free)
+  rstar_cm: 6.532623e+10
+  tp_gravity_cgs: 390.12                # G Mp / rp_cm^2, Mp 0.281 M_J (Mancini+2018)
+  obs_dir: data/cm24_wasp39b
+  obs_products: {NIRISS: [NIRISS_O1_R100.csv, NIRISS_O2_R100.csv], NRS1: [G395H_NRS1_R100.csv], NRS2: [G395H_NRS2_R100.csv]}
+  combo: [NIRISS, NRS1, NRS2]            # the bluest group is the offset reference
+  obs_wl_lo: 1.02                        # um, inside the model band (1.01-5.26 um); the base: 2.30
+  prior_Tirr: [650.1, 2275.3]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1149 K
+  prior_lnM_sigma: 0.1139             # the mass error of Mancini+2018 (the mass is fixed: read by the mass check only)
