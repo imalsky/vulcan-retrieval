@@ -22,15 +22,15 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 - The sulfur survey (`runs/survey/<planet>.yaml`; "Design records", sulfur survey case): the six runs finished on the
   NAS, one job each with no resume, each at n_eff >= 5000 [M, the runs' summaries]: jobs 127918, 127919, 128171,
   128287, 128573 and 128622 (HD 189733b, HD 209458b, WASP-39b, -107b, -96b, -166b), at retrieval `77382c1`, vulcan3
-  `9f75015` and vulcan-forward `f7aca28`, each with its report job's certificate and figures. Their numbers are not
-  in "Runs" yet (todo). The first cold batch of each run certified 70-72 % of its in-window draws (867 of 1229, 729
+  `9f75015` and vulcan-forward `f7aca28`, each with its report job's certificate and figures. HD 189733b's numbers
+  are in "Runs"; the other five are owed (todo). The first cold batch of each run certified 70-72 % of its in-window draws (867 of 1229, 729
   of 1016, 726 of 1021, 799 of 1130, 742 of 1047 and 725 of 1029, in that order) [M, the tallies], against 63-73 % in
   the pre-launch check ("Design records"). A sensitivity run beside them, `runs/survey/hd189733b_so_wide.yaml` (NAS
   job 128959, retrieval `c2b2ba9`, whose `src/` and `validation/` are `77382c1`'s), HD 189733b with the S/O ceiling
   at 100x solar, also finished (n_eff 6245, its report job 128960 done; no guard or spot-check warning) [M, its
   summary]: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of the weight in the top tenth of the
   prior range, and under the wider prior it turns over, with 0.22 of the weight above 10x and none above 30x [M, the
-  two posterior files]. Its numbers are owed to "Runs" with the six (todo). Running: `runs/survey/wasp39b_soss.yaml`
+  two posterior files; "Runs"]. Running: `runs/survey/wasp39b_soss.yaml`
   (NAS job 129226, retrieval `d2d26da`, the same `src/` and `validation/`; its report job 129227 chained after it),
   WASP-39b with the NIRISS SOSS spectrum added, the second sensitivity run ("Design records", sulfur survey case):
   152 bins over 1.03-5.13 um in three groups (NIRISS 93, NRS1 30, NRS2 29) against the survey run's 59 [M, the
@@ -181,6 +181,38 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - Report [M] (`nautilus_report --spectra 32`, one GPU job at the runs' commits, about 15 min per run): 31, 32 and 31 of
   32 draws (joint, Welbanks's bands, G395H) certify cold for the spectrum (ffi with the default codegen RHS, bitwise
   with the runs' grouped RHS on the ffi path); the rewritten certificates' `derived` blocks equal the run-end ones.
+
+### Survey: hd189733b (job 127918) and hd189733b_so_wide (job 128959)
+- The survey spec and its sensitivity twin with the S/O ceiling at 100x solar ("Design records", sulfur survey case):
+  10 sampled parameters, rtol 0.2 within 5000, 528 lanes, warm starts, seed 20261029, 139 NIRCam bins in two groups.
+  Code: VULCAN3 `9f75015`, vulcan-forward `f7aca28`, vulcan-retrieval `77382c1` and `c2b2ba9` (the same `src/`).
+- Survey run [M, certificate]: 66 batches, 104,544 calls, n_eff 5399, logZ_box 1216.193. T-P out 3.8% of calls; of
+  in-window draws 5.8% rejected (cap 5.7%, stalled 0.09%, 0 non-finite); 98.5% of calls warm. Posterior (`derived`,
+  16/50/84%): O/H 4.74 [3.12, 12.48] x solar, total metals 4.45 [2.92, 10.15]; C/O 0.240 [0.155, 0.333]; S/O 5.50
+  [2.83, 8.28] x solar; log10 Kzz at 1 mbar 11.49 [8.57, 12.33]; T(1 bar) 1849 [1643, 2154] K; Tint 330 [175, 480] K
+  (its prior); offset F444W -9.2 [-19.3, 0.5] ppm; inflations F322W2 1.06, F444W 1.08. Spot-check: 192 of 200 rows
+  certify cold, worst shift +0.004 sigma, no warning. The S/O posterior rises to the 10x ceiling: 0.39 of the weight
+  in the top tenth of the prior range [M, posterior file], so this run's S/O is a lower limit.
+- Ceiling at 100x [M, certificate]: 10.63 h, 66 batches, 104,544 calls, n_eff 6245, logZ_box 1216.037. T-P out 3.5%;
+  6.0% rejected (cap 5.9%, stalled 0.17%); spot-check 191 of 200, worst shift -0.003 sigma, no warning. O/H 4.28
+  [3.18, 10.90], total metals 4.29 [3.02, 9.07]; C/O 0.264 [0.170, 0.370]; S/O 6.68 [3.25, 11.13] x solar; log10 Kzz
+  10.72 [8.51, 12.20]; T(1 bar) 1829 [1626, 2142] K; offset F444W -9.9 [-19.7, -0.3] ppm. S/O at 2.5% and 97.5%: 1.79
+  and 16.4; 0.22 of the weight above 10x and under 0.001 above 30x [M, posterior file]. S/H, O/H x S/O on each
+  weighted row (not in `derived`): 32.7 [20.9, 51.3] x solar. The upper edge is the data's, not a solver cut: the
+  share of rows with zero likelihood (out-of-window rows included) is 0.04-0.13 for S/O between 4x and 25x in each
+  of three Kzz ranges (below 10^9, to 10^10.5, above) and 0.11-0.36 above 25x, where the posterior holds no weight. The two warm logZ_box values are single
+  seeds and are not compared.
+- Kzz has two branches, split near 10^10.5 [M, posterior file]: below it (weight 0.39 at the 10x ceiling, 0.48 at
+  100x) S/O is 8.6 [5.8, 12.5] and O/H 3.5 [2.9, 4.3]; above it S/O 4.4 [2.5, 8.6] and O/H 7.8 [4.1, 14.3] (the
+  100x run). The median moved 0.8 dex with the S/O ceiling alone, so no single Kzz is quotable for this planet.
+- Which molecule carries the sulfur [M, laptop CPU, the same vulcan3 and vulcan-forward, cold solves at six
+  weighted rows of the 100x posterior, three per Kzz branch, each molecule's opacity removed in turn; of eight rows
+  tried one ran out of steps and one cold start was refused; `scratch/sulfur_carriers/carriers.py`]: H2S, in every
+  row. Its contribution is +94 to +164 ppm at 3.78 um and 67-129 ppm in the mean over 3.5-4.1 um, against SO2 at
+  most 37 ppm (4.05 um; at most 7 ppm in the high-Kzz rows), OCS 10-45 ppm (4.86 um) and SH, SO and CS at most 8
+  ppm. The five bins inside 3.72-3.82 um, the G395H detector gap of the three G395H planets, hold 0.16-0.18 of the
+  H2S signal (the sum of (contribution / sigma)^2): the gap hides about a sixth of what NIRCam sees.
+- Not done: the forward checks and the accepted joint prior (todo).
 
 ## Low-Kzz hole
 
