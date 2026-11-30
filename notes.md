@@ -210,8 +210,10 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   tried one ran out of steps and one cold start was refused; `scratch/sulfur_carriers/carriers.py`]: H2S, in every
   row. Its contribution is +94 to +164 ppm at 3.78 um and 67-129 ppm in the mean over 3.5-4.1 um, against SO2 at
   most 37 ppm (4.05 um; at most 7 ppm in the high-Kzz rows), OCS 10-45 ppm (4.86 um) and SH, SO and CS at most 8
-  ppm. The five bins inside 3.72-3.82 um, the G395H detector gap of the three G395H planets, hold 0.16-0.18 of the
-  H2S signal (the sum of (contribution / sigma)^2): the gap hides about a sixth of what NIRCam sees.
+  ppm. On this planet's own bins and errors, at fixed parameters, the five bins inside 3.72-3.82 um (the detector
+  gap of the three G395H planets) hold 0.16-0.18 of the H2S signal (the sum of (contribution / sigma)^2). That
+  bounds what the gap alone removes; it does not measure what a G395H fit keeps, whose free NRS1-NRS2 offset sits
+  across the same gap, inside the H2S band.
 - Not done: the forward checks and the accepted joint prior (todo).
 
 ## Low-Kzz hole
@@ -1027,8 +1029,9 @@ HPC
     priors otherwise (the grey deck, where the earlier WASP-39b case fitted a power-law cloud over this band);
     `obs_max_bin_R` 500 keeps the two masked-gap remnant bins (R 252 and 464) that the earlier case's 200 dropped.
     It asks whether S/O, which returns its prior on G395H alone, is fixed once the water bands below 2.3 um fix
-    O/H. The maintainer decided against adding short-wavelength spectra to the other planets: the survey would
-    then not have them for every planet.
+    O/H. Short-wavelength spectra are not added to the other planets: the survey would then not have them for
+    every planet (the maintainer's first reading, not yet a decision). For the same reason neither sensitivity run
+    joins the six: each is read beside its survey run.
 
 ## Physics assumptions and limitations (read before publishing a number)
 
