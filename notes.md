@@ -19,12 +19,18 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   The headline run is v5 (`runs/w39b_smc_retrieval/wasp39_test1.yaml`, the external-review configuration; "Runs",
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
-- Next: the sulfur survey, six runs (`runs/survey/<planet>.yaml`; "Design records", sulfur survey case). The NAS
-  survey tree runs the pinned code (later commits change notes.md only) [M, NAS]: its own install rebuilt, the kernel test passed (32 and 7 tests), all 14 k-tables
-  and both CIA files in place, the six specs through `submit.py --dry-run`. Launched from `77382c1`: the queue script in tmux on cghfe02 at two runs
-  and one resume per planet, HD 189733b and HD 209458b first (NAS jobs 127918 and 127919). The first-campaign
-  submissions (retrieval `49badf9`) were stopped before any finished. The maintainer decided: at most two survey runs at
-  a time.
+- The sulfur survey (`runs/survey/<planet>.yaml`; "Design records", sulfur survey case): the six runs finished on the
+  NAS, one job each with no resume, each at n_eff >= 5000 [M, the runs' summaries]: jobs 127918, 127919, 128171,
+  128287, 128573 and 128622 (HD 189733b, HD 209458b, WASP-39b, -107b, -96b, -166b), at retrieval `77382c1`, vulcan3
+  `9f75015` and vulcan-forward `f7aca28`, each with its report job's certificate and figures. Their numbers are not
+  in "Runs" yet (todo). The first cold batch of each run certified 70-72 % of its in-window draws (867 of 1229, 729
+  of 1016, 726 of 1021, 799 of 1130, 742 of 1047 and 725 of 1029, in that order) [M, the tallies], against 63-73 % in
+  the pre-launch check ("Design records"). Running: `runs/survey/hd189733b_so_wide.yaml` (NAS job 128959, retrieval
+  `c2b2ba9`, whose `src/` and `validation/` are `77382c1`'s), HD 189733b with the S/O ceiling at 100x solar, a
+  sensitivity run: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of the weight in the top tenth
+  of the prior range [M, its posterior file]. Its report job (128960) is chained after it. The first-campaign
+  submissions (retrieval `49badf9`) were stopped before any finished. The maintainer decided: at most two survey runs
+  at a time.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
   to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
   `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
