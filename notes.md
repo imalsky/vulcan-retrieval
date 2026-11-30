@@ -25,10 +25,12 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   `9f75015` and vulcan-forward `f7aca28`, each with its report job's certificate and figures. Their numbers are not
   in "Runs" yet (todo). The first cold batch of each run certified 70-72 % of its in-window draws (867 of 1229, 729
   of 1016, 726 of 1021, 799 of 1130, 742 of 1047 and 725 of 1029, in that order) [M, the tallies], against 63-73 % in
-  the pre-launch check ("Design records"). Running: `runs/survey/hd189733b_so_wide.yaml` (NAS job 128959, retrieval
-  `c2b2ba9`, whose `src/` and `validation/` are `77382c1`'s), HD 189733b with the S/O ceiling at 100x solar, a
-  sensitivity run: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of the weight in the top tenth
-  of the prior range [M, its posterior file]. Its report job (128960) is chained after it. The first-campaign
+  the pre-launch check ("Design records"). A sensitivity run beside them, `runs/survey/hd189733b_so_wide.yaml` (NAS
+  job 128959, retrieval `c2b2ba9`, whose `src/` and `validation/` are `77382c1`'s), HD 189733b with the S/O ceiling
+  at 100x solar, also finished (n_eff 6245, its report job 128960 done; no guard or spot-check warning) [M, its
+  summary]: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of the weight in the top tenth of the
+  prior range, and under the wider prior it turns over, with 0.22 of the weight above 10x and none above 30x [M, the
+  two posterior files]. Its numbers are owed to "Runs" with the six (todo). The first-campaign
   submissions (retrieval `49badf9`) were stopped before any finished. The maintainer decided: at most two survey runs
   at a time.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
