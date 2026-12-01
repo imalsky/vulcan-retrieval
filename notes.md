@@ -507,6 +507,18 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   than 0.08 sigma and the lower Kzz edge by 0.07 dex at most (log10 Kzz at 1 mbar; they lie at 10^10-10^11, inside the
   posterior), against 0.20-0.37 dex for the step-zero draws the start choice removes
   (`scratch/warm_cold/deferred/kzz_values.py`).
+- WASP-107b's spot-check warnings come from the step cap [M, NAS job 131536, one GH200, 45 min;
+  `scratch/w107b_recheck/`, the run's code and spec with `count_max` 30000]. The survey run (job 128287) warned
+  twice: 44 of its 200 spot-check rows did not certify cold at 5000 (limit 15 %), and the 156 that did moved lnZ's
+  16th percentile by -0.135 sigma (limit 0.1). The same 200 rows (`default_rng(seed + 3)`, as `warm_checks`), solved
+  cold in one batch: 191 certify; by their step counts 173 within 5000, 186 within 10000, 189 within 15000 and 191
+  within 20000. The 9 that never certify have warm log L inside the posterior (495.6-502.9; its 1 % point 493.5).
+  Over the 191, |L_cold - L_run| has median 0.007 and is above 0.5 in 7 rows; reweighted by the cold likelihood the
+  worst shift of a 16th, 50th or 84th percentile is +0.071 sigma (log10 gamma, 84th), and +0.069 over the 186 rows
+  within 10000 steps. So at a 10000-step cap neither warning would fire on these rows. One row (lnKzz -3.36) certifies
+  cold at 2623 steps on a column 634 nats below its warm one (L_run 503.7): a second certified steady state, as the
+  rare splits of the moved-start test. 173 within 5000 here against the spot-check's 156 [I]: a row's step count
+  depends on its batch (the lane queue's refill order, and a first stage capped at 5000 in the run but not here).
 
 ## HPC (NAS GH200) and daw
 
