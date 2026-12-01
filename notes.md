@@ -30,11 +30,14 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   at 100x solar, also finished (n_eff 6245, its report job 128960 done; no guard or spot-check warning) [M, its
   summary]: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of the weight in the top tenth of the
   prior range, and under the wider prior it turns over, with 0.22 of the weight above 10x and none above 30x [M, the
-  two posterior files; "Runs"]. Running: `runs/survey/wasp39b_soss.yaml`
-  (NAS job 129226, retrieval `d2d26da`, the same `src/` and `validation/`; its report job 129227 chained after it),
-  WASP-39b with the NIRISS SOSS spectrum added, the second sensitivity run ("Design records", sulfur survey case):
-  152 bins over 1.03-5.13 um in three groups (NIRISS 93, NRS1 30, NRS2 29) against the survey run's 59 [M, the
-  loader on the two specs]. The first-campaign
+  two posterior files; "Runs"]. The second sensitivity run, `runs/survey/wasp39b_soss.yaml` (NAS job 129226,
+  retrieval `d2d26da`, the same `src/` and `validation/`; its report job 129227 done), WASP-39b with the NIRISS SOSS
+  spectrum added ("Design records", sulfur survey case): 152 bins over 1.03-5.13 um in three groups (NIRISS 93, NRS1
+  30, NRS2 29) against the survey run's 59 [M, the loader on the two specs]. It finished in one job: nautilus 15.4 h,
+  136,224 calls, n_eff 5031; no guard or spot-check warning (8 % of the posterior weight not certified cold; worst
+  shift +0.090 sigma, the 16th percentile of lnZ, against the 0.1 limit) [M, its certificate and run.log]. Its
+  certificate reports HSO, which has no opacity table, at VMR up to 1.4e-4 in the photosphere. Its numbers are owed
+  to "Runs" (todo). The first-campaign
   submissions (retrieval `49badf9`) were stopped before any finished. The maintainer decided: at most two survey runs
   at a time.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
