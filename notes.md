@@ -1036,6 +1036,13 @@ HPC
     O/H. Short-wavelength spectra are not added to the other planets: the survey would then not have them for
     every planet (the maintainer's first reading, not yet a decision). For the same reason neither sensitivity run
     joins the six: each is read beside its survey run.
+  - The 10000-step campaign (the maintainer decided): the six planets again with `count_max` 10000, the step cap
+    alone changed (`runs/survey/<planet>_cap10k.yaml`, each restating its planet's keys; n_eff, live points, rtol and
+    warm starts as the base). The maintainer accepts up to 72 GPU-hours per planet, so a run the 46 h governor stops
+    is resumed once. Why the cap: the low-Kzz rejections ("Warm starts"; the certificates' Kzz caveat [M]: 45-56 % of the
+    lowest Kzz bin's in-window draws rejected on WASP-39b, -96b and -166b, 17-21 % on HD 189733b and HD 209458b) and the posterior rows a cold solve loses at 5000
+    (17 of 19 certified at 30000, "Warm starts"). Cost [E]: a batch waits for its slowest row, which runs to the cap,
+    so about 1.5-2x per batch: 12-36 h for five planets and 60-80 h for WASP-107b against 8-18 h and 40 h at 5000.
 
 ## Physics assumptions and limitations (read before publishing a number)
 
