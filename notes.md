@@ -220,6 +220,46 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   sits across the same gap, inside the H2S band.
 - Not done: the forward checks and the accepted joint prior (todo).
 
+### Survey: hd209458b, wasp39b, wasp107b, wasp96b, wasp166b (jobs 127919, 128171, 128287, 128573, 128622)
+- The survey spec per planet, as HD 189733b's above (the same code; 10 sampled parameters). All [M, each certificate, `derived` at 16/50/84%]; S/O at 2.5/16/50/84/97.5% and the weight per
+  tenth of a prior from the weighted posterior points (`scratch/survey_results/`). Not done for any: the forward
+  checks and the accepted joint prior (todo), so each S/O below is against the stated flat prior (x0.1-10), not the
+  accepted one.
+- HD 209458b (69 NIRCam bins, one group): 178,992 calls, n_eff 5007, logZ_box 609.772; T-P out 3.4%, rejected 5.7%
+  of in-window draws; 99.1% warm. O/H 2.70 [1.75, 4.89] x solar, total metals 1.96 [1.28, 3.44]; C/O 0.043 [0.029,
+  0.079], pressed on the 0.025 prior edge (0.33 of the weight in the lowest tenth): an upper limit; S/O 0.89 [0.20,
+  4.11], its prior (0.06-0.11 of the weight in every tenth); log10 Kzz 9.60 [7.75, 12.20], near its prior, with
+  0.12 of the weight in the lowest Kzz bin, where 17% of draws were rejected; T(1 bar) 1298 [1055, 1798] K;
+  inflation 1.02. Spot-check 176 of 200, worst shift -0.057 sigma (s_o, 84th), no warning.
+- WASP-39b (59 G395H bins): 148,896 calls, n_eff 5088, logZ_box 446.750; T-P out 3.2%, rejected 4.9%. O/H 13.9
+  [7.1, 32.4], total 12.5 [7.0, 29.2]; C/O 0.444 [0.246, 0.617], rising to the 0.70 edge (0.39 in the top tenth);
+  S/O 0.58 [0.16, 3.43] (2.5-97.5%: 0.11-6.6), near its prior; log10 Kzz 10.73 [8.51, 11.72]; T(1 bar) 1672 [1330,
+  2163] K; offset NRS2 -59.5 [-100.4, -17.3] ppm; inflations 1.07, 1.20. Spot-check 180 of 200, +0.034 sigma, no
+  warning. HSO, with no opacity table, reaches VMR 2.4e-4 in the photosphere.
+- WASP-107b (61 G395H bins at R 100): 302,544 calls, n_eff 5042, logZ_box 482.339; T-P out 2.0%, rejected 7.0%.
+  O/H 47.6 [20.8, 81.6], total 39.0 [17.4, 66.4]; C/O 0.244 [0.158, 0.384]; S/O 0.33 [0.15, 1.06] (97.5%: 3.7);
+  log10 Kzz 8.69 [7.90, 9.78], beside the solver's reachable floor ("Design records", why rtol 0.2), with 0.04 of
+  the weight in the lowest bin, where 53% were rejected; T(1 bar) 1592 [1376, 1859] K; offset NRS2 -38.1 [-62.0,
+  -14.0] ppm; inflations 1.30, 1.44. Spot-check 156 of 200 and -0.135 sigma: both warnings, and the 30000-step
+  re-solve of the same rows ("Warm starts").
+- WASP-96b (176 G395H bins at R 300): 74,448 calls, n_eff 5421, logZ_box 1185.584; T-P out 4.7%, rejected 7.3%.
+  O/H 25.8 [15.8, 42.4], total 21.4 [12.9, 35.5]; C/O 0.255 [0.137, 0.415]; S/O 0.37 [0.16, 1.14] (97.5%: 3.6);
+  log10 Kzz 11.21 [10.31, 11.90]; T(1 bar) 1504 [1230, 1910] K; offset NRS2 -134.8 [-188.2, -76.6] ppm; inflations
+  1.30, 1.62. Spot-check 185 of 200, -0.010 sigma, no warning.
+- WASP-166b (132 G395M bins, one group): 88,704 calls, n_eff 5248, logZ_box 1086.047; T-P out 4.6%, rejected 6.4%.
+  O/H 27.6 [15.3, 53.7], total 20.6 [11.6, 39.8]; C/O 0.128 [0.079, 0.211]; S/O 0.25 [0.13, 0.79] (97.5%: 2.6);
+  log10 Kzz 11.47 [10.45, 12.18]; T(1 bar) 1557 [1254, 2022] K; inflation 1.07. Spot-check 194 of 200, -0.021
+  sigma, no warning.
+- Across the six [M, `scratch/survey_results/population.py`, the marginals only]: S/O is informed against its flat
+  prior on HD 189733b alone (0.39 of the weight in the top tenth; the others hold 0.00-0.06 there and 0.11-0.28 in
+  the lowest tenth). The Bayes factor of one shared S/O against six free values is 0.017 with HD 189733b and 3.8
+  without it, so the contrast between planets rests on that one planet. It ignores each S/O's correlation with its
+  planet's other parameters, and the rejections' shape along S/O is not measured for the five.
+- Residuals of the report's re-solved draws, no offset or inflation applied [M, `scratch/survey_results/
+  residuals.py`]: band means beyond 2 sigma of the band's own error are WASP-96b +172 ppm at 4.2-4.45 um (+3.9),
+  WASP-107b -99 ppm at 4.7-5.25 um (-4.1) and +40 ppm at 2.5-3.0 um (+2.1), WASP-166b -43 ppm at 4.7-5.25 um
+  (-2.4); the fitted error factors of 1.3-1.6 on WASP-96b and WASP-107b absorb them.
+
 ## Low-Kzz hole
 
 - conv_gate: the notch came from capped solves failing only in layers 45-50 (4e-7..6e-8 bar), far above the photosphere
