@@ -250,6 +250,14 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   O/H 27.6 [15.3, 53.7], total 20.6 [11.6, 39.8]; C/O 0.128 [0.079, 0.211]; S/O 0.25 [0.13, 0.79] (97.5%: 2.6);
   log10 Kzz 11.47 [10.45, 12.18]; T(1 bar) 1557 [1254, 2022] K; inflation 1.07. Spot-check 194 of 200, -0.021
   sigma, no warning.
+- WASP-39b with NIRISS SOSS (`wasp39b_soss`, job 129226; 152 bins in three groups) [M, certificate]: 136,224 calls,
+  n_eff 5031, logZ_box 1158.834; T-P out 3.8%, rejected 7.2%. O/H 23.0 [14.3, 33.9], total 17.6 [11.2, 27.3]; C/O
+  0.178 [0.116, 0.315]; S/O 0.168 [0.116, 0.358], pressed on the x0.1 prior edge: an upper limit; log10 Kzz 9.59
+  [8.31, 10.81]; T(1 bar) 1640 [1313, 2012] K; offsets NRS1 +47.0 [25.5, 66.9], NRS2 -3.5 [-39.6, 31.1] ppm;
+  inflations NIRISS 1.48, NRS1 1.08, NRS2 1.22. So the water bands do fix S/O, and low. The same three data groups
+  under the v5 model ("Runs", wasp39_test1: the 2021 network, rtol 0.05, a power-law cloud, T at 1 bar sampled)
+  gave S/O 2.55 [1.46, 3.99] and C/O 0.454 [0.339, 0.572], with a NIRISS inflation of 1.245: the two fits of one
+  planet differ by a factor of 15 in S/O, and which model change does it is not separated.
 - Across the six [M, `scratch/survey_results/population.py`, the marginals only]: S/O is informed against its flat
   prior on HD 189733b alone (0.39 of the weight in the top tenth; the others hold 0.00-0.06 there and 0.11-0.28 in
   the lowest tenth). The Bayes factor of one shared S/O against six free values is 0.017 with HD 189733b and 3.8
