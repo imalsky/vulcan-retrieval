@@ -22,26 +22,28 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 - The sulfur survey (`runs/survey/<planet>.yaml`; "Design records", sulfur survey case): the six runs finished on the
   NAS, one job each with no resume, each at n_eff >= 5000 [M, the runs' summaries]: jobs 127918, 127919, 128171,
   128287, 128573 and 128622 (HD 189733b, HD 209458b, WASP-39b, -107b, -96b, -166b), at retrieval `77382c1`, vulcan3
-  `9f75015` and vulcan-forward `f7aca28`, each with its report job's certificate and figures. HD 189733b's numbers
-  are in "Runs"; the other five are owed (todo). The first cold batch of each run certified 70-72 % of its in-window draws (867 of 1229, 729
-  of 1016, 726 of 1021, 799 of 1130, 742 of 1047 and 725 of 1029, in that order) [M, the tallies], against 63-73 % in
-  the pre-launch check ("Design records"). A sensitivity run beside them, `runs/survey/hd189733b_so_wide.yaml` (NAS
-  job 128959, retrieval `c2b2ba9`, whose `src/` and `validation/` are `77382c1`'s), HD 189733b with the S/O ceiling
-  at 100x solar, also finished (n_eff 6245, its report job 128960 done; no guard or spot-check warning) [M, its
-  summary]: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of the weight in the top tenth of the
-  prior range, and under the wider prior it turns over, with 0.22 of the weight above 10x and none above 30x [M, the
-  two posterior files; "Runs"]. The second sensitivity run, `runs/survey/wasp39b_soss.yaml` (NAS job 129226,
-  retrieval `d2d26da`, the same `src/` and `validation/`; its report job 129227 done), WASP-39b with the NIRISS SOSS
-  spectrum added ("Design records", sulfur survey case): 152 bins over 1.03-5.13 um in three groups (NIRISS 93, NRS1
-  30, NRS2 29) against the survey run's 59 [M, the loader on the two specs]. It finished in one job: nautilus 15.4 h,
-  136,224 calls, n_eff 5031; no guard or spot-check warning (8 % of the posterior weight not certified cold; worst
-  shift +0.090 sigma, the 16th percentile of lnZ, against the 0.1 limit) [M, its certificate and run.log]. Its
-  certificate reports HSO, which has no opacity table, at VMR up to 1.4e-4 in the photosphere. Its numbers are owed
-  to "Runs" (todo). A one-change run beside it is queued, `runs/survey/wasp39b_soss_powerlaw.yaml` (NAS job 131823,
-  retrieval `93e438c`, the same `src/` and `validation/`; vulcan3 `9f75015`, vulcan-forward `f7aca28`): that spec
-  with v5's power-law cloud ("Runs", what separates the two WASP-39b fits). The first-campaign
-  submissions (retrieval `49badf9`) were stopped before any finished. The maintainer decided: at most two survey runs
-  at a time.
+  `9f75015` and vulcan-forward `f7aca28`, each with its report job's certificate and figures. HD 189733b's numbers are
+  in "Runs"; the other five are owed (todo). The first cold batch of each run certified 70-72 % of its in-window draws
+  (867 of 1229, 729 of 1016, 726 of 1021, 799 of 1130, 742 of 1047 and 725 of 1029, in that order) [M, the tallies],
+  against 63-73 % in the pre-launch check ("Design records"). A sensitivity run beside them,
+  `runs/survey/hd189733b_so_wide.yaml` (NAS job 128959, retrieval `c2b2ba9`, whose `src/` and `validation/` are
+  `77382c1`'s), HD 189733b with the S/O ceiling at 100x solar, also finished (n_eff 6245, its report job 128960 done;
+  no guard or spot-check warning) [M, its summary]: the survey run's S/O posterior rises to its 10x ceiling, with 0.39
+  of the weight in the top tenth of the prior range, and under the wider prior it turns over, with 0.22 of the weight
+  above 10x and none above 30x [M, the two posterior files; "Runs"]. The second sensitivity run,
+  `runs/survey/wasp39b_soss.yaml` (NAS job 129226, retrieval `d2d26da`, the same `src/` and `validation/`; its report
+  job 129227 done), WASP-39b with the NIRISS SOSS spectrum added ("Design records", sulfur survey case): 152 bins over
+  1.03-5.13 um in three groups (NIRISS 93, NRS1 30, NRS2 29) against the survey run's 59 [M, the loader on the two
+  specs]. It finished in one job: nautilus 15.4 h, 136,224 calls, n_eff 5031; no guard or spot-check warning (8 % of
+  the posterior weight not certified cold; worst shift +0.090 sigma, the 16th percentile of lnZ, against the 0.1
+  limit) [M, its certificate and run.log]. Its certificate reports HSO, which has no opacity table, at VMR up to
+  1.4e-4 in the photosphere. Its numbers are owed to "Runs" (todo). A one-change run beside it is queued,
+  `runs/survey/wasp39b_soss_powerlaw.yaml` (NAS job 131823, retrieval `93e438c`, the same `src/` and `validation/`;
+  vulcan3 `9f75015`, vulcan-forward `f7aca28`): that spec with v5's power-law cloud ("Runs", what separates the two
+  WASP-39b fits). The first-campaign submissions (retrieval `49badf9`) were stopped before any finished. The
+  10000-step campaign's first run is queued as well, `runs/survey/wasp107b_cap10k.yaml` (NAS job 131881, retrieval
+  `93e438c`): its cost is put at 60-80 h [E] ("Design records", the 10000-step campaign), so the 46 h governor stops
+  it once and it is resumed once. The maintainer decided: at most two survey runs at a time.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
   to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
   `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
