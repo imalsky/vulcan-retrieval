@@ -567,7 +567,18 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   smaller cap: 173 rows certify within 5000 steps here against the spot-check's 156, and that row is not among the
   156, since their largest |dL| was 1.84. Over the 173 the lnZ 16th-percentile shift is -0.042, not -0.135. A batch
   at a lower cap differs in more than its cutoff [I: the first stage also stops at the cap; the lane queue refills in
-  another order], so what a 10000-step cap gives is not measured here.
+  another order].
+- The same 200 rows solved cold at 5000 and at 10000 [M, NAS jobs 131726 and 131727, one GH200 each, 52 min; the
+  recheck's code, with `count_max` alone changed; `scratch/w107b_recheck/cap5000`, `cap10000`, `analyse_cap.py`].
+  At 5000: 155 certify (the spot-check: 156), 22.5 % lost, past the 15 % limit; the worst reweighted shift is +0.078
+  sigma (log10 kappa, 50th) and lnZ's 16th percentile moves -0.051, so this batch repeats the spot-check's count
+  and not its -0.135. At 10000: 182 certify, 9.0 % lost, worst shift -0.076 sigma (log10 P_deck, 84th), lnZ's 16th
+  -0.011: neither limit is passed. The 18 lost rows have warm log L 497.6-503.7, inside the posterior. In the
+  10000 batch 177 rows certify within 5000 steps, against 155 in the 5000 batch, and 5 more by 9318. The 155 rows
+  certified in both batches differ in cold log L by a median of 0.004, by over 0.1 in 6 rows and by 0.955 at most,
+  and 45 of them take the same number of steps: a cold solve of one row is not the same number in two batches, so
+  a 200-row shift carries that scatter. Not measured: the same cap twice, which would separate the cap from the
+  batch.
 
 ## HPC (NAS GH200) and daw
 
@@ -1104,6 +1115,19 @@ HPC
     lowest Kzz bin's in-window draws rejected on WASP-39b, -96b and -166b, 17-21 % on HD 189733b and HD 209458b) and the posterior rows a cold solve loses at 5000
     (17 of 19 certified at 30000, "Warm starts"). Cost [E]: a batch waits for its slowest row, which runs to the cap,
     so about 1.5-2x per batch: 12-36 h for five planets and 60-80 h for WASP-107b against 8-18 h and 40 h at 5000.
+  - The paper's question (the maintainer decided): a census of elemental S/O across the giant planets with a public
+    JWST transmission spectrum, as a test of how giants got their heavy elements (sulfur in solids, oxygen mostly in
+    ice and gas; Crossfield 2023, arXiv:2303.17622, predicts about stellar O/S from planetesimals and more often
+    superstellar O/S from pebbles). WASP-39b and HD 189733b are its benchmark: the S/O measurement is shown sound
+    on them first. Not decided: the planet list, the data window, the S/O prior edges and solar against host-star
+    ratios. Two outside reviews, each asked alone, put the present six-planet result at a specialist journal,
+    since five of the six return limits; one asks for 15 or more planets with a clean trend. On the window two
+    reviews differ: one would headline a common 2.40-5.00 um window with the broad fit as a sensitivity run, one
+    the reverse. A common window exists for both benchmark planets: WASP-39b's NIRCam F322W2 (2.43-3.99 um,
+    in `data/cm24_wasp39b/`) with G395H against HD 189733b's NIRCam pair, and that NIRCam spectrum covers G395H's
+    detector gap, which sits on the H2S band [M, the files]. JWST GO 5924 is not a 25-planet G395H set: its
+    programme file lists 4 targets on G395H, 3 on the prism and 9 on NIRISS SOSS alone (0.6-2.8 um, no sulfur band)
+    [M, the public programme PDF].
 
 ## Physics assumptions and limitations (read before publishing a number)
 
