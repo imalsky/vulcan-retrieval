@@ -37,7 +37,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   136,224 calls, n_eff 5031; no guard or spot-check warning (8 % of the posterior weight not certified cold; worst
   shift +0.090 sigma, the 16th percentile of lnZ, against the 0.1 limit) [M, its certificate and run.log]. Its
   certificate reports HSO, which has no opacity table, at VMR up to 1.4e-4 in the photosphere. Its numbers are owed
-  to "Runs" (todo). The first-campaign
+  to "Runs" (todo). A one-change run beside it is queued, `runs/survey/wasp39b_soss_powerlaw.yaml` (NAS job 131823,
+  retrieval `93e438c`, the same `src/` and `validation/`; vulcan3 `9f75015`, vulcan-forward `f7aca28`): that spec
+  with v5's power-law cloud ("Runs", what separates the two WASP-39b fits). The first-campaign
   submissions (retrieval `49badf9`) were stopped before any finished. The maintainer decided: at most two survey runs
   at a time.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
@@ -275,11 +277,23 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   v5 profile mixes 0.031 times as fast as the survey's flat one at 1 bar and 9.9 times at 10 ubar, the review's
   candidate for the second test. Not tested: the Kzz profile's shape, the geometry (radii, gravity, the lnR0 range),
   the incident UV (x0.942 in the survey), the chemistry bottom (7.6 against 10 bar), 100 against 67 RT layers, the two
-  added absorbers, the geometry refresh and `dt_min`, the code versions. The one-change test is
+  added absorbers, the geometry refresh and `dt_min`, the code versions. The survey fit's own points hold v5's
+  solution too [M, `so_profile.py` and `v5_trends.py` in the same folder]: its best point at S/O x1.6-3.2 has O/H 7.3
+  and C/O 0.436 and lies 3.8 under its maximum (5.3 at x3.2-6.4, 12.3 at x6.4-10), with a NIRISS error factor of 1.65
+  against 1.24 at its best point; its deck sits at 10^-2.6 bar. So under the grey deck the two solutions are 3.8 apart
+  in best log L, and under v5's sloped cloud 8.5 apart the other way. The one-change test is
   `runs/survey/wasp39b_soss_powerlaw.yaml`: `wasp39b_soss` with v5's power-law cloud and cloud priors, 11 sampled
-  parameters; not submitted. An S/O that stays near 0.17 there refutes the cloud law as sufficient. Its mirror, v5's
-  archived target with the deck, is not written. The survey-side posterior was not read for this entry (its files are
-  on the NAS only).
+  parameters; submitted ("Current state"). Stated before its result: if the cloud law tips the choice, its S/O median
+  is above x1 and its best log L is more than 4 above `wasp39b_soss`'s 1181.75 (the same bins and nuisance priors); an
+  S/O that stays near 0.17 refutes the cloud law as sufficient. Its mirror, v5's archived target with the deck, is not
+  written.
+- Best log L along S/O in each run's saved points [M, `scratch/w39b_factor15/so_profile.py`]: the drop of the best
+  point under the run's maximum in the S/O bins x0.1-0.2, 0.2-0.4, 0.4-0.8, 0.8-1.6, 1.6-3.2, 3.2-6.4 and 6.4-10. HD
+  189733b 15.4, 12.0, 8.3, 1.9, 0.5, 0.0, 0.0 (`hd189733b_so_wide`: 0.4 at x10-30 and 7.8 at x30-100); HD 209458b at
+  most 1.2 in any bin; WASP-39b at most 1.1; WASP-107b 0.0 below x0.8, about 1 to x6.4, 2.6 above; WASP-96b 0.2, 0.1,
+  0.0, 0.0, 0.6, 1.1, 2.0; WASP-166b 0.0, 0.0, 0.1, 0.6, 0.8, 1.4, 2.9; `wasp39b_soss` 0.0, 0.4, 1.1, 2.7, 3.8, 5.3,
+  12.3. So inside x0.1-6.4 only HD 189733b's data separate S/O values by more than 6 in log L; the other survey
+  planets' limits rest on drops of 1 to 3, and `wasp39b_soss`'s low S/O on 3 to 5.
 - Across the six [M, `scratch/survey_results/population.py`, the marginals only]: S/O is informed against its flat
   prior on HD 189733b alone (0.39 of the weight in the top tenth; the others hold 0.00-0.06 there and 0.11-0.28 in
   the lowest tenth). The Bayes factor of one shared S/O against six free values is 0.017 with HD 189733b and 3.8
