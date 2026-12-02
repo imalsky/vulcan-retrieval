@@ -303,6 +303,33 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   residuals.py`]: band means beyond 2 sigma of the band's own error are WASP-96b +172 ppm at 4.2-4.45 um (+3.9),
   WASP-107b -99 ppm at 4.7-5.25 um (-4.1) and +40 ppm at 2.5-3.0 um (+2.1), WASP-166b -43 ppm at 4.7-5.25 um
   (-2.4); the fitted error factors of 1.3-1.6 on WASP-96b and WASP-107b absorb them.
+- What each run's data constrain [M, `scratch/results_audit/audit.py`: the best log L in each tenth of a parameter's
+  prior, as a drop under the run's maximum]. In every survey run the data fix lnZ (the largest drop is 28-91), Tirr
+  (11-65), the deck pressure (54-205) and C/O (5-16: its low side, but its high side on HD 209458b and WASP-166b), and
+  leave Tint at its prior (at most 0.8). The top tenth of the C/O prior (0.50-0.70, which holds the solar 0.549) costs
+  11.4 on HD 209458b, 6.9 on WASP-166b, 3.6 on HD 189733b, 2.0 on WASP-107b, 1.5 on `wasp39b_soss`, 0.5 on WASP-96b
+  and 0.0 on WASP-39b: a C/O under solar is the data's on the first two or three only. Kzz: at most 2.1 anywhere on HD
+  189733b, HD 209458b and WASP-39b (their Kzz is the prior); WASP-107b 3.7 at 10^10.6-11.2 and 12.8-15.5 above, an
+  upper limit the solver's cut at low Kzz does not touch; WASP-166b and WASP-96b 5.2 and 3.0 below 10^7.6 and 2.1-3.0
+  up to 10^10, a weak lower limit; `wasp39b_soss` 6.8 below 10^7.6 and 11.9 above 10^12.4, with at most 1.9 across
+  10^7.6-11.8.
+- HD 189733b's sulfur against the published value [M, the posterior files; the comparison is inferred]. S/H (O/H x S/O
+  per row) at 2.5/16/50/84/97.5%: 12.9, 19.6, 28.9, 42.5, 68.7 x solar (ceiling 10x) and 13.3, 20.9, 32.7, 51.3, 84.5
+  (ceiling 100x); the two Kzz branches agree (29.7 and 34.9). The best log L by S/H in the 100x run: 9.0 under the
+  maximum below 5x, 3.7 at 5-10x, 1.2 at 10-15x, at most 0.3 at 15-50x, 1.2 at 50-100x, 4.3 above. Fu+2024's 10.48
+  (+3.25/-2.4) therefore lies 1 to 4 under the best fit and is not excluded; the weight under 13.7 is 0.028. The
+  median three times that value is where the prior volume sits, not a likelihood preference [I]. What the data exclude
+  is S/H under 5x solar and S/O under x0.8 (drops of 8 to 15).
+- The cold spot-checks' rejected rows [M, each certificate's spot-check block]: of 100 rows the warm run rejected,
+  21-39 certify cold and 7-12 of them have a log L above the posterior's 1% point (19 on WASP-107b and on
+  `wasp39b_soss`). So each warm run rejects some draws that belong in its posterior; the size of the effect on a
+  posterior is not measured. The largest warm-cold difference in log L on a posterior row is 12.56 on WASP-39b (median
+  0.0017), 4.79 on `wasp39b_soss`, 1.84 on WASP-107b, 1.52 on HD 209458b and at most 0.25 on the others.
+- O/H against mass across the six [M, the same script's inputs; marginals only]: a weighted line through log10 O/H
+  gives a slope of -0.92 +- 0.28 per dex of mass (chi2 7.4 for 4 degrees of freedom; Spearman -0.89, p 0.019; -0.96
+  with `wasp39b_soss` in WASP-39b's place). Not a result: six planets, one cloud law, WASP-39b's O/H moves between 9
+  and 23 with the model and the data set, the two lightest planets carry it, and WASP-107b and WASP-96b are the two
+  fits with error factors of 1.3-1.6.
 
 ## Low-Kzz hole
 
