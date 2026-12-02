@@ -1201,7 +1201,19 @@ arXiv ids for comparing the WASP-39b results: ERS 2208.11692; Rustamkulov 2211.1
 2211.10493; Tsai 2211.10490 (Kzz only x0.1 and x10 tested); Espinoza 2407.10294; Carter & May 2407.13893; Thorngren &
 Fortney 1811.11859 (interior ceiling 54.5x); Fu 2507.15854 (limb averaging biases T low, mu high). Unverified: Powell
 2024 MIRI 7.1-8.0x (a search snippet). Full kinetics inside the sampler on real JWST data with AD gradients: no
-precedent found (searches through 2026-09, not exhaustive).
+precedent found (searches through 2026-12, not exhaustive).
+
+Kinetics in a retrieval, and the sulfur comparison set (each page opened, some read only in part) [I, from the
+papers]: Al-Refaie+ FRECKLL (arXiv:2209.11203) runs the Venot 2020 network with photodissociation inside TauREx on
+simulated JWST spectra of HD 189733b; Bardet+2025 (arXiv:2506.12806) applies it to HST WFC3 spectra of ten hot
+Jupiters (C-H-N-O only, no sulfur, no JWST data). So the precedent-free part here is sulfur photochemistry per draw
+on JWST data, not kinetics per draw. Fu+2024 on HD 189733b (arXiv:2407.06163): a 4830-model Sc-CHIMERA + VULCAN
+grid with H2S scaled independently, S/H 10.48 (+3.25/-2.4) x solar, [M/H] 0.51 +/- 0.06, C/O 0.12 (+0.02/-0.01),
+H2S at 4.5 sigma, SO2 below log10 VMR -7.0 (99%); the paper names no solar table. Taylor+2026 (arXiv:2607.06491)
+fits the same spectrum with free quench pressures on FastChem profiles and reports no S/H. Dubey+2026
+(arXiv:2611.26548) fits 20 planets with free chemistry and with interpolated VULCAN grids and finds the population
+trends depend on the assumption. Powell+2024 (arXiv:2407.07965): SO2 at 7.7 and 8.5 um in WASP-39b's MIRI LRS
+spectrum, 0.5-25 ppm, not fitted here.
 
 ## Superseded designs
 
