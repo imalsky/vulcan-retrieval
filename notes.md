@@ -257,7 +257,29 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   inflations NIRISS 1.48, NRS1 1.08, NRS2 1.22. So the water bands do fix S/O, and low. The same three data groups
   under the v5 model ("Runs", wasp39_test1: the 2021 network, rtol 0.05, a power-law cloud, T at 1 bar sampled)
   gave S/O 2.55 [1.46, 3.99] and C/O 0.454 [0.339, 0.572], with a NIRISS inflation of 1.245: the two fits of one
-  planet differ by a factor of 15 in S/O, and which model change does it is not separated.
+  planet differ by a factor of 15 in S/O.
+- What separates the two WASP-39b fits [M, `scratch/w39b_factor15/v5_trends.py` on the v5 run's saved points, unless
+  marked]. The v5 posterior holds the survey fit's solution as a second, disfavoured branch: its points with S/O below
+  x0.3 hold 0.0049 of the weight and reach a best log L 8.5 under the maximum, and those with a cloud slope of 1 or
+  more give S/O 0.22, O/H 24.5 and C/O 0.231 (0.168, 23.0 and 0.178 in `wasp39b_soss`). So the two models choose
+  between the same two solutions: this oxygen-rich, carbon- and sulfur-poor one, and v5's (2.57, 9.0, 0.455). The
+  branch's share of the weight grows as v5's cloud slope goes to grey: 0.003 at `cloud_alpha` of 1 and above (299
+  effective samples in the branch), 0.055 at 0.5-1, 0.58 below 0.5 (21 effective samples in all). v5 puts the slope at
+  1.75 [1.32, 2.30] and its best log L is 12.2 lower below 0.5; its NIRISS error factor is 1.36 below 0.5 and 1.24
+  above 1 (1.48 in `wasp39b_soss`). So the cloud law is the first candidate for what tips the choice [I], on weak
+  evidence: few samples, a uniformly mixed grey opacity is not an opaque deck, and the branch exists at every slope.
+  Small at fixed parameters: the 2025 network ("Physics assumptions and limitations") and rtol 0.2 against 0.05
+  ("Design records", why rtol 0.2). An outside review re-derived the numbers above and adds, not re-run here:
+  reweighting v5 to the survey's error-factor floor of 1 gives S/O 2.33, and to a flat Tint prior 2.43 (571 effective
+  samples); the two bins the survey adds carry 0.07 % of the inverse-variance weight; with Kzz matched at 1 mbar the
+  v5 profile mixes 0.031 times as fast as the survey's flat one at 1 bar and 9.9 times at 10 ubar, the review's
+  candidate for the second test. Not tested: the Kzz profile's shape, the geometry (radii, gravity, the lnR0 range),
+  the incident UV (x0.942 in the survey), the chemistry bottom (7.6 against 10 bar), 100 against 67 RT layers, the two
+  added absorbers, the geometry refresh and `dt_min`, the code versions. The one-change test is
+  `runs/survey/wasp39b_soss_powerlaw.yaml`: `wasp39b_soss` with v5's power-law cloud and cloud priors, 11 sampled
+  parameters; not submitted. An S/O that stays near 0.17 there refutes the cloud law as sufficient. Its mirror, v5's
+  archived target with the deck, is not written. The survey-side posterior was not read for this entry (its files are
+  on the NAS only).
 - Across the six [M, `scratch/survey_results/population.py`, the marginals only]: S/O is informed against its flat
   prior on HD 189733b alone (0.39 of the weight in the top tenth; the others hold 0.00-0.06 there and 0.11-0.28 in
   the lowest tenth). The Bayes factor of one shared S/O against six free values is 0.017 with HD 189733b and 3.8
@@ -1127,7 +1149,25 @@ HPC
     in `data/cm24_wasp39b/`) with G395H against HD 189733b's NIRCam pair, and that NIRCam spectrum covers G395H's
     detector gap, which sits on the H2S band [M, the files]. JWST GO 5924 is not a 25-planet G395H set: its
     programme file lists 4 targets on G395H, 3 on the prism and 9 on NIRISS SOSS alone (0.6-2.8 um, no sulfur band)
-    [M, the public programme PDF].
+    [M, the public programme PDF]. The common-window spec for WASP-39b is `runs/survey/wasp39b_common.yaml`, not
+    submitted: every grism and grating bin of the Carter & May product with its centre in 2.40-5.00 um, 119 bins
+    in four groups (NIRISS order 1 14, NIRCam F322W2 49, NRS1 30, NRS2 26), three offsets and four error factors,
+    the survey's model and priors [M, the loader]. HD 189733b needs no new spec: its survey specs already select
+    all 139 of its bins (2.405-4.974 um), so its two finished runs are its common-window runs [M, the loader].
+    Whether NIRISS's 14 bins (2.41-2.81 um, two of them the masked-gap remnants) belong in the window is open.
+    Planets beyond the six with a public reduced transmission spectrum over 2.4-5 um [I, each paper's abstract page
+    and data record, opened; the flags are the papers' own]. NIRSpec G395H: WASP-94Ab (Ahrer+2025,
+    arXiv:2505.11224; Zenodo 15430203), WASP-15b (Kirk+2025, arXiv:2410.08116; Zenodo 14779026), TrES-4b
+    (Meech+2025, arXiv:2503.24280; Zenodo 15097695), NGTS-2b (Fairman+2026, arXiv:2603.18332; Zenodo 18864528; a
+    muted spectrum), KELT-7b (Ahrer+2025, arXiv:2509.12479; Zenodo 17092001; weak features), WASP-52b (Pan+2026,
+    arXiv:2609.21810; Zenodo 18734230; starspots, modelled in the paper). G395M: TOI-199b (Bello-Arufe+2026,
+    arXiv:2511.15835; Zenodo 17653116). In the record of Fu+2025 (arXiv:2501.02081; Zenodo 13366851), beside four
+    of the six: WASP-127b (part of the star's flux outside the slit), WASP-121b (ultra-hot), HIP 67522b (a 17 Myr
+    host, a disputed mass) and GJ 3470b (under 15 Earth masses). NIRSpec prism: six giants of M dwarfs (Zenodo
+    24296970; HATS-6b is Guzman Caloca+2026, arXiv:2608.16990), with stellar contamination. So a census of 15 is
+    reachable now only with flagged planets: WASP-94Ab, WASP-15b and TrES-4b carry no flag, and every spectrum is
+    its own team's reduction. HAT-P-26b (Gressier+2025, arXiv:2509.16082: SO2 at ln B 13.5 on G395H) has no public
+    reduced spectrum that was found. Not opened: the contents of the records' archive files.
 
 ## Physics assumptions and limitations (read before publishing a number)
 
@@ -1242,8 +1282,10 @@ spectrum, 0.5-25 ppm, not fitted here.
 Data choices in the two benchmark planets' papers [I, from the papers' text]. WASP-39b, Carter & May+2024: for
 model fits use the R = 100 fixed-limb-darkening spectra of the higher-resolution modes and the native PRISM
 spectrum; PRISM is saturated below 2 um (they rely on NIRISS SOSS there) and sits -177 ppm from the model; after
-the joint light-curve fit NIRISS SOSS and NIRCam F322W2 agree (11 +- 49 ppm) and G395H sits 138 +- 16 ppm from
-NIRISS SOSS, so "uniform offsets during model fitting ... may be necessary"; spectra at Zenodo 10161743. Powell+2024
+the joint light-curve fit NIRISS SOSS and NIRCam F322W2 agree (11 +- 49 ppm), G395H sits 138 +- 16 ppm from NIRCam
+F322W2 (343 +- 16 before the joint fit) and 372 +- 170 ppm from NIRISS SOSS (482 +- 132 before), by the Methods
+and the offset table (the main text gives 343 and 138 +- 16 as the G395H-SOSS overlap), so "uniform offsets
+during model fitting ... may be necessary"; spectra at Zenodo 10161743. Powell+2024
 (MIRI LRS, DD-2783, one transit, three reductions, Eureka! fiducial): a grey cloud to low pressures is largely
 ruled out, no known aerosol feature fits, and the depth falls beyond 10 um with no explanation. HD 189733b, Zhang+2025
 (arXiv:2410.22398, PLATON; the same two GO 1633 NIRCam transits as Fu+2024, re-reduced, plus two eclipses): no
