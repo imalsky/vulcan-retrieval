@@ -1215,6 +1215,22 @@ fits the same spectrum with free quench pressures on FastChem profiles and repor
 trends depend on the assumption. Powell+2024 (arXiv:2407.07965): SO2 at 7.7 and 8.5 um in WASP-39b's MIRI LRS
 spectrum, 0.5-25 ppm, not fitted here.
 
+Data choices in the two benchmark planets' papers [I, from the papers' text]. WASP-39b, Carter & May+2024: for
+model fits use the R = 100 fixed-limb-darkening spectra of the higher-resolution modes and the native PRISM
+spectrum; PRISM is saturated below 2 um (they rely on NIRISS SOSS there) and sits -177 ppm from the model; after
+the joint light-curve fit NIRISS SOSS and NIRCam F322W2 agree (11 +- 49 ppm) and G395H sits 138 +- 16 ppm from
+NIRISS SOSS, so "uniform offsets during model fitting ... may be necessary"; spectra at Zenodo 10161743. Powell+2024
+(MIRI LRS, DD-2783, one transit, three reductions, Eureka! fiducial): a grey cloud to low pressures is largely
+ruled out, no known aerosol feature fits, and the depth falls beyond 10 um with no explanation. HD 189733b, Zhang+2025
+(arXiv:2410.22398, PLATON; the same two GO 1633 NIRCam transits as Fu+2024, re-reduced, plus two eclipses): no
+transit-light-source or nightside correction is applied, and an offset between the two transits is fitted in
+its place (Fu+2024's stellar correction lowers F444W by ~120 ppm against F322W2); its bins are 50 nm, and it
+corrects a NIRCam wavelength-calibration error of ~30 nm that the SPARTA spectrum in Fu+2024 carries (whether
+Fu+2024's fiducial spectrum, from another pipeline, carries it is not stated); the F322W2 transit had a spot
+crossing masked. Its two eclipses differ by 4.3 sigma in the 3.95-4.00 um overlap bin, at the edge of F322W2's
+throughput; no such number is given for the transits. JWST has observed HD 189733b ten times in five programmes
+(NIRCam, MIRI LRS, MIRI MRS); the paper names no NIRSpec or NIRISS visit.
+
 ## Superseded designs
 
 - Adaptive-tempered SMC with MALA or RWM moves (`397d8bb` is the last commit with it; its lessons are in "Do not
