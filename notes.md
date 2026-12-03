@@ -42,9 +42,11 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   vulcan3 `9f75015`, vulcan-forward `f7aca28`): that spec with v5's power-law cloud. It fits 18.1 better in best log L
   and gives S/O x2.70 where the deck gave x0.17 ("Runs", what separates the two WASP-39b fits); it has one spot-check
   warning, and its report job and forward checks are owed. The first-campaign submissions (retrieval `49badf9`) were
-  stopped before any finished. The 10000-step campaign's first run is running, `runs/survey/wasp107b_cap10k.yaml` (NAS
-  job 131881, retrieval `93e438c`): its cost is put at 60-80 h [E] ("Design records", the 10000-step campaign), so the
-  46 h governor stops it once and it is resumed once. The maintainer decided: at most two survey runs at a time.
+  stopped before any finished. The 10000-step campaign's one run, `runs/survey/wasp107b_cap10k.yaml` (NAS job 131881,
+  retrieval `93e438c`), was stopped after 22 h and its output deleted. On 2026-12-03 the maintainer replaced these
+  runs as the paper's data with the sulfur census ("Design records", the sulfur census): none is rerun or resumed.
+  Their `anchors/` are deleted on the NAS; posterior, certificate, logs and checkpoint are kept, so a report rebuilt
+  there has no conditioning map. The NAS clone is at `c0b754a` with no job queued [M].
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
   to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
   `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
@@ -1232,6 +1234,37 @@ HPC
     reachable now only with flagged planets: WASP-94Ab, WASP-15b and TrES-4b carry no flag, and every spectrum is
     its own team's reduction. HAT-P-26b (Gressier+2025, arXiv:2509.16082: SO2 at ln B 13.5 on G395H) has no public
     reduced spectrum that was found. Not opened: the contents of the records' archive files.
+  - The sulfur census (the maintainer decided, 2026-12-03): one survey that replaces the six-planet survey, its
+    sensitivity runs and the 10000-step campaign as the paper's data. Question: how much sulfur, relative to oxygen,
+    hot giant planets carry. Why a new sample: S/O is measured only where the water bands below 2.8 um are fitted and
+    the cloud slope is free (WASP-39b returns its S/O prior on G395H alone; with NIRISS it gives x0.17 under the deck
+    and x2.70 under the power-law cloud, "Runs"). Sample rule: mass above 0.05 Jupiter masses; equilibrium temperature
+    600-2000 K (the model has no metal-oxide opacity); published JWST transit spectra in both NIRISS SOSS and NIRSpec
+    G395H or G395M, with the reduced spectra public; a host whose JWST papers needed no starspot correction (the model
+    has no term for one). Seven planets pass today: WASP-39b, WASP-96b, WASP-107b, WASP-166b, HAT-P-12b, HAT-P-14b and
+    WASP-94Ab; the masses and temperatures of the three new ones are not yet read from their papers. Left out: HD
+    189733b and HD 209458b (NIRCam only, nothing below 2.4 um), WASP-52b and the giants of M dwarfs (starspots),
+    KELT-7b (an ultra-hot Jupiter whose paper reports TiO, arXiv:2607.06708), TOI-1130b (a mini-Neptune,
+    arXiv:2605.02036) and WASP-17b (no reduced G395H transmission table was found; it joins when one is public).
+    Reduced spectra [I, the NASA Exoplanet Archive `spectra` table read on 2026-12-03, the files not opened]: rows for
+    both instruments of WASP-39b (Carter+2024), WASP-107b (NIRISS Krishnamurthy+2026, NIRSpec Sing+2024), WASP-166b
+    (Mayo+2025), HAT-P-12b (NIRISS Heinke+2026, arXiv:2604.01219; NIRSpec Crouzet+2025, arXiv:2507.18722), HAT-P-14b
+    (Liu+2025, arXiv:2504.08903) and WASP-94Ab (NIRISS Mukherjee+2026, arXiv:2610.22271; NIRSpec Ahrer+2025); for
+    WASP-96b NIRISS only (Radica+2023, arXiv:2305.17001), its G395H (Radica+2026, arXiv:2604.05049) being in Zenodo
+    17065171, whose description lists a transmission-spectra folder. Data rule: one reduction per instrument, the one
+    its paper adopts for its main result, as published, every bin inside 1.02-5.25 um, bins finer than the model takes
+    binned to R 100. Model, the same for every planet: `survey_base.yaml` with the power-law cloud (the priors of
+    `wasp39b_soss_powerlaw.yaml`), the S/O prior x0.01-100 (the base's x0.1-10 was pressed at both ends), the blue
+    edge at 1.02 um and `count_max` 10000; warm starts kept; one offset and one error factor per instrument; at most
+    four runs at a time. A planet's file holds its own facts only. Literature [I, abstract pages opened on
+    2026-12-03]: no elemental S/O for a sample from retrievals with the kinetics solved in the fit was found; the
+    multi-planet sulfur comparisons are an SO2 band index for 8 planets (Fu+2025, arXiv:2501.02081), compiled SO2
+    abundances for 11 (Gressier+2025, arXiv:2509.16082) and free retrievals of 20 with tentative C/S and O/S
+    (Dubey+2026, arXiv:2611.26548). The sample is set by which planets have the data, not by a target count. Not in
+    the census (the maintainer decided): sloped-cloud twins of the old runs, photochemistry-off fits, cold three-seed
+    fits and a mid-infrared prediction test. Not decided: a recovery test on synthetic data with a known S/O. Stated
+    limits: the ratios are against solar (no host sulfur abundance was found for these stars), and the model is
+    one-dimensional.
 
 ## Physics assumptions and limitations (read before publishing a number)
 
