@@ -122,7 +122,10 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - Posterior (certificate `derived`, 16/50/84%): O/H 9.0 [6.9, 11.9] x solar, total metals 8.7 [6.7, 11.5]; C/O 0.454
   [0.339, 0.572]; S/O 2.55 [1.46, 3.99] x solar; Kzz factor 0.34 [0.14, 1.37], weight below x0.2 0.301, below x0.15
   0.175, above x10 0.014; T(1 bar) 1879 [1663, 2183] K, Tint 224 [166, 283] K; offsets NRS1 99.8 [74.6, 125.3], NRS2
-  39.4 [-5.4, 86.4] ppm; inflations NIRISS 1.245, NRS1 0.899, NRS2 1.183. The Kzz posterior presses against the x0.1
+  39.4 [-5.4, 86.4] ppm; inflations NIRISS 1.245, NRS1 0.899, NRS2 1.183. Its smallest chi-square at the quoted errors
+  among the logged evaluations, no inflation and the offsets free in their prior [M, `fit_quality.best_chi2` on its
+  `nuisance/`]: NIRISS 133.5 for 91 bins (probability 0.0025), NRS1 22.8 for 30, NRS2 30.9 for 29, all 187.1 for 150
+  (0.021); so the sloped cloud still misfits NIRISS at its quoted errors. The Kzz posterior presses against the x0.1
   floor, a stated solver cut.
 - Warm vs cold [M] (`e2e_check.py solve --posterior` on 1000 weighted posterior rows, production rung, then `warmcold`):
   919 certify cold (556 of the 630 at lnKzz < -0.7); median |dL| 0.0174; worst reweighted median shift c_o +0.075 sigma
