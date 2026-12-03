@@ -37,13 +37,14 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   specs]. It finished in one job: nautilus 15.4 h, 136,224 calls, n_eff 5031; no guard or spot-check warning (8 % of
   the posterior weight not certified cold; worst shift +0.090 sigma, the 16th percentile of lnZ, against the 0.1
   limit) [M, its certificate and run.log]. Its certificate reports HSO, which has no opacity table, at VMR up to
-  1.4e-4 in the photosphere. Its numbers are owed to "Runs" (todo). A one-change run beside it is queued,
+  1.4e-4 in the photosphere. Its numbers are owed to "Runs" (todo). A one-change run beside it has finished,
   `runs/survey/wasp39b_soss_powerlaw.yaml` (NAS job 131823, retrieval `93e438c`, the same `src/` and `validation/`;
-  vulcan3 `9f75015`, vulcan-forward `f7aca28`): that spec with v5's power-law cloud ("Runs", what separates the two
-  WASP-39b fits). The first-campaign submissions (retrieval `49badf9`) were stopped before any finished. The
-  10000-step campaign's first run is queued as well, `runs/survey/wasp107b_cap10k.yaml` (NAS job 131881, retrieval
-  `93e438c`): its cost is put at 60-80 h [E] ("Design records", the 10000-step campaign), so the 46 h governor stops
-  it once and it is resumed once. The maintainer decided: at most two survey runs at a time.
+  vulcan3 `9f75015`, vulcan-forward `f7aca28`): that spec with v5's power-law cloud. It fits 18.1 better in best log L
+  and gives S/O x2.70 where the deck gave x0.17 ("Runs", what separates the two WASP-39b fits); it has one spot-check
+  warning, and its report job and forward checks are owed. The first-campaign submissions (retrieval `49badf9`) were
+  stopped before any finished. The 10000-step campaign's first run is running, `runs/survey/wasp107b_cap10k.yaml` (NAS
+  job 131881, retrieval `93e438c`): its cost is put at 60-80 h [E] ("Design records", the 10000-step campaign), so the
+  46 h governor stops it once and it is resumed once. The maintainer decided: at most two survey runs at a time.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
   to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
   `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
@@ -285,10 +286,27 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   against 1.24 at its best point; its deck sits at 10^-2.6 bar. So under the grey deck the two solutions are 3.8 apart
   in best log L, and under v5's sloped cloud 8.5 apart the other way. The one-change test is
   `runs/survey/wasp39b_soss_powerlaw.yaml`: `wasp39b_soss` with v5's power-law cloud and cloud priors, 11 sampled
-  parameters; submitted ("Current state"). Stated before its result: if the cloud law tips the choice, its S/O median
-  is above x1 and its best log L is more than 4 above `wasp39b_soss`'s 1181.75 (the same bins and nuisance priors); an
-  S/O that stays near 0.17 refutes the cloud law as sufficient. Its mirror, v5's archived target with the deck, is not
-  written.
+  parameters (NAS job 131823). Stated before its result: if the cloud law tips the choice, its S/O median is above x1
+  and its best log L is more than 4 above `wasp39b_soss`'s 1181.75 (the same bins and nuisance priors); an S/O that
+  stays near 0.17 refutes the cloud law as sufficient. Result [M, its certificate, `spot_check.json` and saved points,
+  fetched 2026-12-03 with matching sha256]: the prediction holds. One job, nautilus 17.29 h, 150,480 calls, n_eff
+  5355, T-P out 3.6 %, rejected 6.2 %. S/O x2.70 [1.52, 3.96] (2.5-97.5 %: 0.54-5.40), O/H 8.16 [6.35, 10.92], C/O
+  0.386 [0.279, 0.505], S/H 21.6 [14.7, 29.2], log10 Kzz at 1e-3 bar 8.76 [7.98, 9.74], Tint 180 [127, 243] K, T(1
+  bar) 1912 [1544, 2441] K; cloud slope 1.72 [1.35, 2.18], log10 kappa_cloud -3.19 [-3.47, -2.96]; offsets NRS1 +106
+  [82, 130] and NRS2 +50 [5, 96] ppm; error factors 1.23, 1.07, 1.19 (NIRISS, NRS1, NRS2; the deck run 1.48, 1.08,
+  1.22). Best log L 1199.89, 18.1 above the deck's 1181.75 for one more parameter; logZ_box 1171.5 against 1158.8, one
+  warm seed each, so not an evidence claim. Best point: S/O x3.55, O/H 7.6, C/O 0.372. Drop of the best point under
+  the maximum in the S/O bins x0.1-0.2 to 6.4-10: 7.6, 6.3, 4.2, 1.4, 0.1, 0.0, 4.5. The low-sulfur solution is still
+  there, 5.2 under (best point S/O x0.30, O/H 20.2, C/O 0.195): S/O under x1 holds 0.07 of the weight, under x0.5
+  0.02. A flat cloud is disfavoured: slopes under 0.5 lie 11.3 under the maximum (1e-4 of the weight), 0.5-1 lie 4.0
+  under (0.02). v5 gave S/O x2.55 [1.46, 3.99], O/H 9.0, C/O 0.45, so the cloud law alone moves the survey model from
+  the low-sulfur solution to v5's. Spot-check: 174 of 200 posterior rows certify cold (13 % of the weight not
+  certified, limit 15 %); one warning, the 16th percentile of lnR0 moves -0.116 sigma (limit 0.1); warm-cold |dlog L|
+  median 0.007, max 22.57; of 100 rejected rows 32 certify cold, 6 above the posterior's 1 % point. Lowest Kzz bin: 42
+  % rejected, 0.023 of the weight. Not done: the report job (species with no opacity table are unchecked), the forward
+  checks, the mirror. What follows [I]: over 1.0-5.1 um the grey deck is the wrong cloud for WASP-39b, and its low S/O
+  was the deck's doing; the five deck-only survey fits have not been tried with a sloped cloud, so their numbers are
+  open to the same change. Its mirror, v5's archived target with the deck, is not written.
 - Best log L along S/O in each run's saved points [M, `scratch/w39b_factor15/so_profile.py`]: the drop of the best
   point under the run's maximum in the S/O bins x0.1-0.2, 0.2-0.4, 0.4-0.8, 0.8-1.6, 1.6-3.2, 3.2-6.4 and 6.4-10. HD
   189733b 15.4, 12.0, 8.3, 1.9, 0.5, 0.0, 0.0 (`hd189733b_so_wide`: 0.4 at x10-30 and 7.8 at x30-100); HD 209458b at
