@@ -46,7 +46,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   retrieval `93e438c`), was stopped after 22 h and its output deleted. On 2026-12-03 the maintainer replaced these
   runs as the paper's data with the sulfur census ("Design records", the sulfur census): none is rerun or resumed.
   Their `anchors/` are deleted on the NAS; posterior, certificate, logs and checkpoint are kept, so a report rebuilt
-  there has no conditioning map. The NAS clone is at `c0b754a` with no job queued [M].
+  there has no conditioning map. The NAS clone is at `c0b754a` with no job queued [M]. The maintainer then put one
+  planet before the census: HD 189733b under the power-law cloud ("Design records", the HD 189733b cloud test). Next
+  run, not yet submitted: `python tools/submit.py runs/survey/hd189733b_so_wide_powerlaw.yaml`.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
   to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
   `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
@@ -1265,6 +1267,17 @@ HPC
     fits and a mid-infrared prediction test. Not decided: a recovery test on synthetic data with a known S/O. Stated
     limits: the ratios are against solar (no host sulfur abundance was found for these stars), and the model is
     one-dimensional.
+  - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why:
+    it is the one survey planet whose data separate S/O values ("Runs"), both its fits use the grey deck, and on
+    WASP-39b the cloud law alone moved S/O from x0.17 to x2.70. Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`,
+    `hd189733b_so_wide.yaml` with the power-law cloud and the cloud priors of `wasp39b_soss_powerlaw.yaml`. The
+    resolved settings differ from the twin's in the cloud keys alone (11 sampled parameters against 10) [M, the
+    loader on the two specs]; the retrieval `src/` differs from the twin's in the report code alone
+    (`fit_quality.py`, `nautilus_report.py`), and vulcan3 `9f75015` and vulcan-forward `f7aca28` are still the
+    heads [M, `git diff --stat`]. Read: S/O above solar under both clouds, or not. Its bins span 2.405-4.974 um, so
+    nothing below 2.4 um constrains the cloud slope. Two outside reviews, each asked alone, put the census last;
+    one puts HD 189733b first and one WASP-39b. Not decided: if S/O stays above solar, fits of the second
+    reduction of the same two transits (Zhang+2025, "Literature") under both clouds. The census waits on this run.
 
 ## Physics assumptions and limitations (read before publishing a number)
 

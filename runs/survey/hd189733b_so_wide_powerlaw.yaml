@@ -1,0 +1,25 @@
+# HD189733b with the S/O ceiling at 100x solar and one change: the power-law cloud in place of
+# the grey deck. A one-change test beside hd189733b_so_wide.yaml, whose S/O is 6.7 x solar
+# (notes "Runs"): on WASP-39b the same change moved S/O from 0.17 to 2.70 x solar, so this
+# planet's value is read only once it is known under both clouds. The cloud priors are
+# wasp39b_soss_powerlaw.yaml's. Every other key is hd189733b_so_wide.yaml's (a base has no base
+# of its own, so they are restated).
+#
+#   python tools/submit.py runs/survey/hd189733b_so_wide_powerlaw.yaml [--dry-run]
+base: survey_base.yaml
+unset: [prior_log10P_deck]
+config:
+  run_label: HD189733b
+  vulcan_cfg_name: data/survey/hd189b/HD189b.yaml
+  rp_cm: 8.113814e+09                # Rp/Rs 0.15550 (median depth of the fitted bins) x R* 0.75 R_Sun
+  rstar_cm: 5.217750e+10
+  tp_gravity_cgs: 2174.50                # G Mp / rp_cm^2, Mp 1.13 M_J (Stassun+2017)
+  obs_dir: data/survey/hd189b
+  obs_products: {F322W2: [NIRCam_F322W2.csv], F444W: [NIRCam_F444W.csv]}
+  combo: [F322W2, F444W]                 # the bluest group is the offset reference
+  prior_Tirr: [678.1, 2373.5]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1199 K
+  prior_lnM_sigma: 0.0708             # the mass error of Stassun+2017 (the mass is fixed: read by the mass check only)
+  prior_s_o: [-2.302585092994046, 4.605170185988092]    # S/O x0.1-100 about the baseline (the base: x0.1-10)
+  cloud_model: powerlaw                  # a uniformly mixed power-law opacity; the base: deck
+  prior_log10kappa_cloud: [-7.0, 1.0]    # cm^2/g at 3.5 um
+  prior_cloud_alpha: [0.0, 6.0]          # 0 grey, 4 Rayleigh-like
