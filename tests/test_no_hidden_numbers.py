@@ -16,6 +16,8 @@ ALLOWED: dict[str, str] = {
     "report_figures:TP_PLOT_N_P": "pressure grid size of the T-P figure",
     "report_figures:TP_PLOT_DRAWS": "number of posterior draws drawn in the T-P figure",
     "report_figures:CORNER_SIGMAS": "contour levels of the corner figure",
+    # a report threshold: it marks a certificate and enters no likelihood, so a change must not refuse a resume
+    "fit_quality:WARN_P": "probability under which the certificate's chi-square caveat warns",
     # python floor checked at start-up; mirrors pyproject requires-python
     "validate_env:SUPPORTED_PYTHON": "version tuple",
 }

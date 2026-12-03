@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from vulcan_forward.constants import BAR_CGS, KZZ_P_REF_BAR
 
-from retrieval_framework import config_schema as C, constants, hardware, provenance, warm_checks
+from retrieval_framework import config_schema as C, constants, fit_quality, hardware, provenance, warm_checks
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -461,6 +461,12 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
     rejections = _rejection_fractions(tally)
     cond = _conditioning_map(out)
     caveats = _model_caveats(cfg, summ, tally, rejections, cond, warm_checks.caveat(summ) if warm else None)
+    fit = None
+    if cfg["integrate_nuisance"]:
+        with np.load(out / "observations.npz") as obs:
+            offsets = cfg["prior_offset_ppm"] if cfg["infer_offsets"] else None
+            fit = fit_quality.best_chi2(out / "nuisance", obs["sigma"], obs["group"], offsets)
+    caveats.append(fit_quality.caveat(fit))
     caveats.append(_unmodeled_caveat(out))
     caveats += _identity_caveats(manifest, manifest_digest, digest, code_now)
 
@@ -525,6 +531,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
             **{k: cfg[k] for k in ("count_max", "yconv_cri", "dt_max", "nz", "cold_lanes", "cfg_overrides")},
         },
         "derived": derived_quantities(out),
+        "fit_quality": fit,
         "conditioning": cond,
         "caveats": caveats,
     }

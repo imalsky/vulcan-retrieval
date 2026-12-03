@@ -13,6 +13,8 @@ from typing import NamedTuple
 
 import numpy as np
 import pytest
+from scipy.optimize import minimize_scalar
+from scipy.stats import chi2
 
 from retrieval_framework import config_schema as C
 from retrieval_framework import constants
@@ -20,6 +22,7 @@ from retrieval_framework import hardware
 from retrieval_framework import nautilus_report as NR
 from retrieval_framework import provenance
 from retrieval_framework import report_figures
+from retrieval_framework.nuisance import make_nuisance_marginal
 from conftest import case_config
 
 NAMES = ["lnZ", "c_o", "lnKzz", "Tirr", "log10kappa", "log10gamma", "lnR0", "noise_inflation"]
@@ -317,6 +320,81 @@ def test_a_cold_run_has_no_warm_caveat(tmp_path, monkeypatch):
     cert = NR.certificate(tmp_path)
     assert (cert["starts"]["warm_start_guards"], cert["starts"]["spot_check"]) == (None, None)
     assert not any("Warm starts" in c for c in cert["caveats"])
+
+
+def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_path, monkeypatch):
+    """The fit-quality block is the brute-force chi-square of the best logged evaluation: no inflation, the offset
+    minimised inside its prior (a row that fits only with an offset past the edge must not win), each group against
+    its bin count. The caveat warns for what lies under the limit and for nothing else, and a run with no logged
+    statistics says so.
+    """
+    _run_dir(tmp_path)
+    monkeypatch.setattr(provenance, "_versions", lambda: {"jax": "0.6.2"})
+    cert = NR.certificate(tmp_path)
+    assert cert["fit_quality"] is None
+    assert any(c.startswith("Fit at the quoted errors: not computed") for c in cert["caveats"])
+
+    cfgj = json.loads((tmp_path / "config.json").read_text())
+    cfgj.update(integrate_nuisance=True, infer_offsets=True, prior_offset_ppm=[-800.0, 800.0])
+    (tmp_path / "config.json").write_text(json.dumps(cfgj))
+    obs = np.load(tmp_path / "observations.npz")
+    sigma, group, depth = obs["sigma"], obs["group"], obs["depth"]
+    off = group == "G395H"
+    noise = sigma * np.random.default_rng(3).standard_normal((3, group.size))
+    noise[:, ~off] *= 2.5  # the reference group is misfitted in every row
+    resid = np.stack(
+        [
+            noise[0] + 300e-6 * off,  # an offset inside the prior: fitted away
+            0.3 * noise[1] + 2000e-6 * off,  # the smallest scatter, but only with an offset past the 800 ppm edge
+            3.0 * noise[2],
+        ]
+    )
+    nm = make_nuisance_marginal(case_config(integrate_nuisance=True), ["NIRISS", "G395H"], group)
+    (tmp_path / "nuisance").mkdir()
+    np.savez(
+        tmp_path / "nuisance" / "nuisance_00000.npz",
+        z=np.zeros((3, 2)),
+        log_l=np.array([-5.0, -1.0, -9.0]),
+        stats=np.stack([np.asarray(nm.stats(depth - r, depth, sigma)) for r in resid]),
+    )
+
+    def brute(r):
+        """Return the reference group's chi-square, the other group's minimised over its offset, and that offset."""
+        fit = minimize_scalar(
+            lambda o: np.sum(((r[off] - o) / sigma[off]) ** 2),
+            bounds=(-800e-6, 800e-6),
+            method="bounded",
+            options={"xatol": 1e-13},
+        )
+        return float(np.sum((r[~off] / sigma[~off]) ** 2)), float(fit.fun), float(fit.x)
+
+    # The tolerances are those of statistics logged in float32, jax's default in this file; a run logs them in fp64.
+    by_row = [brute(r) for r in resid]
+    assert int(np.argmin([b[0] + b[1] for b in by_row])) == 0  # the row an unbounded offset would not pick
+    ref, other, o_best = by_row[0]
+    cert = NR.certificate(tmp_path)
+    fit = cert["fit_quality"]
+    assert fit["log_l"] == -5.0
+    assert fit["groups"]["NIRISS"] == {
+        "n_bin": 8,
+        "chi2": pytest.approx(ref, rel=1e-6),
+        "p_value": pytest.approx(chi2.sf(ref, 8), rel=1e-3),
+        "offset_ppm": None,
+    }
+    assert fit["groups"]["G395H"] == {
+        "n_bin": 12,
+        "chi2": pytest.approx(other, rel=1e-6),
+        "p_value": pytest.approx(chi2.sf(other, 12), rel=1e-3),
+        "offset_ppm": pytest.approx(o_best / constants.PPM, abs=1e-3),
+    }
+    assert fit["all"] == {
+        "n_bin": 20,
+        "chi2": pytest.approx(ref + other, rel=1e-6),
+        "p_value": pytest.approx(chi2.sf(ref + other, 20), rel=1e-3),
+    }
+    assert fit["groups"]["G395H"]["p_value"] > fit["warn_p"] > fit["groups"]["NIRISS"]["p_value"]
+    (line,) = [c for c in cert["caveats"] if c.startswith("Fit at the quoted errors")]
+    assert "Warning: the chi-square of NIRISS, all bins has a probability under 0.01" in line
 
 
 def test_certificate_and_figures(tmp_path, monkeypatch):

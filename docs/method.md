@@ -14,6 +14,7 @@ What the retrieval does, with the source of each method. Results and the reasons
 | `retrieval_forward` | `RetrievalForward`: theta to the native transit depth, on the engine in `vulcan-forward`; the lane route |
 | `pipeline` | `Pipeline`: the u-space posterior, the batched likelihood evaluators, the T-P window |
 | `nuisance` | The integrated offsets and inflations |
+| `fit_quality` | The fit's chi-square at the quoted errors, from the logged group statistics |
 | `provenance` | Code and data identity, the target manifest and digest |
 | `run_nautilus` | The sampler driver: the likelihood's chunks, the nautilus settings, the resume refusal |
 | `chunks` | One padded chunk through a batched evaluator: the active mask, the rejection classes, a cold solve of extra rows |
@@ -168,6 +169,15 @@ certificate's caveats name every network species with no opacity table whose mea
 out, as in the RT) over 1e-5 to 1e-2 bar exceeds 1e-4 in a re-solved draw (`--spectra N`), the rule of
 jwst-transit-authority's `certify.unmodeled_absorbers`; when no re-solved draw certified, or no layer lies in that band,
 they say the check was not performed and why.
+
+`fit_quality.best_chi2` states how well the model fits at the quoted errors, for a run with integrated nuisances. Each
+certified evaluation logged $R_g$ and $S_g$; with the group weight $W_g = \sum 1/\sigma_0^2$, no inflation and the
+offset $o_g$ at its best value inside its prior, $\chi^2_g = S_g - 2 o_g R_g + o_g^2 W_g$. The certificate's
+`fit_quality` block gives the evaluation with the smallest $\sum_g \chi^2_g$: each group's $\chi^2$, bin count,
+probability and offset, and the same over every bin. The bin count is the degrees of freedom: no fitted parameter is
+subtracted, which can only raise the probability. A probability under `fit_quality.WARN_P` adds a warning to the caveat
+and stops nothing. An inferred noise inflation absorbs a misfit and leaves the posterior looking sound; this block is
+where the misfit shows, and two models fitted to the same data compare by it directly.
 
 Model spectra (`--spectra N`) cost the pipeline build and compile plus one batched cold two-stage solve of N columns and N RTs,
 about one likelihood batch of the run at width N. A draw whose cold solve does not certify is left out of the bands and counted
