@@ -47,8 +47,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   runs as the paper's data with the sulfur census ("Design records", the sulfur census): none is rerun or resumed.
   Their `anchors/` are deleted on the NAS; posterior, certificate, logs and checkpoint are kept, so a report rebuilt
   there has no conditioning map. The NAS clone is at `c0b754a` with no job queued [M]. The maintainer then put one
-  planet before the census: HD 189733b under the power-law cloud ("Design records", the HD 189733b cloud test). Next
-  run, not yet submitted: `python tools/submit.py runs/survey/hd189733b_so_wide_powerlaw.yaml`.
+  planet before the census: HD 189733b under the power-law cloud ("Design records", the HD 189733b cloud test):
+  `runs/survey/hd189733b_so_wide_powerlaw.yaml`, queued as NAS job 132749 at retrieval `ad84741`, vulcan3 `9f75015`
+  and vulcan-forward `f7aca28` [M, the submission's output]. No next run is set.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
   to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
   `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
