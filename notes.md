@@ -48,8 +48,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   Their `anchors/` are deleted on the NAS; posterior, certificate, logs and checkpoint are kept, so a report rebuilt
   there has no conditioning map. The NAS clone is at `c0b754a` with no job queued [M]. The maintainer then put one
   planet before the census: HD 189733b under the power-law cloud ("Design records", the HD 189733b cloud test):
-  `runs/survey/hd189733b_so_wide_powerlaw.yaml`, queued as NAS job 132749 at retrieval `ad84741`, vulcan3 `9f75015`
-  and vulcan-forward `f7aca28` [M, the submission's output]. No next run is set.
+  `runs/survey/hd189733b_so_wide_powerlaw.yaml`, NAS job 132749 at retrieval `ad84741`, vulcan3 `9f75015` and
+  vulcan-forward `f7aca28`. The maintainer stopped it after 17 min, inside its first batch: it has no result
+  [M, `qstat`, its run.log]; its output folder (1.4 MB) is still on the NAS. No next run is set.
 - Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
   to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
   `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
@@ -1278,7 +1279,8 @@ HPC
     heads [M, `git diff --stat`]. Read: S/O above solar under both clouds, or not. Its bins span 2.405-4.974 um, so
     nothing below 2.4 um constrains the cloud slope. Two outside reviews, each asked alone, put the census last;
     one puts HD 189733b first and one WASP-39b. Not decided: if S/O stays above solar, fits of the second
-    reduction of the same two transits (Zhang+2025, "Literature") under both clouds. The census waits on this run.
+    reduction of the same two transits (Zhang+2025, "Literature") under both clouds. The maintainer stopped the
+    run inside its first batch, so the test is not done; the spec stays.
 
 ## Physics assumptions and limitations (read before publishing a number)
 
