@@ -1249,7 +1249,7 @@ HPC
     Reduced spectra [I, the NASA Exoplanet Archive `spectra` table read on 2026-12-03, the files not opened]: rows for
     both instruments of WASP-39b (Carter+2024), WASP-107b (NIRISS Krishnamurthy+2026, NIRSpec Sing+2024), WASP-166b
     (Mayo+2025), HAT-P-12b (NIRISS Heinke+2026, arXiv:2604.01219; NIRSpec Crouzet+2025, arXiv:2507.18722), HAT-P-14b
-    (Liu+2025, arXiv:2504.08903) and WASP-94Ab (NIRISS Mukherjee+2026, arXiv:2610.22271; NIRSpec Ahrer+2025); for
+    (Liu+2025, arXiv:2504.08903) and WASP-94Ab (NIRISS Mukherjee+2026, arXiv:2505.10910; NIRSpec Ahrer+2025); for
     WASP-96b NIRISS only (Radica+2023, arXiv:2305.17001), its G395H (Radica+2026, arXiv:2604.05049) being in Zenodo
     17065171, whose description lists a transmission-spectra folder. Data rule: one reduction per instrument, the one
     its paper adopts for its main result, as published, every bin inside 1.02-5.25 um, bins finer than the model takes
