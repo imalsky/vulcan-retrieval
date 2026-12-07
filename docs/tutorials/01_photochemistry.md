@@ -13,6 +13,12 @@ and the break-up of molecules by starlight until the atmosphere stops changing. 
 This page solves the hot Jupiter HD 189733b, the case that ships with the package. It takes about a minute on a laptop.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+
+%config InlineBackend.figure_formats = ["svg"]
+```
+
+```{code-cell} ipython3
 import matplotlib.pyplot as plt
 import numpy as np
 import vulcan3

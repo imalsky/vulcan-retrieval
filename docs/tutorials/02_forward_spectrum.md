@@ -13,6 +13,12 @@ computes the transit depth of that atmosphere at each wavelength.
 This page uses a small test case: a WASP-39b-like atmosphere, seen only in the CO band near 2.3 μm.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+
+%config InlineBackend.figure_formats = ["svg"]
+```
+
+```{code-cell} ipython3
 :tags: [remove-output]
 
 import os

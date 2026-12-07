@@ -12,6 +12,12 @@ computes the response of the test atmosphere to metallicity, mixing strength and
 The sampler does not use derivatives. They show which parameter controls which molecule, and where.
 
 ```{code-cell} ipython3
+:tags: [remove-cell]
+
+%config InlineBackend.figure_formats = ["svg"]
+```
+
+```{code-cell} ipython3
 :tags: [remove-output]
 
 import os
