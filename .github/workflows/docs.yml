@@ -1,0 +1,87 @@
+name: docs
+
+# Builds the Sphinx site in docs/, runs the tutorials on the CPU and publishes the result to GitHub Pages.
+# Manual only: start it from the Actions tab, once Pages is set to deploy from GitHub Actions.
+# The tutorials need the CO k-table and the two HITRAN CIA files; they are cached between runs.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    env:
+      JAX_PLATFORMS: cpu
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          path: vulcan-retrieval
+          persist-credentials: false
+      # The clone name VULCAN-JAX is the one the checks look for.
+      - uses: actions/checkout@v5
+        with:
+          repository: imalsky/VULCAN3
+          path: VULCAN-JAX
+          persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          repository: imalsky/vulcan-forward
+          path: vulcan-forward
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install the stack and the docs tools
+        # jax 0.6.2, numpy 1.x and exogibbs 0.6.0 are the validated combination; vulcan-forward pins exojax.
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "jax==0.6.2" "jaxlib==0.6.2" "numpy<2" "exogibbs==0.6.0" \
+            -e ./VULCAN-JAX -e ./vulcan-forward -e "./vulcan-retrieval[plot]"
+          cd vulcan-retrieval && python -m pip install --group docs
+      - name: Restore the opacity data
+        id: data
+        uses: actions/cache@v4
+        with:
+          path: |
+            vulcan-retrieval/data/exomolop
+            vulcan-retrieval/data/opacity_cache
+          key: docs-opacity-CO-cia2011-v1
+      - name: Fetch the opacity data
+        if: steps.data.outputs.cache-hit != 'true'
+        working-directory: vulcan-retrieval
+        run: |
+          mkdir -p data/opacity_cache
+          for f in H2-H2_2011.cia H2-He_2011.cia; do
+            curl -fsSL --max-time 600 -o "data/opacity_cache/$f" "https://hitran.org/data/CIA/main/$f"
+          done
+          VULCAN_FORWARD_DATA="$PWD/data" timeout 3600 python -m vulcan_forward.fetch_exomolop --molecules CO
+      - name: Build the site and run the tutorials
+        working-directory: vulcan-retrieval
+        run: |
+          export VULCAN_FORWARD_DATA="$PWD/data"
+          sphinx-build -W --keep-going -b html docs docs/_build/html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: vulcan-retrieval/docs/_build/html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
