@@ -3,10 +3,9 @@
 vulcan-retrieval fits the transmission spectrum of an exoplanet. It solves the photochemistry for every model
 atmosphere: no chemical equilibrium, no precomputed grid and no emulator.
 
-```{image} _static/example/wasp39b_v5_spectrum.png
-:width: 560px
-:align: center
-:alt: WASP-39b transit depth against wavelength: the JWST data and the fitted model
+```{image} _static/example/wasp39b_v5_front.png
+:width: 100%
+:alt: Three panels for WASP-39b. Left, transit depth against wavelength, the JWST data and one model drawn from the fit. Middle, the fitted temperature against pressure. Right, the fitted metallicity against C/O.
 ```
 
 ## Major features
