@@ -1,35 +1,28 @@
 # vulcan-retrieval
 
-Fit the transmission spectrum of an exoplanet with the photochemistry solved for every model atmosphere. No chemical
-equilibrium, no precomputed grid and no emulator.
-
-```{image} _static/workflow.svg
-:width: 100%
-:alt: The fit in three stages. Inputs: the spectrum, the planet and star, the reaction network, the opacities. The loop: the sampler draws parameters, vulcan3 solves the chemistry, ExoJAX computes the spectrum, the likelihood compares it with the data. Results: the posterior, the record of the run, the figures.
-```
-
-## An example
+vulcan-retrieval fits the transmission spectrum of an exoplanet. It solves the photochemistry for every model
+atmosphere: no chemical equilibrium, no precomputed grid and no emulator.
 
 ```{image} _static/example/wasp39b_v5_spectrum.png
-:width: 520px
+:width: 560px
+:align: center
 :alt: WASP-39b transit depth against wavelength: the JWST data and the fitted model
 ```
 
-The JWST spectrum of WASP-39b, fitted with 12 parameters and 12 molecules on one GPU. See the
-[example](example.md).
+## Major features
 
-## Start
+- [Photochemistry of a hot Jupiter](tutorials/01_photochemistry.md)
+- [The transmission spectrum of a model atmosphere](tutorials/02_forward_spectrum.md)
+- [The response of the chemistry to metallicity, mixing and temperature](tutorials/03_gradients.md)
+- [A fit to a spectrum](tutorials/04_run_spec.md)
+- [The JWST spectrum of WASP-39b, fitted](example.md)
 
-[Install](install.md) the code, then follow the [tutorials](tutorials/index.md).
+## Resources
 
-The code builds on [vulcan3](https://github.com/imalsky/VULCAN3),
-[vulcan-forward](https://github.com/imalsky/vulcan-forward), [ExoJAX](https://github.com/HajimeKawahara/exojax) and
-[nautilus](https://github.com/johannesulf/nautilus). If you use it, cite VULCAN
-([Tsai et al. 2017](https://doi.org/10.3847/1538-4365/228/2/20),
-[2021](https://doi.org/10.3847/1538-4357/ac29bc)), ExoJAX ([Kawahara et al. 2022](https://arxiv.org/abs/2105.14782),
-[2025](https://arxiv.org/abs/2410.06900)), the ExoMolOP opacities
-([Chubb et al. 2021](https://doi.org/10.1051/0004-6361/202038350)) and nautilus
-([Lange 2023](https://doi.org/10.1093/mnras/stad2441)).
+- [Install](install.md)
+- [Tutorials](tutorials/index.md)
+- [Method](method_summary.md)
+- [Code flow](code_flow.md)
 
 ```{toctree}
 :hidden:
@@ -39,4 +32,5 @@ install
 tutorials/index
 example
 method_summary
+code_flow
 ```

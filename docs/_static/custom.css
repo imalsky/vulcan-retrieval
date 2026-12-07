@@ -5,3 +5,32 @@ html {
   --pst-font-size-h3: 1.1rem;
   --pst-font-size-h4: 1rem;
 }
+
+/* The front page's Resources list, drawn as a row of cards. */
+section#resources > ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+section#resources > ul > li > p {
+  margin: 0;
+}
+section#resources > ul > li a {
+  display: block;
+  padding: 1.2rem 0.5rem;
+  border: 1px solid var(--pst-color-border);
+  border-radius: 0.4rem;
+  text-align: center;
+  font-weight: 600;
+  text-decoration: none;
+}
+section#resources > ul > li a:hover {
+  border-color: var(--pst-color-primary);
+}
+@media (max-width: 720px) {
+  section#resources > ul {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
