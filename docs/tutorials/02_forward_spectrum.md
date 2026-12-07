@@ -10,8 +10,8 @@ A fit needs a model that turns atmospheric parameters into the spectrum a telesc
 steps. vulcan3 solves the chemistry for a given metallicity, C/O, mixing strength and temperature profile. ExoJAX then
 computes the transit depth of that atmosphere at each wavelength.
 
-This page uses a small test case: a WASP-39b-like atmosphere, seen in a narrow band near 2.3 μm. CO, H2O, CH4, NH3 and
-H2S absorb there, and the model has all five.
+This page uses the test case of the other tutorials, a WASP-39b-like atmosphere on a coarse column, seen over
+2.9-5.2 μm: the range of JWST's NIRSpec G395H. The spectrum has the twelve molecules of the WASP-39b fit.
 
 ```{code-cell} ipython3
 :tags: [remove-cell]
@@ -30,15 +30,22 @@ import numpy as np
 plt.style.use("tutorial.mplstyle")
 os.chdir("../..")  # the repository root: the paths in a run file start there
 
-from retrieval_framework import run_setup
+import dataclasses
+
+from retrieval_framework import config_schema, run_setup
 
 spec = run_setup.load_spec("runs/w39b_smc_retrieval/smoke.yaml")
 run_setup.export_runtime(spec.runtime)  # before jax or vulcan3 is imported
 
+# The test case over 2.9-5.2 um, with the molecules of the WASP-39b fit
+wasp39 = run_setup.load_spec("runs/w39b_smc_retrieval/wasp39_test1.yaml").cfg
+cfg = dataclasses.replace(spec.cfg, nu_min=1.0e4 / 5.2, nu_max=1.0e4 / 2.9, molecules=wasp39.molecules)
+config_schema.validate_config(cfg)
+
 from retrieval_framework import pipeline
 from retrieval_framework.forward import config as _config  # noqa: F401  # tells the forward model where the data is
 
-pipe = pipeline.build_pipeline(spec.cfg)
+pipe = pipeline.build_pipeline(cfg)
 ```
 
 ## Simulate an observation
@@ -46,8 +53,10 @@ pipe = pipeline.build_pipeline(spec.cfg)
 Solve the atmosphere at known parameters, compute its spectrum and add noise.
 
 ```{code-cell} ipython3
-obs = pipeline.generate_observations(pipe, seed=spec.cfg.seed)
+obs = pipeline.generate_observations(pipe, seed=cfg.seed)
+print("molecules:", ", ".join(cfg.molecules))
 print("parameters:", ", ".join(pipe.names))
+print("data points:", obs["depth"].size)
 ```
 
 ## Change the metallicity
@@ -68,13 +77,13 @@ wl = np.asarray(fwd.wl_um)
 order = np.argsort(wl)
 ppm = 1e6
 
-fig, ax = plt.subplots(figsize=(5, 5))
+fig, ax = plt.subplots(figsize=(6, 6))
 for y_col, th, factor in zip(Y, theta, ["1/3", "1", "3"], strict=True):
     atmosphere = fwd.aux_from_y(y_col, th[: pipe.n_chem_tp])
     depth = np.asarray(fwd.rt_depth(atmosphere, *pipe.rt_args(th)))
-    ax.plot(wl[order], depth[order] * ppm, label=f"metallicity × {factor}")
-ax.errorbar(np.asarray(pipe.obs["wl"]), obs["depth"] * ppm, obs["sigma"] * ppm, fmt="o", ms=3.5, color="#2b2b2b",
-            elinewidth=0.8, label="simulated data")
+    ax.plot(wl[order], depth[order] * ppm, lw=1.0, label=f"metallicity × {factor}")
+ax.errorbar(np.asarray(pipe.obs["wl"]), obs["depth"] * ppm, obs["sigma"] * ppm, fmt="o", ms=3, color="#2b2b2b",
+            elinewidth=0.8, capsize=0, label="simulated data")
 ax.set_xlim(wl.min(), wl.max())
 ax.set_xlabel(r"wavelength ($\mu$m)")
 ax.set_ylabel("transit depth (ppm)")
@@ -82,8 +91,8 @@ ax.legend(loc="upper left")
 plt.show()
 ```
 
-The transit depth rises with metallicity across the band. The black points are the simulated observation, in three
-wide bins.
+The transit depth rises with metallicity across the band. The black points are the simulated observation of the
+middle atmosphere, at a resolving power of 200 with 120 ppm errors.
 
 ```{code-cell} ipython3
 chem = pipe.fwd.chem

@@ -2,7 +2,7 @@ name: docs
 
 # Builds the Sphinx site in docs/, runs the tutorials on the CPU and publishes the result to GitHub Pages.
 # Manual only: start it from the Actions tab, once Pages is set to deploy from GitHub Actions.
-# The tutorials need five k-tables (about 1.9 GB) and the two HITRAN CIA files; they are cached between runs.
+# The tutorials need twelve k-tables (about 4.5 GB) and the two HITRAN CIA files; they are cached between runs.
 on:
   workflow_dispatch:
 
@@ -53,7 +53,7 @@ jobs:
           path: |
             vulcan-retrieval/data/exomolop
             vulcan-retrieval/data/opacity_cache
-          key: docs-opacity-smoke5-cia2011-v1
+          key: docs-opacity-wasp39-cia2011-v1
       - name: Fetch the opacity data
         if: steps.data.outputs.cache-hit != 'true'
         working-directory: vulcan-retrieval
@@ -62,7 +62,7 @@ jobs:
           for f in H2-H2_2011.cia H2-He_2011.cia; do
             curl -fsSL --max-time 600 -o "data/opacity_cache/$f" "https://hitran.org/data/CIA/main/$f"
           done
-          VULCAN_FORWARD_DATA="$PWD/data" timeout 3600 python -m vulcan_forward.fetch_exomolop --molecules CO,H2O,CH4,NH3,H2S
+          VULCAN_FORWARD_DATA="$PWD/data" timeout 3600 python -m vulcan_forward.fetch_exomolop --molecules H2O,CO2,CO,CH4,SO2,HCN,C2H2,H2S,NH3,OCS,SH,SO
       - name: Build the site and run the tutorials
         working-directory: vulcan-retrieval
         run: |
