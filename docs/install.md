@@ -15,14 +15,14 @@ Keep the folder name `VULCAN-JAX` and the editable installs. The code checks bot
 
 ## Opacity data
 
-The opacity tables are not in git. Fetch the ones your molecules need. The tutorials need only CO:
+The opacity tables are not in git. Fetch one for each molecule in your run file. The tutorials' test case has five:
 
 ```bash
 export VULCAN_FORWARD_DATA="$PWD/data"
-python -m vulcan_forward.fetch_exomolop --molecules CO
+python -m vulcan_forward.fetch_exomolop --molecules CO,H2O,CH4,NH3,H2S
 ```
 
-Each ExoMolOP table (Chubb et al. 2021) is about 390 MB. Also put the two H2 continuum files, `H2-H2_2011.cia` and
+Each ExoMolOP table (Chubb et al. 2021) is about 390 MB, so the five take about 1.9 GB. Also put the two H2 continuum files, `H2-H2_2011.cia` and
 `H2-He_2011.cia`, in `data/opacity_cache/`. Both are on the [HITRAN CIA page](https://hitran.org/cia/).
 
 ## Check

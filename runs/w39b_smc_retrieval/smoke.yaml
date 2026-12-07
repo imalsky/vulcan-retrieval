@@ -1,7 +1,7 @@
 # Offline smoke test on the CPU: the real chemistry + RT pipeline in minutes (the slow
-# tests build it; tests/conftest.py loads this file). CO-only opacity (the one cached
-# k-table), a coarse column, a synthetic injection on the synthetic constant-R bin grid
-# (no data source: the CO band holds no observed bin).
+# tests build it; tests/conftest.py loads this file). The CO 2-0 band with every core
+# absorber of that band, a coarse column, a synthetic injection on the synthetic
+# constant-R bin grid (no data source: the band holds no observed bin).
 # 8 parameters: lnZ, c_o, lnKzz, Tirr, log10kappa, lnR0, 2 cloud. No governor
 # (walltime_seconds), so tools/submit.py refuses it. Every prior and truth it reads is
 # stated here, so a change to another spec never moves what the test suite builds.
@@ -29,9 +29,8 @@ config:
   atom_list: [H, O, C, N, S]           # the network's elements, frozen with it
   nz: 30
   cloud_model: powerlaw                # stated, not inherited: a uniformly mixed power-law opacity
-  molecules: [CO]
-  omit_core_molecules: [H2O, CH4, NH3, H2S]   # a one-molecule synthetic case: these also absorb at 2.29-2.34 um
-  nu_min: 4280.0                       # cm^-1: the CO 2-0 band only
+  molecules: [CO, H2O, CH4, NH3, H2S]  # CO and the core absorbers of 2.29-2.34 um
+  nu_min: 4280.0                       # cm^-1: the CO 2-0 band
   nu_max: 4360.0
   art_nlayer: 20
   art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's

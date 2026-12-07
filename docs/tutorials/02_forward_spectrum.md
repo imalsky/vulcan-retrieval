@@ -10,7 +10,8 @@ A fit needs a model that turns atmospheric parameters into the spectrum a telesc
 steps. vulcan3 solves the chemistry for a given metallicity, C/O, mixing strength and temperature profile. ExoJAX then
 computes the transit depth of that atmosphere at each wavelength.
 
-This page uses a small test case: a WASP-39b-like atmosphere, seen only in the CO band near 2.3 μm.
+This page uses a small test case: a WASP-39b-like atmosphere, seen in a narrow band near 2.3 μm. CO, H2O, CH4, NH3 and
+H2S absorb there, and the model has all five.
 
 ```{code-cell} ipython3
 :tags: [remove-cell]
