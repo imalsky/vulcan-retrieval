@@ -19,7 +19,8 @@ version = __version__
 extensions = ["myst_nb"]
 myst_enable_extensions = ["dollarmath", "amsmath", "colon_fence"]
 myst_heading_anchors = 3
-exclude_patterns = ["_build"]
+# method.md is the technical reference of the code; the site shows method_summary.md, which links to it.
+exclude_patterns = ["_build", "method.md"]
 templates_path = ["_templates"]
 
 # A tutorial runs once per change of its source; the cache sits beside the build. A cell that raises fails the build.
@@ -40,6 +41,5 @@ html_theme_options = {
     "github_url": "https://github.com/imalsky/vulcan-retrieval",
     "navigation_with_keys": False,
     "navbar_center": [],
-    "secondary_sidebar_items": {"**": [], "method": ["page-toc"]},
-    "show_toc_level": 2,
+    "secondary_sidebar_items": [],
 }

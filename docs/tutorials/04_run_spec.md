@@ -55,4 +55,4 @@ A planet needs three inputs:
 Copy `runs/survey/survey_base.yaml` and one of the planet files beside it, and change the planet's values. `data/survey/`
 holds the inputs of those planets. A file that leaves out a required value is refused, and the error names it.
 
-The [method page](../method.md) describes the model, the likelihood and the sampler in full.
+The [method page](../method_summary.md) describes the model, the likelihood and the sampler.

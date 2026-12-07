@@ -38,5 +38,5 @@ The code builds on [vulcan3](https://github.com/imalsky/VULCAN3),
 install
 tutorials/index
 example
-method
+method_summary
 ```
