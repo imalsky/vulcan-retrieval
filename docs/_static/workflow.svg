@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 0 972 704" role="img">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a5a75"/></marker></defs>
+<rect x="-6" y="0" width="972" height="704" fill="#ffffff"/>
+<text x="0" y="24" font-family="Times New Roman, Times, serif" font-size="19" font-weight="bold">1 · Inputs</text>
+<text x="0" y="43" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#555">What you provide.</text>
+<text x="330" y="24" font-family="Times New Roman, Times, serif" font-size="19" font-weight="bold">2 · The fit</text>
+<text x="330" y="43" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#555">Repeated for every draw. A rejected draw gets zero likelihood.</text>
+<text x="690" y="24" font-family="Times New Roman, Times, serif" font-size="19" font-weight="bold">3 · Results</text>
+<text x="690" y="43" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#555">Written to the run&#x27;s output folder.</text>
+<rect x="0" y="58" width="270" height="638" rx="14" fill="#fbfbfb" stroke="#9a9a9a" stroke-width="1.6"/>
+<rect x="330" y="58" width="300" height="638" rx="14" fill="#fbfbfb" stroke="#9a9a9a" stroke-width="1.6"/>
+<rect x="690" y="58" width="270" height="414" rx="14" fill="#fbfbfb" stroke="#9a9a9a" stroke-width="1.6"/>
+<rect x="14" y="72" width="242" height="111" rx="9" fill="#ece3f7" stroke="#7b5ea7" stroke-width="2"/>
+<text x="26" y="96" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Run file</text>
+<text x="26" y="112" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">runs/&lt;case&gt;/&lt;name&gt;.yaml</text>
+<text x="26" y="134" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">The priors, the molecules, the cloud</text>
+<text x="26" y="151" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">model and the sampler settings.</text>
+<rect x="14" y="201" width="242" height="111" rx="9" fill="#dcefd6" stroke="#4f8f45" stroke-width="2"/>
+<text x="26" y="225" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Reaction network</text>
+<text x="26" y="241" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">vulcan3/thermo/</text>
+<text x="26" y="263" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">A published C-H-N-O-S network with</text>
+<text x="26" y="280" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">photochemistry.</text>
+<rect x="14" y="330" width="242" height="128" rx="9" fill="#fbf3dc" stroke="#b8901a" stroke-width="2"/>
+<text x="26" y="354" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Planet and star</text>
+<text x="26" y="370" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">data/&lt;case&gt;/&lt;planet&gt;.yaml</text>
+<text x="26" y="392" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">Radius, mass and orbit. The star&#x27;s</text>
+<text x="26" y="409" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">radius and UV spectrum.</text>
+<rect x="14" y="476" width="242" height="94" rx="9" fill="#fbf3dc" stroke="#b8901a" stroke-width="2"/>
+<text x="26" y="500" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Opacities</text>
+<text x="26" y="516" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">data/exomolop/</text>
+<text x="26" y="538" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">ExoMolOP tables for each molecule,</text>
+<text x="26" y="555" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">and the H2 and He continuum.</text>
+<rect x="14" y="588" width="242" height="94" rx="9" fill="#fbf3dc" stroke="#b8901a" stroke-width="2"/>
+<text x="26" y="612" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Observed spectrum</text>
+<text x="26" y="628" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">data/&lt;case&gt;/*.csv</text>
+<text x="26" y="650" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">The transit depth in each wavelength</text>
+<text x="26" y="667" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">bin, with its error.</text>
+<rect x="344" y="72" width="272" height="111" rx="9" fill="#fde8d4" stroke="#c77a2e" stroke-width="2"/>
+<text x="356" y="96" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Sampler</text>
+<text x="356" y="112" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">nautilus · run_nautilus.py</text>
+<text x="356" y="134" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">Draws a set of parameters: metallicity,</text>
+<text x="356" y="151" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">C/O, mixing strength, temperature profile,</text>
+<text x="356" y="168" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">radius, mass and cloud.</text>
+<rect x="344" y="201" width="272" height="111" rx="9" fill="#ece3f7" stroke="#7b5ea7" stroke-width="2"/>
+<text x="356" y="225" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Temperature profile</text>
+<text x="356" y="241" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">tp_profile.py</text>
+<text x="356" y="263" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">An analytic profile (Guillot 2010).</text>
+<text x="356" y="280" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">Rejected if it leaves the temperature</text>
+<text x="356" y="297" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">range of the opacities.</text>
+<rect x="344" y="330" width="272" height="128" rx="9" fill="#dcefd6" stroke="#4f8f45" stroke-width="2"/>
+<text x="356" y="354" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Photochemistry</text>
+<text x="356" y="370" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">vulcan3</text>
+<text x="356" y="392" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">Solves the reactions, the mixing and the</text>
+<text x="356" y="409" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">photolysis to a steady state, for hundreds</text>
+<text x="356" y="426" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">of atmospheres side by side on a GPU.</text>
+<text x="356" y="443" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">Rejected if no steady state is reached.</text>
+<rect x="344" y="476" width="272" height="94" rx="9" fill="#dce7f6" stroke="#5f82b8" stroke-width="2"/>
+<text x="356" y="500" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Transmission spectrum</text>
+<text x="356" y="516" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">vulcan-forward · ExoJAX</text>
+<text x="356" y="538" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">The transit depth of the solved atmosphere</text>
+<text x="356" y="555" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">at each wavelength.</text>
+<rect x="344" y="588" width="272" height="94" rx="9" fill="#ece3f7" stroke="#7b5ea7" stroke-width="2"/>
+<text x="356" y="612" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Likelihood</text>
+<text x="356" y="628" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">pipeline.py · nuisance.py</text>
+<text x="356" y="650" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">Compares the model with the data, with</text>
+<text x="356" y="667" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">instrument offsets and noise terms.</text>
+<rect x="704" y="72" width="242" height="111" rx="9" fill="#ece3f7" stroke="#7b5ea7" stroke-width="2"/>
+<text x="716" y="96" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Posterior</text>
+<text x="716" y="112" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">nautilus_posterior.npz</text>
+<text x="716" y="134" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">Weighted samples of every parameter.</text>
+<rect x="704" y="201" width="242" height="111" rx="9" fill="#ece3f7" stroke="#7b5ea7" stroke-width="2"/>
+<text x="716" y="225" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Record of the run</text>
+<text x="716" y="241" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">nautilus_certificate.json</text>
+<text x="716" y="263" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">The settings, the rejected</text>
+<text x="716" y="280" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">fractions, the quality of the fit</text>
+<text x="716" y="297" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">and its caveats.</text>
+<rect x="704" y="330" width="242" height="128" rx="9" fill="#ece3f7" stroke="#7b5ea7" stroke-width="2"/>
+<text x="716" y="354" font-family="Times New Roman, Times, serif" font-size="16" font-weight="bold">Figures</text>
+<text x="716" y="370" font-family="Menlo, Courier New, monospace" font-size="11" fill="#2d4a7a">plots/</text>
+<text x="716" y="392" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">The fitted spectrum, the temperature</text>
+<text x="716" y="409" font-family="Times New Roman, Times, serif" font-size="13.5" fill="#333">profile and the corner plot.</text>
+<polyline points="480.0,183 480.0,199.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="480.0,312 480.0,328.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="480.0,458 480.0,474.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="480.0,570 480.0,586.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="616,635.0 644,635.0 644,143.5 617.5,143.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="256,127.5 342.5,127.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="256,394.0 342.5,394.0" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="256,523.0 342.5,523.0" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="256,635.0 342.5,635.0" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="256,256.5 300.0,256.5 300.0,394.0" fill="none" stroke="#4a5a75" stroke-width="1.8"/>
+<circle cx="300.0" cy="394.0" r="3.2" fill="#4a5a75"/>
+<polyline points="616,111.5 702.5,111.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="825.0,183 825.0,199.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<polyline points="825.0,312 825.0,328.5" fill="none" stroke="#4a5a75" stroke-width="1.8" marker-end="url(#arrow)"/>
+<rect x="704" y="494" width="22" height="14" rx="3" fill="#dcefd6" stroke="#4f8f45" stroke-width="1.6"/>
+<text x="736" y="506" font-family="Times New Roman, Times, serif" font-size="13.5">vulcan3</text>
+<rect x="704" y="516" width="22" height="14" rx="3" fill="#dce7f6" stroke="#5f82b8" stroke-width="1.6"/>
+<text x="736" y="528" font-family="Times New Roman, Times, serif" font-size="13.5">vulcan-forward and ExoJAX</text>
+<rect x="704" y="538" width="22" height="14" rx="3" fill="#ece3f7" stroke="#7b5ea7" stroke-width="1.6"/>
+<text x="736" y="550" font-family="Times New Roman, Times, serif" font-size="13.5">vulcan-retrieval</text>
+<rect x="704" y="560" width="22" height="14" rx="3" fill="#fde8d4" stroke="#c77a2e" stroke-width="1.6"/>
+<text x="736" y="572" font-family="Times New Roman, Times, serif" font-size="13.5">nautilus</text>
+<rect x="704" y="582" width="22" height="14" rx="3" fill="#fbf3dc" stroke="#b8901a" stroke-width="1.6"/>
+<text x="736" y="594" font-family="Times New Roman, Times, serif" font-size="13.5">Input data</text>
+</svg>
