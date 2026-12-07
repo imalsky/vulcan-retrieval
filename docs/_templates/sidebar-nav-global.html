@@ -1,0 +1,15 @@
+{# Every page of the site, in the left sidebar. The theme's own sidebar lists only the current section. #}
+<nav class="bd-docs-nav bd-links" aria-label="{{ _('Site navigation') }}">
+  <div class="bd-toc-item navbar-nav">
+    {{- generate_toctree_html(
+      "sidebar",
+      startdepth=0,
+      show_nav_level=2,
+      maxdepth=2,
+      collapse=False,
+      includehidden=True,
+      titles_only=True
+      )
+    -}}
+  </div>
+</nav>

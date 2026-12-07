@@ -1,0 +1,7 @@
+/* Smaller headings than the theme's defaults. */
+html {
+  --pst-font-size-h1: 1.7rem;
+  --pst-font-size-h2: 1.3rem;
+  --pst-font-size-h3: 1.1rem;
+  --pst-font-size-h4: 1rem;
+}

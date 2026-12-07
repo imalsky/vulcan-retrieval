@@ -48,3 +48,6 @@ validation/results/
 
 # Local working file, not part of the package
 todo.md
+
+# The Sphinx site build and its notebook cache (docs/conf.py)
+docs/_build/
