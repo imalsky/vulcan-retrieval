@@ -1,11 +1,29 @@
 # 4. Fit a spectrum
 
-One file describes a fit: the planet, the data, the molecules, the priors and the sampler settings. This is the file of
-the test case from tutorials 2 and 3:
+One file describes a fit: the planet, the data, the molecules, the priors and the sampler settings. These are two
+parts of [the file](https://github.com/imalsky/vulcan-retrieval/blob/main/runs/w39b_smc_retrieval/smoke.yaml) of the
+test case from tutorials 2 and 3.
+
+The planet, the reaction network, the number of layers, the cloud model and the molecules in the spectrum:
 
 ```{literalinclude} ../../runs/w39b_smc_retrieval/smoke.yaml
 :language: yaml
+:start-at: "  vulcan_cfg_name"
+:end-at: "  molecules"
+:dedent: 2
 ```
+
+The priors, each as a lower and an upper edge:
+
+```{literalinclude} ../../runs/w39b_smc_retrieval/smoke.yaml
+:language: yaml
+:start-at: "  prior_lnZ"
+:end-at: "  prior_cloud_alpha"
+:dedent: 2
+```
+
+`lnZ`, `c_o` and `lnKzz` are the natural logs of the metallicity, the C/O ratio and the mixing strength, each relative
+to the planet's starting value. `Tirr` is the irradiation temperature in kelvin.
 
 ## Run it
 

@@ -33,9 +33,9 @@ The twelve fitted parameters.
 
 | | |
 |---|---|
-| Chemistry | 89 species with photochemistry, 100 layers, solved to a steady state for every draw |
-| Fitted | metallicity, C/O, S/O, mixing strength, four temperature-profile parameters, radius, mass, cloud opacity and slope |
-| Spectrum | 12 molecules, H2 and He continuum, Rayleigh scattering, a power-law cloud |
+| Chemistry | the 2021 S-N-C-H-O network (89 species) with photochemistry, 100 layers; each atmosphere solved to a steady state at a relative tolerance of 0.05, with a limit of 5000 steps |
+| Fitted | metallicity, C/O, S/O, mixing strength, four temperature-profile parameters, radius, mass, cloud opacity and slope; two instrument offsets and three noise terms are integrated out |
+| Spectrum | H2O, CO2, CO, CH4, SO2, HCN, C2H2, H2S, NH3, OCS, SH and SO; H2 and He continuum; Rayleigh scattering; a power-law cloud |
 | Sampler | nautilus, 1000 live points |
 | Cost | 167,904 likelihood calls in 21.4 hours on one NVIDIA GH200 GPU |
 
@@ -43,10 +43,13 @@ The twelve fitted parameters.
 
 These numbers belong to this model. Its limits:
 
-- One temperature profile and one illumination angle (83°) stand for the whole limb. Changing the angle, or using two
-  limbs, moves the SO2 band by several times its error.
-- The fitted mass changes the spectrum only. The chemistry keeps the nominal mass.
-- No condensation. The cloud is a power law, not a physical model. No starspots.
+- One analytic temperature profile, with no convection, and one illumination angle (83°) stand for the whole limb.
+  Changing the angle, or using two limbs, moves the SO2 band by several times its error.
+- The fitted mass and radius change the spectrum only. The chemistry keeps the nominal values.
+- The column is closed and He/H is fixed. No condensation. The cloud is a power law, not a physical model.
+- No starspots. The errors are treated as independent and Gaussian.
+- Thirteen more molecules that the chemistry makes are left out of the spectrum. The largest, OH, changes it by 2.8
+  ppm.
 - The UV cross sections are the room-temperature ones.
 - The fit to the NIRISS data is poor at the quoted errors. A fitted noise term absorbs the misfit.
 - The mixing strength sits at the lower edge of its prior.

@@ -74,8 +74,8 @@ axes[0].legend(loc="lower left")
 plt.show()
 ```
 
-Each curve is the percent change of a molecule for a 1% change of the parameter (per kelvin in the right panel). Below
-about $10^{-6}$ bar, CO and H2O follow the metallicity one to one and CO2 follows it about twice as fast. CH4 responds
+Each curve is the percent change of a molecule for a 1% change of the parameter (per kelvin in the right panel). Deeper
+than about $10^{-6}$ bar, CO and H2O follow the metallicity one to one and CO2 follows it about twice as fast. CH4 responds
 most to mixing and to temperature. Higher up, every response is large and changes sign.
 
 [Tutorial 4](04_run_spec.md) fits a spectrum.

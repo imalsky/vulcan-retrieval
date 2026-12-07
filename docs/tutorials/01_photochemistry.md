@@ -57,7 +57,7 @@ ax.legend(loc="lower left")
 plt.show()
 ```
 
-CH4 and NH3 stay nearly constant from about 1 bar up to $10^{-3}$ bar, then fall. HCN is most abundant in between. The
-usual reading: mixing carries deep gas upward faster than it can react, and starlight breaks molecules apart higher up.
+CH4 and NH3 stay nearly constant from about 1 bar up to $10^{-3}$ bar, then fall. HCN rises where they fall. The usual
+reading: mixing carries deep gas upward faster than it can react, and starlight breaks molecules apart higher up.
 
 [Tutorial 2](02_forward_spectrum.md) turns an atmosphere like this into a spectrum.
