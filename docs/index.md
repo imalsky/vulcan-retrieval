@@ -22,6 +22,7 @@ atmosphere: no chemical equilibrium, no precomputed grid and no emulator.
 - [Tutorials](tutorials/index.md)
 - [Method](method_summary.md)
 - [Code flow](code_flow.md)
+- [Citations](citing.md)
 
 ```{toctree}
 :hidden:
@@ -32,4 +33,5 @@ tutorials/index
 example
 method_summary
 code_flow
+Citations <citing>
 ```
