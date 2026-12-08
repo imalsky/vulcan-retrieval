@@ -76,7 +76,11 @@ _ARCHIVED_LINES = {
 }
 # Removed options and the value that matches today's model; a run that set another value used a model this tree no
 # longer builds, so its report must be written at the last commit that had the option.
-_RETIRED_OPTIONS = {"tp_adiabat": (False, "5ab15f2"), "kzz_mode": ("scale", "5ab15f2")}
+_RETIRED_OPTIONS = {
+    "tp_adiabat": (False, "5ab15f2"),
+    "kzz_mode": ("scale", "5ab15f2"),
+    "omit_core_molecules": ([], "3f26135"),
+}
 
 
 def _tp_params(t: np.ndarray, names: list[str], cfgj: dict[str, Any]) -> tuple[float, float, float, float]:

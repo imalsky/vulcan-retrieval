@@ -86,9 +86,6 @@ class Config:
     yconv_cri: float = 0.01
     # The RT's absorbers: the engine's core ones its band needs and the minor species its planet needs.
     molecules: tuple[str, ...] | None = None
-    # Core absorbers the case leaves out of the RT on purpose; the engine refuses a band that needs one otherwise
-    # (vulcan_forward.constants.CORE_MOLECULE_BANDS_UM).
-    omit_core_molecules: tuple[str, ...] = ()
     nu_min: float | None = None  # cm^-1
     nu_max: float | None = None  # cm^-1
     art_nlayer: int = 67
@@ -262,7 +259,6 @@ class Config:
             "nz": int(self.nz),
             "yconv_cri": float(self.yconv_cri),
             "molecules": list(need(self.molecules, "molecules")),
-            "omit_core_molecules": list(self.omit_core_molecules),
             "nu_min": float(need(self.nu_min, "nu_min")),
             "nu_max": float(need(self.nu_max, "nu_max")),
             "art_nlayer": int(self.art_nlayer),
@@ -590,11 +586,10 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     if bad:
         raise ValueError(f"{bad} must be finite and positive: a radius, a gravity or a pressure cannot be otherwise")
     # The engine's own refusals, raised here so a spec fails at load and not after the opacity build; the core
-    # absorbers the band wants and the case leaves unnamed are logged by run_setup.load_spec.
+    # absorbers the band wants and the case lacks are logged by run_setup.load_spec.
     check_band(float(need(cfg.nu_min, "nu_min")), float(need(cfg.nu_max, "nu_max")))
     check_core_molecules(
         list(need(cfg.molecules, "molecules")),
-        list(cfg.omit_core_molecules),
         float(need(cfg.nu_min, "nu_min")),
         float(need(cfg.nu_max, "nu_max")),
     )

@@ -371,14 +371,12 @@ def load_spec(path: str | Path) -> Spec:
     C.validate_config(cfg)
     unlisted = check_core_molecules(
         list(C.need(cfg.molecules, "molecules")),
-        list(cfg.omit_core_molecules),
         float(C.need(cfg.nu_min, "nu_min")),
         float(C.need(cfg.nu_max, "nu_max")),
     )
     if unlisted:
         log.warning(
-            "%s: %s absorb in the model band and are not in `molecules`: name them in `omit_core_molecules` if that is "
-            "meant",
+            "%s: %s absorb in the model band and are not in `molecules`: their features are missing from the model",
             where,
             unlisted,
         )

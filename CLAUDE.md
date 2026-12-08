@@ -169,8 +169,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - `art_pbtm_bar`, the RT bottom, has no default: every base states it above the case's chemistry bottom.
 - Drop an RT molecule only with a recorded `validation/opacity_leave_one_out.py --states` bound below the gate (notes
   "Physics assumptions and limitations"). The engine refuses a band that lacks H2O, CO2, CO, CH4 or NH3 and warns for
-  HCN, H2S, SO2, C2H2, OCS or SO (vulcan-forward `constants.CORE_MOLECULE_BANDS_UM`) unless the case names it in
-  `omit_core_molecules`: only a synthetic or single-molecule case does.
+  HCN, H2S, SO2, C2H2, OCS or SO (vulcan-forward `constants.CORE_MOLECULE_BANDS_UM`). No spec key leaves one out.
 - Change `art_nlayer` or the model top only when the ladder gates pass (`oracle.md` "The RT grid is converged"; notes
   "Design records").
 - A finite-difference check disagrees with AD in directions that reshuffle the g-ordering in `ckd.overlap`: not a bug;
