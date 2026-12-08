@@ -25,11 +25,10 @@ jobs:
         with:
           path: vulcan-retrieval
           persist-credentials: false
-      # The clone name VULCAN-JAX is the one the checks look for.
       - uses: actions/checkout@v5
         with:
           repository: imalsky/VULCAN3
-          path: VULCAN-JAX
+          path: VULCAN3
           persist-credentials: false
       - uses: actions/checkout@v5
         with:
@@ -44,7 +43,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install "jax==0.6.2" "jaxlib==0.6.2" "numpy<2" "exogibbs==0.6.0" \
-            -e ./VULCAN-JAX -e ./vulcan-forward -e "./vulcan-retrieval[plot]"
+            -e ./VULCAN3 -e ./vulcan-forward -e "./vulcan-retrieval[plot]"
           cd vulcan-retrieval && python -m pip install --group docs
       - name: Restore the opacity data
         id: data

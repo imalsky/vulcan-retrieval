@@ -254,7 +254,7 @@ def _record_checks(monkeypatch, calls):
 
 
 def test_main_runs_the_checks_in_import_safe_order_on_the_requested_spec(tmp_path, monkeypatch):
-    for d in ("vulcan-retrieval", "VULCAN-JAX"):
+    for d in ("vulcan-retrieval", "VULCAN3"):
         (tmp_path / d).mkdir()
     monkeypatch.chdir(tmp_path)
     calls = []
@@ -281,7 +281,7 @@ def test_main_runs_the_checks_in_import_safe_order_on_the_requested_spec(tmp_pat
         "nautilus",
     ]
     assert calls[1] == ("jax", True)
-    assert calls[3] == ("editable", "vulcan3", "vulcan3", tmp_path / "VULCAN-JAX", "vulcan3")
+    assert calls[3] == ("editable", "vulcan3", "vulcan3", tmp_path / "VULCAN3", "vulcan3")
     assert ("spec_inputs", spec.resolve()) in calls
     assert ("data_tree", tmp_path.resolve(), ("H2O", "CO")) in calls
     # the checks run from the job's working directory

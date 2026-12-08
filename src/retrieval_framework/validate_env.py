@@ -4,7 +4,7 @@
 
 Jobs are read-only on the environment, so every PBS job runs this first instead of pip. It aggregates failures into one
 report that names the remedy, in import-order-safe sequence: the interpreter, jax, the three editable checkouts and
-their versions under PROJECT_ROOT (the directory containing VULCAN-JAX, vulcan-forward and vulcan-retrieval), the
+their versions under PROJECT_ROOT (the directory containing VULCAN3, vulcan-forward and vulcan-retrieval), the
 cross-repo requirements, the exojax pin, the spec's inputs, the k-tables and CIA, exogibbs and the stock nautilus
 release.
 """
@@ -164,7 +164,7 @@ def _check_engine_features() -> None:
 
     if not hasattr(state, "TERM_DT_MIN_FROZEN") or "termination_reason" not in vulcan_chem.ConvDiag._fields:
         _err(
-            "the VULCAN-JAX and vulcan-forward checkouts predate the dt_min guard and the solve's exit reason this "
+            "the vulcan3 and vulcan-forward checkouts predate the dt_min guard and the solve's exit reason this "
             "package reads (requirements-hpc.txt pins the commits): git pull --ff-only in both."
         )
     else:
@@ -185,6 +185,8 @@ def _check_exojax() -> None:
 
 
 PRODUCTION_SPEC = Path("runs/w39b_smc_retrieval/wasp39_test1.yaml")
+# The vulcan3 checkout's accepted folder names: git's default clone name, and the name the NAS tree keeps.
+VULCAN3_DIRS = ("VULCAN3", "VULCAN-JAX")
 
 
 def _check_spec_inputs(cfg: C.Config) -> None:
@@ -304,11 +306,11 @@ def main(argv: list[str] | None = None) -> int:
     root = args.project_root.resolve()
     spec = (args.spec or root / "vulcan-retrieval" / PRODUCTION_SPEC).resolve()
 
-    if not (root / "vulcan-retrieval").is_dir() or not (root / "VULCAN-JAX").is_dir():
+    vulcan3_dir = next((root / d for d in VULCAN3_DIRS if (root / d).is_dir()), None)
+    if not (root / "vulcan-retrieval").is_dir() or vulcan3_dir is None:
         _err(
-            f"PROJECT_ROOT={root} must contain the vulcan-retrieval and "
-            "VULCAN-JAX checkouts (the clone directory must be named VULCAN-JAX; "
-            "the GitHub repo is VULCAN3)."
+            f"PROJECT_ROOT={root} must contain the vulcan-retrieval checkout and the vulcan3 one, "
+            f"in a folder named {' or '.join(VULCAN3_DIRS)}."
         )
     else:
         _check_python()
@@ -321,7 +323,7 @@ def main(argv: list[str] | None = None) -> int:
         # it freezes on its own default, and the engine's select_network then refuses the spec's.
         export_network(cfg)
         # Before exojax: vulcan_chem's import-order guard raises if exojax comes first.
-        _check_editable("vulcan3", "vulcan3", root / "VULCAN-JAX", "vulcan3")
+        _check_editable("vulcan3", "vulcan3", vulcan3_dir, "vulcan3")
         _check_editable("vulcan_forward", "vulcan-forward", root / "vulcan-forward", "vulcan_forward")
         _check_editable("retrieval_framework", "vulcan-retrieval", root / "vulcan-retrieval", "retrieval_framework")
         _check_cross_repo_pin()
