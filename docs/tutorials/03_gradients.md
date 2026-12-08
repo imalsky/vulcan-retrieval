@@ -9,8 +9,13 @@ kernelspec:
 vulcan3 can return derivatives with its solution: how much each abundance changes when a parameter changes. This page
 computes the response of the test atmosphere to metallicity, mixing strength and irradiation temperature, in one solve.
 
-The sampler does not use derivatives. They show which parameter controls which molecule, and where. The
-[automatic differentiation](../autodiff.md) page explains how they are computed.
+The sampler does not use derivatives. They show which parameter controls which molecule, and where.
+
+Forward mode, used here, carries one input through the solve to every output. Reverse mode traces one output back to
+every input. The [automatic differentiation](../autodiff.md) page explains both.
+
+```{include} ../_fragments/ad_modes.md
+```
 
 ```{code-cell} ipython3
 :tags: [remove-cell]

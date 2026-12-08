@@ -5,7 +5,8 @@ other key keeps its default value. A key that does not exist is refused when the
 with a message that names the fix.
 
 This file is the WASP-39b config that ships with vulcan3, with a comment on each key. It loads to the same run as
-`vulcan3 -c W39b`:
+`vulcan3 -c W39b`. It leaves out three keys of the shipped file, `He_H`, `const_mix` and `vul_ini`, which a start from
+equilibrium does not read.
 
 ```yaml
 # WASP-39b on the 2025 sulfur network: vulcan3's W39b.yaml, with comments.
@@ -62,9 +63,15 @@ vulcan3 -c W39b_commented.yaml
 ```
 
 ```python
+import os
+
+os.environ["VULCAN3_NETWORK"] = "thermo/SNCHO_photo_network_2025.txt"  # before the first import of vulcan3
+os.environ["VULCAN3_ATOM_LIST"] = "H,O,C,N,S"
+
 import vulcan3
 
 cfg = vulcan3.load_config("W39b_commented.yaml")
+rs = vulcan3.RunState.with_pre_loop_setup(cfg)  # the atmosphere, the rates and the starting abundances
 ```
 
 `vulcan3.make_config` takes the same keys as arguments, to change a run without a file:

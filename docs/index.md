@@ -6,8 +6,7 @@ transmission spectrum; yet JWST detected SO<sub>2</sub>, implying a photochemica
 photochemical codes within retrieval frameworks has been practically computationally prohibitive.
 
 vulcan-retrieval is a retrieval with full photochemistry in the forward model. Every model atmosphere the sampler
-draws is solved to a photochemical steady state, and the transit depth of the result is compared with the data. There
-is no equilibrium chemistry, no precomputed grid and no emulator.
+draws is solved to a photochemical steady state, and the transit depth of the result is compared with the data.
 
 The chemistry is VULCAN 3.0, a fast, differentiable 1D photochemical kinetics solver designed for exoplanet
 atmospheres. The computational core of VULCAN 2.0 (Tsai et al. 2017, 2021) is rewritten as a JIT-compiled,
