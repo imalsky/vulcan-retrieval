@@ -18,9 +18,10 @@ import numpy as np
 import pytest
 import yaml
 
-from conftest import RUN_DIR
+from conftest import CASE, RUN_DIR, SMOKE_CASE
 from retrieval_framework import config_schema as C
 from retrieval_framework import observations as OBS
+from retrieval_framework import provenance
 from retrieval_framework import run_setup as R
 
 RUNTIME = {"solver": "fast", "chem_rhs": "codegen", "bt_buffers": None, "gpu_memory_fraction": None, "xla_flags": None}
@@ -45,9 +46,7 @@ MINIMAL = {
     "cold_refill_chunk": 8,
     "report_kzz_ceiling_x": None,
     "walltime_seconds": 0.0,
-    "vulcan_cfg_name": "W39b",
-    "network": "thermo/SNCHO_photo_network_2025.txt",
-    "atom_list": ["H", "O", "C", "N", "S"],
+    "vulcan_cfg_name": SMOKE_CASE,
     "rp_cm": 1.0,
     "rstar_cm": 1.0,
     # the keys every spec states (case_keys.CASE_KEYS)
@@ -58,7 +57,6 @@ MINIMAL = {
     "nu_min": 1923.0,
     "nu_max": 3450.0,
     "cloud_model": "powerlaw",
-    "count_max": 5000,
     "cold_lanes": 8,
     "prior_Tirr": [800.0, 2600.0],
     "prior_lnM_sigma": 0.11,
@@ -156,10 +154,10 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
     ("doc", "match"),
     [
         ({"config": {"nope": 1}}, "unknown key"),
-        ({"config": dict(MINIMAL, dt_max="1e11")}, "1.0e[+]11"),
+        ({"config": dict(MINIMAL, walltime_seconds="1e11")}, "1.0e[+]11"),
         ({"config": dict(MINIMAL, out_dir="x")}, "derived"),
-        ({"config": dict(MINIMAL, nz=True)}, "must be a number"),
-        ({"config": dict(MINIMAL, nz=2.5)}, "must be an integer"),
+        ({"config": dict(MINIMAL, art_nlayer=True)}, "must be a number"),
+        ({"config": dict(MINIMAL, art_nlayer=2.5)}, "must be an integer"),
         ({"sampler": dict(SAMPLER, n_live=0), "config": MINIMAL}, "positive"),
         ({"runtime": dict(RUNTIME, solver="cuda"), "config": MINIMAL}, "fast, ffi or reference"),
         # no key has a default: a block that leaves one out is refused, the start mode among them
@@ -167,16 +165,20 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         ({"runtime": _but(RUNTIME, "xla_flags"), "config": MINIMAL}, r"runtime: missing key\(s\) \['xla_flags'\]"),
         ({"runtime": None, "config": MINIMAL}, "`runtime:` must be a mapping"),
         ({"config": dict(MINIMAL, use_rayleigh=True)}, "`use_rayleigh` was removed"),
+        # the vulcan3 config is the only source of a chemistry setting: a run file that states one is refused
+        ({"config": dict(MINIMAL, count_max=5000)}, "`count_max` was removed, set it in the vulcan3 config"),
+        ({"config": dict(MINIMAL, network="thermo/x.txt", nz=30)}, "`network` was removed.*`nz` was removed"),
+        ({"config": dict(MINIMAL, cfg_overrides={"rtol": 0.1})}, "changes no key of its vulcan3 config"),
         ({"job": {}, "config": MINIMAL}, "unknown top-level"),  # the PBS job is submit.py's
-        ("config:\n  nz: 1\n  nz: 2\n", "duplicate key"),
+        ("config:\n  seed: 1\n  seed: 2\n", "duplicate key"),
         # a key every spec states (case_keys.CASE_KEYS): absent, or null where a value is needed
         ({"config": _drop("molecules", "cloud_model")}, r"missing key\(s\) \['cloud_model', 'molecules'\]"),
         *[
             ({"config": _drop(k)}, rf"missing key\(s\) \['{k}'\]")
-            for k in ("tp_gravity_cgs", "count_max", "cold_lanes", "prior_lnM_sigma", "baseline_metallicity_solar")
+            for k in ("tp_gravity_cgs", "cold_lanes", "prior_lnM_sigma", "baseline_metallicity_solar")
         ],
         *[({"config": _drop(k)}, rf"missing key\(s\) \['{k}'\]") for k in ("infer_s_o", "obs_dir", "smc_rt_chunk")],
-        ({"config": dict(MINIMAL, count_max=None)}, "`count_max` must be a number"),
+        ({"config": dict(MINIMAL, cold_lanes=None)}, "`cold_lanes` must be a number"),
         ({"config": _drop("prior_Tirr")}, r"\['prior_Tirr'\] unset"),
         # a key the case's mode reads, with no default (case_keys.required_keys)
         ({"config": _drop("tp_Tint_K")}, r"\['tp_Tint_K'\] unset"),
@@ -290,17 +292,43 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
 @pytest.mark.skipif(
     importlib.util.find_spec("exojax") is None, reason="needs exojax (the engine's vulcan_chem); CI is stack-free"
 )
-def test_the_network_is_refused_once_vulcan3_froze_another():
-    """A run's network is its config's: once vulcan3 froze the session's network, a tool that rebuilds a run on another
-    would solve other chemistry, so export_network refuses it (the engine's select_network).
+def test_the_network_is_refused_once_vulcan3_froze_another(tmp_path):
+    """A run's network is its vulcan3 config's: once vulcan3 froze the session's network, a tool that rebuilds a run on
+    another would solve other chemistry, so export_network refuses it (the engine's select_network).
     """
     import vulcan3  # noqa: F401  # frozen on the session's network (conftest)
 
     C.export_network(C.Config(**MINIMAL))
-    with pytest.raises(RuntimeError, match="already imported"):
-        C.export_network(C.Config(**{**MINIMAL, "network": "thermo/SNCHO_photo_network.txt"}))
-    with pytest.raises(RuntimeError, match="already imported"):
-        C.export_network(C.Config(**{**MINIMAL, "atom_list": ["H", "O", "C", "N"]}))
+    for change in ({"network": "thermo/SNCHO_photo_network.txt"}, {"atom_list": ["H", "O", "C", "N"]}):
+        other = provenance.write_case_variant(SMOKE_CASE, tmp_path / "other.yaml", **change)
+        with pytest.raises(RuntimeError, match="already imported"):
+            C.export_network(C.Config(**{**MINIMAL, "vulcan_cfg_name": str(other)}))
+
+
+@pytest.mark.skipif(
+    importlib.util.find_spec("exojax") is None, reason="needs exojax (the engine's vulcan_chem); CI is stack-free"
+)
+def test_the_vulcan3_config_is_the_only_source_of_a_chemistry_setting(tmp_path):
+    """The engine ends with the values of the file a run names, the model top among them: the engine sets the chemistry
+    top from the profile's RT top and has a constant for a profile without one, so a file at another top shows which
+    one acts. A file that leaves a setting to vulcan3's derivation, or whose top the unit conversion would move, is
+    refused.
+    """
+    from vulcan_forward import vulcan_chem
+
+    values = {"P_t": 1.0e-2, "nz": 41, "count_max": 77, "dt_max": 3.0e9, "yconv_cri": 0.02, "rtol": 0.11}
+    case = provenance.write_case_variant(SMOKE_CASE, tmp_path / "case.yaml", **values)
+    profile = C.Config(**{**CASE, "vulcan_cfg_name": str(case)}).profile()
+    assert profile["art_ptop_bar"] == 1.0e-8
+    assert not {"nz", "count_max", "dt_max", "cfg_overrides"} & set(profile)
+    built = vulcan_chem._configured_cfg(profile)
+    assert {k: getattr(built, k) for k in values} == values
+
+    with pytest.raises(ValueError, match=r"does not state \['dt_max'\]"):
+        provenance.run_case("W39b")  # vulcan3's packaged file leaves dt_max to its derivation
+    moved = provenance.write_case_variant(SMOKE_CASE, tmp_path / "moved.yaml", P_t=0.0004697)
+    with pytest.raises(ValueError, match="changes when converted to bar and back"):
+        provenance.run_case(str(moved))
 
 
 @pytest.mark.parametrize(
@@ -324,7 +352,8 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
     case.mkdir(parents=True)
     for f in ("atm.txt", "sflux.txt"):
         (case / f).write_text("x\n")
-    (case / "C.yaml").write_text("atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\n")
+    network = "thermo/no_such_network.txt" if broken == "network" else "thermo/SNCHO_photo_network_2025.txt"
+    (case / "C.yaml").write_text(f"network: {network}\natm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\n")
     rows = [f"{i},{w},{w - 0.01},{w + 0.01},0.1,0.001,0.001" for i, w in enumerate(np.linspace(3.0, 3.4, 5))]
     (case / "obs.csv").write_text("i,wave,lo,hi,rprs,el,eh\n" + "\n".join(rows) + "\n")
     over = {
@@ -336,9 +365,7 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
         "obs_wl_hi": 3.5,
         "obs_max_bin_R": 0.0,
     }
-    if broken == "network":
-        over["network"] = "thermo/no_such_network.txt"
-    elif broken in ("atm", "obs"):
+    if broken in ("atm", "obs"):
         (case / {"atm": "atm.txt", "obs": "obs.csv"}[broken]).unlink()
     elif broken in ("window", "window_synthetic"):
         over.update(obs_wl_lo=4.0, obs_wl_hi=5.0, generate_synthetic_data=broken == "window_synthetic")
@@ -432,8 +459,9 @@ def test_dry_run_prints_the_resolved_settings_and_touches_nothing(capsys, monkey
     existed = spec.cfg.out_dir.exists()
     main([str(spec.path), "--dry-run"])
     out = capsys.readouterr().out
-    assert f"nz={spec.cfg.nz}" in out
-    assert f"count_max={spec.cfg.count_max}" in out
+    case = provenance.run_case(spec.cfg.vulcan_cfg_name)
+    assert f"nz={case['nz']}" in out
+    assert f"count_max={case['count_max']}" in out
     assert f"out_dir: {spec.cfg.out_dir}" in out
     assert "REAL observed spectrum" in out
     specs = C.specs_from_config(spec.cfg, groups=list(spec.cfg.combo))

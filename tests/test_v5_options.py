@@ -20,12 +20,12 @@ pytestmark = pytest.mark.slow
 
 
 def test_v5_options_build_sample_and_evaluate(v5_smoke_pipe, smoke_pipe):
-    import vulcan3
+    from retrieval_framework import provenance
 
     pipe = v5_smoke_pipe
     cfg = pipe.cfg
-    # the tolerance baked into the program is the case's, not any positive number
-    assert pipe.fwd.chem_rtol == cfg.cfg_overrides.get("rtol", vulcan3.load_config(cfg.vulcan_cfg_name).rtol)
+    # the tolerance baked into the program is the vulcan3 config's, not any positive number
+    assert pipe.fwd.chem_rtol == provenance.run_case(cfg.vulcan_cfg_name)["rtol"]
     # the layout: the engine's chemistry block, then the T-P block with T1bar, lnR0, the Gaussian lnM, the deck
     assert pipe.n_chem == 4
     assert pipe.fwd.chem.chem_extras == ("s_o",)

@@ -142,8 +142,9 @@ def main() -> int:
     from vulcan_forward import vulcan_chem
     import jax.numpy as jnp
 
-    # The case is the specification: its band, nz, art_nlayer, art_ptop_bar, molecules, yconv_cri, count_max and
-    # dt_max all come from it. The state is the baseline column at the VULCAN baseline T-P (no Guillot hook).
+    # The case is the specification and the vulcan3 config it names: the band, art_nlayer and molecules come from the
+    # first, the chemistry grid and solver settings from the second. The state is the baseline column at the VULCAN
+    # baseline T-P (no Guillot hook).
     profile = cfg.profile()
     chem = vulcan_chem.build_chem_model(profile)
     theta0 = jnp.zeros(4, dtype=jnp.float64)

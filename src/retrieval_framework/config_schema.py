@@ -12,11 +12,11 @@ apply after it. Imports no jax. docs/method.md describes the parameters.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path  # noqa: TC003  # run_setup resolves the Config annotations at run time
 from typing import Any, NamedTuple, TypeVar
 
-from vulcan_forward.constants import ART_PTOP_BAR, check_band, check_core_molecules
+from vulcan_forward.constants import BAR_CGS, check_band, check_core_molecules
 
 from retrieval_framework import constants
 
@@ -73,6 +73,9 @@ class Config:
     No field has a default value. A field with no ``= None`` is stated by every spec (``case_keys.CASE_KEYS``). A field
     with ``= None`` is read in one mode only: a spec whose mode reads it states it (``case_keys.required_keys``,
     refused unset by ``validate_config``), and None means the mode does not read it.
+
+    The chemistry settings (the network, the grid, the solver's caps and tolerances) are not fields: the vulcan3
+    config that ``vulcan_cfg_name`` names holds each (``provenance.run_case``).
     """
 
     # ---- I/O and reproducibility ----
@@ -80,37 +83,20 @@ class Config:
     run_label: str  # short human label for plot titles (e.g. "WASP-39b")
     seed: int  # nautilus and the synthetic injection
 
-    # ---- forward-model fidelity: the engine's profile dict ----
-    nz: int = 62  # VULCAN vertical layers (62 -> ~1/3 the nz=188 cost; 6.3 layers/decade over 1e-9..7.6 bar)
-    use_photo: bool = True  # photochemistry (SO2 is photochemical)
-    # VULCAN master's W39b convergence (1e-3 costs thousands of steps for no gradient gain);
-    # slope_cri, yconv_min and flux_cri come from the vulcan_cfg_name config.
-    yconv_cri: float = 0.01
+    # ---- the spectrum model: the engine's profile dict ----
     # The RT's absorbers: the engine's core ones its band needs and the minor species its planet needs.
     molecules: tuple[str, ...]
     nu_min: float  # cm^-1
     nu_max: float  # cm^-1
     art_nlayer: int  # RT layers
-    art_ptop_bar: float = ART_PTOP_BAR  # model top: chemistry AND RT end here (engine rule)
     # RT grid bottom, bar; no default: it must sit above the case's chemistry bottom (the engine refuses one below).
     art_pbtm_bar: float
     # exojax ArtTransPure's chord quadrature: "simpson" or "trapezoid".
     rt_integration: str
-    count_min: int | None = None
-    count_max: int
-    # Largest integrator step, s; None is the VULCAN default. A cap stops large-dt Ros2 oscillations
-    # without touching the convergence criteria.
-    dt_max: float | None = None
-    cfg_overrides: dict[str, Any] = field(default_factory=dict)
 
     # ---- planet identity: validate_config refuses an unset value ----
-    # The VULCAN baseline config, a name or path vulcan3.load_config takes (e.g. "W39b").
+    # The run's vulcan3 config, a name or path vulcan3.load_config takes: the only source of its chemistry settings.
     vulcan_cfg_name: str
-    # The kinetics network, a vulcan3 path (thermo/...), and its elements; no default: the spec names both
-    # (validate_config). Import-frozen: export_network hands them to the engine before vulcan3 is imported, and the
-    # engine refuses a later call with another pair.
-    network: str
-    atom_list: tuple[str, ...]
     # Planet/stellar radii for the RT depth normalization (cm).
     # tp_gravity_cgs below doubles as the RT's gravity at rp_cm; the planet mass
     # GM = g rp_cm^2 stays fixed when lnR0 scales the radius.
@@ -253,33 +239,28 @@ class Config:
         Returns
         -------
         dict
-            Keys in ``vulcan_forward.constants.PROFILE_KEYS``; optional fields only when set.
+            Keys in ``vulcan_forward.constants.PROFILE_KEYS``; optional fields only when set. The chemistry keys the
+            engine has no way to leave to the vulcan3 config (the network pair, ``use_photo``, ``yconv_cri`` and the
+            model top) are that config's own values, handed back.
         """
+        from retrieval_framework import provenance
+
+        case = provenance.run_case(need(self.vulcan_cfg_name, "vulcan_cfg_name"))
         p: dict[str, Any] = {
-            "use_photo": bool(self.use_photo),
-            "nz": int(self.nz),
-            "yconv_cri": float(self.yconv_cri),
+            "use_photo": bool(case["use_photo"]),
+            "yconv_cri": float(case["yconv_cri"]),
             "molecules": list(need(self.molecules, "molecules")),
             "nu_min": float(need(self.nu_min, "nu_min")),
             "nu_max": float(need(self.nu_max, "nu_max")),
             "art_nlayer": int(self.art_nlayer),
-            "art_ptop_bar": float(self.art_ptop_bar),
+            "art_ptop_bar": float(case["P_t"]) / BAR_CGS,  # the RT ends where the chemistry does
             "rt_integration": str(self.rt_integration),
             "use_rayleigh": True,  # H2 and He Rayleigh scattering is in every retrieval (oracle.md)
-            "cfg_overrides": dict(self.cfg_overrides),
             "gs_cgs": float(need(self.tp_gravity_cgs, "tp_gravity_cgs")),  # RT g at rp_cm = the T-P gravity
-            "network": str(self.network),
-            "atom_list": list(need(self.atom_list, "atom_list")),
+            "network": str(case["network"]),
+            "atom_list": list(case["atom_list"]),
+            "vulcan_cfg_name": str(self.vulcan_cfg_name),
         }
-        # is not None: an explicit 0 must reach the engine.
-        if self.count_min is not None:
-            p["count_min"] = int(self.count_min)
-        if self.count_max is not None:
-            p["count_max"] = int(self.count_max)
-        if self.dt_max is not None:
-            p["dt_max"] = float(self.dt_max)
-        if self.vulcan_cfg_name:
-            p["vulcan_cfg_name"] = str(self.vulcan_cfg_name)
         if self.rp_cm is not None:
             p["rp_cm"] = float(self.rp_cm)
         if self.rstar_cm is not None:
@@ -477,7 +458,7 @@ def specs_from_config(cfg: Config, groups: list[str] | None = None) -> list[Para
 
 
 def export_network(cfg: Config) -> None:
-    """Hand ``cfg.network`` and ``cfg.atom_list`` to the engine, which freezes both at vulcan3's first import.
+    """Hand the case's network and its elements to the engine, which freezes both at vulcan3's first import.
 
     Imports the engine's ``vulcan_chem``, and with it jax: call it after ``run_setup.export_runtime``, on a Config
     ``validate_config`` accepted. The engine's ``select_network`` raises ``RuntimeError`` when the environment, or a
@@ -490,7 +471,10 @@ def export_network(cfg: Config) -> None:
     """
     from vulcan_forward.vulcan_chem import select_network
 
-    select_network(cfg.network, cfg.atom_list)
+    from retrieval_framework import provenance
+
+    case = provenance.run_case(need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
+    select_network(case["network"], case["atom_list"])
 
 
 def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
@@ -522,7 +506,8 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
         )
     if not math.isfinite(cfg.walltime_seconds):
         raise ValueError("walltime_seconds must be finite (<= 0 means no limit)")
-    if bool(cfg.cfg_overrides.get("use_condense", False)) and not cfg.allow_condense_inference:
+    case = provenance.run_case(need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
+    if bool(case["use_condense"]) and not cfg.allow_condense_inference:
         raise ValueError(
             "use_condense=True is refused in a retrieval: no retrieval with "
             "condensation has been validated (certification and start dependence "
@@ -583,7 +568,7 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     )
     # The report quotes C/O and metallicity against the case file's start composition: reading it refuses a case whose
     # start is not C_H and O_H (provenance.baseline_c_to_o shares that reader).
-    z = provenance.baseline_metallicity_solar(need(cfg.vulcan_cfg_name, "vulcan_cfg_name"), cfg.cfg_overrides)
+    z = provenance.baseline_metallicity_solar(need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
     if (
         abs(float(need(cfg.baseline_metallicity_solar, "baseline_metallicity_solar")) / z - 1.0)
         > constants.BASELINE_METALLICITY_RTOL
@@ -619,9 +604,10 @@ def describe_config(cfg: Config, name: str = "") -> str:
 
         groups = list(OBS.load_real_observations(cfg)["groups"])
     specs = specs_from_config(cfg, groups=groups)
-    from retrieval_framework.provenance import baseline_c_to_o
+    from retrieval_framework.provenance import baseline_c_to_o, run_case
 
-    c_to_o = baseline_c_to_o(need(cfg.vulcan_cfg_name, "vulcan_cfg_name"), cfg.cfg_overrides)
+    c_to_o = baseline_c_to_o(need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
+    case = run_case(cfg.vulcan_cfg_name)
     W = 84
     bar = "=" * W
 
@@ -631,9 +617,6 @@ def describe_config(cfg: Config, name: str = "") -> str:
 
     opa = "correlated-k (ExoMolOP tables, R=1000 bands, H2/He broadening)"
     wl_lo, wl_hi = 1e4 / float(need(cfg.nu_max, "nu_max")), 1e4 / float(need(cfg.nu_min, "nu_min"))
-    cmax = str(int(cfg.count_max))
-    cmin = "(vulcan_cfg default)" if cfg.count_min is None else str(int(cfg.count_min))
-    dtmax = "(master default 1e17)" if cfg.dt_max is None else f"{cfg.dt_max:g}"
     data = "SYNTHETIC (inject-and-recover at truth_*)" if cfg.generate_synthetic_data else "REAL observed spectrum"
     lanes = f"{need(cfg.cold_lanes, 'cold_lanes')} lanes, refill {int(cfg.cold_refill_chunk)}"
 
@@ -643,14 +626,14 @@ def describe_config(cfg: Config, name: str = "") -> str:
         f"  RETRIEVAL CONFIG    spec={name or '?'}    {cfg.run_label or 'run'}    out_dir={cfg.out_dir}",
         bar,
         rule("forward model"),
-        f"    nz={cfg.nz}   band {wl_lo:.2f}-{wl_hi:.2f} um   art_nlayer={cfg.art_nlayer}",
-        f"    network: {cfg.network or '(UNSET)'}   baseline: {cfg.vulcan_cfg_name}",
+        f"    nz={case['nz']}   band {wl_lo:.2f}-{wl_hi:.2f} um   art_nlayer={cfg.art_nlayer}",
+        f"    network: {case['network']}   vulcan3 config: {cfg.vulcan_cfg_name}",
         f"    opacity: {opa}",
         f"    molecules: {' '.join(need(cfg.molecules, 'molecules'))}",
-        f"    photo={'ON' if cfg.use_photo else 'OFF'}   lane queue: {lanes}",
-        rule("convergence  (VULCAN-master criteria; slope_cri/yconv_min/flux_cri inherit vulcan_cfg)"),
-        f"    yconv_cri={cfg.yconv_cri:g}   count_max={cmax}   count_min={cmin}",
-        f"    dt_max={dtmax} s   (physical step cap; master default 1e17 balloons dt -> high-Kzz non-convergence)",
+        f"    photo={'ON' if case['use_photo'] else 'OFF'}   lane queue: {lanes}",
+        rule("chemistry solve  (every value from the vulcan3 config)"),
+        f"    yconv_cri={case['yconv_cri']:g}   count_max={case['count_max']}   count_min={case['count_min']}",
+        f"    rtol={case['rtol']:g}   dt_max={case['dt_max']:g} s",
         rule("T-P profile"),
         (
             "    model=guillot   deep="

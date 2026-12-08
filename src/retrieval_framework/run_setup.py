@@ -45,6 +45,7 @@ __all__ = [
     "check_inputs",
     "check_run_dir",
     "export_runtime",
+    "files_digest",
     "load_spec",
     "main",
     "output_base",
@@ -64,8 +65,15 @@ _REMOVED_SECTIONS = {
     "unset": "a spec is one whole file: leave out the key instead",
 }
 # Config keys a spec no longer takes, each with what to do instead.
+_IN_THE_CASE_FILE = "set it in the vulcan3 config the spec names (vulcan_cfg_name), the only file that holds it"
 _REMOVED_CONFIG_KEYS = {
     "use_rayleigh": "H2 and He Rayleigh scattering is in every retrieval: drop the key",
+    **dict.fromkeys(
+        ("network", "atom_list", "nz", "use_photo", "yconv_cri", "count_min", "count_max", "dt_max"), _IN_THE_CASE_FILE
+    ),
+    "art_ptop_bar": "the model top is P_t of the vulcan3 config the spec names: set it there",
+    "cfg_overrides": "a run file changes no key of its vulcan3 config: copy that file, change the keys there and "
+    "name the copy as vulcan_cfg_name",
 }
 
 
@@ -315,9 +323,7 @@ def load_spec(path: str | Path) -> Spec:
     if sampler.n_live < 2 or sampler.n_eff < 1 or (sampler.n_batch is not None and sampler.n_batch < 1):
         raise ValueError(f"{path.name} sampler: n_live, n_eff and n_batch must be positive")
 
-    # lists become tuples (the Config annotations), except inside cfg_overrides, which
-    # vulcan3 reads as its own YAML would give it
-    cfgd = {k: (v if k == "cfg_overrides" else _tuples(v)) for k, v in sections["config"].items()}
+    cfgd = {k: _tuples(v) for k, v in sections["config"].items()}  # lists become tuples (the Config annotations)
     where = f"{path.name} config"
     if "out_dir" in cfgd:
         raise ValueError(f"{where}: `out_dir` is derived from the file name, never a key")
@@ -364,10 +370,29 @@ def load_spec(path: str | Path) -> Spec:
     return Spec(path=path, name=name, cfg=cfg, sampler=sampler, runtime=runtime)
 
 
-def spec_digest(spec: Spec) -> str:
-    """Return the sha256 of the spec file's bytes.
+def files_digest(spec_file: Path, case_file: Path) -> str:
+    """Return the sha256 over the bytes of a spec file and of its vulcan3 config, the two files that set a run.
 
-    ``submit.py`` records it and the job refuses a spec edited while the job was queued.
+    Parameters
+    ----------
+    spec_file : pathlib.Path
+        The run specification.
+    case_file : pathlib.Path
+        The vulcan3 config it names.
+
+    Returns
+    -------
+    str
+        The digest.
+    """
+    return hashlib.sha256(spec_file.read_bytes() + b"\x00" + case_file.read_bytes()).hexdigest()
+
+
+def spec_digest(spec: Spec) -> str:
+    """Return the ``files_digest`` of a spec and the vulcan3 config it names.
+
+    ``submit.py`` records it and the job refuses a run whose spec or vulcan3 config was edited while the job was
+    queued.
 
     Parameters
     ----------
@@ -379,7 +404,9 @@ def spec_digest(spec: Spec) -> str:
     str
         The digest.
     """
-    return hashlib.sha256(spec.path.read_bytes()).hexdigest()
+    from retrieval_framework import provenance
+
+    return files_digest(spec.path, provenance.case_config(C.need(spec.cfg.vulcan_cfg_name, "vulcan_cfg_name"))[0])
 
 
 def check_run_dir(out: Path, resume: bool) -> None:
@@ -433,12 +460,9 @@ def check_inputs(cfg: C.Config) -> None:
     """
     from retrieval_framework import observations as OBS, provenance
 
-    net = provenance.case_data_file(C.need(cfg.network, "network"))
-    if not net.is_file():
-        raise FileNotFoundError(f"network {cfg.network!r} not found (resolved to {net})")
     path, case = provenance.case_config(C.need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
-    for key in ("atm_file", "sflux_file"):
-        f = provenance.case_data_file(cfg.cfg_overrides.get(key, case[key]))
+    for key in ("network", "atm_file", "sflux_file"):
+        f = provenance.case_data_file(case[key])
         if not f.is_file():
             raise FileNotFoundError(f"{path}: its {key} {f} does not exist")
     if not cfg.obs_dir:

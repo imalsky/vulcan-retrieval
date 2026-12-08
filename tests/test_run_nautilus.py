@@ -33,10 +33,11 @@ jax.config.update("jax_enable_x64", True)
 from retrieval_framework import config_schema as C
 from retrieval_framework import constants
 from retrieval_framework import pipeline as P
+from retrieval_framework import provenance
 from retrieval_framework import warm_checks
 from retrieval_framework.anchors import Anchors
 from retrieval_framework.run_nautilus import NautilusSettings, _check_resume, make_loglike, make_sampler, startup_check
-from conftest import OMP_SET_BY_CALLER, case_config, write_smoke_variant
+from conftest import OMP_SET_BY_CALLER, SMOKE_CASE, case_config, write_smoke_variant
 
 D, MU, SD, COUNT_MAX = 3, 0.5, 0.1, 50
 # log Z of the stub likelihood over the unit box with its three cut regions
@@ -444,8 +445,11 @@ def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path):
     refusal of a fresh run over an existing one, and --resume continuing it.
     """
     repo = Path(__file__).resolve().parents[1]
+    case = provenance.write_case_variant(SMOKE_CASE, tmp_path / "W39b_short.yaml", count_max=2000)
     spec = write_smoke_variant(  # one draw per lane, short caps
-        tmp_path / "smoke_main.yaml", sampler={"n_live": 16, "n_batch": 8}, config={"cold_lanes": 8, "count_max": 2000}
+        tmp_path / "smoke_main.yaml",
+        sampler={"n_live": 16, "n_batch": 8},
+        config={"cold_lanes": 8, "vulcan_cfg_name": str(case)},
     )
     job = (
         "import sys, nautilus\n"
@@ -491,9 +495,6 @@ def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path):
 
 
 VALID = {
-    "vulcan_cfg_name": "W39b",
-    "network": "thermo/SNCHO_photo_network_2025.txt",
-    "atom_list": ("H", "O", "C", "N", "S"),
     "rp_cm": 1.0,
     "rstar_cm": 10.0,
     "p_ref_bar": 1.0e-3,
@@ -513,13 +514,13 @@ VALID = {
         ({"nu_max": 12000.0}, "supported band"),
         ({"cold_lanes": -1}, "cold_lanes"),
         ({"cold_refill_chunk": 0}, "cold_refill_chunk"),
-        ({"cfg_overrides": {"use_condense": True}}, "use_condense"),
+        ({"case": {"use_condense": True}}, "use_condense"),  # "case": a copy of the vulcan3 config with these values
         ({"tp_deep_param": "T_1bar", "tp_infer_Tint": True}, "tp_deep_param"),
         ({"tp_deep_p_bar": 0.0, "tp_infer_Tint": True}, "tp_deep_p_bar"),
         ({"cloud_model": "patchy"}, "cloud_model"),
         ({"infer_lnM": True, "prior_lnM_sigma": 0.0}, "prior_lnM_sigma"),
-        ({"network": ""}, r"\['network'\] unset"),  # no default network
-        ({"atom_list": ()}, r"\['atom_list'\] unset"),  # nor its elements
+        ({"case": {"network": None}}, r"does not state \['network'\]"),  # the vulcan3 config names the network
+        ({"case": {"count_max": None, "nz": None}}, r"does not state \['nz', 'count_max'\]"),
         ({"art_pbtm_bar": None}, "art_pbtm_bar"),  # nor an RT bottom
         ({"art_pbtm_bar": 0.0}, "finite and positive"),
         ({"rt_integration": "midpoint"}, "rt_integration"),
@@ -533,12 +534,12 @@ VALID = {
         ({"prior_lnZ": None, "seed": None}, r"\['prior_lnZ', 'seed'\] unset"),  # nor a case's prior or seed
         ({"prior_T1bar": None, "tp_infer_Tint": True, "tp_deep_param": "T1bar"}, r"\['prior_T1bar'\] unset"),
         ({"baseline_metallicity_solar": 3.0}, "disagrees with the case file's O/H, 9.999 x solar"),
-        ({"cfg_overrides": {"ini_mix": "const_mix"}}, "ini_mix"),  # the report's C/O and metallicity need EQ
+        ({"case": {"ini_mix": "const_mix"}}, "ini_mix"),  # the report's C/O and metallicity need EQ
         ({"rp_cm": None}, "rp_cm"),
         ({"rstar_cm": None}, "rstar_cm"),
         ({"integrate_nuisance": True, "infer_offsets": False, "infer_noise_inflation": False}, "integrate_nuisance"),
         # accepted: condensation with its explicit opt-in, and every optional model choice
-        ({"cfg_overrides": {"use_condense": True}, "allow_condense_inference": True}, None),
+        ({"case": {"use_condense": True}, "allow_condense_inference": True}, None),
         (
             {
                 "tp_infer_Tint": True,
@@ -551,8 +552,12 @@ VALID = {
         ),
     ],
 )
-def test_validate_config_refusals(over, msg):
+def test_validate_config_refusals(over, msg, tmp_path):
     """The refusals a spec can hit (msg None: accepted), the repository's fail-fast list among them."""
+    over = dict(over)
+    if "case" in over:
+        variant = provenance.write_case_variant(SMOKE_CASE, tmp_path / "case.yaml", **over.pop("case"))
+        over["vulcan_cfg_name"] = str(variant)
     cfg = case_config(**{**VALID, **over})
     if msg is None:
         C.validate_config(cfg)

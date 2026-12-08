@@ -1,8 +1,7 @@
 """The forward build's gates on the resolved engine config: condensation, the C/O prior bound and the baked rtol.
 
-``config_schema.validate_config`` sees only ``cfg_overrides``, but a base VULCAN config can default
-``use_condense=True`` (e.g. ``Earth.yaml``), so ``retrieval_forward._refuse_condense_inference`` reads the resolved
-``chem.conden_spec``.
+``config_schema.validate_config`` reads ``use_condense`` from the vulcan3 config file;
+``retrieval_forward._refuse_condense_inference`` reads the resolved ``chem.conden_spec``, what the engine built from it.
 """
 
 from __future__ import annotations

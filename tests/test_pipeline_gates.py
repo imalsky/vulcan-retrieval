@@ -81,15 +81,12 @@ def _stub_forward(n_tp):
         native_depth_aux=native_depth_aux,
         chem_solve_cold_diag_batch=lambda C_, **_kw: (_column(C_), _diag(C_)),
         chem_solve_warm_diag_full_batch=lambda C_, Y, r0, *_refs, **_kw: (Y + r0[:, None, None], _diag(C_)),
-        chem=SimpleNamespace(count_max=50),
+        chem=SimpleNamespace(count_max=50, nz=1),
     )
 
 
 def _build(monkeypatch, **over):
     cfg = case_config(
-        vulcan_cfg_name="W39b",
-        network="thermo/SNCHO_photo_network_2025.txt",
-        atom_list=("H", "O", "C", "N", "S"),
         rp_cm=1.0,
         rstar_cm=10.0,
         p_ref_bar=1.0e-3,

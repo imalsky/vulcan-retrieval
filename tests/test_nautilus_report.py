@@ -6,6 +6,7 @@ figures; given model spectra, the spectrum fit too.
 
 import importlib.util
 import json
+import shutil
 from dataclasses import asdict
 from pathlib import Path
 from types import SimpleNamespace
@@ -23,7 +24,7 @@ from retrieval_framework import nautilus_report as NR
 from retrieval_framework import provenance
 from retrieval_framework import report_figures
 from retrieval_framework.nuisance import make_nuisance_marginal
-from conftest import case_config
+from conftest import SMOKE_CASE, case_config
 
 NAMES = ["lnZ", "c_o", "lnKzz", "Tirr", "log10kappa", "log10gamma", "lnR0", "noise_inflation"]
 MEAN = np.array([0.2, -0.5, 0.0, 1000.0, -1.0, -1.0, 0.03, 1.2])
@@ -49,7 +50,9 @@ def _run_dir(out):
         inferred_param_names=NAMES, inferred_param_labels=NAMES, inferred_param_truth=[float("nan")] * len(NAMES)
     )
     (out / "config.json").write_text(json.dumps(cfg, default=str))
-    (out / provenance.MANIFEST_FILE).write_text(json.dumps({"manifest_version": 2, "code": {}}))
+    shutil.copy(SMOKE_CASE, out / provenance.CASE_FILE)
+    manifest = {"manifest_version": 2, "code": {}, "case_inputs": provenance.case_inputs(SMOKE_CASE)}
+    (out / provenance.MANIFEST_FILE).write_text(json.dumps(manifest))
     digest = provenance.archived_manifest_digest(out)
     (out / "target_digest.txt").write_text(f"{digest}|warm|n_batch=8\n")
     (out / "nautilus_tally.json").write_text(json.dumps(TALLY))
@@ -109,7 +112,7 @@ def _run_dir(out):
 
 @pytest.mark.parametrize(
     "key",
-    ["baseline_metallicity_solar", "cfg_overrides", "tp_deep_p_bar", "integrate_nuisance", "cold_lanes"],
+    ["baseline_metallicity_solar", "vulcan_cfg_name", "tp_deep_p_bar", "integrate_nuisance", "cold_lanes"],
 )
 def test_a_config_without_a_key_the_report_reads_is_refused(tmp_path, monkeypatch, key):
     """A run's config.json holds every Config field, so a missing one must not be read as today's default."""
@@ -121,6 +124,33 @@ def test_a_config_without_a_key_the_report_reads_is_refused(tmp_path, monkeypatc
     (tmp_path / "config.json").write_text(json.dumps(cfgj))
     with pytest.raises(KeyError, match=key):
         NR.certificate(tmp_path)
+
+
+@pytest.mark.parametrize(("key", "value"), [("count_max", 5000), ("cfg_overrides", {}), ("network", "thermo/n.txt")])
+def test_a_run_that_set_its_chemistry_in_the_run_file_is_refused(tmp_path, key, value):
+    """Its config.json holds a chemistry setting, which this tree reads only from the vulcan3 config: re-solving it
+    here would use the file's value, so the report names the commit that read the recorded one.
+    """
+    _run_dir(tmp_path)
+    cfgj = json.loads((tmp_path / "config.json").read_text())
+    (tmp_path / "config.json").write_text(json.dumps({**cfgj, key: value}))
+    with pytest.raises(RuntimeError, match=f"records \\['{key}'\\].*9e9c310"):
+        NR.config_from_json(tmp_path / "config.json")
+
+
+def test_a_vulcan3_config_edited_since_the_run_is_refused(tmp_path):
+    """A finished run is re-solved only on the vulcan3 config it solved with, which the manifest binds."""
+    _run_dir(tmp_path)
+    case = provenance.write_case_variant(SMOKE_CASE, tmp_path / "case.yaml")
+    cfgj = json.loads((tmp_path / "config.json").read_text())
+    (tmp_path / "config.json").write_text(json.dumps({**cfgj, "vulcan_cfg_name": str(case)}))
+    manifest = json.loads((tmp_path / provenance.MANIFEST_FILE).read_text())
+    manifest["case_inputs"] = provenance.case_inputs(str(case))
+    (tmp_path / provenance.MANIFEST_FILE).write_text(json.dumps(manifest))
+    NR.config_from_json(tmp_path / "config.json")
+    provenance.write_case_variant(SMOKE_CASE, case, count_max=40000)
+    with pytest.raises(RuntimeError, match="is not the vulcan3 config the run"):
+        NR.config_from_json(tmp_path / "config.json")
 
 
 @pytest.mark.parametrize("key", ["chem_presolve", "chem_retry"])
@@ -418,6 +448,8 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
     }
     assert cert["starts"]["mode"] == "warm"
     assert cert["chemistry"]["rtol"] == 0.2
+    # the cap and the grid are those of the run directory's own copy of its vulcan3 config
+    assert (cert["chemistry"]["count_max"], cert["chemistry"]["nz"]) == (30000, 30)
     # the derived quantities: weighted 16/50/84% of what the paper quotes
     der = cert["derived"]
     z_o = der["metallicity_O_H_solar"]
@@ -440,7 +472,7 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
     assert not any("x10" in k for k in d107)
     np.testing.assert_allclose(
         np.subtract(d107["log10_kzz_ref_cgs"], der["log10_kzz_ref_cgs"]),
-        9.0 - np.log10(NR.kzz_at_ref("W39b", {})),
+        9.0 - np.log10(NR.kzz_at_ref("W39b")),
         rtol=0,
         atol=1e-12,
     )
@@ -534,7 +566,7 @@ def test_the_reported_kzz_is_the_base_at_the_report_level_times_e_lnkzz(tmp_path
     _run_dir(tmp_path)
     monkeypatch.chdir(Path(__file__).resolve().parents[1])
     # the stub's base depends on the level it is read at, so reading it at the wrong level shows
-    monkeypatch.setattr(NR, "kzz_at_ref", lambda _name, _over, p_bar=NR.KZZ_P_REF_BAR: 1.0e9 * (p_bar / 0.1))
+    monkeypatch.setattr(NR, "kzz_at_ref", lambda _name, p_bar=NR.KZZ_P_REF_BAR: 1.0e9 * (p_bar / 0.1))
     theta = np.tile(MEAN, (40, 1))
     theta[:, NAMES.index("lnKzz")] = np.log(100.0)
     np.savez(

@@ -39,6 +39,8 @@ if _SRC.is_dir() and _IMPORTED != _SRC:
     )
 
 RUN_DIR = Path(__file__).resolve().parent.parent / "runs" / "w39b_smc_retrieval"
+# The smoke case's vulcan3 config, the chemistry of the tests' Configs; absolute, so a test may run from any folder.
+SMOKE_CASE = str(RUN_DIR.parents[1] / "data" / "w39b_smc_retrieval" / "W39b_smoke.yaml")
 
 # A complete case for the tests that build a Config directly: every key a case states, at WASP-39b-like values, and
 # every mode's keys, priors and truths, so a test switches a mode on with one override.
@@ -64,9 +66,7 @@ CASE = {
     "cold_refill_chunk": 8,
     "report_kzz_ceiling_x": None,
     "walltime_seconds": 0.0,
-    "vulcan_cfg_name": "W39b",
-    "network": "thermo/SNCHO_photo_network_2025.txt",
-    "atom_list": ("H", "O", "C", "N", "S"),
+    "vulcan_cfg_name": SMOKE_CASE,
     "rp_cm": 9.1438268e9,
     "rstar_cm": 6.483924e10,
     "tp_gravity_cgs": 422.0,
@@ -76,7 +76,6 @@ CASE = {
     "nu_min": 1923.0,
     "nu_max": 3450.0,
     "cloud_model": "powerlaw",
-    "count_max": 5000,
     "cold_lanes": 8,
     "baseline_metallicity_solar": 10.0,
     "combo": ("NIRISS", "G395H"),
@@ -176,9 +175,13 @@ def build_smoke_pipe(**overrides):
 
 
 @pytest.fixture(scope="session")
-def capped_smoke_pipe():
+def capped_smoke_pipe(tmp_path_factory):
     """The smoke pipeline at count_max=50: no solve can certify at this cap."""
-    return build_smoke_pipe(count_max=CAPPED_COLD_CMAX)
+    from retrieval_framework import provenance
+
+    case = tmp_path_factory.mktemp("capped") / "W39b_capped.yaml"
+    provenance.write_case_variant(SMOKE_CASE, case, count_max=CAPPED_COLD_CMAX)
+    return build_smoke_pipe(vulcan_cfg_name=str(case))
 
 
 # Every v5 model option at once (tests/test_v5_options.py): sulfur free, T at 1 bar as the deep parameter, the

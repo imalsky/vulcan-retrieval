@@ -1,4 +1,4 @@
-# WASP-96b with the step cap at 10000: the survey run wasp96b.yaml with count_max raised from the survey's 5000
+# WASP-96b with the step cap at 10000: the survey run wasp96b.yaml on a vulcan3 config with count_max raised from the survey's 5000
 # (notes "Design records", sulfur survey case, the 10000-step campaign). Every other key is wasp96b.yaml's.
 #
 #   python tools/submit.py runs/survey/wasp96b_cap10k.yaml [--dry-run]
@@ -20,7 +20,7 @@ sampler:
 config:
   # ---- this run: planet, data and what it changes -------------------------------
   run_label: WASP-96b
-  vulcan_cfg_name: data/survey/w96b/W96b.yaml
+  vulcan_cfg_name: data/survey/w96b/W96b_cap10k.yaml  # count_max 10000; the other survey runs: 5000
   rp_cm: 8.717001e+09                # Rp/Rs 0.11933 (median depth of the fitted bins) x R* 1.05 R_Sun
   rstar_cm: 7.304850e+10
   tp_gravity_cgs: 800.27                # G Mp / rp_cm^2, Mp 0.48 M_J (Hellier+2014)
@@ -29,14 +29,10 @@ config:
   combo: [NRS1, NRS2]                 # the bluest group is the offset reference
   prior_Tirr: [739.1, 2586.9]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1307 K
   prior_lnM_sigma: 0.0625             # the mass error of Hellier+2014 (the mass is fixed: read by the mass check only)
-  count_max: 10000                   # the other survey runs: 5000
 
   seed: 20261029
-  network: thermo/SNCHO_photo_network_2025.txt
-  atom_list: [H, O, C, N, S]           # the network's elements, frozen with it
 
   # ---- forward model (as the WASP-107b case) -----------------------------------------
-  nz: 100                              # log-uniform over 1e-9..10 bar (9.9 per decade)
   # H2CO and CS: the per-planet leave-one-out screen found each over the gate on one planet (notes "Physics
   # assumptions and limitations"); one list for all six planets.
   molecules: [H2O, CO2, CO, CH4, SO2, HCN, C2H2, H2S, NH3, OCS, SH, SO, H2CO, CS]
@@ -45,11 +41,6 @@ config:
   art_nlayer: 100                      # ExoJAX's default (notes "Design records")
   art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
-  dt_max: 1.0e+11
-  # update_frq 1: the geometry refreshed every step, so the geometry term passes once the column has settled: on 36
-  # WASP-96b draws 2 more certify and the CPU time falls 13% against every 100 steps (notes "Pipeline speed").
-  cfg_overrides: {rtol: 0.2, ini_update_photo_frq: 1, final_update_photo_frq: 1, update_frq: 1,
-                  queue_compact: [396, 264, 132]}
   p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
 
   # ---- data window, the same for every planet ---------------------------------------

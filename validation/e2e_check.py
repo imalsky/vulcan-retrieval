@@ -147,12 +147,13 @@ def _solve_rows(pipe, u_rows, batched):
 
 def _refuse_another_spec(spec, run):
     """The check re-solves the run's own model: refuse a spec that is not the one the run archived."""
-    from retrieval_framework.run_setup import spec_digest
+    from retrieval_framework import provenance
+    from retrieval_framework.run_setup import files_digest, spec_digest
 
-    if hashlib.sha256((run / "spec.yaml").read_bytes()).hexdigest() != spec_digest(spec):
+    if files_digest(run / "spec.yaml", run / provenance.CASE_FILE) != spec_digest(spec):
         raise RuntimeError(
-            f"{spec.path} is not the specification {run} ran (its copy is spec.yaml there). Pass the spec the run was "
-            "submitted with, at the commit it ran."
+            f"{spec.path} and its vulcan3 config are not the files {run} ran (its copies are spec.yaml and "
+            f"{provenance.CASE_FILE} there). Pass the spec the run was submitted with, at the commit it ran."
         )
 
 
@@ -193,7 +194,7 @@ def solve(args) -> int:
     meta = {
         "rung": args.rung,
         "spec": str(spec.path),
-        "network": spec.cfg.network,
+        "network": str(pipe.fwd.chem.cfg.network),
         "seed": args.seed,
         "draws": args.draws,
         "posterior": str(args.posterior or ""),

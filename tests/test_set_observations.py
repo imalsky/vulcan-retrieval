@@ -12,6 +12,7 @@ import pytest
 from conftest import RUN_DIR
 from retrieval_framework import pipeline as P
 from retrieval_framework import constants
+from retrieval_framework import provenance
 
 
 N = 5
@@ -123,7 +124,8 @@ def test_a_column_frozen_at_dt_min_aborts_the_run_rather_than_rejecting_the_draw
     from retrieval_framework.run_nautilus import make_loglike
 
     cfg = R.load_spec(RUN_DIR / "wasp39_test1.yaml").cfg
-    cfg = dataclasses.replace(cfg, cfg_overrides={**cfg.cfg_overrides, "dt_min": FLOOR_S, "rtol": TIGHT_RTOL})
+    case = provenance.write_case_variant(cfg.vulcan_cfg_name, tmp_path / "case.yaml", dt_min=FLOOR_S, rtol=TIGHT_RTOL)
+    cfg = dataclasses.replace(cfg, vulcan_cfg_name=str(case))
     pipe = P.build_pipeline(cfg)
     P.load_real_into_pipe(pipe)
     u = pipe.sample_prior_u(jax.random.PRNGKey(0), 16)[:1]

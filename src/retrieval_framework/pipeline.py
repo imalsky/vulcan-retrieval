@@ -639,7 +639,7 @@ def build_pipeline(cfg: C.Config) -> Pipeline:
         "Built forward in %.1fs | native n_nu=%s nz=%s n_tp=%s molecules=%s",
         time.perf_counter() - t0,
         fwd.wl_um.size,
-        cfg.nz,
+        int(fwd.chem.nz),
         fwd.n_tp,
         list(C.need(cfg.molecules, "molecules")),
     )

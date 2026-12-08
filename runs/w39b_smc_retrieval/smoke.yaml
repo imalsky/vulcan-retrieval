@@ -24,10 +24,7 @@ sampler:
 config:
   run_label: WASP-39b
   seed: 20260704                       # nautilus and the synthetic injection
-  vulcan_cfg_name: W39b
-  network: thermo/SNCHO_photo_network_2025.txt
-  atom_list: [H, O, C, N, S]           # the network's elements, frozen with it
-  nz: 30
+  vulcan_cfg_name: data/w39b_smc_retrieval/W39b_smoke.yaml  # the chemistry: 30 layers
   cloud_model: powerlaw                # stated, not inherited: a uniformly mixed power-law opacity
   molecules: [CO, H2O, CH4, NH3, H2S]  # CO and the core absorbers of 2.29-2.34 um
   nu_min: 4280.0                       # cm^-1: the CO 2-0 band
@@ -35,9 +32,6 @@ config:
   art_nlayer: 20
   art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
-  dt_max: 1.0e+11
-  count_max: 30000                     # W39b.yaml's cap, stated
-  cfg_overrides: {Rp: 8650532000.0}    # 1.21 R_Jup, the chemistry's 1-bar radius
   rp_cm: 9143826800.0                  # 1.279 R_Jup
   rstar_cm: 64839240000.0              # 0.932 R_Sun
   tp_gravity_cgs: 422.0

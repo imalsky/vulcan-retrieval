@@ -70,10 +70,15 @@ def _wquant(x: ArrayLike, w: np.ndarray, qs: tuple[float, ...] = (0.16, 0.5, 0.8
 # Keys with no default that a run written before they were Config keys does not record, and the line that restores the
 # value it ran with, the engine's default of then. Any other missing key with no default is refused for its own value.
 _ARCHIVED_LINES = {
-    "network": '"network": "thermo/SNCHO_photo_network.txt"',
-    "atom_list": '"atom_list": ["H", "O", "C", "N", "S"]',
     "art_pbtm_bar": '"art_pbtm_bar": 7.0',
 }
+# Chemistry settings a run's config.json held when the run file set them. The vulcan3 config is now their only source,
+# so a run that recorded one is reported at the last commit that read it from config.json.
+_MOVED_TO_CASE_FILE = frozenset(
+    {"network", "atom_list", "nz", "use_photo", "yconv_cri", "art_ptop_bar", "count_min", "count_max", "dt_max"}
+    | {"cfg_overrides"}
+)
+_LAST_COMMIT_WITH_THEM = "9e9c310"
 # Removed options and the value that matches today's model; a run that set another value used a model this tree no
 # longer builds, so its report must be written at the last commit that had the option.
 _RETIRED_OPTIONS = {
@@ -111,7 +116,7 @@ def tp_curve(t: np.ndarray, names: list[str], cfgj: dict[str, Any], p_bar: Array
     return _guillot_T(p_bar, float(cfgj["tp_gravity_cgs"]), kappa, gamma, Tint, Tirr, constants.GUILLOT_F)
 
 
-def kzz_at_ref(vulcan_cfg_name: str, cfg_overrides: dict[str, Any], p_bar: float = KZZ_P_REF_BAR) -> float:
+def kzz_at_ref(vulcan_cfg_name: str, p_bar: float = KZZ_P_REF_BAR) -> float:
     """Return the case's base Kzz at a pressure, the value e^lnKzz scales.
 
     vulcan3's ``const_Kzz``, or its atm file's Kzz column interpolated linearly in pressure, as the case's
@@ -121,8 +126,6 @@ def kzz_at_ref(vulcan_cfg_name: str, cfg_overrides: dict[str, Any], p_bar: float
     ----------
     vulcan_cfg_name : str
         The case's vulcan3 config name or path.
-    cfg_overrides : dict
-        Overrides of the file's settings.
     p_bar : float, optional
         The pressure, bar; by default ``KZZ_P_REF_BAR``.
 
@@ -136,14 +139,13 @@ def kzz_at_ref(vulcan_cfg_name: str, cfg_overrides: dict[str, Any], p_bar: float
     ValueError
         If the profile is neither ``const`` nor ``file``, or the file does not span ``p_bar``.
     """
-    over = cfg_overrides
     _, case = provenance.case_config(vulcan_cfg_name)
-    prof = over.get("Kzz_prof", case["Kzz_prof"])
+    prof = case["Kzz_prof"]
     if prof == "const":
-        return float(over.get("const_Kzz", case["const_Kzz"]))
+        return float(case["const_Kzz"])
     if prof != "file":
         raise ValueError(f"Kzz_prof {prof!r}: the report reads only 'file' or 'const'")
-    atm = provenance.case_data_file(over.get("atm_file", case["atm_file"]))
+    atm = provenance.case_data_file(case["atm_file"])
     t = np.genfromtxt(atm, names=True, dtype=None, skip_header=1)
     p = np.asarray(t["Pressure"], np.float64) / BAR_CGS
     if not p.min() <= p_bar <= p.max():
@@ -152,15 +154,13 @@ def kzz_at_ref(vulcan_cfg_name: str, cfg_overrides: dict[str, Any], p_bar: float
     return float(np.interp(p_bar, p[o], np.asarray(t["Kzz"], np.float64)[o]))
 
 
-def log10_kzz_at_report_level(vulcan_cfg_name: str, cfg_overrides: dict[str, Any], lnkzz: np.ndarray) -> np.ndarray:
+def log10_kzz_at_report_level(vulcan_cfg_name: str, lnkzz: np.ndarray) -> np.ndarray:
     """Return log10 Kzz at ``KZZ_P_REF_BAR`` of each row: the case's profile there, scaled by e^lnKzz.
 
     Parameters
     ----------
     vulcan_cfg_name : str
         The case's vulcan3 config name or path.
-    cfg_overrides : dict
-        Overrides of the file's settings.
     lnkzz : numpy.ndarray [n]
         Each row's lnKzz.
 
@@ -169,7 +169,7 @@ def log10_kzz_at_report_level(vulcan_cfg_name: str, cfg_overrides: dict[str, Any
     numpy.ndarray [n]
         log10 Kzz, cm^2/s.
     """
-    return np.log10(kzz_at_ref(vulcan_cfg_name, cfg_overrides) * np.exp(lnkzz))
+    return np.log10(kzz_at_ref(vulcan_cfg_name) * np.exp(lnkzz))
 
 
 def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
@@ -202,7 +202,7 @@ def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
     eps = {k: 10.0 ** (v - 12.0) for k, v in constants.LODDERS2020_LOG_EPS.items()}
     lnZ, c_o = col("lnZ"), col("c_o")
     s_o = col("s_o") if "s_o" in names else np.zeros_like(lnZ)
-    c_to_o = provenance.baseline_c_to_o(cfgj["vulcan_cfg_name"], cfgj["cfg_overrides"])
+    c_to_o = provenance.baseline_c_to_o(cfgj["vulcan_cfg_name"])
     z_o = base * np.exp(lnZ)
     tot = eps["O"] + eps["N"] + eps["S"] * np.exp(s_o) + eps["C"] * np.exp(c_o)
     kzz = np.exp(col("lnKzz"))
@@ -215,9 +215,7 @@ def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
         "S_to_O_solar": _wquant(np.exp(s_o), w) if "s_o" in names else None,
         "kzz_factor": _wquant(kzz, w),
         "kzz_ref_p_bar": KZZ_P_REF_BAR,
-        "log10_kzz_ref_cgs": _wquant(
-            log10_kzz_at_report_level(cfgj["vulcan_cfg_name"], cfgj["cfg_overrides"], col("lnKzz")), w
-        ),
+        "log10_kzz_ref_cgs": _wquant(log10_kzz_at_report_level(cfgj["vulcan_cfg_name"], col("lnKzz")), w),
         "kzz_prior_floor_factor": floor,
         **{f"kzz_weight_below_{m:g}x_floor": float(w[kzz < m * floor].sum()) for m in constants.KZZ_FLOOR_MULTIPLES},
     }
@@ -452,6 +450,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
     """
     out = Path(out_dir).resolve()
     cfg = read_json(out, "config.json")
+    run_case = provenance.run_case(str(out / provenance.CASE_FILE))
     summ = read_json(out, "nautilus_summary.json")
     tally = read_json(out, "nautilus_tally.json")
     manifest = read_json(out, provenance.MANIFEST_FILE)
@@ -532,7 +531,10 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
             "rtol": summ.get("chem_rtol"),
             # A presolve-chain run: its certifying rtol and cap.
             **({"chem_retry": summ["chem_retry"]} if "chem_retry" in summ else {}),
-            **{k: cfg[k] for k in ("count_max", "yconv_cri", "dt_max", "nz", "cold_lanes", "cfg_overrides")},
+            # The run's own copy of its vulcan3 config, not the live file.
+            **{k: run_case[k] for k in ("count_max", "yconv_cri", "dt_max", "nz")},
+            "cold_lanes": cfg["cold_lanes"],
+            "vulcan_cfg": cfg["vulcan_cfg_name"],
         },
         "derived": derived_quantities(out),
         "fit_quality": fit,
@@ -572,8 +574,8 @@ def _guillot_T(
 def config_from_json(path: Path) -> C.Config:
     """Return the run's Config from its config.json, validated.
 
-    A key the run's config.json predates is filled from today's default and logged, and a key it records that is no
-    longer a field is dropped and logged; a key with no default it lacks is refused, naming the line to add.
+    A key the run records that is no longer a field is dropped and logged; a key it lacks is refused, naming the line
+    to add. The vulcan3 config the run names must still be the file the run solved with.
 
     Parameters
     ----------
@@ -588,7 +590,8 @@ def config_from_json(path: Path) -> C.Config:
     Raises
     ------
     RuntimeError
-        If the run solved with a second program, or set a removed option to a model, this tree no longer builds.
+        If the run solved with a second program, set a removed option to a model this tree no longer builds, or
+        recorded its chemistry settings in config.json; or if its vulcan3 config changed since the run.
     ValueError
         If it lacks a key with no default, or ``validate_config`` refuses it.
     """
@@ -606,6 +609,12 @@ def config_from_json(path: Path) -> C.Config:
             f"{path} ran {retired}, options this tree no longer builds: write its report at vulcan-retrieval "
             + ", ".join(sorted({_RETIRED_OPTIONS[k][1] for k in retired}))
         )
+    moved = sorted(set(d) & _MOVED_TO_CASE_FILE)
+    if moved:
+        raise RuntimeError(
+            f"{path} records {moved}, chemistry settings that its run file set. This tree reads them only from the "
+            f"vulcan3 config: write its report at vulcan-retrieval {_LAST_COMMIT_WITH_THEM}"
+        )
     names = {f.name for f in fields(C.Config)}
     kw: dict[str, Any] = {k: tuple(v) if isinstance(v, list) else v for k, v in d.items() if k in names}
     missing = sorted(case_keys.CASE_KEYS - set(kw))
@@ -622,6 +631,7 @@ def config_from_json(path: Path) -> C.Config:
             kw[k] = Path(kw[k])
     cfg = C.Config(**kw)
     C.validate_config(cfg)
+    provenance.check_case_file(Path(path).parent, cfg.vulcan_cfg_name)
     return cfg
 
 

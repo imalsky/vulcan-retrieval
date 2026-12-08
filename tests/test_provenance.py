@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import pytest
 
 from retrieval_framework import provenance
-from conftest import case_config
+from conftest import SMOKE_CASE, case_config
 
 # digest_pipe stubs this, so that a test without the data tree can build a manifest.
 SCIENCE_DATA_IDENTITY = provenance.science_data_identity
@@ -42,13 +42,9 @@ def test_data_identity_never_reports_null_opacity_without_saying_why(tmp_path, m
 @pytest.mark.parametrize(
     ("field", "value", "moves"),
     [
-        ("yconv_cri", 0.001, True),  # convergence tolerance
         ("molecules", ("H2O",), True),  # opacity list
-        ("nz", 80, True),  # chemistry grid
-        ("art_ptop_bar", 1e-8, True),  # pressure domain
         ("prior_lnZ", (-1.0, 1.0), True),  # prior definition
         ("seed", 999, True),  # RNG identity (bit-identical resume)
-        ("count_max", 4000, True),  # solver-defined support
         ("art_pbtm_bar", 9.0, True),  # the RT grid
         ("report_kzz_ceiling_x", 10.0, False),  # read by the report only
         ("walltime_seconds", 3600.0, False),  # per-JOB governor
@@ -66,6 +62,27 @@ def test_target_digest_moves_with_every_bound_class(field, value, moves, digest_
     assert getattr(base, field) != value, f"{field} probe equals the default"
     changed = replace(base, **{field: value})
     assert (provenance.target_digest(base, digest_pipe) != provenance.target_digest(changed, digest_pipe)) is moves
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("yconv_cri", 0.001),  # convergence tolerance
+        ("nz", 80),  # chemistry grid
+        ("P_t", 1.0e-2),  # pressure domain
+        ("count_max", 4000),  # solver-defined support
+        ("rtol", 0.05),  # the step tolerance
+    ],
+)
+def test_target_digest_moves_with_an_edit_of_the_vulcan3_config(key, value, digest_pipe, tmp_path):
+    """The chemistry settings are the vulcan3 config's alone, and the manifest binds that file by its bytes: an edit
+    of one of them changes the target.
+    """
+    case = provenance.write_case_variant(SMOKE_CASE, tmp_path / "case.yaml")
+    cfg = case_config(molecules=("H2O", "CO2"), vulcan_cfg_name=str(case))
+    d0 = provenance.target_digest(cfg, digest_pipe)
+    provenance.write_case_variant(SMOKE_CASE, case, **{key: value})
+    assert provenance.target_digest(cfg, digest_pipe) != d0
 
 
 @pytest.mark.parametrize(
@@ -102,7 +119,7 @@ def test_target_digest_binds_each_runtime_input_and_fixed_number_alone(digest_pi
     for var in ("XLA_FLAGS", "XLA_PYTHON_CLIENT_MEM_FRACTION"):
         monkeypatch.delenv(var, raising=False)
     m = provenance.target_manifest(cfg, digest_pipe)
-    assert m["manifest_version"] == 11
+    assert m["manifest_version"] == 12
     assert m["composition_file"]["path"] == str(table.resolve())
     d0 = provenance.manifest_digest(m)
 
@@ -147,13 +164,11 @@ def test_target_digest_binds_a_network_its_thermo_data_and_a_preset_outside_the_
     }
     for name, text in files.items():
         (case / name).write_text(text)
-    (case / "C.yaml").write_text("atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\n")
-    cfg = case_config(
-        molecules=("H2O",),
-        vulcan_cfg_name="data/c/C.yaml",
-        network=str(case / "thermo" / "net.txt"),
-        cfg_overrides={"fastchem_solar_abundance_file": "data/c/preset.dat"},
+    (case / "C.yaml").write_text(
+        "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: data/c/thermo/net.txt\n"
+        "fastchem_solar_abundance_file: data/c/preset.dat\n"
     )
+    cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
     m = provenance.target_manifest(cfg, digest_pipe)
     assert set(m["external_chemistry_inputs"]) == {"network", "nasa9", "abundance_preset"}
     d0 = provenance.manifest_digest(m)
@@ -165,19 +180,23 @@ def test_target_digest_binds_a_network_its_thermo_data_and_a_preset_outside_the_
 
 
 def test_a_run_record_refuses_a_config_that_names_no_chemistry(digest_pipe):
-    """The external-input binding needs the network and the case config: an unset one is refused, never skipped."""
-    with pytest.raises(ValueError, match="needs both to name its chemistry inputs"):
-        provenance.target_manifest(case_config(network=None), digest_pipe)
+    """The external-input binding needs the case config, which names the network: an unset one is refused."""
+    with pytest.raises(ValueError, match="vulcan_cfg_name is unset"):
+        provenance.target_manifest(case_config(vulcan_cfg_name=None), digest_pipe)
 
 
-def test_the_baseline_c_to_o_is_the_case_s_own():
-    """The report's C/O multiplies the case's C_H / O_H, after its overrides; a solar-preset case is refused."""
-    assert provenance.baseline_c_to_o("W39b", {}) == 0.00295 / 0.00537
-    assert provenance.baseline_c_to_o("W39b", {"C_H": 0.00537}) == 1.0
+def test_the_baseline_c_to_o_is_the_case_s_own(tmp_path):
+    """The report's C/O multiplies the C_H / O_H of the case's vulcan3 config; a solar-preset case is refused."""
+
+    def variant(**changes):
+        return str(provenance.write_case_variant("W39b", tmp_path / "case.yaml", **changes))
+
+    assert provenance.baseline_c_to_o("W39b") == 0.00295 / 0.00537
+    assert provenance.baseline_c_to_o(variant(C_H=0.00537)) == 1.0
     with pytest.raises(ValueError, match="use_solar"):
-        provenance.baseline_c_to_o("W39b", {"use_solar": True})
+        provenance.baseline_c_to_o(variant(use_solar=True))
     with pytest.raises(ValueError, match="ini_mix"):  # another start column, another C/O
-        provenance.baseline_c_to_o("W39b", {"ini_mix": "const_mix"})
+        provenance.baseline_c_to_o(variant(ini_mix="const_mix"))
 
 
 def test_target_digest_moves_with_the_observations(digest_pipe):
@@ -275,7 +294,7 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
     (case / "atm.txt").write_text("atm\n")
     (case / "sflux.txt").write_text("flux\n")
     (case / "C.yaml").write_text(
-        "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\n"
+        "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: thermo/SNCHO_photo_network_2025.txt\n"
         "fastchem_solar_abundance_file: thermo/solar_element_abundances.dat\n"
     )
     cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
@@ -287,7 +306,7 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
         d0 = d1
     monkeypatch.chdir(repo)
     for name in ("W39b", "data/survey/w107b/W107b.yaml"):
-        got = provenance.case_inputs(name, {})
+        got = provenance.case_inputs(name)
         assert all(got[k] for k in ("config", "atm_file", "sflux_file")), (name, got)
 
 

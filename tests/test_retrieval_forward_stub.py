@@ -65,9 +65,6 @@ def _forward(monkeypatch, stage_diag=None, **over):
         lambda _cfg: SimpleNamespace(n_params=1, eval=lambda tp, p: jnp.full_like(p, tp[0])),
     )
     cfg = case_config(
-        vulcan_cfg_name="W39b",
-        network="thermo/SNCHO_photo_network_2025.txt",
-        atom_list=("H", "O", "C", "N", "S"),
         rp_cm=1.0,
         rstar_cm=10.0,
         p_ref_bar=1.0e-3,

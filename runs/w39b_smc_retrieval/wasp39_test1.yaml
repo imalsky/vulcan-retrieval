@@ -39,12 +39,10 @@ config:
   # ---- identity ---------------------------------------------------------------
   run_label: WASP-39b
   seed: 20260704                       # nautilus and the synthetic injection; one file per seed
-  vulcan_cfg_name: W39b                # chemistry baseline: vulcan3/configs/W39b.yaml (10x solar, Kzz profile)
-  network: thermo/SNCHO_photo_network_2025.txt   # the newest sulfur network
-  atom_list: [H, O, C, N, S]           # the network's elements, frozen with it
+  # The chemistry: its network, grid, tolerances and step cap are this file's (10x solar, Kzz profile).
+  vulcan_cfg_name: data/w39b_smc_retrieval/W39b_test1.yaml
 
   # ---- forward model ------------------------------------------------------------
-  nz: 100                              # chemistry layers, log-uniform over 1e-9..7.6 bar (10.1 per decade)
   # 12 absorbers with ExoMolOP k-tables: the five main ones, HCN/C2H2/H2S (C/O
   # discriminators, the reduced-sulfur reservoir) and NH3/OCS/SH/SO (each above the
   # min(5 ppm, 0.1 sigma) leave-one-out gate). Omit one only with a recorded bound
@@ -55,16 +53,6 @@ config:
   art_nlayer: 67                       # RT layers (ladder-converged)
   art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
-  dt_max: 1.0e+11                      # s: caps meaningless large-dt Ros2 oscillations; not a convergence criterion
-  # Passed to the vulcan3 config. Rp: the chemistry puts Rp at the layer nearest 1 bar;
-  # 1.21 R_Jup keeps its scale heights on the RT's (whose 1.279 R_Jup sits at 1 mbar).
-  # rtol 0.05 is the step tolerance. Photolysis every step (W39b.yaml's 5/5 started
-  # every low-Kzz reject cascade on a photolysis tick).
-  # queue_compact: lane-queue tail compaction 528 -> 396 -> 264 -> 132.
-  cfg_overrides: {Rp: 8650532000.0, rtol: 0.05, ini_update_photo_frq: 1, final_update_photo_frq: 1, queue_compact: [396, 264, 132]}
-  # One program: every draw is solved at rtol 0.05 within count_max accepted steps and
-  # only its VULCAN certificate keeps it (notes "Design records", the chemistry program).
-  count_max: 5000
 
   # ---- planet (RT geometry) -----------------------------------------------------
   rp_cm: 9143826800.0                  # 1.279 R_Jup (7.1492e9 cm): the W39b.yaml transit radius

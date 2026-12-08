@@ -34,11 +34,8 @@ config:
   prior_lnM_sigma: 0.1139             # the mass error of Mancini+2018 (the mass is fixed: read by the mass check only)
 
   seed: 20261029
-  network: thermo/SNCHO_photo_network_2025.txt
-  atom_list: [H, O, C, N, S]           # the network's elements, frozen with it
 
   # ---- forward model (as the WASP-107b case) -----------------------------------------
-  nz: 100                              # log-uniform over 1e-9..10 bar (9.9 per decade)
   # H2CO and CS: the per-planet leave-one-out screen found each over the gate on one planet (notes "Physics
   # assumptions and limitations"); one list for all six planets.
   molecules: [H2O, CO2, CO, CH4, SO2, HCN, C2H2, H2S, NH3, OCS, SH, SO, H2CO, CS]
@@ -47,12 +44,6 @@ config:
   art_nlayer: 100                      # ExoJAX's default (notes "Design records")
   art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
-  dt_max: 1.0e+11
-  # update_frq 1: the geometry refreshed every step, so the geometry term passes once the column has settled: on 36
-  # WASP-96b draws 2 more certify and the CPU time falls 13% against every 100 steps (notes "Pipeline speed").
-  cfg_overrides: {rtol: 0.2, ini_update_photo_frq: 1, final_update_photo_frq: 1, update_frq: 1,
-                  queue_compact: [396, 264, 132]}
-  count_max: 5000                      # the first campaign's cap, the one its timings are for (notes "Warm starts")
   p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
 
   # ---- data window, the same for every planet ---------------------------------------

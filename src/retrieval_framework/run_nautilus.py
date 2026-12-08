@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
 
-from retrieval_framework import config_schema as C, constants, hardware, warm_checks
+from retrieval_framework import config_schema as C, constants, hardware, provenance, warm_checks
 from retrieval_framework.anchors import Anchors, atomic_savez
 from retrieval_framework.batch_profiler import BatchProfiler
 from retrieval_framework.chunks import Rejections, cold_log_l, pad, verdict
@@ -483,9 +483,7 @@ def _saved_loglike(
 
     def startup_kzz(th: np.ndarray) -> np.ndarray:
         """Return log10 Kzz at the report's reference pressure of theta rows."""
-        return log10_kzz_at_report_level(
-            C.need(cfg.vulcan_cfg_name, "vulcan_cfg_name"), cfg.cfg_overrides, th[:, names.index("lnKzz")]
-        )
+        return log10_kzz_at_report_level(C.need(cfg.vulcan_cfg_name, "vulcan_cfg_name"), th[:, names.index("lnKzz")])
 
     cold = jax.jit(pipe._make_batch_eval("cold"))
     like = make_loglike(
@@ -609,8 +607,9 @@ def _log_versions() -> None:
 
 
 def _copy_specs(spec: Any, out: Path) -> None:
-    """Keep the run's spec in the run directory."""
+    """Keep the run's spec and its vulcan3 config in the run directory."""
     shutil.copy(spec.path, out / "spec.yaml")
+    shutil.copy(provenance.case_config(spec.cfg.vulcan_cfg_name)[0], out / provenance.CASE_FILE)
 
 
 def _sample(sampler: nautilus.Sampler, settings: NautilusSettings, timeout: float, tally: dict) -> bool:

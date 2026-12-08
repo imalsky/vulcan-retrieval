@@ -86,7 +86,7 @@ def job(tmp_path, monkeypatch):
     monkeypatch.setattr(RN, "set_observations", lambda _cfg, _pipe, _P: {})
     monkeypatch.setattr(RN, "write_run_identity", lambda *_a: events.append("identity"))
     monkeypatch.setattr(RN, "make_sampler", make_sampler)
-    monkeypatch.setattr(NR, "kzz_at_ref", lambda _name, _over, _p_bar=NR.KZZ_P_REF_BAR: 1.0e9)
+    monkeypatch.setattr(NR, "kzz_at_ref", lambda _name, _p_bar=NR.KZZ_P_REF_BAR: 1.0e9)
     monkeypatch.setattr(NR, "write_certificate", lambda out: events.append("certificate") or out / "cert.json")
     out = tmp_path / "output" / "stub_main_nautilus"
     return SimpleNamespace(spec=str(spec), out=out, pipe=pipe, events=events, sampler=sampler)
@@ -102,9 +102,9 @@ def test_the_startup_kzz_decades_are_the_report_s(job, monkeypatch):
         return real(*a, **kw)
 
     monkeypatch.setattr(RN, "make_loglike", capture)
-    monkeypatch.setattr(NR, "kzz_at_ref", lambda _name, _over, p_bar=NR.KZZ_P_REF_BAR: 1.0e9 * (p_bar / 0.1))
+    monkeypatch.setattr(NR, "kzz_at_ref", lambda _name, p_bar=NR.KZZ_P_REF_BAR: 1.0e9 * (p_bar / 0.1))
     job.pipe.names = ["p0", "lnKzz"]
-    cfg = case_config(vulcan_cfg_name="W39b")
+    cfg = case_config()
     RN._saved_loglike(job.pipe, cfg, job.out, N_BATCH, warm=False, resume=False, tally={})
     th = np.array([[0.0, np.log(10.0)]])
     # 1e9 at 0.1 bar is 1e7 at 1 mbar, x10 by lnKzz

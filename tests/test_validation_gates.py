@@ -63,16 +63,23 @@ def test_e2e_gates_fail_a_nan_metric(scripts):
     assert over(_metrics(), none, np.array([False])) == ["no_jointly_certified_draw"]
 
 
-def test_the_cold_re_solve_runs_the_run_s_own_spec(scripts, tmp_path):
-    spec = tmp_path / "s.yaml"
+def test_the_cold_re_solve_runs_the_run_s_own_spec_and_vulcan3_config(scripts, tmp_path):
+    """A run is set by two files, and an edit of either since the run is refused."""
+    spec, case = tmp_path / "s.yaml", tmp_path / "case.yaml"
     spec.write_text("config: {seed: 1}\n")
+    case.write_text("nz: 30\n")
     run = tmp_path / "run"
     run.mkdir()
-    (run / "spec.yaml").write_text("config: {seed: 1}\n")
-    scripts.e2e._refuse_another_spec(SimpleNamespace(path=spec, base=None), run)
-    (run / "spec.yaml").write_text("config: {seed: 2}\n")
-    with pytest.raises(RuntimeError, match="is not the specification"):
-        scripts.e2e._refuse_another_spec(SimpleNamespace(path=spec, base=None), run)
+    (run / "spec.yaml").write_text(spec.read_text())
+    (run / "vulcan_cfg.yaml").write_text(case.read_text())
+    ran = SimpleNamespace(path=spec, cfg=SimpleNamespace(vulcan_cfg_name=str(case)))
+    scripts.e2e._refuse_another_spec(ran, run)
+    for name in ("spec.yaml", "vulcan_cfg.yaml"):
+        kept = (run / name).read_text()
+        (run / name).write_text(kept + "x: 1\n")
+        with pytest.raises(RuntimeError, match="are not the files"):
+            scripts.e2e._refuse_another_spec(ran, run)
+        (run / name).write_text(kept)
 
 
 def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):

@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 def _refuse_condense_inference(chem: SimpleNamespace, cfg: C.Config) -> None:
     """Refuse a retrieval through a condensing steady state, on the resolved engine config.
 
-    ``config_schema.validate_config`` catches ``cfg_overrides``; a base VULCAN config can default ``use_condense`` too.
+    ``config_schema.validate_config`` reads the vulcan3 config file; this reads what the engine built from it.
     No retrieval with condensation has been validated.
     """
     if chem.conden_spec is not None and not cfg.allow_condense_inference:

@@ -91,7 +91,7 @@ def _mass(pipe, theta, sigma):
 
 def run(args) -> int:
     out = Path(args.out_dir).resolve()
-    from retrieval_framework import config_schema as C, hardware
+    from retrieval_framework import config_schema as C, hardware, provenance
     from retrieval_framework.nautilus_report import config_from_json
 
     cfg = config_from_json(out / "config.json")
@@ -102,7 +102,9 @@ def run(args) -> int:
     settings = {"variant": args.variant, "run": str(out), "draws": int(args.draws), "seed": int(args.seed)}
     if args.variant == "dayside":
         over = {"sl_angle": DAYSIDE_SL_ANGLE_RAD, "f_diurnal": DAYSIDE_F_DIURNAL}
-        cfg = replace(cfg, cfg_overrides={**cfg.cfg_overrides, **over})
+        # A variant of the case is a whole vulcan3 config: the run's file with the two values changed.
+        variant = provenance.write_case_variant(cfg.vulcan_cfg_name, out / "vulcan_cfg_dayside.yaml", **over)
+        cfg = replace(cfg, vulcan_cfg_name=str(variant))
         settings.update(over)
     theta, names = _draws(out, args.draws, args.seed)
     logging.info("solver: %s", hardware.choose_solver())

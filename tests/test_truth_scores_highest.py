@@ -16,7 +16,7 @@ import importlib.util
 import numpy as np
 import pytest
 
-from conftest import RUN_DIR
+from conftest import RUN_DIR, SMOKE_CASE
 
 pytestmark = pytest.mark.slow
 
@@ -31,18 +31,20 @@ NOISE_FREE_INFLATION = 1.0e-30
 
 
 @pytest.mark.skipif(importlib.util.find_spec("exojax") is None, reason="needs the chemistry and RT stack")
-def test_the_truth_scores_highest_against_every_one_parameter_perturbation():
+def test_the_truth_scores_highest_against_every_one_parameter_perturbation(tmp_path):
     import jax
 
     from retrieval_framework import pipeline as P
+    from retrieval_framework import provenance
     from retrieval_framework import run_setup as R
     from retrieval_framework.forward import config as _config  # noqa: F401  # hands the engine its data root
     from retrieval_framework.run_nautilus import make_loglike
 
     jax.config.update("jax_enable_x64", True)
+    case = provenance.write_case_variant(SMOKE_CASE, tmp_path / "case.yaml", count_max=COUNT_MAX)
     cfg = dataclasses.replace(
         R.load_spec(RUN_DIR / "smoke.yaml").cfg,
-        count_max=COUNT_MAX,
+        vulcan_cfg_name=str(case),
         truth_log10kappa_cloud=TRUTH_LOG10KAPPA_CLOUD,
         truth_noise_inflation=NOISE_FREE_INFLATION,
     )

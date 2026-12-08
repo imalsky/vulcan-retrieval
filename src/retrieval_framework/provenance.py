@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import yaml
+from vulcan_forward.constants import BAR_CGS
 
 from retrieval_framework import config_schema as C, constants
 
@@ -29,6 +30,7 @@ if TYPE_CHECKING:
     from retrieval_framework.pipeline import Pipeline
 
 __all__ = [
+    "CASE_FILE",
     "MANIFEST_FILE",
     "REPOSITORIES",
     "TARGET_FREE_KEYS",
@@ -38,10 +40,13 @@ __all__ = [
     "case_config",
     "case_data_file",
     "case_inputs",
+    "check_case_file",
     "manifest_digest",
+    "run_case",
     "science_data_identity",
     "target_digest",
     "target_manifest",
+    "write_case_variant",
 ]
 
 REPO = Path(__file__).resolve().parents[2]
@@ -228,15 +233,116 @@ def case_config(name: str) -> tuple[Path, dict]:
     return p.resolve(), settings
 
 
-def _start_abundances(name: str, cfg_overrides: dict) -> tuple[Path, float, float]:
+# The chemistry settings a run reads from its vulcan3 config, which is their only source. vulcan3 derives dt_max from
+# runtime when a file leaves it out, so a run's file states it.
+_RUN_CASE_KEYS = (
+    "network",
+    "atom_list",
+    "nz",
+    "P_t",
+    "use_photo",
+    "use_condense",
+    "yconv_cri",
+    "count_min",
+    "count_max",
+    "dt_max",
+    "rtol",
+)
+
+
+def write_case_variant(name: str, dst: Path, **changes: Any) -> Path:
+    """Write a copy of a vulcan3 config with some values changed: a variant of a case is a whole file.
+
+    vulcan3 checks the keys when it loads the copy.
+
+    Parameters
+    ----------
+    name : str
+        The config to copy, a name or a path.
+    dst : pathlib.Path
+        The file to write.
+    **changes : Any
+        The keys to change and their values.
+
+    Returns
+    -------
+    pathlib.Path
+        ``dst``.
+    """
+    _, case = case_config(name)
+    dst.write_text(yaml.safe_dump({**case, **changes}, sort_keys=False))
+    return dst
+
+
+def run_case(name: str) -> dict:
+    """Return the settings of a run's vulcan3 config, the only source of the run's chemistry settings.
+
+    Parameters
+    ----------
+    name : str
+        The case's config name or path.
+
+    Returns
+    -------
+    dict
+        The file's settings.
+
+    Raises
+    ------
+    ValueError
+        If the file leaves out a setting the run reads, or its ``P_t`` is not kept by the conversion to bar and back
+        (the engine sets the chemistry top from the RT top, in bar).
+    """
+    path, case = case_config(name)
+    absent = [k for k in _RUN_CASE_KEYS if k not in case or case[k] is None]
+    if absent:
+        raise ValueError(
+            f"{path} does not state {absent}: a run reads each from its vulcan3 config, and no other file sets them"
+        )
+    top = float(case["P_t"])
+    if top / BAR_CGS * BAR_CGS != top:
+        raise ValueError(
+            f"{path}: P_t={case['P_t']!r} dyn cm^-2 changes when converted to bar and back, so the engine would not "
+            "keep it. State a top pressure that is a round number of bar."
+        )
+    return case
+
+
+def check_case_file(out_dir: Path, name: str) -> None:
+    """Refuse a vulcan3 config that is not the file the run in ``out_dir`` solved with.
+
+    A finished run's chemistry settings are those of the file it ran with, which its manifest binds by sha256 and its
+    directory keeps as ``CASE_FILE``.
+
+    Parameters
+    ----------
+    out_dir : pathlib.Path
+        The run's output directory.
+    name : str
+        The case's config name or path.
+
+    Raises
+    ------
+    RuntimeError
+        If the file's sha256 is not the manifest's.
+    """
+    path, _ = case_config(name)
+    ran = json.loads((out_dir / MANIFEST_FILE).read_text())["case_inputs"]["config"]["sha256"]
+    if _sha256(path) != ran:
+        raise RuntimeError(
+            f"{path} is not the vulcan3 config the run in {out_dir} solved with (sha256 {_sha256(path)[:12]}, "
+            f"the run's {ran[:12]}). Its copy is {CASE_FILE} there: restore the file, or name that copy."
+        )
+
+
+def _start_abundances(name: str) -> tuple[Path, float, float]:
     """Return a case config's path, C_H and O_H, refusing a case whose start composition is not those two numbers."""
     path, case = case_config(name)
-    case = {**case, **cfg_overrides}
     if case.get("use_solar") is True:
         raise ValueError(
             f"{path}: use_solar is true, so the baseline composition is vulcan3's preset "
             f"{case.get('fastchem_solar_abundance_file')!r}, which the report does not read. State C_H and O_H with "
-            "use_solar: false in the case config or cfg_overrides."
+            "use_solar: false in the case config."
         )
     if case.get("ini_mix") != "EQ":
         raise ValueError(
@@ -250,10 +356,10 @@ def _start_abundances(name: str, cfg_overrides: dict) -> tuple[Path, float, floa
     return path, c_h, o_h
 
 
-def baseline_c_to_o(name: str, cfg_overrides: dict) -> float:
+def baseline_c_to_o(name: str) -> float:
     """Return the C/O of a case's baseline composition, the ratio that ``exp(c_o)`` multiplies.
 
-    Read from the case's vulcan3 config with ``cfg_overrides`` applied, as ``C_H / O_H``: the elemental inventory of the
+    Read from the case's vulcan3 config, as ``C_H / O_H``: the elemental inventory of the
     equilibrium start, which the engine's C/O knob scales. ``_start_abundances`` raises ``ValueError`` for a case that
     takes its abundances from vulcan3's solar preset, whose start is not the equilibrium one, or whose C_H or O_H is
     not positive.
@@ -262,19 +368,17 @@ def baseline_c_to_o(name: str, cfg_overrides: dict) -> float:
     ----------
     name : str
         The case's config name or path.
-    cfg_overrides : dict
-        Overrides of the file's settings.
 
     Returns
     -------
     float
         C/O by number.
     """
-    _, c_h, o_h = _start_abundances(name, cfg_overrides)
+    _, c_h, o_h = _start_abundances(name)
     return c_h / o_h
 
 
-def baseline_metallicity_solar(name: str, cfg_overrides: dict) -> float:
+def baseline_metallicity_solar(name: str) -> float:
     """Return a case's baseline metallicity in solar units: its O_H over the Lodders (2020) photospheric O/H.
 
     Refuses the cases ``baseline_c_to_o`` refuses.
@@ -283,15 +387,13 @@ def baseline_metallicity_solar(name: str, cfg_overrides: dict) -> float:
     ----------
     name : str
         The case's config name or path.
-    cfg_overrides : dict
-        Overrides of the file's settings.
 
     Returns
     -------
     float
         O/H over solar.
     """
-    _, _, o_h = _start_abundances(name, cfg_overrides)
+    _, _, o_h = _start_abundances(name)
     return o_h / 10.0 ** (constants.LODDERS2020_LOG_EPS["O"] - 12.0)
 
 
@@ -312,7 +414,7 @@ def case_data_file(rel: str | Path) -> Path:
     return (rel if rel.is_absolute() or rel.exists() else _vulcan3_root() / rel).resolve()
 
 
-def case_inputs(name: str | None, cfg_overrides: dict) -> dict | None:
+def case_inputs(name: str | None) -> dict | None:
     """Return the sha256 of the case's vulcan3 config and of the atm and stellar-flux files it names.
 
     A path-style case lives outside the trees the code state binds, so these hashes are its only identity.
@@ -321,8 +423,6 @@ def case_inputs(name: str | None, cfg_overrides: dict) -> dict | None:
     ----------
     name : str
         The case's config name or path; empty returns None.
-    cfg_overrides : dict
-        Overrides of the file's settings.
 
     Returns
     -------
@@ -334,7 +434,7 @@ def case_inputs(name: str | None, cfg_overrides: dict) -> dict | None:
     path, case = case_config(name)
     out = {"config": _file_identity(path)}
     for key in ("atm_file", "sflux_file"):
-        out[key] = _file_identity(case_data_file(cfg_overrides.get(key, case[key])))
+        out[key] = _file_identity(case_data_file(case[key]))
     return out
 
 
@@ -361,25 +461,20 @@ def _data_identity(out_dir: Path, cfg_dict: dict) -> dict:
         ident["engine_data_error"] = f"{type(exc).__name__}: {exc}"
     ident["data_root_resolved"] = str(root) if root is not None else None
 
-    # the reaction network is a vendored VULCAN-JAX input; hash the exact file
-    netfile = cfg_dict.get("network")
-    if not netfile:
-        ident["network_file_error"] = "config.json names no network"
     net = cfg_dict.get("vulcan_cfg_name")
     ident["vulcan_cfg_name"] = net
     try:
-        ident["case_inputs"] = case_inputs(net, cfg_dict.get("cfg_overrides") or {})
+        ident["case_inputs"] = case_inputs(net)
     # broad: a provenance collector records any failure instead of raising
     except Exception as exc:
         ident["case_inputs_error"] = f"{type(exc).__name__}: {exc}"
     try:
-        pkg = _vulcan3_root()
-        npath = pkg / netfile if netfile else None
-        if npath is not None and npath.is_file():
-            ident["network_file"] = {"path": str(npath), "sha256": _sha256(npath)}
+        # the reaction network the case file names; hash the exact file
+        npath = case_data_file(run_case(C.need(net, "vulcan_cfg_name"))["network"])
+        ident["network_file"] = {"path": str(npath), "sha256": _sha256(npath)}
     # broad: a provenance collector records any failure instead of raising
     except Exception as exc:
-        ident["network_file_error"] = str(exc)
+        ident["network_file_error"] = f"{type(exc).__name__}: {exc}"
     return ident
 
 
@@ -431,15 +526,10 @@ def _external_chemistry_inputs(cfg: C.Config) -> dict[str, dict[str, str]]:
 
     The packaged ones are bound by vulcan3's code state.
     """
-    if not (cfg.network and cfg.vulcan_cfg_name):
-        raise ValueError(
-            f"network={cfg.network!r}, vulcan_cfg_name={cfg.vulcan_cfg_name!r}: a run record needs both to name its "
-            "chemistry inputs (validate_config refuses either unset)"
-        )
     pkg = _vulcan3_root()
-    _, case = case_config(cfg.vulcan_cfg_name)
-    net = case_data_file(cfg.network)
-    preset = case_data_file({**case, **cfg.cfg_overrides}["fastchem_solar_abundance_file"])
+    _, case = case_config(C.need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
+    net = case_data_file(case["network"])
+    preset = case_data_file(case["fastchem_solar_abundance_file"])
     return {
         label: {"path": str(f), "sha256": _tree_sha256(f)}
         for label, f in (("network", net), ("nasa9", net.parent / "NASA9"), ("abundance_preset", preset))
@@ -480,7 +570,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
 
     return {
         # Bumped when the manifest's fields change, or the evaluators' keep/reject or start logic changes the target.
-        "manifest_version": 11,
+        "manifest_version": 12,
         "config": cfg_bound,
         "params": {
             "names": list(pipe.names),
@@ -492,7 +582,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
         "observations_sha256": h.hexdigest(),
         "n_bin": int(pipe.n_bin),
         **science_data_identity(C.need(cfg.molecules, "molecules")),
-        "case_inputs": case_inputs(cfg.vulcan_cfg_name, cfg.cfg_overrides),
+        "case_inputs": case_inputs(cfg.vulcan_cfg_name),
         # The source tree binds the run, not the commit: a docs-only commit must not refuse a resume, so the commit is
         # recorded but not hashed (`_canonical`). Not dirty_files: that list churns with any scratch edit, while
         # src_diff moves only when the uncommitted code changes.
@@ -526,6 +616,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
 
 
 MANIFEST_FILE = "target_manifest.json"
+CASE_FILE = "vulcan_cfg.yaml"  # the run directory's copy of the vulcan3 config the run solved with
 
 
 def _canonical(manifest: dict) -> str:

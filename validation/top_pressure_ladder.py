@@ -74,13 +74,15 @@ def main() -> int:
     p_top, p_btm = float(np.min(chem.p_bar)), float(np.max(chem.p_bar))
     wl, d = binned_depth(chem, rt, constants, interp_map)
     b_prod = _artifact.bin_trapz(wl, d, edges)
-    print(f"[topP] case: model top {p_top:.0e} bar, nz={prod['nz']}, art_nlayer={prod['art_nlayer']}", flush=True)
+    nz = int(chem.nz)
+    print(f"[topP] case: model top {p_top:.0e} bar, nz={nz}, art_nlayer={prod['art_nlayer']}", flush=True)
 
     # one decade higher on both grids, same layers per decade
+    # The extended rung sets nz and the top through the engine's profile, over the case's vulcan3 config.
     f = (np.log10(p_btm / p_top) + 1.0) / np.log10(p_btm / p_top)
     ext = dict(
         prod,
-        nz=round(float(prod["nz"] * f)),
+        nz=round(float(nz * f)),
         art_nlayer=round(float(prod["art_nlayer"] * f)),
         art_ptop_bar=p_top / 10.0,
     )

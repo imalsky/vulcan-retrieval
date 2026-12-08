@@ -87,7 +87,7 @@ use_ion: false  # include ion chemistry
 # bulk gas of the atmosphere (H2, N2, O2, CO2); sets molecular diffusion, thermal diffusion factor and settling velocity
 atm_base: H2
 rocky: false  # true puts Rp and the surface gravity at the bottom layer; false at the 1 bar level
-nz: 150  # number of vertical layers
+nz: 100  # number of vertical layers
 # 10 bar bottom, as the WASP-107b case (the T window applies on the chemistry grid too)
 P_b: 1.0e+07
 # 1e-9 bar: the engine puts the chemistry top at the RT top
@@ -153,13 +153,14 @@ print_prog_num: 500
 dttry: 1.0e-10  # starting timestep, s
 trun_min: 100.0  # minimum of total model time, s
 runtime: 1.0e+22  # maximum of total model time, s
+dt_max: 1.0e+11  # largest solver step, s; stated, so vulcan3 does not derive it from runtime
 # The shortest step, s: far enough below the shortest chemical lifetime on a shipped network that the error estimate
 # passes there. A failure at the floor keeps the state (notes "Differences from VULCAN master").
 dt_min: 1.0e-15
 dt_var_max: 2.0  # upper constraint on varying the timestep
 dt_var_min: 0.5  # lower constraint on varying the timestep
 count_min: 120  # minimum of total number of steps
-count_max: 5000    # as the survey base, whose value is the one in force
+count_max: 5000  # largest number of accepted steps for one column
 atol: 0.1  # absolute tolerance; abundances below it are ignored (try decreasing it if the solutions are not stable)
 mtol: 1.0e-22  # relative tolerance for adjusting the stepsize; mixing ratios below it are ignored
 mtol_conv: 1.0e-20  # relative tolerance for checking steady state
@@ -188,8 +189,8 @@ dbin_12trans: 240.0  # wavelength where the bin width switches from dbin1 to dbi
 # 2 and 700 nm, store.py:79-80). The cross sections and dissociation thresholds then narrow it further.
 photo_lambda_min: 2.0
 photo_lambda_max: 700.0
-ini_update_photo_frq: 1    # as the survey base's cfg_overrides
-final_update_photo_frq: 5  # steps between updates of the actinic flux and optical depth, after the photo switch
+ini_update_photo_frq: 1  # steps between updates of the actinic flux and optical depth, before the photo switch
+final_update_photo_frq: 1  # steps between updates of the actinic flux and optical depth, after the photo switch
 use_moldiff: true  # include molecular diffusion
 use_vm_mol: false  # use the upwind scheme for molecular diffusion
 use_hybrid_vm_mol: false
@@ -198,7 +199,7 @@ hybrid_central_steps_capped: 1000  # accepted steps it gets after the upwind pha
 high_temp_cut: false  # lift the bottom above deep layers hotter than high_temp_cut_K, then re-grid (no T clip)
 high_temp_cut_K: 3500.0  # upper T limit, K
 high_temp_cut_P: 1000000.0  # dyn cm^-2; the cut is only considered at P at or above it (about 1 bar)
-update_frq: 100  # frequency, in steps, to update dz and dzi for the change of mean molecular weight
+update_frq: 1  # steps between updates of dz for the mean molecular weight; every step, so the geometry term of the steady-state test passes once the column has settled
 st_factor: 0.5  # steady state is checked over this fraction of the integration time
 conv_step: 500  # cap on the steps looked back in the steady-state check (500: compare step N-500 with N at most)
 # Certificate term with no VULCAN 2 counterpart: end only if the
@@ -240,7 +241,7 @@ batch_max_retries: 110
 # OuterLoop.run_queue tail compaction (no physics): once no job is pending
 # and the live lanes fit a rung, they continue at that narrower width,
 # e.g. [264, 132] on 792 lanes. [] is off.
-queue_compact: []
+queue_compact: [396, 264, 132]  # lane counts the batch queue compacts to as its tail empties
 step_size_safety: 0.9
 step_size_zero_delta_frac: 0.01
 
