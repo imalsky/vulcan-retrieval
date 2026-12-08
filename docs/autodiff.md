@@ -71,8 +71,8 @@ the steps of the solve.
 | Photolysis cross sections, stellar flux | no | no |
 
 With condensation, a forward-mode derivative is valid only away from the points where a layer starts or stops
-condensing. Reverse mode covers condensation in part: run `audit_adjoint_scope` first, which reports what it covers.
-Reverse mode needs the `fast` solver.
+condensing. Reverse mode covers condensation in part: run `vulcan3.steady_state_grad.audit_adjoint_scope` on the converged run
+first, which reports what it does not cover. Reverse mode does not run with the `ffi` solver.
 
 ## Check a derivative
 

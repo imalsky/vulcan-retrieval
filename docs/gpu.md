@@ -66,16 +66,3 @@ python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/my_gpu.yaml -
 The atmospheres of one batch do not reach a steady state at the same step. A plain batch would wait for its slowest
 member. vulcan3 runs the batch as a queue: when a lane's atmosphere is done, the lane takes the next one. The wall
 time of a fit therefore follows the total number of solver steps divided by the number of lanes.
-
-## What to expect
-
-```{figure} _static/paper/gpu_throughput.png
-:width: 480px
-:alt: Converged profiles per second against batch size, on log axes
-
-Atmospheres solved per second against the number solved together, on one NVIDIA RTX 6000 Ada. The atmospheres are
-HD 189733b-like, with 150 layers and no photochemistry.
-```
-
-A batch of 256 solves about 100 times more atmospheres per second than one atmosphere alone. The
-[WASP-39b example](example.md) took 167,904 likelihood calls in 21.4 hours on one NVIDIA GH200.

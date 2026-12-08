@@ -41,10 +41,6 @@ molecular diffusion. The production includes the break-up of molecules by starli
 - **Steps.** The equations are stiff, so the solver uses a semi-implicit, second-order Rosenbrock method (Verwer et
   al. 1999).
 - **End.** A solve ends when the atmosphere reaches a steady state, by VULCAN's own convergence test.
-- **Speed.** On one CPU core VULCAN 3.0 is 4.3 to 7 times faster than VULCAN 2.0. On a GPU it solves hundreds of
-  atmospheres side by side ([GPU](gpu.md)).
-- **Agreement.** Its mixing ratios differ from VULCAN 2.0's by a median of $3\times10^{-5}$ to $3\times10^{-4}$ on
-  the benchmark planets.
 
 ## The spectrum
 
