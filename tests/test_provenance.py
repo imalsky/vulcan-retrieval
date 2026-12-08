@@ -193,8 +193,9 @@ def test_the_baseline_c_to_o_is_the_case_s_own(tmp_path):
 
     assert provenance.baseline_c_to_o("W39b") == 0.00295 / 0.00537
     assert provenance.baseline_c_to_o(variant(C_H=0.00537)) == 1.0
-    with pytest.raises(ValueError, match="use_solar"):
-        provenance.baseline_c_to_o(variant(use_solar=True))
+    for solar in (True, 1):  # vulcan3 reads 1 as true
+        with pytest.raises(ValueError, match="use_solar"):
+            provenance.baseline_c_to_o(variant(use_solar=solar))
     with pytest.raises(ValueError, match="ini_mix"):  # another start column, another C/O
         provenance.baseline_c_to_o(variant(ini_mix="const_mix"))
 

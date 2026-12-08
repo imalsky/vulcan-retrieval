@@ -41,6 +41,7 @@ __all__ = [
     "case_data_file",
     "case_inputs",
     "check_case_file",
+    "load_yaml",
     "manifest_digest",
     "run_case",
     "science_data_identity",
@@ -196,6 +197,48 @@ def _file_identity(path: Path) -> dict[str, str] | None:
     return {"path": str(path), "sha256": _sha256(path)} if path.is_file() else None
 
 
+class _StrictLoader(yaml.SafeLoader):
+    """A YAML loader that refuses duplicate keys, which PyYAML otherwise resolves to the last one."""
+
+
+def _no_duplicates(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any, Any]:
+    """Construct a mapping, refusing a duplicate key."""
+    seen = set()
+    for k, _ in node.value:
+        key = loader.construct_object(k)
+        if key in seen:
+            raise ValueError(f"duplicate key {key!r} at {node.start_mark}")
+        seen.add(key)
+    return loader.construct_mapping(node)
+
+
+_StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_duplicates)
+
+
+def load_yaml(path: Path) -> Any:
+    """Parse a YAML file, refusing a key stated twice.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        The file.
+
+    Returns
+    -------
+    Any
+        The parsed document.
+
+    Raises
+    ------
+    ValueError
+        If a mapping states a key twice.
+    """
+    try:
+        return yaml.load(path.read_text(), Loader=_StrictLoader)
+    except ValueError as exc:
+        raise ValueError(f"{path}: {exc}") from exc
+
+
 def case_config(name: str) -> tuple[Path, dict]:
     """Return the path and settings of a vulcan3 case config, resolved as vulcan3 does from the working directory.
 
@@ -227,7 +270,7 @@ def case_config(name: str) -> tuple[Path, dict]:
             p = pkg / "configs" / f"{name}.yaml"
     if not p.is_file():
         raise FileNotFoundError(f"vulcan3 config {name!r} not found (resolved to {p})")
-    settings = yaml.safe_load(p.read_text())
+    settings = load_yaml(p)
     if not isinstance(settings, dict):
         raise ValueError(f"vulcan3 config {p} did not parse to a mapping")  # noqa: TRY004 (a bad file, not a bad argument)
     return p.resolve(), settings
@@ -309,10 +352,10 @@ def run_case(name: str) -> dict:
 
 
 def check_case_file(out_dir: Path, name: str) -> None:
-    """Refuse a vulcan3 config that is not the file the run in ``out_dir`` solved with.
+    """Refuse a vulcan3 config, atmosphere or stellar-flux file that is not the one the run in ``out_dir`` solved with.
 
-    A finished run's chemistry settings are those of the file it ran with, which its manifest binds by sha256 and its
-    directory keeps as ``CASE_FILE``.
+    A finished run's chemistry is that of the files it ran with, which its manifest binds by sha256. Its directory
+    keeps the config as ``CASE_FILE``, and that copy is checked too.
 
     Parameters
     ----------
@@ -324,23 +367,28 @@ def check_case_file(out_dir: Path, name: str) -> None:
     Raises
     ------
     RuntimeError
-        If the file's sha256 is not the manifest's.
+        If a file's sha256 is not the manifest's.
     """
-    path, _ = case_config(name)
-    ran = json.loads((out_dir / MANIFEST_FILE).read_text())["case_inputs"]["config"]["sha256"]
-    if _sha256(path) != ran:
-        raise RuntimeError(
-            f"{path} is not the vulcan3 config the run in {out_dir} solved with (sha256 {_sha256(path)[:12]}, "
-            f"the run's {ran[:12]}). Its copy is {CASE_FILE} there: restore the file, or name that copy."
-        )
+    ran = json.loads((out_dir / MANIFEST_FILE).read_text())["case_inputs"]
+    now = {**C.need(case_inputs(name), "vulcan_cfg_name"), "config copy": _file_identity(out_dir / CASE_FILE)}
+    labels = {"config": "vulcan3 config", "config copy": "vulcan3 config"}
+    labels |= {"atm_file": "atmosphere file", "sflux_file": "stellar-flux file"}
+    for key, have in now.items():
+        want = ran["config" if key == "config copy" else key]["sha256"]
+        if have is None or have["sha256"] != want:
+            raise RuntimeError(
+                f"{have and have['path']} is not the {labels[key]} the run in {out_dir} "
+                f"solved with (sha256 {have and have['sha256'][:12]}, the run's {want[:12]}). The run's copy of its "
+                f"vulcan3 config is {CASE_FILE} there: restore the file the run used."
+            )
 
 
 def _start_abundances(name: str) -> tuple[Path, float, float]:
     """Return a case config's path, C_H and O_H, refusing a case whose start composition is not those two numbers."""
     path, case = case_config(name)
-    if case.get("use_solar") is True:
+    if case.get("use_solar") is not False:
         raise ValueError(
-            f"{path}: use_solar is true, so the baseline composition is vulcan3's preset "
+            f"{path}: use_solar is {case.get('use_solar')!r}, so the baseline composition is vulcan3's preset "
             f"{case.get('fastchem_solar_abundance_file')!r}, which the report does not read. State C_H and O_H with "
             "use_solar: false in the case config."
         )

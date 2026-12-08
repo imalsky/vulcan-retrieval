@@ -147,9 +147,21 @@ def test_a_vulcan3_config_edited_since_the_run_is_refused(tmp_path):
     manifest = json.loads((tmp_path / provenance.MANIFEST_FILE).read_text())
     manifest["case_inputs"] = provenance.case_inputs(str(case))
     (tmp_path / provenance.MANIFEST_FILE).write_text(json.dumps(manifest))
+    shutil.copy(case, tmp_path / provenance.CASE_FILE)
     NR.config_from_json(tmp_path / "config.json")
     provenance.write_case_variant(SMOKE_CASE, case, count_max=40000)
     with pytest.raises(RuntimeError, match="is not the vulcan3 config the run"):
+        NR.config_from_json(tmp_path / "config.json")
+    # the run's own copy is bound too, so the certificate cannot report an edited one
+    shutil.copy(tmp_path / provenance.CASE_FILE, case)
+    provenance.write_case_variant(SMOKE_CASE, tmp_path / provenance.CASE_FILE, count_max=1)
+    with pytest.raises(RuntimeError, match="is not the vulcan3 config the run"):
+        NR.config_from_json(tmp_path / "config.json")
+    # so is the atmosphere file the config names
+    shutil.copy(case, tmp_path / provenance.CASE_FILE)
+    manifest["case_inputs"]["atm_file"]["sha256"] = "0" * 64
+    (tmp_path / provenance.MANIFEST_FILE).write_text(json.dumps(manifest))
+    with pytest.raises(RuntimeError, match="is not the atmosphere file the run"):
         NR.config_from_json(tmp_path / "config.json")
 
 

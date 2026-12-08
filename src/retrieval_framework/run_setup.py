@@ -27,7 +27,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
-import yaml
 from vulcan_forward.constants import check_core_molecules
 
 from retrieval_framework import case_keys, config_schema as C, constants, hardware
@@ -170,29 +169,11 @@ class Spec:
     runtime: Runtime
 
 
-class _Loader(yaml.SafeLoader):
-    """A YAML loader that refuses duplicate keys."""
-
-    pass
-
-
-def _no_duplicates(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any, Any]:
-    """Construct a mapping, refusing a duplicate key."""
-    seen = set()
-    for k, _ in node.value:
-        key = loader.construct_object(k)
-        if key in seen:
-            raise ValueError(f"duplicate key {key!r} at {node.start_mark}")
-        seen.add(key)
-    return loader.construct_mapping(node)
-
-
-_Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_duplicates)
-
-
 def _read(path: Path) -> dict[str, Any]:
     """Read one spec file and check its top-level keys."""
-    doc = yaml.load(path.read_text(), Loader=_Loader)
+    from retrieval_framework import provenance
+
+    doc = provenance.load_yaml(path)
     if not isinstance(doc, dict):
         raise ValueError(f"{path}: the document must be a mapping")  # noqa: TRY004  # every refusal at load is a ValueError
     removed = sorted(set(doc) & set(_REMOVED_SECTIONS))
