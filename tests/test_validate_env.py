@@ -170,6 +170,26 @@ def test_cross_repo_pin_refuses_a_stale_sibling(monkeypatch, capsys):
     capsys.readouterr()
 
 
+def test_cross_repo_pin_refuses_a_sibling_with_no_floor_or_no_metadata(monkeypatch, capsys):
+    """A sibling the check cannot compare is an error, not a pass."""
+    from importlib import metadata
+
+    def version(dist):
+        if dist == "vulcan3":
+            raise metadata.PackageNotFoundError(dist)
+        return "0.30.0"
+
+    monkeypatch.setattr(metadata, "requires", lambda _d: ["vulcan3>=0.18.0"])
+    monkeypatch.setattr(metadata, "version", version)
+    _reset()
+    V._check_cross_repo_pin()
+    assert len(V._ERRORS) == 2
+    assert "vulcan3 has no installed metadata" in V._ERRORS[0]
+    assert "no requirement for vulcan-forward" in V._ERRORS[1]
+    _reset()
+    capsys.readouterr()
+
+
 def _fake_jax(backend="cpu", raises=None):
     def default_backend():
         if raises is not None:

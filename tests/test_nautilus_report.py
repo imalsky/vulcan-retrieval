@@ -62,6 +62,8 @@ def _run_dir(out):
                 "logZ_box": -12.3,
                 "n_like": 990,
                 "n_eff": 1234.0,
+                "n_eff_target": 1000,
+                "finished": True,
                 "n_live": 100,
                 "n_batch": 8,
                 "n_update": 50,
@@ -454,7 +456,7 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
         "logZ_box": -12.3,
         "logZ_err": None,
         "n_eff": 1234.0,
-        "n_eff_target": None,
+        "n_eff_target": 1000,
         "finished": True,
         "n_like": 990,
     }

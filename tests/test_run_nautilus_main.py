@@ -382,6 +382,30 @@ def test_a_changed_target_is_refused_before_the_run_writes_anything(job):
     assert not (job.out / RN.TALLY_FILE).exists()
 
 
+def test_a_resume_with_no_tally_is_refused(job):
+    """The tally holds the earlier jobs' rejection and warm-start counts: without it the certificate undercounts."""
+    job.out.mkdir(parents=True)
+    (job.out / "nautilus_checkpoint.hdf5").write_text("")
+    (job.out / "target_digest.txt").write_text(IDENTITY + "\n")
+    with pytest.raises(RuntimeError, match=r"nautilus_tally\.json is missing"):
+        RN.main([job.spec, "--resume"])
+
+
+def test_a_spec_edited_while_the_run_starts_is_refused(job, monkeypatch):
+    """The model is built from the files as they were at load, so the run's record must not describe later ones."""
+
+    def build_and_edit(_cfg):
+        with Path(job.spec).open("a") as f:
+            f.write("# edited\n")
+        return job.pipe
+
+    monkeypatch.setattr(P, "build_pipeline", build_and_edit)
+    with pytest.raises(RuntimeError, match="changed while the run was starting"):
+        RN.main([job.spec])
+    assert job.events == []
+    assert not (job.out / "spec.yaml").exists()
+
+
 def test_a_resume_continues_the_tally_and_skips_the_startup_check(job, monkeypatch):
     job.out.mkdir(parents=True)
     (job.out / "nautilus_checkpoint.hdf5").write_text("")

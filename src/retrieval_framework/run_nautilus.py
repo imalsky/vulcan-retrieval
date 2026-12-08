@@ -33,6 +33,7 @@ from retrieval_framework.run_setup import (
     load_spec,
     set_observations,
     setup_logging,
+    spec_digest,
     write_run_identity,
 )
 
@@ -644,9 +645,8 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def lanes_and_batch(spec: Spec) -> tuple[int, int]:
-    """Return the lanes that run, ``cold_lanes``, and the batch width: ``n_batch``, else ``BATCH_PER_LANE`` per lane."""
-    lanes = int(C.need(spec.cfg.cold_lanes, "cold_lanes"))
-    return lanes, int(spec.sampler.n_batch or constants.BATCH_PER_LANE * lanes)
+    """Return the lanes that run, ``cold_lanes``, and the batch width, ``sampler.n_batch``."""
+    return int(C.need(spec.cfg.cold_lanes, "cold_lanes")), int(spec.sampler.n_batch)
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -658,10 +658,16 @@ def main(argv: list[str] | None = None) -> None:
     ----------
     argv : list of str, optional
         The arguments; default ``sys.argv``.
+
+    Raises
+    ------
+    RuntimeError
+        If the spec or its vulcan3 config changed while the run was starting, or a resume has no tally.
     """
     t_start = time.time()
     args = _parse_args(argv)
     spec = load_spec(args.spec)
+    files_at_load = spec_digest(spec)
     cfg = spec.cfg
     lanes, n_batch = lanes_and_batch(spec)
     settings = nautilus_settings(spec)
@@ -694,12 +700,22 @@ def main(argv: list[str] | None = None) -> None:
     want = pipe.target_digest + settings.identity()
     if resume:
         _check_resume(digest_path, want, ckpt.name)
+    if spec_digest(spec) != files_at_load:
+        raise RuntimeError(
+            f"{spec.path} or its vulcan3 config changed while the run was starting, so the model that was built is not "
+            "the one the files now state. Start the run again."
+        )
     write_run_identity(cfg, pipe, spec, obs_save)
     _copy_specs(spec, out)
     digest_path.write_text(want + "\n")
 
     tally_path = out / TALLY_FILE
-    tally = json.loads(tally_path.read_text()) if (resume and tally_path.exists()) else {}
+    if resume and not tally_path.exists():
+        raise RuntimeError(
+            f"nautilus resume refused: {tally_path} is missing, so the rejection and warm-start counts of the earlier "
+            "jobs are lost. Restore it, or start the run again in an empty directory."
+        )
+    tally = json.loads(tally_path.read_text()) if resume else {}
     like, cold = _saved_loglike(pipe, cfg, out, n_batch, settings.warm, resume, tally)
     sampler = make_sampler(like, pipe.n_dim, settings, filepath=str(ckpt), resume=resume)
     budget = float(cfg.walltime_seconds)

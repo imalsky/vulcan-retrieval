@@ -340,7 +340,7 @@ def _model_caveats(
     ]
     if warm_caveat:
         caveats.append(warm_caveat)
-    if not summ.get("finished", True):
+    if not summ["finished"]:
         caveats.append(
             f"Stopped at the wall budget at n_eff {summ['n_eff']:.0f} of the {summ['n_eff_target']} asked for: the "
             "posterior is the sampler's at that point. Resume the run to reach the target."
@@ -507,9 +507,8 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
             "logZ_box": summ["logZ_box"],
             "logZ_err": None,
             "n_eff": summ["n_eff"],
-            # A run from before the summary recorded them finished at its target.
-            "n_eff_target": summ.get("n_eff_target"),
-            "finished": summ.get("finished", True),
+            "n_eff_target": summ["n_eff_target"],
+            "finished": summ["finished"],
             "n_like": summ["n_like"],
         },
         "starts": {

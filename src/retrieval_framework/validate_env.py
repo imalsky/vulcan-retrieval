@@ -141,10 +141,12 @@ def _check_cross_repo_pin() -> None:
     for dist in ("vulcan3", "vulcan-forward"):
         spec = next((r for r in reqs if r.split()[0].startswith(dist)), None)
         if spec is None:
+            _err(f"this repo's pyproject states no requirement for {dist}, so its version floor cannot be checked")
             continue
         try:
             version = metadata.version(dist)
         except metadata.PackageNotFoundError:
+            _err(f"{dist} has no installed metadata, so its version cannot be checked: install it editable")
             continue
         req = Requirement(spec)
         if not req.specifier.contains(version, prereleases=True):

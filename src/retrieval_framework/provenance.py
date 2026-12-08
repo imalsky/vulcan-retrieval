@@ -398,6 +398,11 @@ def _start_abundances(name: str) -> tuple[Path, float, float]:
             "not from C_H and O_H, which this reader uses. Report C/O and metallicity on an EQ case, or derive them "
             "from the start column."
         )
+    if case["sequestered_frac"]:
+        raise ValueError(
+            f"{path}: sequestered_frac is {case['sequestered_frac']!r}, which removes part of an element from the "
+            "start column, so C_H and O_H are not its composition. Report C/O and metallicity on a case without it."
+        )
     c_h, o_h = float(case["C_H"]), float(case["O_H"])
     if not (c_h > 0.0 and o_h > 0.0):
         raise ValueError(f"{path}: C_H={c_h}, O_H={o_h}: both must be positive for a baseline composition")
@@ -570,7 +575,7 @@ def _tree_sha256(path: Path) -> str:
 
 
 def _external_chemistry_inputs(cfg: C.Config) -> dict[str, dict[str, str]]:
-    """Return the network file, its NASA9 folder and the abundance preset that resolve outside vulcan3's package.
+    """Return the network, NASA9 folder, abundance preset and cross sections that resolve outside vulcan3's package.
 
     The packaged ones are bound by vulcan3's code state.
     """
@@ -580,7 +585,12 @@ def _external_chemistry_inputs(cfg: C.Config) -> dict[str, dict[str, str]]:
     preset = case_data_file(case["fastchem_solar_abundance_file"])
     return {
         label: {"path": str(f), "sha256": _tree_sha256(f)}
-        for label, f in (("network", net), ("nasa9", net.parent / "NASA9"), ("abundance_preset", preset))
+        for label, f in (
+            ("network", net),
+            ("nasa9", net.parent / "NASA9"),
+            ("abundance_preset", preset),
+            ("cross_folder", case_data_file(case["cross_folder"])),
+        )
         if not f.is_relative_to(pkg)
     }
 
@@ -648,9 +658,10 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
         "versions": _versions(),
         # The solver moves every column at the convergence scale, so a resume must not switch it. The RHS form and the
         # ffi kernel's forced buffer variant are bound the same way.
-        "vulcan3_solver": os.environ.get("VULCAN3_SOLVER", "fast"),
-        "vulcan3_chem_rhs": os.environ.get("VULCAN3_CHEM_RHS", "codegen"),
-        "vulcan3_bt_buffers": os.environ.get("VULCAN3_BT_BUFFERS") or "per-call",
+        # Each is the environment's own value, None when unset: a run's spec sets or unsets every one.
+        "vulcan3_solver": os.environ.get("VULCAN3_SOLVER"),
+        "vulcan3_chem_rhs": os.environ.get("VULCAN3_CHEM_RHS"),
+        "vulcan3_bt_buffers": os.environ.get("VULCAN3_BT_BUFFERS"),
         # The rest of the spec's runtime block: XLA's flags and memory fraction move the compiled programs.
         "runtime": {k: os.environ.get(k) for k in ("XLA_FLAGS", "XLA_PYTHON_CLIENT_MEM_FRACTION")},
         "composition_file": _composition_file(),

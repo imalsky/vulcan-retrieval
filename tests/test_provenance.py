@@ -149,30 +149,32 @@ def test_target_digest_binds_each_runtime_input_and_fixed_number_alone(digest_pi
 def test_target_digest_binds_a_network_its_thermo_data_and_a_preset_outside_the_package(
     digest_pipe, monkeypatch, tmp_path
 ):
-    """A network, its NASA9 folder and an abundance preset that resolve outside vulcan3's package are outside every
-    code state, so their content must move the digest.
+    """A network, its NASA9 folder, an abundance preset and cross sections that resolve outside vulcan3's package are
+    outside every code state, so their content must move the digest.
     """
     monkeypatch.chdir(tmp_path)
     case = tmp_path / "data" / "c"
     (case / "thermo" / "NASA9").mkdir(parents=True)
+    (case / "cross").mkdir()
     files = {
         "atm.txt": "atm\n",
         "sflux.txt": "flux\n",
         "thermo/net.txt": "net\n",
         "thermo/NASA9/H2.txt": "nasa\n",
         "preset.dat": "preset\n",
+        "cross/H2O.csv": "cross\n",
     }
     for name, text in files.items():
         (case / name).write_text(text)
     (case / "C.yaml").write_text(
         "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: data/c/thermo/net.txt\n"
-        "fastchem_solar_abundance_file: data/c/preset.dat\n"
+        "fastchem_solar_abundance_file: data/c/preset.dat\ncross_folder: data/c/cross/\n"
     )
     cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
     m = provenance.target_manifest(cfg, digest_pipe)
-    assert set(m["external_chemistry_inputs"]) == {"network", "nasa9", "abundance_preset"}
+    assert set(m["external_chemistry_inputs"]) == {"network", "nasa9", "abundance_preset", "cross_folder"}
     d0 = provenance.manifest_digest(m)
-    for name in ("thermo/net.txt", "thermo/NASA9/H2.txt", "preset.dat"):
+    for name in ("thermo/net.txt", "thermo/NASA9/H2.txt", "preset.dat", "cross/H2O.csv"):
         (case / name).write_text(files[name] + "# edited\n")
         assert provenance.target_digest(cfg, digest_pipe) != d0, f"{name} not bound"
         (case / name).write_text(files[name])
@@ -196,6 +198,8 @@ def test_the_baseline_c_to_o_is_the_case_s_own(tmp_path):
     for solar in (True, 1):  # vulcan3 reads 1 as true
         with pytest.raises(ValueError, match="use_solar"):
             provenance.baseline_c_to_o(variant(use_solar=solar))
+    with pytest.raises(ValueError, match="sequestered_frac"):  # part of an element leaves the start column
+        provenance.baseline_c_to_o(variant(sequestered_frac={"O": 0.2}))
     with pytest.raises(ValueError, match="ini_mix"):  # another start column, another C/O
         provenance.baseline_c_to_o(variant(ini_mix="const_mix"))
 
@@ -296,7 +300,7 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
     (case / "sflux.txt").write_text("flux\n")
     (case / "C.yaml").write_text(
         "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: thermo/SNCHO_photo_network_2025.txt\n"
-        "fastchem_solar_abundance_file: thermo/solar_element_abundances.dat\n"
+        "fastchem_solar_abundance_file: thermo/solar_element_abundances.dat\ncross_folder: thermo/photo_cross/\n"
     )
     cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
     d0 = provenance.target_digest(cfg, digest_pipe)

@@ -31,8 +31,7 @@ def atomic_savez(path: Path, **arrays: Any) -> None:
 class Anchors:
     """The certified columns so far: unit-cube coordinates, the column and its reference composition.
 
-    One npz per added batch in ``folder``; an existing folder is reloaded on resume. A file with two-wide references
-    reads as s_o = 0.
+    One npz per added batch in ``folder``; an existing folder is reloaded on resume.
     """
 
     N_REF = 3
@@ -56,8 +55,11 @@ class Anchors:
     def _append(self, z: np.ndarray, Y: np.ndarray, refs: np.ndarray) -> None:
         """Append one batch in memory."""
         refs = np.asarray(refs, np.float64)
-        if refs.shape[1] < self.N_REF:
-            refs = np.pad(refs, ((0, 0), (0, self.N_REF - refs.shape[1])))
+        if refs.shape[1] != self.N_REF:
+            raise ValueError(
+                f"the anchor references are {refs.shape[1]} wide, not {self.N_REF} (lnZ, c_o, s_o): the files in "
+                f"{self.folder} are from another version of the run and cannot continue this one"
+            )
         self.part = np.concatenate([self.part, np.full(len(z), len(self.parts))])
         self.row = np.concatenate([self.row, np.arange(len(z))])
         self.parts.append(np.asarray(Y))

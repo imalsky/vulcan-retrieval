@@ -186,6 +186,9 @@ def test_warm_starts_from_the_nearest_certified_column(tmp_path):
     want = code_a[((anchors.z[new, None, :] - z_a[None]) ** 2).sum(-1).argmin(1)]
     assert np.array_equal(anchors.columns(new)[0][:, 0, 0], want)
     assert len(Anchors(tmp_path, 2)) == len(anchors)  # reloads on resume
+    np.savez(tmp_path / "anchors_999999.npz", z=np.zeros((1, 2)), Y=np.zeros((1, 2, 2)), refs=np.zeros((1, 2)))
+    with pytest.raises(ValueError, match="references are 2 wide, not 3"):  # another layout is refused, not padded
+        Anchors(tmp_path, 2)
     rows = [json.loads(r) for r in (tmp_path / "batches.jsonl").read_text().splitlines()]
     assert [(r["mode"], len(r["acc"])) for r in rows] == [("cold", 16), ("warm", 16)]
 

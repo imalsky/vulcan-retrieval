@@ -35,9 +35,9 @@ def hardware_profile() -> dict:
         # sched_getaffinity is Linux-only (absent on macOS)
         "host_cores": (len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count()),
         "host_ram_gib": round(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 2**30, 1),
-        "vulcan3_solver": os.environ.get("VULCAN3_SOLVER", "fast"),
-        "vulcan3_chem_rhs": os.environ.get("VULCAN3_CHEM_RHS", ""),
-        "xla_flags": os.environ.get("XLA_FLAGS", ""),
+        "vulcan3_solver": os.environ.get("VULCAN3_SOLVER"),
+        "vulcan3_chem_rhs": os.environ.get("VULCAN3_CHEM_RHS"),
+        "xla_flags": os.environ.get("XLA_FLAGS"),
     }
     if prof["backend"] in ("gpu", "cuda"):
         cc = str(getattr(dev, "compute_capability", ""))
