@@ -6,12 +6,13 @@ kernelspec:
 
 # 2. From an atmosphere to a spectrum
 
-This page computes the transmission spectrum of a model atmosphere, the model a fit compares with the data. vulcan3
+This page computes the transmission spectrum of a model atmosphere. A fit compares this model with the data. vulcan3
 solves the chemistry at a given metallicity, C/O, mixing strength and temperature profile. ExoJAX then computes the
 transit depth of that atmosphere at each wavelength.
 
-The atmosphere is the test case of the tutorials: WASP-39b on 30 layers instead of 100, so that it solves quickly on a laptop. The
-spectrum covers 2.9 to 5.2 μm, the range of JWST's NIRSpec G395H, with the twelve molecules of the WASP-39b fit.
+The atmosphere is the test case of the tutorials. It is a reduced model of WASP-39b, with 30 layers instead of 100
+and a simpler temperature profile, so that it solves quickly on a laptop. The spectrum covers 2.9 to 5.2 μm, inside
+the range of JWST's NIRSpec G395H, with the twelve molecules of the WASP-39b fit.
 
 ```{code-cell} ipython3
 :tags: [remove-cell]
@@ -62,7 +63,7 @@ print("data points:", obs["depth"].size)
 
 ## Change the metallicity
 
-Three atmospheres, at one third, one and three times the metallicity of the test case, solved side by side.
+This step solves three atmospheres side by side, at one third, one and three times the metallicity of the test case.
 
 ```{code-cell} ipython3
 theta = np.repeat(np.asarray(pipe.theta_truth)[None], 3, axis=0)

@@ -1,10 +1,11 @@
 # 4. Fit a spectrum
 
-One file describes a fit: the planet, the data, the molecules, the priors and the sampler settings. These are two
+One file describes a fit. It holds the planet, the data, the molecules, the priors and the sampler settings. Two
 parts of [the file](https://github.com/imalsky/vulcan-retrieval/blob/main/runs/w39b_smc_retrieval/smoke.yaml) of the
-test case from tutorials 2 and 3.
+test case from tutorials 2 and 3 follow.
 
-The planet, the reaction network, the number of layers, the cloud model and the molecules in the spectrum:
+The first part sets the planet, the reaction network, the number of layers, the cloud model and the molecules in the
+spectrum.
 
 ```{literalinclude} ../../runs/w39b_smc_retrieval/smoke.yaml
 :language: yaml
@@ -13,7 +14,8 @@ The planet, the reaction network, the number of layers, the cloud model and the 
 :dedent: 2
 ```
 
-The priors, each as a lower and an upper edge:
+The second part sets the priors, each as a lower and an upper edge. `baseline_metallicity_solar` is not a prior. It
+is the starting metallicity of the planet.
 
 ```{literalinclude} ../../runs/w39b_smc_retrieval/smoke.yaml
 :language: yaml
@@ -35,24 +37,26 @@ python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/smoke.yaml
 python -m retrieval_framework.nautilus_report output/w39b_smc_retrieval/smoke_nautilus
 ```
 
-The first line checks the file and prints the model it describes. The second samples the posterior; add `--resume` to
-continue a stopped run. The third writes three figures: the fitted spectrum, the temperature profile and the corner
-plot. The [WASP-39b example](../example.md) shows them.
+The first line checks the file and prints the model that it describes. The second line samples the posterior. Add
+`--resume` to continue a stopped run. The third line writes three figures, which are the fitted spectrum, the
+temperature profile and the corner plot. The [WASP-39b example](../example.md) shows them.
 
-The third line also writes a record of the run, `nautilus_certificate.json`: its settings, how many model atmospheres
-were rejected, the quality of the fit and its caveats. Read it before you quote a number.
+The run also writes a record, `nautilus_certificate.json`, and the third line writes it again. The record holds the
+settings, the fraction of the model atmospheres that were rejected, and the caveats of the run. It also holds the
+quality of the fit when the offsets and noise factors are integrated out. Read it before you quote a number.
 
 ## Your own planet
 
 A planet needs three inputs:
 
-- **The observed spectrum.** CSV files with one row per wavelength bin: an index column, then `wave`, `wave_low`, `wave_hig` (μm), `rp/rs`,
-  `rp/rs_err_low`, `rp/rs_err_hih`.
-- **The planet and its star**, in a vulcan3 configuration: the radius, mass and orbit, the stellar radius and UV
-  spectrum, and a starting temperature and mixing profile.
+- **The observed spectrum.** CSV files with one row for each wavelength bin. The columns are an index, then `wave`,
+  `wave_low`, `wave_hig` (μm), `rp/rs`, `rp/rs_err_low` and `rp/rs_err_hih`.
+- **The planet and its star**, in a [vulcan3 config file](../code.md#the-vulcan3-config-file). It holds the radius,
+  mass and orbit, the stellar radius and UV spectrum, and a starting temperature and mixing profile.
 - **Opacity tables** for each molecule in the fit.
 
 Copy `runs/survey/survey_base.yaml` and one of the planet files beside it, and change the planet's values. `data/survey/`
-holds the inputs of those planets. A file that leaves out a required value is refused, and the error names it.
+holds the inputs of those planets, and `data/cm24_wasp39b/` holds the spectra of WASP-39b. The code refuses a file
+that leaves out a required value, and the error names the value.
 
 The [method page](../method_summary.md) describes the model, the likelihood and the sampler.

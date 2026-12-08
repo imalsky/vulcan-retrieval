@@ -1,116 +1,158 @@
 # The code
 
 The code is three packages. [Method](method_summary.md#code-flow) shows how a run passes through them. This page
-lists what each one offers and how to set it.
+describes each package and its settings.
 
-## vulcan3: the chemistry
+## vulcan3
 
 [vulcan3](https://github.com/imalsky/VULCAN3) is the package of VULCAN 3.0. It solves the photochemistry of a
-one-dimensional atmosphere and works on its own, without the other two packages. It installs with its data: the
-reaction networks, the thermodynamic data, the photolysis cross sections and the planets below.
+one-dimensional atmosphere. It works on its own, without the other two packages. Its reaction networks,
+thermodynamic data and photolysis cross sections install with it.
 
 ```bash
-vulcan3 -c HD189            # a planet that ships with the package
+vulcan3 -c HD189            # an example that ships with the package
 vulcan3 -c my_planet.yaml   # your own config file
 ```
 
-A run writes a `.vul` file, which VULCAN 2.0's plotting scripts read. [Tutorial 1](tutorials/01_photochemistry.md)
-runs a planet from Python.
+A run writes a `.vul` file, which the plotting scripts of VULCAN 2.0 can read.
+[Tutorial 1](tutorials/01_photochemistry.md) runs a planet from Python.
 
-### The planets
+### The vulcan3 config file
 
-| Config | Planet | Network |
-|---|---|---|
-| `HD189` | HD 189733b, the VULCAN 2.0 comparison case | `NCHO_photo_network.txt` |
-| `HD189_vulcan3` | HD 189733b with the numerics of upstream VULCAN 3 | `NCHO_photo_network.txt` |
-| `HD209` | HD 209458b | `NCHO_photo_network.txt` |
-| `W39b` | WASP-39b, 10 times solar metallicity | `SNCHO_photo_network_2025.txt` |
-| `Jupiter` | Jupiter, VULCAN 2.0's example | `NCHO_photo_network_lowT_Jupiter.txt` |
-| `Earth` | Earth, VULCAN 2.0's example, with O<sub>2</sub> fixed at 0.2 at the surface | `SNCHO_full_photo_network.txt` |
-| `K2-18b` | K2-18b at 100 times solar metallicity, with a water cloud | `SNCHO_DMS_photo_network_2025.txt` |
+One YAML file sets a vulcan3 run. The file needs only the keys that differ from
+[`default.yaml`](https://github.com/imalsky/VULCAN3/blob/main/src/vulcan3/configs/default.yaml). That file lists
+every key, most with a comment, so it is the full reference. vulcan3 refuses a key that it does not know.
 
-`default` is the same run as `HD189`.
+The package ships example configs for HD 189733b (`HD189`), HD 209458b (`HD209`), WASP-39b (`W39b`), Jupiter, Earth
+and K2-18b. Copy the one nearest to your planet and change it. The tables below describe the settings you are most
+likely to change.
 
-### The networks
+**Network and input files.** vulcan3 looks for a path in your working folder first, then in the package.
 
-A network is a text file of reactions with their rate coefficients. Choose one with the `network` key, and list its
-elements in `atom_list`.
+| Key | What it sets |
+|---|---|
+| `network` | the reaction network file |
+| `atom_list` | the elements of the network |
+| `atm_file` | the temperature, pressure and eddy-diffusion profile |
+| `sflux_file` | the stellar flux, given at the surface of the star |
+| `output_dir`, `out_name` | the folder and the name of the output file |
+| `remove_list` | reactions to switch off |
 
-| Network | Elements | Species | Use |
-|---|---|---|---|
-| `NCHO_photo_network.txt` | H, O, C, N | 69 | the default |
-| `NCHO_full_photo_network.txt` | H, O, C, N | 74 | adds O<sub>3</sub>, NO<sub>3</sub>, HNO<sub>3</sub>, N<sub>2</sub>O<sub>5</sub> and CH<sub>3</sub>O<sub>2</sub>, for oxidizing atmospheres |
-| `NCHO_thermo_network.txt` | H, O, C, N | 69 | no photochemistry |
-| `NCHO_photo_network_lowT_Jupiter.txt` | H, O, C, N | 71 | cold atmospheres; Jupiter |
-| `CHO_photo_network.txt` | H, O, C | 41 | no nitrogen |
-| `CHO_photo_network_lowT.txt` | H, O, C | 38 | cold atmospheres |
-| `SNCHO_photo_network_2025.txt` | H, O, C, N, S | 93 | the default with sulfur |
-| `SNCHO_full_photo_network.txt` | H, O, C, N, S | 99 | Earth |
-| `SNCHO_DMS_photo_network_2025.txt` | H, O, C, N, S | 101 | adds dimethyl sulfide (CH<sub>3</sub>SCH<sub>3</sub>); K2-18b |
-| `SNCHO_DMS_photo_network_Tsai2024.txt` | H, O, C, N, S | 97 | an earlier dimethyl sulfide network |
-| `SNCHO_photo_network_C3.txt` | H, O, C, N, S | 93 | adds C<sub>3</sub>, C<sub>3</sub>H, C<sub>4</sub> and C<sub>4</sub>H |
-| `SNCHO_photo_network.txt` | H, O, C, N, S | 89 | superseded by the 2025 file |
-| `TiSNCHO_photo_network.txt` | H, O, C, N, S, Ti, V | 96 | adds TiO and VO chemistry |
+**Composition.**
 
-### The config file
+| Key | What it sets |
+|---|---|
+| `use_solar` | `true` uses the solar abundance file. `false` takes the elements of the network from the ratios below. |
+| `O_H`, `C_H`, `N_H`, `S_H` | the elemental ratios to hydrogen |
+| `ini_mix` | the starting abundances. `EQ` is chemical equilibrium. `const_mix` is a set of constant mixing ratios. `vulcan_ini` reads an earlier output file. `const_lowT` and `table` are two more options. |
+| `sequestered_frac` | the fraction of an element that condensates outside the network remove, for example oxygen in silicates |
 
-A vulcan3 run is set by one YAML file. The file lists only the keys that differ from vulcan3's
-[`default.yaml`](https://github.com/imalsky/VULCAN3/blob/main/src/vulcan3/configs/default.yaml), which lists every
-key with a comment. A key that does not exist is refused when the file is loaded.
+**Star and planet.**
 
-This is the WASP-39b config that ships with vulcan3, with a comment on each key. It leaves out three keys of the
-shipped file, `He_H`, `const_mix` and `vul_ini`, which a start from equilibrium does not read.
+| Key | What it sets |
+|---|---|
+| `r_star` | the stellar radius, in solar radii |
+| `orbit_radius` | the distance from the planet to the star, in AU |
+| `Rp`, `Mp` | the planet radius in cm and mass in g. vulcan3 computes the gravity from them. |
+| `sl_angle` | the zenith angle of the star, in radians |
+| `f_diurnal` | a factor on the photolysis rates for the day and night average. It is 1 for a tidally locked planet and 0.5 for Earth. |
+
+**Atmosphere.**
+
+| Key | What it sets |
+|---|---|
+| `nz` | the number of layers |
+| `P_b`, `P_t` | the pressures at the bottom and the top, in dyn cm<sup>-2</sup> |
+| `atm_base` | the main gas, which is `H2`, `N2`, `O2` or `CO2`. It sets the molecular diffusion. |
+| `rocky` | `true` puts the radius and the gravity at the surface. `false` puts them at 1 bar. |
+| `atm_type` | where the temperature profile comes from. The options are `file`, `isothermal`, `analytical`, `vulcan_ini` and `table`. |
+| `Kzz_prof` | where the eddy diffusion comes from. The options are `file`, `const`, `JM16` and `Pfunc`. |
+| `const_Kzz` | the eddy diffusion in cm<sup>2</sup> s<sup>-1</sup>, when `Kzz_prof` is `const` |
+
+**Processes.** Each of these is `true` or `false`.
+
+| Key | What it switches on |
+|---|---|
+| `use_photo` | photochemistry |
+| `use_Kzz` | eddy diffusion |
+| `use_moldiff` | molecular diffusion |
+| `use_vz` | vertical advection |
+| `use_condense` | condensation of the species in `condense_sp` |
+| `use_settling` | gravitational settling of particles |
+| `use_ion` | ion chemistry |
+
+**Boundaries.**
+
+| Key | What it sets |
+|---|---|
+| `use_topflux`, `use_botflux` | read fluxes at the top or the bottom from `top_BC_flux_file` or `bot_BC_flux_file` |
+| `use_fix_sp_bot` | mixing ratios to hold fixed at the bottom, for example `{H2O: 0.01}` |
+| `diff_esc` | the species that escape from the top at the diffusion limit |
+
+**Solver.** The defaults suit most runs.
+
+| Key | What it sets |
+|---|---|
+| `rtol` | the relative tolerance that sets the step size |
+| `atol` | the absolute tolerance. The solver ignores abundances below it. |
+| `count_max` | the largest number of steps |
+| `runtime` | the longest model time, in seconds |
+| `yconv_cri`, `slope_cri`, `yconv_min` | the limits of the steady-state test |
+| `ini_update_photo_frq`, `final_update_photo_frq` | the number of steps between updates of the actinic flux, early and late in a run |
+| `save_evolution` | save the abundances during the run, not only at the end |
+
+The file below is the WASP-39b config that ships with vulcan3, with a comment on each key. It leaves out `He_H`,
+`const_mix` and `vul_ini`, because a start from equilibrium does not read them. It adds nine keys at their default
+values, to show them. Save it as `W39b_commented.yaml` to use it.
 
 ```yaml
-# WASP-39b on the 2025 sulfur network: vulcan3's W39b.yaml, with comments.
-# A config file lists only what differs from vulcan3's default.yaml. Every
-# other key keeps its default value.
+# WASP-39b on the 2025 sulfur network.
 
 # ---- Chemistry ----
-network: thermo/SNCHO_photo_network_2025.txt  # the reaction network: 93 species
-atom_list: [H, O, C, N, S]                    # its elements; used to check element conservation
+network: thermo/SNCHO_photo_network_2025.txt  # the reaction network, 93 species
+atom_list: [H, O, C, N, S]                    # its elements
 
-# ---- Input and output files: paths inside the vulcan3 package, or your own ----
+# ---- Input and output files ----
 atm_file: atm/atm_W39b_evening_TP_Kzz.txt             # temperature, pressure and Kzz profile
 sflux_file: atm/stellar_flux/sflux-W39b_Tsai2023.txt  # stellar flux, at the stellar surface
 out_name: W39b.vul                                    # the output file, written to output_dir
 
 # ---- Elemental abundances ----
-use_solar: false  # use the ratios below, not the solar abundance file
+use_solar: false  # take O, C, N and S from the ratios below
 O_H: 0.00537      # O/H, 10 times solar (Lodders 2020)
 C_H: 0.00295      # C/H
 N_H: 0.000708     # N/H
 S_H: 0.000141     # S/H
-ini_mix: EQ       # start from chemical equilibrium, computed with ExoGibbs
+ini_mix: EQ       # start from chemical equilibrium
 
-# ---- Star, planet and illumination ----
+# ---- Star and planet ----
 r_star: 0.932                 # stellar radius, solar radii
 orbit_radius: 0.04828         # planet-star distance, AU
 Rp: 9143826800.0              # planet radius, cm
-Mp: 5.2864327236450345e+29    # planet mass, g; gravity is G Mp / Rp^2
+Mp: 5.2864327236450345e+29    # planet mass, g
 sl_angle: 1.4486220555555556  # zenith angle of the star, rad (83 degrees)
 
 # ---- Atmosphere ----
 nz: 150            # number of layers
 P_b: 7600000.0     # bottom pressure, dyn cm^-2 (7.6 bar)
 P_t: 0.1           # top pressure, dyn cm^-2 (1e-7 bar)
-atm_type: file     # temperature profile from atm_file; or isothermal, analytical
-Kzz_prof: file     # eddy diffusion from atm_file; or const, JM16, Pfunc
+atm_type: file     # temperature profile from atm_file
+Kzz_prof: file     # eddy diffusion from atm_file
 
 # ---- Processes ----
 use_photo: true      # photochemistry
 use_moldiff: true    # molecular diffusion
-use_condense: false  # condensation; a run with it on cannot be differentiated
+use_condense: false  # condensation
 
 # ---- Solver ----
-count_max: 30000         # the step limit: a run stops here if it has not converged
+count_max: 30000         # the largest number of steps
 rtol: 0.2                # relative tolerance that sets the step size
-yconv_cri: 0.01          # steady state: largest relative change in the mixing ratios
-ini_update_photo_frq: 5  # steps between updates of the actinic flux
+yconv_cri: 0.01          # a limit of the steady-state test
+ini_update_photo_frq: 5  # steps between updates of the actinic flux, early in a run
 ```
 
-`network` and `atom_list` are read once, when vulcan3 is first imported. The command line handles this. In Python,
-set them before the import:
+vulcan3 reads `network` and `atom_list` once, when it is first imported. The command line does this for you. In
+Python, set both before the import.
 
 ```python
 import os
@@ -124,27 +166,42 @@ cfg = vulcan3.load_config("W39b_commented.yaml")
 rs = vulcan3.RunState.with_pre_loop_setup(cfg)  # the atmosphere, the rates and the starting abundances
 ```
 
-## vulcan-forward: the forward model
+### The networks
 
-[vulcan-forward](https://github.com/imalsky/vulcan-forward) runs the vulcan3 chemistry for a set of atmospheric
-parameters, then computes the transit depth of the result with ExoJAX. You set it through the run file below.
+A network is a text file of reactions and their rate coefficients. Set it with the `network` key, and list its
+elements in `atom_list`. These are the networks that the example configs use.
 
-- **Molecules.** A spectrum includes the absorbers its run file lists. Each needs its opacity table
-  ([install](install.md#opacity-data)); a missing table is an error.
+| Network | Elements | Species | Use |
+|---|---|---|---|
+| `NCHO_photo_network.txt` | H, O, C, N | 69 | the default; HD 189733b and HD 209458b |
+| `SNCHO_photo_network_2025.txt` | H, O, C, N, S | 93 | the default with sulfur; WASP-39b |
+| `NCHO_photo_network_lowT_Jupiter.txt` | H, O, C, N | 71 | cold atmospheres; Jupiter |
+| `SNCHO_full_photo_network.txt` | H, O, C, N, S | 99 | Earth |
+| `SNCHO_DMS_photo_network_2025.txt` | H, O, C, N, S | 101 | adds dimethyl sulfide; K2-18b |
+
+The package's [`thermo` folder](https://github.com/imalsky/VULCAN3/tree/main/src/vulcan3/thermo) holds a few more.
+
+## vulcan-forward
+
+[vulcan-forward](https://github.com/imalsky/vulcan-forward) is the forward model. It runs the vulcan3 chemistry for a
+set of atmospheric parameters, then computes the transit depth of the result with ExoJAX. It has no config file of its
+own. The run file of vulcan-retrieval sets it.
+
+- **Molecules.** A spectrum includes the absorbers that the run file lists. Each one needs its opacity table
+  ([install](install.md#opacity-data)). A missing table is an error.
 - **Required molecules.** A band that overlaps H2O, CO2, CO, CH4 or NH3 must include them. The code warns about HCN,
   H2S, SO2, C2H2, OCS and SO.
-- **Data.** The `VULCAN_FORWARD_DATA` environment variable names the folder of the opacity files.
+- **Data.** The `VULCAN_FORWARD_DATA` environment variable names the folder that holds the opacity data.
 
-## vulcan-retrieval: the fit
+## vulcan-retrieval
 
 [vulcan-retrieval](https://github.com/imalsky/vulcan-retrieval) holds the likelihood, the sampler driver, the run
 files and the report.
 
 ### The run file
 
-A fit is one YAML file with three blocks: `runtime` (how the engine runs), `sampler` (the nautilus settings) and
-`config` (the planet, the data, the forward model and the priors). The file's name is the run's name, and every
-output goes to `output/<case>/<name>_nautilus/`. [Tutorial 4](tutorials/04_run_spec.md) walks through one.
+One YAML file sets a fit. The name of the file is the name of the run, and the output goes to
+`output/<case>/<name>_nautilus/`. [Tutorial 4](tutorials/04_run_spec.md) walks through one.
 
 ```bash
 python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/smoke.yaml --dry-run   # the settings, no run
@@ -153,44 +210,73 @@ python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/smoke.yaml --
 python -m retrieval_framework.nautilus_report output/w39b_smc_retrieval/smoke_nautilus    # the report and figures
 ```
 
-A variant is a second file that names the first as its `base:` and restates only the keys it changes.
+The file has three blocks.
+[The WASP-39b run file](https://github.com/imalsky/vulcan-retrieval/blob/main/runs/w39b_smc_retrieval/wasp39_test1.yaml)
+shows every key in use, with comments.
 
-### The sampler
+**`runtime`** sets how vulcan3 and JAX start. [Run on a GPU](gpu.md) explains these keys.
 
-The sampler is nautilus (Lange 2023). It is the only sampler. Its block in the WASP-39b run file:
+```yaml
+runtime:
+  solver: fast               # the block solver of vulcan3; fast, ffi or reference
+  chem_rhs: codegen          # the form of the reaction-rate code; codegen or grouped
+  bt_buffers: null           # a setting of the ffi kernel; null lets the kernel choose
+  gpu_memory_fraction: 0.90  # the share of the GPU memory that JAX takes
+  xla_flags: null            # flags for the JAX compiler
+```
+
+**`sampler`** sets nautilus (Lange 2023), the only sampler.
 
 ```yaml
 sampler:
   n_live: 1000        # live points
   n_eff: 5000         # nautilus stops at this many effective posterior samples
   n_batch: null       # points per batch; null is 3 for each chemistry lane
-  warm_starts: true   # start each solve from a nearby solved atmosphere; false starts every solve from equilibrium
+  warm_starts: true   # start each solve from a nearby solved atmosphere
 ```
+
+**`config`** sets the planet, the data, the model and the priors.
+
+| Group | Keys |
+|---|---|
+| The chemistry | `vulcan_cfg_name`, `network`, `atom_list`, `nz`, `count_max`, `dt_max`, `cfg_overrides` |
+| The spectrum | `molecules`, `nu_min`, `nu_max`, `art_nlayer`, `art_pbtm_bar`, `cloud_model` |
+| The planet | `rp_cm`, `rstar_cm`, `tp_gravity_cgs`, `p_ref_bar` |
+| The data | `obs_dir`, `obs_products`, `combo`, `obs_wl_lo`, `obs_wl_hi` |
+| The priors | one `prior_*` key for each fitted parameter |
+| The run | `seed`, `cold_lanes`, `walltime_seconds` |
+
+`vulcan_cfg_name` names the vulcan3 config that the chemistry starts from. `cfg_overrides` changes keys of that
+config for the fit.
+
+A variant is a second file that names the first as its `base:`. It restates only the keys that it changes. Its
+`unset:` list removes keys of the base.
 
 ### The options of a fit
 
-These `config` keys choose the model. The run files in `runs/` show each one in use.
+These `config` keys choose the model. The last column gives the part of the code that each key acts on.
 
-| Key | Options |
-|---|---|
-| `network`, `atom_list` | any [vulcan3 network](#the-networks) and its elements |
-| `vulcan_cfg_name` | the [vulcan3 config](#the-config-file) the chemistry starts from: a planet name or a path |
-| `molecules` | the absorbers of the spectrum |
-| `cloud_model` | `powerlaw`, a power-law opacity; `deck`, a grey cloud deck below a fitted pressure; `none` |
-| `tp_deep_param` | the deep temperature parameter: `Tint`, or `T1bar`, the temperature at `tp_deep_p_bar` |
-| `infer_s_o` | fit S/O as well as the metallicity and C/O |
-| `infer_lnM` | fit the planet mass, with a Gaussian prior |
-| `infer_offsets` | fit an offset between instruments |
-| `infer_noise_inflation`, `noise_inflation_per_group` | fit one noise factor, or one for each instrument |
-| `integrate_nuisance` | integrate the offsets and noise factors out of the likelihood |
-| `generate_synthetic_data` | fit simulated data made at the `truth_*` values, to test the recovery |
+| Key | Options | Acts on |
+|---|---|---|
+| `network`, `atom_list` | any [vulcan3 network](#the-networks) and its elements | vulcan3, the chemistry |
+| `vulcan_cfg_name` | a [vulcan3 config](#the-vulcan3-config-file), as a name or a path | vulcan3, the chemistry |
+| `infer_s_o` | fit S/O as well as the metallicity and C/O | vulcan3, the chemistry |
+| `tp_infer_gamma` | fit the ratio of the visible opacity to the infrared opacity | the temperature profile, which vulcan3 and ExoJAX both read |
+| `tp_infer_Tint`, `tp_deep_param` | fit a deep temperature, as `Tint` or as `T1bar`, the temperature at `tp_deep_p_bar` | the temperature profile |
+| `molecules` | the absorbers of the spectrum | ExoJAX, the spectrum |
+| `cloud_model` | `powerlaw` is a power-law opacity. `deck` is a grey cloud deck. `none` is no cloud. | ExoJAX, the spectrum |
+| `infer_lnM` | fit the planet mass | ExoJAX, the spectrum. The chemistry keeps the fixed mass. |
+| `infer_offsets` | fit an offset between instruments | vulcan-retrieval, the likelihood |
+| `infer_noise_inflation`, `noise_inflation_per_group` | fit one noise factor, or one for each instrument | vulcan-retrieval, the likelihood |
+| `integrate_nuisance` | integrate the offsets and noise factors out of the likelihood | vulcan-retrieval, the likelihood |
+| `generate_synthetic_data` | fit simulated data made at the `truth_*` values | vulcan-retrieval, the data |
 
-Every parameter that is fitted needs its prior, a `prior_*` key. A run file that leaves one out, or sets a key its
-model does not read, is refused when it is loaded.
+Every fitted parameter needs its prior, a `prior_*` key. The code refuses a run file that leaves one out. It also
+refuses a key that it does not know, and a prior that the chosen model does not use.
 
 ### The cases
 
 | Folder | What it is |
 |---|---|
 | `runs/w39b_smc_retrieval/` | the WASP-39b fit, and `smoke.yaml`, the small case of the tutorials |
-| `runs/survey/` | one run file for each planet of a sulfur survey: HD 189733b, HD 209458b, WASP-39b, WASP-107b, WASP-166b and WASP-96b |
+| `runs/survey/` | a sulfur survey of six planets. `survey_base.yaml` holds the shared settings, and each planet has its own files. |

@@ -1,6 +1,6 @@
 # Install
 
-Python 3.10 to 3.12. Clone the three repositories side by side and install them in editable mode:
+The code needs Python 3.10 to 3.12. Clone the three repositories side by side, and install them in editable mode.
 
 ```bash
 mkdir vulcan && cd vulcan
@@ -11,15 +11,16 @@ python -m pip install -e ./VULCAN3 -e ./vulcan-forward -e "./vulcan-retrieval[de
 cd vulcan-retrieval
 ```
 
-The three packages are vulcan3, vulcan-forward and vulcan-retrieval ([the code](code.md)). Keep the
-installs editable: the check below refuses any other.
+[The code](code.md) describes the three packages. Keep the installs editable, because the check below refuses any
+other kind.
 
 ## Opacity data
 
-The spectrum model needs the opacity of each molecule it includes: a correlated-k table from ExoMolOP (Chubb et al.
-2021). It also needs the H2-H2 and H2-He collision-induced absorption, the continuum opacity of a hydrogen atmosphere.
-These files are too large for git, so you fetch them once. Fetch one table for each molecule in your run file, and
-the two continuum files. The tutorials use the twelve molecules of the WASP-39b fit:
+The spectrum model needs an opacity table for each molecule that it includes. The tables are the correlated-k tables
+of ExoMolOP (Chubb et al. 2021). The model also needs the H2-H2 and H2-He collision-induced absorption, which is the
+continuum opacity of a hydrogen atmosphere. These files are too large for git, so you fetch them once. Fetch one
+table for each molecule in your run file, and the two continuum files. The tutorials use the twelve molecules of the
+WASP-39b fit.
 
 ```bash
 export VULCAN_FORWARD_DATA="$PWD/data"
@@ -30,8 +31,8 @@ for f in H2-H2_2011.cia H2-He_2011.cia; do
 done
 ```
 
-Each ExoMolOP table (Chubb et al. 2021) is about 390 MB, so the twelve take about 4.5 GB. The two continuum files are
-from the [HITRAN CIA page](https://hitran.org/cia/) and take about 170 MB.
+Each ExoMolOP table is about 390 MB, so the twelve take about 4.7 GB. The two continuum files come from the
+[HITRAN CIA page](https://hitran.org/cia/) and take about 170 MB.
 
 ## Check
 
@@ -40,7 +41,8 @@ python -m retrieval_framework.validate_env .. --spec runs/w39b_smc_retrieval/smo
 python -m pytest tests -q -m "not slow"
 ```
 
-The first line checks the install and the data for the tutorials' test case. It lists each problem with its fix.
+The first line checks the install and the data of the small test case, which uses five of the molecules. It lists
+each problem that it finds. The second line runs the tests.
 
 ## Build this site
 
@@ -49,4 +51,5 @@ python -m pip install --group docs
 sphinx-build -W -b html docs docs/_build/html
 ```
 
-The tutorials run once and are cached. Add `-D nb_execution_mode=force` to run them again.
+The first line needs pip 25.1 or later. The tutorials run once and are cached. Add `-D nb_execution_mode=force` to
+run them again.

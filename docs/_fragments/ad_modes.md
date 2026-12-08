@@ -6,7 +6,7 @@
 <text x="180" y="26" text-anchor="middle" class="ad-title">Forward mode (jvp)</text>
 <text x="180" y="46" text-anchor="middle" class="ad-sub">one input → every output, in one pass</text>
 <text x="570" y="26" text-anchor="middle" class="ad-title">Reverse mode (vjp)</text>
-<text x="570" y="46" text-anchor="middle" class="ad-sub">one output → every input, in one solve</text>
+<text x="570" y="46" text-anchor="middle" class="ad-sub">one output → every reaction rate</text>
 <line x1="380" y1="20" x2="380" y2="310" class="ad-rule"/>
 <circle cx="40" cy="170" r="22" class="ad-node ad-hot"/>
 <text x="40" y="175" text-anchor="middle" class="ad-label">ln Z</text>

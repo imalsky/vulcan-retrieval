@@ -10,14 +10,20 @@ vulcan3 solves the chemistry of a one-dimensional atmosphere. It follows the che
 and the break-up of molecules by starlight until the atmosphere stops changing. It is a JAX port of VULCAN (Tsai et al.
 2017, 2021).
 
-This page solves the hot Jupiter HD 189733b, vulcan3's default case. The package ships six more planets, from Earth
-to WASP-39b ([the list](../code.md#the-planets)). [The config file](../code.md#the-config-file) shows how to run another.
+This page solves the hot Jupiter HD 189733b, vulcan3's default case. The package ships example configs for five more
+planets, from Earth to WASP-39b. [The vulcan3 config file](../code.md#the-vulcan3-config-file) shows how to run
+another.
 
 ```{code-cell} ipython3
 :tags: [remove-cell]
 
 %config InlineBackend.figure_formats = ["svg"]
 ```
+
+## Set up the atmosphere
+
+The first step loads the config file and builds the starting state. This state holds the atmosphere, the reaction
+rates and the starting abundances.
 
 ```{code-cell} ipython3
 import matplotlib.pyplot as plt
@@ -34,7 +40,10 @@ from vulcan3 import chem_funs, legacy_io, op_jax, outer_loop
 print(f"{chem_funs.ni} species, {chem_funs.nr} reactions, {rs.atm.Tco.shape[0]} layers")
 ```
 
-## Solve the atmosphere
+## Run the solver
+
+The solver steps the chemistry forward in time until the abundances stop changing. `end_case` is 1 when the
+atmosphere passes VULCAN's steady-state test.
 
 ```{code-cell} ipython3
 solve = outer_loop.OuterLoop(op_jax.Ros2JAX(), legacy_io.Output(cfg=cfg), cfg=cfg)
@@ -65,6 +74,7 @@ plt.show()
 ```
 
 CH4 and NH3 stay nearly constant from about 1 bar up to $10^{-3}$ bar, then fall. HCN rises where they fall. The usual
-reading: mixing carries deep gas upward faster than it can react, and starlight breaks molecules apart higher up.
+explanation is that mixing carries deep gas upward faster than it can react, and that starlight breaks molecules
+apart higher up.
 
 [Tutorial 2](02_forward_spectrum.md) turns an atmosphere like this into a spectrum.

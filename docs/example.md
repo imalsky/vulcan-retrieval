@@ -35,8 +35,8 @@ The twelve fitted parameters.
 
 | | |
 |---|---|
-| Chemistry | the 2021 S-N-C-H-O network (89 species) with photochemistry, 100 layers; each atmosphere solved to a steady state at a relative tolerance of 0.05, with a limit of 5000 steps |
-| Fitted | metallicity, C/O, S/O, mixing strength, four temperature-profile parameters, radius, mass, cloud opacity and slope; two instrument offsets and three noise terms are integrated out |
-| Spectrum | H2O, CO2, CO, CH4, SO2, HCN, C2H2, H2S, NH3, OCS, SH and SO; H2 and He continuum; Rayleigh scattering; a power-law cloud |
+| Chemistry | the 2021 S-N-C-H-O network (89 species) with photochemistry, on 100 layers. The step tolerance was 0.05 and the step limit was 5000. Of the draws with a valid temperature profile, 5.3% were rejected, because their chemistry did not reach a steady state within the limit. |
+| Fitted | metallicity, C/O, S/O, mixing strength, four temperature-profile parameters, radius, mass, cloud opacity and slope. Two instrument offsets and three noise terms are integrated out. |
+| Spectrum | H2O, CO2, CO, CH4, SO2, HCN, C2H2, H2S, NH3, OCS, SH and SO, with the H2 and He continuum, Rayleigh scattering and a power-law cloud |
 | Sampler | nautilus, 1000 live points |
-| Cost | 167,904 likelihood calls in 21.4 hours on one NVIDIA GH200 GPU |
+| Cost | 167,904 likelihood calls in 21.3 hours on one NVIDIA GH200 GPU |

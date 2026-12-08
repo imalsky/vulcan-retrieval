@@ -6,8 +6,9 @@ kernelspec:
 
 # 3. How the chemistry responds
 
-vulcan3 can return derivatives with its solution: how much each abundance changes when a parameter changes. This page
-computes the response of the test atmosphere to metallicity, mixing strength and irradiation temperature, in one solve.
+vulcan3 can return derivatives with its solution. A derivative says how much each abundance changes when a parameter
+changes. This page computes the response of the test atmosphere to metallicity, mixing strength and irradiation
+temperature, in one solve.
 
 The sampler does not use derivatives. They show which parameter controls which molecule, and where.
 
@@ -86,7 +87,8 @@ axes[0].legend(loc="lower left")
 plt.show()
 ```
 
-Each curve is the percent change of a molecule for a 1% change of the parameter (per kelvin in the right panel). Deeper
+In the left and middle panels, each curve is the percent change of a molecule for a 1% change of the parameter. The
+right panel gives the fractional change for each kelvin, so -0.04 is -4% per kelvin. Deeper
 than about $10^{-6}$ bar, CO and H2O follow the metallicity one to one and CO2 follows it about twice as fast. CH4 responds
 most to mixing and to temperature. Higher up, every response is large and changes sign.
 

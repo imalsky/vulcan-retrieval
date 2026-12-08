@@ -6,7 +6,7 @@ fits to observed spectra with the photochemistry solved for every model atmosphe
 
 ```{image} _static/example/wasp39b_v5_front.png
 :width: 100%
-:alt: Three panels for WASP-39b. Left, transit depth against wavelength, the JWST data and one model drawn from the fit. Middle, the fitted temperature against pressure. Right, the fitted metallicity against C/O.
+:alt: Three panels for WASP-39b. Left, transit depth against wavelength, the JWST data and one model drawn from the fit. Middle, the fitted temperature against pressure. Right, the fitted C/O against metallicity.
 ```
 
 ## Major features
