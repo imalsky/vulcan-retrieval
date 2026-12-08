@@ -25,18 +25,7 @@ run file, so that others can repeat the fit.
 
 ## Also cited on these pages
 
-- Blondel et al. 2022, Efficient and Modular Implicit Differentiation, NeurIPS.
-- [Heng et al. 2018](https://doi.org/10.3847/1538-4365/aad199) and
-  [Malik et al. 2019](https://doi.org/10.3847/1538-3881/ab1084): the two-stream actinic flux.
-- LeVeque 2002, Finite Volume Methods for Hyperbolic Problems, Cambridge University Press.
-- [Moses et al. 2011](https://doi.org/10.1088/0004-637X/737/1/15),
-  [Moses et al. 2013](https://doi.org/10.1088/0004-637X/763/1/25) and
-  [Moses 2014](https://doi.org/10.1098/rsta.2013.0073).
-- Thomas 1949, Elliptic Problems in Linear Difference Equations over a Network, Watson Scientific Computing
-  Laboratory, Columbia University.
-- [Tsai et al. 2023](https://doi.org/10.1038/s41586-023-05902-2): photochemical SO<sub>2</sub> in WASP-39b.
 - [Verwer et al. 1999](https://doi.org/10.1137/S1064827597326651): the second-order Rosenbrock method.
-- [Wogan et al. 2025](https://doi.org/10.3847/PSJ/ae0e1c): photochem.
 
 ## The data in the example
 

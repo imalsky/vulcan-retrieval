@@ -1,53 +1,81 @@
-# GPU
+# Run on a GPU
 
-The text on this page about VULCAN 3.0 is from the VULCAN 3.0 paper (Malsky et al., in prep.).
+The same code runs on a CPU and on a GPU. On a GPU, vulcan3 solves many atmospheres side by side, so a fit that
+needs 100,000 atmospheres becomes practical. This page gives the steps.
 
-## Many atmospheres in one compiled call
+## 1. Install JAX for the GPU
 
-VULCAN 3.0 supports GPU functionality. Although running single profiles sequentially on a GPU is possible, the benefits
-of GPU parallelization are more important when calculating large batches of simulations at once. In these cases, the
-JAX function `vmap` can extend the VULCAN 3.0 solver to operate on whole batches of atmospheres, so that a grid of
-profiles is evolved in a single compiled call. With `vmap`, the integration step is recompiled so that the entire batch
-is advanced one step at a time. GPUs and JAX are optimized for exactly these large, dense array operations. Computing
-large batches of 1D profiles efficiently is particularly important when trying to explore a large, relatively
-unconstrained parameter space.
+You need Linux and an NVIDIA GPU. After the [install](install.md), replace the CPU build of JAX with the CUDA build
+of the same version:
 
-```{figure} _static/paper/gpu_throughput.png
-:width: 520px
-:alt: Converged profiles per second against batch size, on log axes
-
-GPU throughput for atmospheres simulated with VULCAN 3.0, measured on an NVIDIA RTX 6000 Ada. The profiles are
-HD 189733b-like, started from chemical equilibrium, use 150 layers, and run without photochemistry.
+```bash
+python -m pip install "jax[cuda12]==0.6.2"
 ```
 
-Throughput (the number of converged profiles per second) improves from 0.009 for a single profile to 0.92 for a batch
-of 256, a gain of roughly 100× (including the one-time compilation). These numbers are for a homogeneous batch of
-HD 189733b-like profiles. Heterogeneous grids that span a range of temperatures or chemical regimes will exhibit a
-larger straggler tax and correspondingly lower average throughput.
+Check that JAX sees the GPU, with the run file you want to use:
 
-## The lane queue
+```bash
+python -m retrieval_framework.validate_env .. --require-gpu --spec runs/w39b_smc_retrieval/wasp39_test1.yaml
+```
 
-One minor drawback to batched calculations is that profiles in one batch do not necessarily converge at the same step.
-Naively, doing a simple `vmap` to batch over a group of profiles would require waiting for the slowest profile to
-finish. This is particularly important in inverse (retrieval) models, where the model will run many edge cases and
-profiles that are not well behaved. To reduce this cost, VULCAN 3.0 can instead run the batch as a queue of independent
-solves. A finished solve is refilled with the next profile.
+The check fails if JAX starts on the CPU, and lists each problem with its fix.
 
-## In a retrieval
+## 2. Set the run file
 
-Every chemistry batch of vulcan-retrieval runs on this queue. A run file sets the number of lanes, the solves that run
-side by side, with the `cold_lanes` key:
+Three settings of a run file matter on a GPU. Make a variant of a run file, which restates only the keys it changes:
 
 ```yaml
+base: wasp39_test1.yaml
+runtime:
+  solver: fast               # the block solver; fast runs on any GPU and on a CPU
+  chem_rhs: codegen
+  gpu_memory_fraction: 0.90  # the share of the GPU memory that JAX takes at the start
+  xla_flags: null
 config:
-  cold_lanes: 528          # the lanes that run on one GPU
-  cold_refill_chunk: 8     # lanes refilled per pass
+  cold_lanes: 284            # the atmospheres solved side by side
 ```
 
-When a lane's atmosphere reaches a steady state, the lane takes the next draw, so the wall time follows the total
-number of solver steps divided by the number of lanes. The WASP-39b run file uses 528 lanes on one NVIDIA GH200. The
-[WASP-39b example](example.md) took 167,904 likelihood calls in 21.4 hours on one such GPU.
+- **`cold_lanes`** is the number of lanes: the atmospheres that are solved at the same time. More lanes give more
+  atmospheres per second, and need more memory. The WASP-39b run file uses 528 lanes at 100 layers, which takes 64 GiB.
+  Start lower on a smaller GPU. A change in the number of lanes is a new run: start it again, do not resume it.
+- **`solver`** is `fast` on any GPU. `ffi` is a CUDA kernel of vulcan3 that must be built first; it has been checked
+  on one type of GPU only (CUDA compute capability 9.0).
+- **`n_batch`**, in the `sampler` block, is the number of points nautilus asks for at once. Left at `null`, it is 3
+  for each lane.
 
-`python -m retrieval_framework.run_nautilus <run file> --dry-run` prints the lanes and the batch width of a run
-without starting it. On a CPU the same code runs with the same queue; the [tutorials](tutorials/index.md) run on a
-laptop.
+## 3. Run
+
+Save the variant beside its base, here as `runs/w39b_smc_retrieval/my_gpu.yaml`. Print the settings first, then run:
+
+```bash
+python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/my_gpu.yaml --dry-run
+python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/my_gpu.yaml
+```
+
+The last lines of the dry run give the lanes and the batch width, for example `lanes: 284   batch: 852 points`.
+
+A long run can stop itself before the time limit of a job. `walltime_seconds` in the `config` block is that limit:
+the run writes a checkpoint and exits there, and `--resume` continues it.
+
+```bash
+python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/my_gpu.yaml --resume
+```
+
+## How the lanes work
+
+The atmospheres of one batch do not reach a steady state at the same step. A plain batch would wait for its slowest
+member. vulcan3 runs the batch as a queue: when a lane's atmosphere is done, the lane takes the next one. The wall
+time of a fit therefore follows the total number of solver steps divided by the number of lanes.
+
+## What to expect
+
+```{figure} _static/paper/gpu_throughput.png
+:width: 480px
+:alt: Converged profiles per second against batch size, on log axes
+
+Atmospheres solved per second against the number solved together, on one NVIDIA RTX 6000 Ada. The atmospheres are
+HD 189733b-like, with 150 layers and no photochemistry.
+```
+
+A batch of 256 solves about 100 times more atmospheres per second than one atmosphere alone. The
+[WASP-39b example](example.md) took 167,904 likelihood calls in 21.4 hours on one NVIDIA GH200.

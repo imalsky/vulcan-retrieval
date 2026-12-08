@@ -11,7 +11,7 @@ python -m pip install -e ./VULCAN3 -e ./vulcan-forward -e "./vulcan-retrieval[de
 cd vulcan-retrieval
 ```
 
-The three packages are vulcan3, vulcan-forward and vulcan-retrieval ([the packages](packages/index.md)). Keep the
+The three packages are vulcan3, vulcan-forward and vulcan-retrieval ([the code](code.md)). Keep the
 installs editable: the check below refuses any other.
 
 ## Opacity data

@@ -46,7 +46,7 @@ were rejected, the quality of the fit and its caveats. Read it before you quote 
 
 A planet needs three inputs:
 
-- **The observed spectrum.** CSV files with one row per wavelength bin: `wave`, `wave_low`, `wave_hig` (μm), `rp/rs`,
+- **The observed spectrum.** CSV files with one row per wavelength bin: an index column, then `wave`, `wave_low`, `wave_hig` (μm), `rp/rs`,
   `rp/rs_err_low`, `rp/rs_err_hih`.
 - **The planet and its star**, in a vulcan3 configuration: the radius, mass and orbit, the stellar radius and UV
   spectrum, and a starting temperature and mixing profile.
