@@ -26,7 +26,7 @@ from retrieval_framework import run_nautilus as RN
 from retrieval_framework import run_setup as R
 from retrieval_framework import warm_checks
 from retrieval_framework.chunks import cold_log_l
-from conftest import case_config
+from conftest import case_config, write_smoke_variant
 
 DIGEST = "d" * 64
 N_BATCH, N_LIVE = 8, 16
@@ -61,11 +61,8 @@ class _Sampler:
 def job(tmp_path, monkeypatch):
     """A spec on disk and main's collaborators replaced, recording the order of what the run does."""
     monkeypatch.chdir(R.__file__.rsplit("/src/", 1)[0])
-    spec = tmp_path / "stub_main.yaml"
-    spec.write_text(
-        f"base: {R.__file__.rsplit('/src/', 1)[0]}/runs/w39b_smc_retrieval/smoke.yaml\n"
-        f"sampler: {{n_live: {N_LIVE}, n_batch: {N_BATCH}}}\n"
-        "config: {cold_lanes: 8}\n"
+    spec = write_smoke_variant(
+        tmp_path / "stub_main.yaml", sampler={"n_live": N_LIVE, "n_batch": N_BATCH}, config={"cold_lanes": 8}
     )
     pipe = _stub_pipe()
     pipe.names = ["p0", "p1", "lnKzz"]
@@ -121,9 +118,12 @@ def test_the_run_builds_its_forward_at_the_spec_s_lanes_under_every_solver(job, 
     """
     seen = []
     monkeypatch.setattr(P, "build_pipeline", lambda cfg: seen.append(cfg.cold_lanes) or job.pipe)
-    spec = Path(job.spec).with_name(f"stub_{solver}.yaml")
-    runtime = f"runtime: {{solver: {solver}}}\nconfig: {{cold_lanes: 8}}"
-    spec.write_text(Path(job.spec).read_text().replace("config: {cold_lanes: 8}", runtime))
+    spec = write_smoke_variant(
+        Path(job.spec).with_name(f"stub_{solver}.yaml"),
+        runtime={"solver": solver},
+        sampler={"n_live": N_LIVE, "n_batch": N_BATCH},
+        config={"cold_lanes": 8},
+    )
     RN.main([str(spec)])
     assert seen == [8]
 
@@ -135,7 +135,6 @@ def test_a_finished_run_writes_its_posterior_summary_and_identity(job):
     assert job.sampler["args"][:3] == (D, N_LIVE, N_BATCH)
     assert (job.out / "target_digest.txt").read_text() == IDENTITY + "\n"
     assert (job.out / "spec.yaml").exists()
-    assert (job.out / "spec_base.yaml").exists()
     assert s.run_kw["f_live"] == constants.F_LIVE
     assert s.run_kw["discard_exploration"] is constants.DISCARD_EXPLORATION
 
@@ -230,8 +229,10 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, monkeypatch, caplog,
 def test_a_spot_check_with_no_time_or_a_failure_is_recorded_and_the_run_goes_on(job, monkeypatch, why):
     if why == "no time":
         monkeypatch.setattr(constants, "JOB_HEADROOM_S", 0)  # the governor is the whole budget, and it is spent
-        Path(job.spec).write_text(
-            Path(job.spec).read_text().replace("cold_lanes: 8", "cold_lanes: 8, walltime_seconds: 1.0e-9")
+        write_smoke_variant(
+            Path(job.spec),
+            sampler={"n_live": N_LIVE, "n_batch": N_BATCH},
+            config={"cold_lanes": 8, "walltime_seconds": 1.0e-9},
         )
     else:
 

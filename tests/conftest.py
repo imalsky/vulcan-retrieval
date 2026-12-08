@@ -112,6 +112,17 @@ def case_config(**over):
     return C.Config(**{**CASE, **over})
 
 
+def write_smoke_variant(path, **sections):
+    """Write the smoke spec at ``path`` with ``sections`` (runtime, sampler, config) applied key by key; return it."""
+    import yaml
+
+    doc = yaml.safe_load((RUN_DIR / "smoke.yaml").read_text())
+    for name, keys in sections.items():
+        doc[name].update(keys)
+    path.write_text(yaml.safe_dump(doc))
+    return path
+
+
 CAPPED_COLD_CMAX = 50  # < count_min: no solve can certify, its column stays finite
 
 

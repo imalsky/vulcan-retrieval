@@ -510,8 +510,7 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     unset = sorted(k for k in case_keys.required_keys(cfg) if getattr(cfg, k) in (None, "", ()))
     if unset:
         raise ValueError(
-            f"{unset} unset: each belongs to this case, so its spec (or its base) states it; a schema default would be "
-            "another case's"
+            f"{unset} unset: each belongs to this case, so its spec states it; a schema default would be another case's"
         )
     if int(cfg.cold_refill_chunk) < 1:
         raise ValueError(f"cold_refill_chunk must be >= 1, got {cfg.cold_refill_chunk!r}")

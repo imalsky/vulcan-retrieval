@@ -1,13 +1,11 @@
 """The run specification, ``runs/<case>/<name>.yaml``, and a run's identity files.
 
-Sections: ``base`` (one file beside it whose sections it refines), ``unset`` (a variant's list of ``config`` keys its
-base states that it removes), ``runtime`` (the environment the engine is imported under), ``sampler`` (nautilus) and
-``config`` (fields of ``config_schema.Config``, flat). The run's name is the file stem and its output directory
-``<repo>/output/<case>/<name>_nautilus``. A variant restates the keys it changes: a key's value replaces the base's
-whole, and a base has no base of its own. A spec states every key its case reads with no default
-(``case_keys.required_keys``, refused unset by ``config_schema.validate_config``), and a key its mode does not read is
-refused (``case_keys.refused_keys``). Loading writes no environment and imports no jax; ``export_runtime`` writes the
-runtime block before the engine is imported and refuses a value that disagrees.
+Sections: ``runtime`` (the environment the engine is imported under), ``sampler`` (nautilus) and ``config`` (fields of
+``config_schema.Config``, flat). The run's name is the file stem and its output directory
+``<repo>/output/<case>/<name>_nautilus``. A spec is one whole file: it takes no key from another file. It states every
+key its case reads with no default (``case_keys.required_keys``, refused unset by ``config_schema.validate_config``),
+and a key its mode does not read is refused (``case_keys.refused_keys``). Loading writes no environment and imports no
+jax; ``export_runtime`` writes the runtime block before the engine is imported and refuses a value that disagrees.
 
     python -m retrieval_framework.run_setup runs/<case>/<name>.yaml   # the runtime as export lines
 """
@@ -58,8 +56,12 @@ __all__ = [
 
 log = logging.getLogger("retrieval")
 
-SECTIONS = ("base", "unset", "runtime", "sampler", "config")
-_MAPPINGS = ("runtime", "sampler", "config")
+SECTIONS = ("runtime", "sampler", "config")
+# Top-level keys a spec no longer takes, each with what to do instead.
+_REMOVED_SECTIONS = {
+    "base": "a spec is one whole file: copy the keys of the file it named into this one",
+    "unset": "a spec is one whole file: leave out the key instead",
+}
 
 
 @dataclass(frozen=True)
@@ -136,8 +138,6 @@ class Spec:
     ----------
     path : pathlib.Path
         The spec file.
-    base : pathlib.Path, optional
-        Its base file.
     name : str
         The run's name, the file stem.
     cfg : config_schema.Config
@@ -149,7 +149,6 @@ class Spec:
     """
 
     path: Path
-    base: Path | None
     name: str
     cfg: C.Config
     sampler: Sampler
@@ -181,15 +180,16 @@ def _read(path: Path) -> dict[str, Any]:
     doc = yaml.load(path.read_text(), Loader=_Loader)
     if not isinstance(doc, dict):
         raise ValueError(f"{path}: the document must be a mapping")  # noqa: TRY004  # every refusal at load is a ValueError
+    removed = sorted(set(doc) & set(_REMOVED_SECTIONS))
+    if removed:
+        raise ValueError(f"{path}: " + "; ".join(f"`{k}:` was removed, {_REMOVED_SECTIONS[k]}" for k in removed))
     bad = set(doc) - set(SECTIONS)
     if bad:
         raise ValueError(f"{path}: unknown top-level key(s) {sorted(bad)}; allowed: {SECTIONS}")
-    for s in _MAPPINGS:
+    for s in SECTIONS:
         if s in doc and not isinstance(doc[s], dict):
             raise ValueError(f"{path}: `{s}:` must be a mapping")
-    if "unset" in doc and not (isinstance(doc["unset"], list) and all(isinstance(k, str) for k in doc["unset"])):
-        raise ValueError(f"{path}: `unset:` must be a list of config keys, got {doc['unset']!r}")
-    return doc
+    return {s: doc.get(s) or {} for s in SECTIONS}
 
 
 def _tuples(v: Any) -> Any:
@@ -252,39 +252,6 @@ def _build(cls: Any, mapping: dict[str, Any], where: str) -> Any:
     return cls(**mapping)
 
 
-def _merge(path: Path, doc: dict[str, Any]) -> tuple[Path | None, dict[str, dict[str, Any]]]:
-    """Return a spec's base file and its sections merged over the base's, the variant's ``unset:`` keys removed."""
-    sections: dict[str, dict[str, Any]] = {s: {} for s in _MAPPINGS}
-    dropped = list(doc.get("unset") or [])
-    if dropped and "base" not in doc:
-        raise ValueError(f"{path}: `unset: {dropped}` needs a base: only a variant removes keys it inherits")
-    twice = sorted({k for k in dropped if dropped.count(k) > 1})
-    if twice:
-        raise ValueError(f"{path}: `unset:` names {twice} more than once: list each key once")
-    if "base" not in doc:
-        base_path = None
-    else:
-        base_path = (path.parent / str(doc["base"])).resolve()
-        base = _read(base_path)
-        if "base" in base:
-            raise ValueError(
-                f"{path}: its base {base_path.name} has a base of its own; a spec resolves from at most two files"
-            )
-        for s, values in sections.items():
-            values.update(base.get(s) or {})
-        inherited = base.get("config") or {}
-        wrong = sorted(set(dropped) - set(inherited)) + sorted(set(dropped) & set(doc.get("config") or {}))
-        if wrong:
-            raise ValueError(
-                f"{path}: `unset:` names {wrong}: each must be a config key the base states and the variant does not"
-            )
-        for k in dropped:
-            del sections["config"][k]
-    for s, values in sections.items():
-        values.update(doc.get(s) or {})  # the variant's value wins, whole
-    return base_path, sections
-
-
 def output_base(run_dir: Path) -> Path:
     """Return where a case's generated artifacts go.
 
@@ -305,7 +272,7 @@ def output_base(run_dir: Path) -> Path:
 
 
 def load_spec(path: str | Path) -> Spec:
-    """Return the run specification at ``path``, resolved against its ``base`` and validated.
+    """Return the run specification at ``path``, validated.
 
     Parameters
     ----------
@@ -325,7 +292,7 @@ def load_spec(path: str | Path) -> Spec:
     path = Path(path).resolve()
     if path.suffix not in (".yaml", ".yml"):
         raise ValueError(f"{path}: a run specification is a .yaml file")
-    base_path, sections = _merge(path, _read(path))
+    sections = _read(path)
 
     runtime = _build(Runtime, sections["runtime"], f"{path.name} runtime")
     sampler = _build(Sampler, sections["sampler"], f"{path.name} sampler")
@@ -364,9 +331,7 @@ def load_spec(path: str | Path) -> Spec:
     dead = sorted(set(cfgd) & set(refused))
     if dead:
         raise ValueError(
-            f"{where}: {dead} would change nothing: "
-            + "; ".join(f"{k}: {refused[k]}" for k in dead)
-            + ". Drop them (a variant lists a base's key under `unset:`)."
+            f"{where}: {dead} would change nothing: " + "; ".join(f"{k}: {refused[k]}" for k in dead) + ". Drop them."
         )
     C.validate_config(cfg)
     unlisted = check_core_molecules(
@@ -380,11 +345,11 @@ def load_spec(path: str | Path) -> Spec:
             where,
             unlisted,
         )
-    return Spec(path=path, base=base_path, name=name, cfg=cfg, sampler=sampler, runtime=runtime)
+    return Spec(path=path, name=name, cfg=cfg, sampler=sampler, runtime=runtime)
 
 
 def spec_digest(spec: Spec) -> str:
-    """Return the sha256 over the bytes of the spec file and its base.
+    """Return the sha256 of the spec file's bytes.
 
     ``submit.py`` records it and the job refuses a spec edited while the job was queued.
 
@@ -398,11 +363,7 @@ def spec_digest(spec: Spec) -> str:
     str
         The digest.
     """
-    h = hashlib.sha256()
-    for f in (spec.path, spec.base):
-        if f is not None:
-            h.update(Path(f).read_bytes())
-    return h.hexdigest()
+    return hashlib.sha256(spec.path.read_bytes()).hexdigest()
 
 
 def check_run_dir(out: Path, resume: bool) -> None:
@@ -680,7 +641,7 @@ def main(argv: list[str] | None = None) -> None:
     spec = load_spec(args.spec)
     if args.digest is not None and spec_digest(spec) != args.digest:
         sys.exit(
-            f"{spec.path}: the spec or its base changed after it was submitted (digest "
+            f"{spec.path}: the spec changed after it was submitted (digest "
             f"{spec_digest(spec)}, submitted {args.digest}): resubmit it"
         )
     for var, val in spec.runtime.env().items():

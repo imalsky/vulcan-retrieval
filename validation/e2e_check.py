@@ -149,14 +149,10 @@ def _refuse_another_spec(spec, run):
     """The check re-solves the run's own model: refuse a spec that is not the one the run archived."""
     from retrieval_framework.run_setup import spec_digest
 
-    h = hashlib.sha256()
-    for f in (run / "spec.yaml", run / "spec_base.yaml"):
-        if f.exists():
-            h.update(f.read_bytes())
-    if h.hexdigest() != spec_digest(spec):
+    if hashlib.sha256((run / "spec.yaml").read_bytes()).hexdigest() != spec_digest(spec):
         raise RuntimeError(
-            f"{spec.path} is not the specification {run} ran (its copies are spec.yaml and spec_base.yaml there). "
-            "Pass the spec the run was submitted with, at the commit it ran."
+            f"{spec.path} is not the specification {run} ran (its copy is spec.yaml there). Pass the spec the run was "
+            "submitted with, at the commit it ran."
         )
 
 

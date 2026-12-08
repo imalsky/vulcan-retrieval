@@ -9,8 +9,7 @@
 #                                                                   # the resolved settings
 # The PBS job is not part of the run: tools/submit.py sets the queue, the node and a
 # walltime 2 h past walltime_seconds, and charges the allocation in $PBS_GROUP.
-# A variant is a file beside this one with `base: wasp39_test1.yaml` and the keys it changes
-# (a key replaces the base's value whole, dicts and lists included). Every key under
+# A variant is a copy of this file under another name, with its values changed. Every key under
 # config: is a field of config_schema.Config; a key not listed keeps the schema default, except the
 # keys every spec states (case_keys.required_keys).
 # Every config key outside provenance.TARGET_FREE_KEYS, and the runtime block, enters the

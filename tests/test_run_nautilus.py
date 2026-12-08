@@ -36,7 +36,7 @@ from retrieval_framework import pipeline as P
 from retrieval_framework import warm_checks
 from retrieval_framework.anchors import Anchors
 from retrieval_framework.run_nautilus import NautilusSettings, _check_resume, make_loglike, make_sampler, startup_check
-from conftest import OMP_SET_BY_CALLER, case_config
+from conftest import OMP_SET_BY_CALLER, case_config, write_smoke_variant
 
 D, MU, SD, COUNT_MAX = 3, 0.5, 0.1, 50
 # log Z of the stub likelihood over the unit box with its three cut regions
@@ -444,12 +444,9 @@ def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path):
     refusal of a fresh run over an existing one, and --resume continuing it.
     """
     repo = Path(__file__).resolve().parents[1]
-    spec = tmp_path / "smoke_main.yaml"
-    spec.write_text(
-        f"base: {repo / 'runs' / 'w39b_smc_retrieval' / 'smoke.yaml'}\n"
-        "sampler: {n_live: 16, n_batch: 8}\n"
-        "config: {cold_lanes: 8, count_max: 2000}\n"
-    )  # one draw per lane, short caps
+    spec = write_smoke_variant(  # one draw per lane, short caps
+        tmp_path / "smoke_main.yaml", sampler={"n_live": 16, "n_batch": 8}, config={"cold_lanes": 8, "count_max": 2000}
+    )
     job = (
         "import sys, nautilus\n"
         "run = nautilus.Sampler.run\n"

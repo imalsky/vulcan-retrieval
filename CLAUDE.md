@@ -34,11 +34,11 @@ Name a notes section by its heading. Before proposing a solver, sampler or speed
   (`data/cm24_wasp39b/`) and the survey's inputs (`data/survey/<case>/`: spectra, each planet's vulcan3 config,
   atmosphere and UV files) are tracked. A case config given as a path (`vulcan_cfg_name: data/survey/w39b/W39b.yaml`)
   and its file paths resolve against the working directory: run from the repo root.
-- A run is one YAML spec, `runs/<case>/<name>.yaml` (`wasp39_test1.yaml`, `smoke.yaml`, any `base:` variant);
+- A run is one YAML spec, `runs/<case>/<name>.yaml` (`wasp39_test1.yaml`, `smoke.yaml`, a survey planet's file);
   `runs/<case>/` holds nothing else. A spec is the whole run: `runtime` (the engine's environment), `sampler` (nautilus)
   and `config` (every `Config` field it sets), never the PBS job. Its stem is the run name, and every output goes under
-  `output/<case>/<name>_nautilus/`. A new run is a new file; a variant restates only the keys it changes (one level,
-  whole values). Never set a run through the environment or the command line.
+  `output/<case>/<name>_nautilus/`. A new run is a new file, complete by itself. Never set a run through the
+  environment or the command line.
 - Run from the repo root: `python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/<name>.yaml [--resume]
   [--dry-run]` (`--dry-run` prints the resolved settings without jax), then `python -m
   retrieval_framework.nautilus_report <out dir> [--spectra N]` for the certificate and figures (`--spectra 0` skips the
@@ -86,7 +86,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   with too few bins in any mode, RESUME with no checkpoint.
 - A spec states every key its case reads with no default (`case_keys.required_keys`: `CASE_KEYS`, the priors and
   truths of the parameters `config_schema.active_parameters` samples, and `MODE_KEYS`), and a stated key its mode does
-  not read is refused (`case_keys.refused_keys`); a variant removes a key its base states with `unset:`. A required
+  not read is refused (`case_keys.refused_keys`). A spec is one whole file: it takes no key from another file
+  (`base:` and `unset:` are refused), and a variant is a copy with its values changed. A required
   Config field has no default (None), refused unset by `validate_config`; which parameters a mode samples is decided
   only in `active_parameters`. A number that belongs to a case is a spec key, never a value in the code.
   The synthetic bin grid is only for a spec that names no data source.
@@ -214,7 +215,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 ## Where things live
 
-- Runs: `runs/w39b_smc_retrieval/` (the WASP-39b specs) and `runs/survey/` (`survey_base.yaml` and one file per planet);
+- Runs: `runs/w39b_smc_retrieval/` (the WASP-39b specs) and `runs/survey/` (one whole file per run);
   the spec format is `run_setup`'s docstring and `wasp39_test1.yaml`'s comments. NAS launch: `tools/submit.py`,
   `tools/run_nas.pbs`.
 - `docs/method.md`: the module map ("Modules"), the methods, their sources, the validation scripts' rungs and variants,

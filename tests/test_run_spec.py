@@ -1,6 +1,6 @@
 """The run specification (run_setup.load_spec): every shipped spec loads to the
-parameter count it is documented with and to its derived output directory; a variant
-replaces its base's values one level deep, whole; a malformed file is refused by name;
+parameter count it is documented with and to its derived output directory; a spec is one whole
+file (`base:` and `unset:` are refused); a malformed file is refused by name;
 the runtime block is exported only when the environment does not contradict it;
 a network other than the one vulcan3 froze is refused;
 check_inputs refuses a missing input file before anything is queued or built;
@@ -115,17 +115,13 @@ def test_shipped_spec_loads_to_its_parameter_count(case, name, n_dim):
     assert spec.cfg.out_dir == R.output_base(run_dir) / f"{name}_nautilus"
 
 
-def test_variant_replaces_a_base_value_whole(tmp_path):
-    _write(
-        tmp_path / "base.yaml",
-        {"runtime": {"solver": "fast"}, "config": dict(MINIMAL, cfg_overrides={"Rp": 1.0, "rtol": 0.2}, nz=40)},
-    )
-    spec = R.load_spec(_write(tmp_path / "v.yaml", {"base": "base.yaml", "config": {"cfg_overrides": {"rtol": 0.1}}}))
-    assert spec.cfg.cfg_overrides == {"rtol": 0.1}  # the whole dict, not a deep merge
-    assert spec.cfg.nz == 40
-    assert spec.runtime.solver == "fast"
-    assert spec.name == "v"
-    assert spec.base == (tmp_path / "base.yaml").resolve()
+def test_a_spec_takes_no_key_from_another_file(tmp_path):
+    _write(tmp_path / "whole.yaml", {"config": MINIMAL})
+    assert R.load_spec(tmp_path / "whole.yaml").name == "whole"
+    with pytest.raises(ValueError, match="`base:` was removed, a spec is one whole file"):
+        R.load_spec(_write(tmp_path / "v.yaml", {"base": "whole.yaml", "config": {"seed": 2}}))
+    with pytest.raises(ValueError, match="`unset:` was removed"):
+        R.load_spec(_write(tmp_path / "u.yaml", {"unset": ["seed"], "config": MINIMAL}))
 
 
 def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
@@ -147,7 +143,7 @@ def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
         ("config:\n  nz: 1\n  nz: 2\n", "duplicate key"),
         # a spec states its planet: the schema's default is another planet's
         ({"config": {k: v for k, v in MINIMAL.items() if k != "tp_gravity_cgs"}}, r"\['tp_gravity_cgs'\] unset"),
-        ({"config": {k: v for k, v in MINIMAL.items() if k not in ("molecules", "cloud_model")}}, "unset"),
+        ({"config": _drop("molecules", "cloud_model")}, "would change nothing"),
         # the run's own numbers, no schema default (case_keys.CASE_KEYS)
         *[
             ({"config": _drop(k)}, rf"\['{k}'\] unset")
@@ -218,36 +214,6 @@ def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
 def test_malformed_spec_is_refused_by_name(tmp_path, doc, match):
     with pytest.raises((ValueError, TypeError), match=match):
         R.load_spec(_write(tmp_path / "bad.yaml", doc))
-
-
-def test_a_variant_unsets_keys_its_base_states(tmp_path):
-    """A clear-sky variant of a power-law base drops the base's cloud priors with `unset:`; a key the base does not
-    state, a key the variant restates, and `unset:` without a base are refused.
-    """
-    _write(tmp_path / "base.yaml", {"config": MINIMAL})
-    cloud = ["prior_log10kappa_cloud", "prior_cloud_alpha"]
-    clear = {"base": "base.yaml", "unset": cloud, "config": {"cloud_model": "none"}}
-    spec = R.load_spec(_write(tmp_path / "clear.yaml", clear))
-    assert spec.cfg.cloud_model == "none"
-    with pytest.raises(ValueError, match="prior_cloud_alpha: no parameter"):  # without unset
-        R.load_spec(_write(tmp_path / "c0.yaml", {"base": "base.yaml", "config": {"cloud_model": "none"}}))
-    for name, doc in (
-        ("c1", {**clear, "unset": [*cloud, "prior_log10P_deck"]}),
-        ("c2", {**clear, "config": {"cloud_model": "none", "prior_cloud_alpha": [0.0, 1.0]}}),
-    ):
-        with pytest.raises(ValueError, match="`unset:` names"):
-            R.load_spec(_write(tmp_path / f"{name}.yaml", doc))
-    with pytest.raises(ValueError, match=r"names \['prior_cloud_alpha'\] more than once"):
-        R.load_spec(_write(tmp_path / "c4.yaml", {**clear, "unset": [*cloud, "prior_cloud_alpha"]}))
-    with pytest.raises(ValueError, match="needs a base"):
-        R.load_spec(_write(tmp_path / "c3.yaml", {"unset": cloud, "config": MINIMAL}))
-
-
-def test_base_with_a_base_is_refused(tmp_path):
-    _write(tmp_path / "a.yaml", {"config": MINIMAL})
-    _write(tmp_path / "b.yaml", {"base": "a.yaml"})
-    with pytest.raises(ValueError, match="base of its own"):
-        R.load_spec(_write(tmp_path / "c.yaml", {"base": "b.yaml"}))
 
 
 def test_runtime_env_refuses_a_contradicting_environment():

@@ -609,10 +609,8 @@ def _log_versions() -> None:
 
 
 def _copy_specs(spec: Any, out: Path) -> None:
-    """Keep the run's spec, and its base if any, in the run directory."""
+    """Keep the run's spec in the run directory."""
     shutil.copy(spec.path, out / "spec.yaml")
-    if spec.base is not None:
-        shutil.copy(spec.base, out / "spec_base.yaml")
 
 
 def _sample(sampler: nautilus.Sampler, settings: NautilusSettings, timeout: float, tally: dict) -> bool:
