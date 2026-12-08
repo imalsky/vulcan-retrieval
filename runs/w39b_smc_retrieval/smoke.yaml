@@ -18,7 +18,7 @@ runtime:
 sampler:
   n_live: 1000
   n_eff: 10000
-  n_batch: null
+  n_batch: 432  # points per batch: 3 for each of the 144 lanes
   warm_starts: true
 
 config:

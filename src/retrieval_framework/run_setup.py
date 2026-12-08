@@ -131,8 +131,8 @@ class Sampler:
         Live points.
     n_eff : int
         Effective posterior samples at which nautilus stops.
-    n_batch : int, optional
-        Points per batch; None is ``constants.BATCH_PER_LANE`` times the lanes.
+    n_batch : int
+        Points per batch.
     warm_starts : bool
         Experimental: continue each solve from the nearest certified column, so the likelihood depends on the
         evaluation order. False starts every solve cold.
@@ -140,7 +140,7 @@ class Sampler:
 
     n_live: int
     n_eff: int
-    n_batch: int | None
+    n_batch: int
     warm_starts: bool
 
 
@@ -301,7 +301,7 @@ def load_spec(path: str | Path) -> Spec:
         raise ValueError(f"{path.name} runtime: chem_rhs {runtime.chem_rhs!r} is not codegen or grouped")
     if runtime.bt_buffers not in (None, 1, 2):
         raise ValueError(f"{path.name} runtime: bt_buffers {runtime.bt_buffers!r} is not 1, 2 or null")
-    if sampler.n_live < 2 or sampler.n_eff < 1 or (sampler.n_batch is not None and sampler.n_batch < 1):
+    if sampler.n_live < 2 or sampler.n_eff < 1 or sampler.n_batch < 1:
         raise ValueError(f"{path.name} sampler: n_live, n_eff and n_batch must be positive")
 
     cfgd = {k: _tuples(v) for k, v in sections["config"].items()}  # lists become tuples (the Config annotations)

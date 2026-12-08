@@ -32,7 +32,7 @@ runtime:                               # the environment the engine is imported 
 sampler:                               # stock nautilus-sampler 1.0.6; n_update = n_live / 2
   n_live: 1000
   n_eff: 5000                          # effective posterior samples at which nautilus stops
-  n_batch: null                        # null = 3 points per lane (3 x 528 = 1584)
+  n_batch: 1584  # points per batch: 3 for each of the 528 lanes
   warm_starts: true                    # anchored warm starts; false for an order-independent evidence
 
 config:

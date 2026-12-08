@@ -90,7 +90,7 @@ Each sampling-phase batch goes to one shell, as in stock nautilus. nautilus samp
 retrieval's own u-space, so theta follows the box prior exactly. `validate_env` refuses a fork (SiLU networks,
 spread_batch) that carried the same version string.
 
-`n_batch` defaults to `BATCH_PER_LANE` times the lanes, so a lane whose column certifies refills from the same batch.
+The shipped specs set `n_batch` to three times the lanes, so a lane whose column certifies refills from the same batch.
 Padding and out-of-window draws cost no solve: a chunk shorter than `n_batch` is filled with copies of its last row, and the
 evaluator masks those and every T-P-invalid row. The RT runs only on the rows whose log L can be kept.
 

@@ -25,7 +25,7 @@ from retrieval_framework import provenance
 from retrieval_framework import run_setup as R
 
 RUNTIME = {"solver": "fast", "chem_rhs": "codegen", "bt_buffers": None, "gpu_memory_fraction": None, "xla_flags": None}
-SAMPLER = {"n_live": 1000, "n_eff": 10000, "n_batch": None, "warm_starts": False}
+SAMPLER = {"n_live": 1000, "n_eff": 10000, "n_batch": 24, "warm_starts": False}
 
 # A whole config block: every key each spec states and those this mode reads, and no other.
 MINIMAL = {
@@ -159,6 +159,7 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         ({"config": dict(MINIMAL, art_nlayer=True)}, "must be a number"),
         ({"config": dict(MINIMAL, art_nlayer=2.5)}, "must be an integer"),
         ({"sampler": dict(SAMPLER, n_live=0), "config": MINIMAL}, "positive"),
+        ({"sampler": dict(SAMPLER, n_batch=None), "config": MINIMAL}, "sampler: `n_batch`"),  # no derived width
         ({"runtime": dict(RUNTIME, solver="cuda"), "config": MINIMAL}, "fast, ffi or reference"),
         # no key has a default: a block that leaves one out is refused, the start mode among them
         ({"sampler": _but(SAMPLER, "warm_starts"), "config": MINIMAL}, r"sampler: missing key\(s\) \['warm_starts'\]"),
@@ -413,21 +414,16 @@ def test_one_run_directory_check_for_submit_and_the_runner(tmp_path):
 
 
 @pytest.mark.parametrize("solver", ["fast", "ffi"])
-@pytest.mark.parametrize(("n_batch", "want_batch"), [(None, 24), (10, 10)])
-def test_the_lanes_that_run_are_cold_lanes_under_every_solver(
-    tmp_path, monkeypatch, capsys, solver, n_batch, want_batch
-):
-    """cold_lanes is the lane count that runs, under ffi too; the batch is n_batch, else three points per lane; and the
-    dry run prints both.
-    """
+def test_the_lanes_that_run_are_cold_lanes_under_every_solver(tmp_path, monkeypatch, capsys, solver):
+    """cold_lanes is the lane count that runs, under ffi too; the batch is the spec's n_batch; a dry run prints both."""
     from retrieval_framework.run_nautilus import lanes_and_batch, main
 
-    doc = {"runtime": dict(RUNTIME, solver=solver), "sampler": dict(SAMPLER, n_batch=n_batch), "config": MINIMAL}
+    doc = {"runtime": dict(RUNTIME, solver=solver), "sampler": dict(SAMPLER, n_batch=10), "config": MINIMAL}
     spec = R.load_spec(_write(tmp_path / "lanes.yaml", doc))
-    assert lanes_and_batch(spec) == (MINIMAL["cold_lanes"], want_batch)
+    assert lanes_and_batch(spec) == (MINIMAL["cold_lanes"], 10)
     monkeypatch.chdir(Path(__file__).resolve().parents[1])
     main([str(spec.path), "--dry-run"])
-    assert f"lanes: {MINIMAL['cold_lanes']}   batch: {want_batch} points" in capsys.readouterr().out
+    assert f"lanes: {MINIMAL['cold_lanes']}   batch: 10 points" in capsys.readouterr().out
 
 
 @pytest.mark.slow

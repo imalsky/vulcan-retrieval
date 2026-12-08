@@ -1,10 +1,9 @@
 """Fixed numbers of the retrieval: each has a unit and a reason.
 
 A number that belongs to a case is a ``Config`` field stated in the run specification (``config_schema``). A number
-here is fixed on purpose and the specification cannot change it, except ``BATCH_PER_LANE``, the batch width when the
-specification's ``sampler.n_batch`` is null. Each run's target manifest stores ``fixed_values()`` of this module and of
-the engine (``provenance.target_manifest``). The module imports nothing, so every other module can read it before the
-engine is imported. The methods behind the numbers are in docs/method.md.
+here is fixed on purpose and the specification cannot change it. Each run's target manifest stores ``fixed_values()``
+of this module and of the engine (``provenance.target_manifest``). The module imports nothing, so every other module
+can read it before the engine is imported. The methods behind the numbers are in docs/method.md.
 """
 
 from __future__ import annotations
@@ -13,7 +12,6 @@ __all__ = [
     "ANCHOR_SHORTLIST_FACTOR",
     "ANCHOR_SHORTLIST_MARGIN",
     "BASELINE_METALLICITY_RTOL",
-    "BATCH_PER_LANE",
     "COND_BINS",
     "COND_PARAMS",
     "DISCARD_EXPLORATION",
@@ -169,11 +167,6 @@ PRIOR_Z_EPS = 1e-6
 TP_DRAW_MIN = 16
 TP_DRAW_CAP_FACTOR = 64
 TP_DRAW_CAP_MIN = 4096
-
-# ---- 4. Defaults a caller may override through the run specification ----
-
-# Points per lane per batch when the specification sets no n_batch: certified lanes refill inside the batch.
-BATCH_PER_LANE = 3
 
 
 def fixed_values() -> dict[str, object]:
