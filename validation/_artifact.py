@@ -24,6 +24,9 @@ from retrieval_framework.provenance import _data_identity, _repo_states, _sha256
 
 logger = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parent.parent
+# The validation scripts' depth gate, in ppm, and the resolving power their spectra are binned to.
+GATE_PPM = 5.0
+BIN_R = 100.0
 
 
 def spec_case(path):
@@ -105,9 +108,7 @@ def collect_provenance(resolved_config: dict | None, data_dir: Path) -> dict:
         # the data root, the VULCAN config, its network and the observations.npz in data_dir, if any
         "data": _data_identity(Path(data_dir), rc),
         "env_overrides": {
-            k: os.environ[k]
-            for k in sorted(os.environ)
-            if k.startswith(("SMC_", "VULCAN_", "JAX_", "XLA_", "VALIDATE_"))
+            k: os.environ[k] for k in sorted(os.environ) if k.startswith(("VULCAN_", "VULCAN3_", "JAX_", "XLA_"))
         },
     }
     try:

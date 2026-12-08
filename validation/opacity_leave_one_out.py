@@ -28,7 +28,6 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _artifact
 
-GATE_PPM = 5.0
 GATE_SIGMA_FRAC = 0.1
 
 
@@ -221,7 +220,7 @@ def main() -> int:
     profile = pipe.cfg.profile()
     sigma = np.asarray(pipe.obs["sigma"], np.float64)
     wl_bin = np.asarray(pipe.obs["wl"], np.float64)
-    gate = np.minimum(GATE_PPM * 1e-6, GATE_SIGMA_FRAC * sigma)
+    gate = np.minimum(_artifact.GATE_PPM * 1e-6, GATE_SIGMA_FRAC * sigma)
 
     states = states_for(pipe, args.states, args.from_posterior, args.seed)
     print(f"[loo] baseline {len(baseline_mols)} absorbers: {baseline_mols}", flush=True)

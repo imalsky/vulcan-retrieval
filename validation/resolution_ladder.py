@@ -27,9 +27,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _artifact
 
-GATE_PPM = 5.0
 GATE_JAC_REL = 0.01
-BIN_R = 100.0
 # The rungs are the case's art_nlayer times these factors, rounded up: 67 gives 67, 101 and 151.
 LADDER_FACTORS = (1.0, 1.5, 2.25)
 
@@ -91,13 +89,13 @@ def _depth_gates(results, rungs, decisive_pair, knob):
                 "value": f"{dppm:.2f} ppm",
                 "value_raw": float(dppm),
                 "unit": "ppm",
-                "gate": f"< {GATE_PPM} ppm" if decisive else "(informational)",
+                "gate": f"< {_artifact.GATE_PPM} ppm" if decisive else "(informational)",
                 "decisive": decisive,
-                "passed": bool(dppm < GATE_PPM) if decisive else None,
+                "passed": bool(dppm < _artifact.GATE_PPM) if decisive else None,
             }
         )
         if decisive:
-            ok &= dppm < GATE_PPM
+            ok &= dppm < _artifact.GATE_PPM
     return measurements, ok
 
 
@@ -150,7 +148,7 @@ def main() -> int:
     theta0 = jnp.zeros(4, dtype=jnp.float64)
     y0 = chem.converged_y(theta0)
 
-    edges = _artifact.make_r_bins(1e4 / cfg.nu_max, 1e4 / cfg.nu_min, BIN_R)
+    edges = _artifact.make_r_bins(1e4 / cfg.nu_max, 1e4 / cfg.nu_min, _artifact.BIN_R)
 
     results = {}
     for rung in (math.ceil(profile[knob] * f) for f in LADDER_FACTORS):
@@ -173,7 +171,7 @@ def main() -> int:
     # so a clean run is REPORT, not PASS.
     status = ("PASS" if args.jacobian else "REPORT") if ok else "FAIL"
     print(
-        f"\nVERDICT: {status} (the case's rung gate {GATE_PPM} ppm"
+        f"\nVERDICT: {status} (the case's rung gate {_artifact.GATE_PPM} ppm"
         + (f", Jacobian {GATE_JAC_REL:.0%}" if args.jacobian else "")
         + ")"
     )
