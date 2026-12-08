@@ -66,17 +66,19 @@ def need(value: _T | None, key: str) -> _T:
     return value
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, kw_only=True)
 class Config:
     """Everything static for one retrieval run; ``run_setup.load_spec`` builds one from the spec's ``config`` block.
 
-    A key a case states (``case_keys.required_keys``) has no default: None, refused unset by ``validate_config``.
+    No field has a default value. A field with no ``= None`` is stated by every spec (``case_keys.CASE_KEYS``). A field
+    with ``= None`` is read in one mode only: a spec whose mode reads it states it (``case_keys.required_keys``,
+    refused unset by ``validate_config``), and None means the mode does not read it.
     """
 
     # ---- I/O and reproducibility ----
     out_dir: Path | None = None  # set by load_spec, never by a spec key
-    run_label: str = ""  # short human label for plot titles (e.g. "WASP-39b")
-    seed: int | None = None  # nautilus and the synthetic injection
+    run_label: str  # short human label for plot titles (e.g. "WASP-39b")
+    seed: int  # nautilus and the synthetic injection
 
     # ---- forward-model fidelity: the engine's profile dict ----
     nz: int = 62  # VULCAN vertical layers (62 -> ~1/3 the nz=188 cost; 6.3 layers/decade over 1e-9..7.6 bar)
@@ -85,18 +87,17 @@ class Config:
     # slope_cri, yconv_min and flux_cri come from the vulcan_cfg_name config.
     yconv_cri: float = 0.01
     # The RT's absorbers: the engine's core ones its band needs and the minor species its planet needs.
-    molecules: tuple[str, ...] | None = None
-    nu_min: float | None = None  # cm^-1
-    nu_max: float | None = None  # cm^-1
-    art_nlayer: int = 67
+    molecules: tuple[str, ...]
+    nu_min: float  # cm^-1
+    nu_max: float  # cm^-1
+    art_nlayer: int  # RT layers
     art_ptop_bar: float = ART_PTOP_BAR  # model top: chemistry AND RT end here (engine rule)
     # RT grid bottom, bar; no default: it must sit above the case's chemistry bottom (the engine refuses one below).
-    art_pbtm_bar: float | None = None
+    art_pbtm_bar: float
     # exojax ArtTransPure's chord quadrature: "simpson" or "trapezoid".
-    rt_integration: str = "simpson"
-    use_rayleigh: bool = True  # H2/He Rayleigh scattering (ExoJax; zero free params)
+    rt_integration: str
     count_min: int | None = None
-    count_max: int | None = None
+    count_max: int
     # Largest integrator step, s; None is the VULCAN default. A cap stops large-dt Ros2 oscillations
     # without touching the convergence criteria.
     dt_max: float | None = None
@@ -104,27 +105,27 @@ class Config:
 
     # ---- planet identity: validate_config refuses an unset value ----
     # The VULCAN baseline config, a name or path vulcan3.load_config takes (e.g. "W39b").
-    vulcan_cfg_name: str | None = None
+    vulcan_cfg_name: str
     # The kinetics network, a vulcan3 path (thermo/...), and its elements; no default: the spec names both
     # (validate_config). Import-frozen: export_network hands them to the engine before vulcan3 is imported, and the
     # engine refuses a later call with another pair.
-    network: str | None = None
-    atom_list: tuple[str, ...] | None = None
+    network: str
+    atom_list: tuple[str, ...]
     # Planet/stellar radii for the RT depth normalization (cm).
     # tp_gravity_cgs below doubles as the RT's gravity at rp_cm; the planet mass
     # GM = g rp_cm^2 stays fixed when lnR0 scales the radius.
-    rp_cm: float | None = None
-    rstar_cm: float | None = None
+    rp_cm: float
+    rstar_cm: float
     # Pressure (bar) where rp_cm and tp_gravity_cgs apply. lnR0 is the log radius change here, so moving it needs a
     # matching prior_lnR0 (the W39b case anchors at 1 mbar).
-    p_ref_bar: float | None = None
+    p_ref_bar: float
 
     # ---- observed spectrum source ----
     # obs_products maps a group label to its product CSVs in obs_dir; combo selects the groups to
     # fit. The offset reference is the group of the shortest-wavelength kept bin, not combo[0];
     # G groups give G-1 offsets. No obs_dir or products: a synthetic bin grid.
-    obs_dir: Path | None = None
-    obs_products: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    obs_dir: Path | None  # stated by every spec: null is the synthetic bin grid
+    obs_products: dict[str, tuple[str, ...]] | None = None
     combo: tuple[str, ...] | None = None
     obs_wl_lo: float | None = None  # um: the fit window's edges
     obs_wl_hi: float | None = None
@@ -132,24 +133,24 @@ class Config:
     # Published R100 products carry truncation remnants where a masked region cuts a
     # bin short: they are a few times narrower than the nominal grid, carry a much
     # larger sigma, and come close to the model R, where the binning operator has no
-    # LSF (observations._refuse_unresolved_products). 0 disables the cut.
-    obs_max_bin_R: float = 0.0
+    # LSF (observations._refuse_unresolved_products). 0 disables the cut. Read with a data source.
+    obs_max_bin_R: float | None = None
 
     # ---- T-P profile: exojax's atmprof_Guillot(P, g, kappa, gamma, Tint, Tirr, f), f = constants.GUILLOT_F ----
-    tp_gravity_cgs: float | None = None  # cm/s^2, at rp_cm
+    tp_gravity_cgs: float  # cm/s^2, at rp_cm
     tp_Tint_K: float | None = None  # interior temperature, K, when tp_infer_Tint=False
-    tp_infer_gamma: bool = True  # retrieve log10(gamma); False -> fixed
+    tp_infer_gamma: bool  # retrieve log10(gamma); False -> fixed
     tp_gamma_fixed: float | None = None  # used only when tp_infer_gamma=False
     # Retrieve the deep T-P parameter, which sets the CO/CH4/NH3 quench: Tint itself
     # (tp_deep_param="Tint") or the temperature at tp_deep_p_bar ("T1bar"; docs/method.md).
-    tp_infer_Tint: bool = False
-    tp_deep_param: str = "Tint"  # {"Tint", "T1bar"}, with tp_infer_Tint
-    tp_deep_p_bar: float | None = None  # bar: the level T1bar is quoted at, and the report's deep temperature
+    tp_infer_Tint: bool
+    tp_deep_param: str | None = None  # {"Tint", "T1bar"}, with tp_infer_Tint
+    tp_deep_p_bar: float  # bar: the level T1bar is quoted at, and the report's deep temperature
 
     # ---- clouds: "powerlaw" is ExoJax's kappa(nu) = kappac0 (nu / CLOUD_NUC0)^alphac, cm^2 per gram
     #      of atmosphere, uniformly mixed; "deck" is an opaque grey deck below a free pressure; "none" is a clear
     #      atmosphere with no cloud term ----
-    cloud_model: str | None = None
+    cloud_model: str
     prior_log10kappa_cloud: tuple[float, float] | None = None  # cm^2/g at 3.5 um
     truth_log10kappa_cloud: float | None = None
     prior_cloud_alpha: tuple[float, float] | None = None  # 0=gray, 4~Rayleigh haze
@@ -158,7 +159,7 @@ class Config:
     truth_log10P_deck: float | None = None
 
     # ---- inference toggles: the chemistry block is always inferred ----
-    infer_offsets: bool = True  # one flat depth offset per instrument group beyond the reference
+    infer_offsets: bool  # one flat depth offset per instrument group beyond the reference
 
     # ---- priors, bounded and uniform unless noted; truth_* is the synthetic-injection value ----
     # lnZ is relative to the vulcan cfg's baseline composition (its <X>_H).
@@ -173,12 +174,12 @@ class Config:
     # Sulfur freed from the metallicity scaling: s_o = ln of the S/O multiple of
     # the baseline (S/H = e^(lnZ + s_o) times the baseline's), a fourth chemistry
     # entry after lnKzz. Off, sulfur scales with lnZ like O and N.
-    infer_s_o: bool = False
+    infer_s_o: bool
     prior_s_o: tuple[float, float] | None = None
     truth_s_o: float | None = None
     # The vulcan cfg's baseline metallicity in solar units (its <X>_H over the
     # Lodders 2020 photospheric values): the report quotes e^lnZ times this.
-    baseline_metallicity_solar: float | None = None
+    baseline_metallicity_solar: float
     # Guillot irradiation temperature, sqrt(2) Teq for full redistribution
     # (with f=0.25 the skin temperature is ~0.6*Tirr: 0.59 at gamma << 1, 0.64 at 0.4).
     prior_Tirr: tuple[float, float] | None = None  # K
@@ -199,52 +200,52 @@ class Config:
     # in the RT at the fixed reference radius (GM scales e^lnM; engine
     # transmission_depth_r lnM). The chemistry's hydrostatic column and the
     # Guillot tau keep M0. Off, the mass is fixed at M0 = g rp^2 / G.
-    infer_lnM: bool = False
-    prior_lnM_sigma: float | None = None  # the mass error, in ln M
+    infer_lnM: bool
+    prior_lnM_sigma: float  # the mass error, in ln M; read with lnM fixed too (the forward checks' mass variant)
     truth_lnM: float | None = None
     prior_offset_ppm: tuple[float, float] | None = None  # per-group depth offset, ppm
     truth_offset_ppm: float | None = None
 
     # A free multiplicative noise-inflation term (Line 2015 style) guards against
     # underestimated JWST error bars; b multiplies every sigma.
-    infer_noise_inflation: bool = False
+    infer_noise_inflation: bool
     prior_noise_inflation: tuple[float, float] | None = None  # log10-uniform
     truth_noise_inflation: float | None = None
     # One inflation b_g per observation group, the reference group included, each with the
     # prior above. Needs infer_noise_inflation=True.
-    noise_inflation_per_group: bool = False
+    noise_inflation_per_group: bool | None = None
     # Integrate the offsets and the noise inflation(s) out of the likelihood at the same priors
     # (nuisance.make_nuisance_marginal); their posteriors are drawn after the run. Needs
     # infer_offsets or infer_noise_inflation.
-    integrate_nuisance: bool = False
+    integrate_nuisance: bool
 
     # ---- data source ----
     # False : fit the real observed spectrum (obs_dir/obs_products above).
     # True  : inject the truth_* parameters, add Gaussian noise at the real per-bin
     #         sigma (or the synthetic grid's), and fit that (recovery self-test).
-    generate_synthetic_data: bool = False
+    generate_synthetic_data: bool
 
     # ---- inference ----
     # Opt in to a retrieval with condensation; none has been validated. A condensation forward
     # model goes through vulcan_forward.vulcan_chem.build_chem_model instead.
-    allow_condense_inference: bool = False
+    allow_condense_inference: bool
     # Rows per lax.map chunk through the ExoJAX RT. 0 = one all-row batch.
-    smc_rt_chunk: int = 16
+    smc_rt_chunk: int
     # Lanes of the chemistry queue, the number that runs: a lane that certifies is refilled with the next draw in the
     # same while loop, so wall time follows total work / lanes.
-    cold_lanes: int | None = None
+    cold_lanes: int
     # Lanes refilled per pass, capped at cold_lanes; more amortizes the refill.
-    cold_refill_chunk: int = 8
+    cold_refill_chunk: int
 
     # ---- report only ----
-    # A Kzz ceiling, a multiple of the case's base Kzz: the report also quotes the posterior truncated there. None: no
-    # truncated block.
-    report_kzz_ceiling_x: float | None = None
+    # A Kzz ceiling, a multiple of the case's base Kzz: the report also quotes the posterior truncated there. Stated by
+    # every spec: null is no truncated block.
+    report_kzz_ceiling_x: float | None
 
     # ---- walltime governor ----
     # Soft wall-clock budget, s (0: none); run_nautilus stops at it with its checkpoint written and
     # exits 0, and --resume continues.
-    walltime_seconds: float = 0.0
+    walltime_seconds: float
 
     def profile(self) -> dict[str, Any]:
         """Return the settings dict the engine's model builders take.
@@ -264,7 +265,7 @@ class Config:
             "art_nlayer": int(self.art_nlayer),
             "art_ptop_bar": float(self.art_ptop_bar),
             "rt_integration": str(self.rt_integration),
-            "use_rayleigh": bool(self.use_rayleigh),
+            "use_rayleigh": True,  # H2 and He Rayleigh scattering is in every retrieval (oracle.md)
             "cfg_overrides": dict(self.cfg_overrides),
             "gs_cgs": float(need(self.tp_gravity_cgs, "tp_gravity_cgs")),  # RT g at rp_cm = the T-P gravity
             "network": str(self.network),
@@ -386,7 +387,7 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
         out.append(p("log10gamma", r"$\log_{10}\gamma$", "tp"))
     if cfg.tp_infer_Tint:
         if cfg.tp_deep_param == "T1bar":
-            level = "?" if cfg.tp_deep_p_bar is None else format(cfg.tp_deep_p_bar, "g")
+            level = format(cfg.tp_deep_p_bar, "g")
             out.append(p("T1bar", rf"$T_{{{level}\,\rm bar}}$ (K)", "tp"))
         else:
             out.append(p("Tint", r"$T_{\rm int}$ (K)", "tp"))
@@ -507,11 +508,9 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     """
     from retrieval_framework import case_keys, provenance
 
-    unset = sorted(k for k in case_keys.required_keys(cfg) if getattr(cfg, k) in (None, "", ()))
+    unset = sorted(k for k in case_keys.required_keys(cfg) if getattr(cfg, k) in (None, "", (), {}))
     if unset:
-        raise ValueError(
-            f"{unset} unset: each belongs to this case, so its spec states it; a schema default would be another case's"
-        )
+        raise ValueError(f"{unset} unset: this spec reads each, so it states a value for it; none has a default")
     if int(cfg.cold_refill_chunk) < 1:
         raise ValueError(f"cold_refill_chunk must be >= 1, got {cfg.cold_refill_chunk!r}")
     if int(cfg.smc_rt_chunk) < 0:
@@ -544,20 +543,10 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             and not 0 < need(noise, "prior_noise_inflation")[0] < need(noise, "prior_noise_inflation")[1]
         ):
             raise ValueError(f"prior_noise_inflation needs 0 < lo < hi, got {noise}")
-    if cfg.tp_deep_param not in ("Tint", "T1bar"):
+    if cfg.tp_infer_Tint and cfg.tp_deep_param not in ("Tint", "T1bar"):
         raise ValueError(f"tp_deep_param={cfg.tp_deep_param!r}: expected 'Tint' or 'T1bar'")
     if cfg.cloud_model not in ("powerlaw", "deck", "none"):
         raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected 'powerlaw', 'deck' or 'none'")
-    if not cfg.use_rayleigh:
-        raise ValueError(
-            "use_rayleigh=False is refused: H2 and He Rayleigh scattering is in every retrieval (oracle.md, the "
-            "standard opacity terms). Drop the key."
-        )
-    if bool(cfg.obs_dir) != bool(cfg.obs_products):
-        raise ValueError(
-            f"obs_dir={cfg.obs_dir!r}, obs_products={cfg.obs_products!r}: a data source names both, a synthetic grid "
-            "neither"
-        )
     if cfg.generate_synthetic_data and not (
         math.isfinite(need(cfg.truth_noise_inflation, "truth_noise_inflation"))
         and need(cfg.truth_noise_inflation, "truth_noise_inflation") > 0.0
@@ -642,7 +631,7 @@ def describe_config(cfg: Config, name: str = "") -> str:
 
     opa = "correlated-k (ExoMolOP tables, R=1000 bands, H2/He broadening)"
     wl_lo, wl_hi = 1e4 / float(need(cfg.nu_max, "nu_max")), 1e4 / float(need(cfg.nu_min, "nu_min"))
-    cmax = "(vulcan_cfg default)" if cfg.count_max is None else str(int(cfg.count_max))
+    cmax = str(int(cfg.count_max))
     cmin = "(vulcan_cfg default)" if cfg.count_min is None else str(int(cfg.count_min))
     dtmax = "(master default 1e17)" if cfg.dt_max is None else f"{cfg.dt_max:g}"
     data = "SYNTHETIC (inject-and-recover at truth_*)" if cfg.generate_synthetic_data else "REAL observed spectrum"
@@ -658,17 +647,14 @@ def describe_config(cfg: Config, name: str = "") -> str:
         f"    network: {cfg.network or '(UNSET)'}   baseline: {cfg.vulcan_cfg_name}",
         f"    opacity: {opa}",
         f"    molecules: {' '.join(need(cfg.molecules, 'molecules'))}",
-        (
-            f"    photo={'ON' if cfg.use_photo else 'OFF'}   rayleigh={'on' if cfg.use_rayleigh else 'off'}"
-            f"   lane queue: {lanes}"
-        ),
+        f"    photo={'ON' if cfg.use_photo else 'OFF'}   lane queue: {lanes}",
         rule("convergence  (VULCAN-master criteria; slope_cri/yconv_min/flux_cri inherit vulcan_cfg)"),
         f"    yconv_cri={cfg.yconv_cri:g}   count_max={cmax}   count_min={cmin}",
         f"    dt_max={dtmax} s   (physical step cap; master default 1e17 balloons dt -> high-Kzz non-convergence)",
         rule("T-P profile"),
         (
             "    model=guillot   deep="
-            f"{('free ' + cfg.tp_deep_param) if cfg.tp_infer_Tint else f'Tint {cfg.tp_Tint_K:g}K'}"
+            f"{f'free {cfg.tp_deep_param}' if cfg.tp_infer_Tint else f'Tint {cfg.tp_Tint_K:g}K'}"
             f"   f={constants.GUILLOT_F:g}   g={cfg.tp_gravity_cgs:g}cgs"
             f"   infer_gamma={'on' if cfg.tp_infer_gamma else 'off'}"
         ),

@@ -84,12 +84,15 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - The refusal points are spec load, `submit.py`, `validate_env` and the run's first chunk. Keep the refusals: missing
   H2-He CIA, an unset planet identity (`rp_cm`, `rstar_cm`, `vulcan_cfg_name`; `validate_config`), a named data source
   with too few bins in any mode, RESUME with no checkpoint.
-- A spec states every key its case reads with no default (`case_keys.required_keys`: `CASE_KEYS`, the priors and
-  truths of the parameters `config_schema.active_parameters` samples, and `MODE_KEYS`), and a stated key its mode does
-  not read is refused (`case_keys.refused_keys`). A spec is one whole file: it takes no key from another file
-  (`base:` and `unset:` are refused), and a variant is a copy with its values changed. A required
-  Config field has no default (None), refused unset by `validate_config`; which parameters a mode samples is decided
-  only in `active_parameters`. A number that belongs to a case is a spec key, never a value in the code.
+- No spec key has a default: not in `runtime`, `sampler` or `config`. A spec states every key of `runtime` and
+  `sampler`, every `config` key each case states (`case_keys.CASE_KEYS`, the `Config` fields with no `= None`) and
+  the keys its mode reads (`case_keys.required_keys`: the priors and truths of the parameters
+  `config_schema.active_parameters` samples, and `MODE_KEYS`). `load_spec` refuses an absent key by name, and a stated
+  key its mode does not read (`case_keys.refused_keys`). A `Config` field with `= None` is one a mode reads: None
+  means "not read", never a value. A spec is one whole file: it takes no key from another file (`base:` and `unset:`
+  are refused), and a variant is a copy with its values changed. Never give a `Config`, `Runtime` or `Sampler` field a
+  default value. Which parameters a mode samples is decided only in `active_parameters`. A number that belongs to a
+  case is a spec key, never a value in the code.
   The synthetic bin grid is only for a spec that names no data source.
 - The chemistry block `[lnZ, c_o, lnKzz, <extras>]` is positional (`theta[0:n_chem]`, then the T-P entries; the extras
   are `config_schema.chem_extras`: `s_o` with `infer_s_o`), and the first three are always inferred: never add a drop
@@ -165,9 +168,9 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 ### Opacity and the RT
 
 - Correlated-k over the ExoMolOP tables is the only opacity path, with no key to choose it. Never re-open sampled
-  line-by-line opacity or the Mie deck. Rayleigh is in every retrieval (`validate_config` refuses `use_rayleigh:
+  line-by-line opacity or the Mie deck. Rayleigh is in every retrieval (no key: `load_spec` refuses `use_rayleigh:
   false`); `cloud_model` is `powerlaw`, `deck` or `none` (no cloud term), and a spec states it.
-- `art_pbtm_bar`, the RT bottom, has no default: every base states it above the case's chemistry bottom.
+- `art_pbtm_bar`, the RT bottom, has no default: every spec states it above the case's chemistry bottom.
 - Drop an RT molecule only with a recorded `validation/opacity_leave_one_out.py --states` bound below the gate (notes
   "Physics assumptions and limitations"). The engine refuses a band that lacks H2O, CO2, CO, CH4 or NH3 and warns for
   HCN, H2S, SO2, C2H2, OCS or SO (vulcan-forward `constants.CORE_MOLECULE_BANDS_UM`). No spec key leaves one out.

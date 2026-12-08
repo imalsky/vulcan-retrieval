@@ -109,7 +109,7 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
     if cfg.obs_dir is None:
         raise ValueError("load_real_observations needs obs_dir: this Config has none")
     obs_dir = Path(cfg.obs_dir)
-    products = dict(cfg.obs_products)
+    products = dict(C.need(cfg.obs_products, "obs_products"))
     missing = [g for g in C.need(cfg.combo, "combo") if g not in products]
     if missing:
         raise ValueError(f"combo groups {missing} not in obs_products (known: {sorted(products)})")
@@ -120,7 +120,7 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
             rows.append((*cols, np.array([grp] * len(cols[0]))))
     wl, lo, hi, depth, sigma, group = map(np.concatenate, zip(*rows, strict=True))
     sel = (wl >= float(C.need(cfg.obs_wl_lo, "obs_wl_lo"))) & (wl <= float(C.need(cfg.obs_wl_hi, "obs_wl_hi")))
-    r_max = float(cfg.obs_max_bin_R)
+    r_max = float(C.need(cfg.obs_max_bin_R, "obs_max_bin_R"))
     if r_max > 0.0:
         drop = sel & (0.5 * (lo + hi) / (hi - lo) > r_max)
         if drop.any():
@@ -237,13 +237,12 @@ def get_observation_grid(cfg: C.Config, wl_model_um: np.ndarray) -> tuple[dict[s
                 f"only {n_real} of the configured observed bins fall inside the model "
                 f"band [{wl.min():.3f}, {wl.max():.3f}] um (need >={constants.MIN_REAL_BINS}): the model band "
                 "does not overlap the data. Fix obs_wl_lo/hi or nu_min/nu_max, or, for a synthetic run on the "
-                "synthetic grid, name no data source (no obs_dir or obs_products)."
+                "synthetic grid, name no data source (obs_dir: null)."
             )
         return real, True
     if not synthetic:
         raise ValueError(
-            "no observation source configured (obs_dir/obs_products unset) "
-            "and generate_synthetic_data=False -- nothing to fit"
+            "no observation source configured (obs_dir is null) and generate_synthetic_data=False -- nothing to fit"
         )
 
     pad = constants.SYNTH_BAND_PAD_FRAC

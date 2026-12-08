@@ -37,7 +37,6 @@ def test_off_keeps_the_scalar_parameter():
         ("noise_inflation", "$b$", "log10_uniform", 0.5, 3.0, 1.0)
     ]
     assert names[-1] == "noise_inflation"
-    assert C.Config().noise_inflation_per_group is False
 
 
 def test_per_group_layout():

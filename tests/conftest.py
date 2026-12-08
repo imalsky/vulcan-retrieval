@@ -40,10 +40,30 @@ if _SRC.is_dir() and _IMPORTED != _SRC:
 
 RUN_DIR = Path(__file__).resolve().parent.parent / "runs" / "w39b_smc_retrieval"
 
-# A complete case for the tests that build a Config directly: every key a case states, at WASP-39b-like values (the
-# schema held these as defaults before they moved into the specifications), every mode's priors and truths included.
+# A complete case for the tests that build a Config directly: every key a case states, at WASP-39b-like values, and
+# every mode's keys, priors and truths, so a test switches a mode on with one override.
 CASE = {
+    "run_label": "test",
     "seed": 20260704,
+    "art_nlayer": 67,
+    "rt_integration": "simpson",
+    "obs_dir": None,  # the synthetic grid; a test that names a source states obs_products too
+    "obs_max_bin_R": 0.0,
+    "tp_infer_gamma": True,
+    "tp_infer_Tint": False,
+    "tp_deep_param": "Tint",
+    "infer_offsets": True,
+    "infer_s_o": False,
+    "infer_lnM": False,
+    "infer_noise_inflation": False,
+    "noise_inflation_per_group": False,
+    "integrate_nuisance": False,
+    "generate_synthetic_data": False,
+    "allow_condense_inference": False,
+    "smc_rt_chunk": 16,
+    "cold_refill_chunk": 8,
+    "report_kzz_ceiling_x": None,
+    "walltime_seconds": 0.0,
     "vulcan_cfg_name": "W39b",
     "network": "thermo/SNCHO_photo_network_2025.txt",
     "atom_list": ("H", "O", "C", "N", "S"),

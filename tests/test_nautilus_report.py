@@ -153,22 +153,20 @@ def test_a_run_on_a_removed_option_is_refused_and_its_default_is_read(tmp_path, 
         NR.config_from_json(tmp_path / "config.json")
 
 
-def test_an_archived_config_is_rebuilt_with_every_drop_and_fill_logged(tmp_path, caplog):
-    """An old config.json keeps working: a retired key is dropped and a newer key filled, each logged; a key with no
-    default that the old run did not record is refused with the line that restores the value it ran with.
+def test_an_archived_config_is_rebuilt_with_a_drop_logged_and_no_key_filled(tmp_path, caplog):
+    """An old config.json keeps working: a retired key is dropped and logged. A key the old run did not record is
+    refused, with the line that restores the value it ran with where that value is known: none is filled.
     """
     _run_dir(tmp_path)
     cfgj = json.loads((tmp_path / "config.json").read_text())
-    old = {k: v for k, v in cfgj.items() if k != "rt_integration"}
-    (tmp_path / "config.json").write_text(json.dumps({**old, "opacity_mode": "exomolop"}))
+    (tmp_path / "config.json").write_text(json.dumps({**cfgj, "opacity_mode": "exomolop"}))
     with caplog.at_level("INFO", logger="retrieval"):
-        cfg = NR.config_from_json(tmp_path / "config.json")
-    assert cfg.rt_integration == "simpson"
-    assert "'opacity_mode'" in caplog.text
-    assert "filled with today's defaults: ['rt_integration']" in caplog.text
-    (tmp_path / "config.json").write_text(json.dumps({k: v for k, v in old.items() if k != "art_pbtm_bar"}))
-    with pytest.raises(ValueError, match=r'add "art_pbtm_bar": 7.0'):
         NR.config_from_json(tmp_path / "config.json")
+    assert "'opacity_mode'" in caplog.text
+    for key, line in (("art_pbtm_bar", '"art_pbtm_bar": 7.0'), ("rt_integration", '"rt_integration": <the value')):
+        (tmp_path / "config.json").write_text(json.dumps({k: v for k, v in cfgj.items() if k != key}))
+        with pytest.raises(ValueError, match=f"add {line}"):
+            NR.config_from_json(tmp_path / "config.json")
 
 
 def test_an_abundant_species_with_no_opacity_table_is_reported(tmp_path):

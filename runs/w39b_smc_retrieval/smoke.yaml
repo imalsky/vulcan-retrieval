@@ -34,6 +34,7 @@ config:
   nu_max: 4360.0
   art_nlayer: 20
   art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
+  rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
   dt_max: 1.0e+11
   count_max: 30000                     # W39b.yaml's cap, stated
   cfg_overrides: {Rp: 8650532000.0}    # 1.21 R_Jup, the chemistry's 1-bar radius
@@ -42,10 +43,18 @@ config:
   tp_gravity_cgs: 422.0
   p_ref_bar: 1.0e-3
   infer_offsets: false                 # one synthetic group: no offsets
+  infer_s_o: false                     # sulfur scales with lnZ
+  infer_lnM: false                     # the mass is fixed
+  infer_noise_inflation: false         # the errors are used as given
+  integrate_nuisance: false            # no offset or inflation to integrate
+  report_kzz_ceiling_x: null           # no Kzz-truncated block in the report
+  allow_condense_inference: false      # no retrieval with condensation has been validated
   tp_infer_gamma: false
+  tp_infer_Tint: false                 # the deep parameter is fixed at tp_Tint_K
   tp_Tint_K: 150.0                     # K, the fixed deep parameter
   tp_gamma_fixed: 0.4                  # the fixed visible-to-IR opacity ratio
   tp_deep_p_bar: 1.0                   # bar: the report quotes T here
+  obs_dir: null                        # no data source: the synthetic bin grid
   generate_synthetic_data: true
   prior_lnZ: [-2.302585092994046, 2.302585092994046]
   baseline_metallicity_solar: 10.0
@@ -68,3 +77,6 @@ config:
   truth_noise_inflation: 1.0
   prior_lnM_sigma: 0.11                # read by the forward checks' mass variant; lnM is not sampled here
   cold_lanes: 144
+  cold_refill_chunk: 8                 # lanes refilled per pass
+  smc_rt_chunk: 16                     # rows per pass through the RT; 0 is one pass
+  walltime_seconds: 0.0                # no governor

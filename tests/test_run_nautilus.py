@@ -523,7 +523,6 @@ VALID = {
         ({"art_pbtm_bar": None}, "art_pbtm_bar"),  # nor an RT bottom
         ({"art_pbtm_bar": 0.0}, "finite and positive"),
         ({"rt_integration": "midpoint"}, "rt_integration"),
-        ({"use_rayleigh": False}, "use_rayleigh"),  # Rayleigh is in every retrieval
         # it scales the injected noise
         ({"truth_noise_inflation": -2.0, "generate_synthetic_data": True}, "truth_noise_inflation"),
         ({"truth_noise_inflation": float("nan"), "generate_synthetic_data": True}, "truth_noise_inflation"),

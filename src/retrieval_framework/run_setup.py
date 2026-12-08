@@ -2,9 +2,10 @@
 
 Sections: ``runtime`` (the environment the engine is imported under), ``sampler`` (nautilus) and ``config`` (fields of
 ``config_schema.Config``, flat). The run's name is the file stem and its output directory
-``<repo>/output/<case>/<name>_nautilus``. A spec is one whole file: it takes no key from another file. It states every
-key its case reads with no default (``case_keys.required_keys``, refused unset by ``config_schema.validate_config``),
-and a key its mode does not read is refused (``case_keys.refused_keys``). Loading writes no environment and imports no
+``<repo>/output/<case>/<name>_nautilus``. A spec is one whole file: it takes no key from another file, and no key has a
+default. It states every key of ``runtime`` and ``sampler``, every ``config`` key each case states
+(``case_keys.CASE_KEYS``) and those its mode reads (``case_keys.required_keys``); a key its mode does not read is
+refused (``case_keys.refused_keys``). Loading writes no environment and imports no
 jax; ``export_runtime`` writes the runtime block before the engine is imported and refuses a value that disagrees.
 
     python -m retrieval_framework.run_setup runs/<case>/<name>.yaml   # the runtime as export lines
@@ -62,11 +63,17 @@ _REMOVED_SECTIONS = {
     "base": "a spec is one whole file: copy the keys of the file it named into this one",
     "unset": "a spec is one whole file: leave out the key instead",
 }
+# Config keys a spec no longer takes, each with what to do instead.
+_REMOVED_CONFIG_KEYS = {
+    "use_rayleigh": "H2 and He Rayleigh scattering is in every retrieval: drop the key",
+}
 
 
 @dataclass(frozen=True)
 class Runtime:
-    """Import-frozen engine settings, one environment variable each; None means the variable must be unset.
+    """Import-frozen engine settings, one environment variable each; a spec states all five.
+
+    None (YAML null) means the variable must be unset.
 
     Attributes
     ----------
@@ -82,11 +89,11 @@ class Runtime:
         XLA_FLAGS.
     """
 
-    solver: str = "fast"
-    chem_rhs: str = "codegen"
-    bt_buffers: int | None = None
-    gpu_memory_fraction: float | None = None
-    xla_flags: str | None = None
+    solver: str
+    chem_rhs: str
+    bt_buffers: int | None
+    gpu_memory_fraction: float | None
+    xla_flags: str | None
 
     def env(self) -> dict[str, str | None]:
         """Return the block as environment values.
@@ -109,7 +116,7 @@ class Runtime:
 
 @dataclass(frozen=True)
 class Sampler:
-    """The nautilus settings.
+    """The nautilus settings; a spec states all four.
 
     Attributes
     ----------
@@ -121,13 +128,13 @@ class Sampler:
         Points per batch; None is ``constants.BATCH_PER_LANE`` times the lanes.
     warm_starts : bool
         Experimental: continue each solve from the nearest certified column, so the likelihood depends on the
-        evaluation order. Off by default: a run for a result starts every solve cold.
+        evaluation order. False starts every solve cold.
     """
 
-    n_live: int = 1000
-    n_eff: int = 10_000
-    n_batch: int | None = None
-    warm_starts: bool = False
+    n_live: int
+    n_eff: int
+    n_batch: int | None
+    warm_starts: bool
 
 
 @dataclass(frozen=True)
@@ -187,9 +194,9 @@ def _read(path: Path) -> dict[str, Any]:
     if bad:
         raise ValueError(f"{path}: unknown top-level key(s) {sorted(bad)}; allowed: {SECTIONS}")
     for s in SECTIONS:
-        if s in doc and not isinstance(doc[s], dict):
-            raise ValueError(f"{path}: `{s}:` must be a mapping")
-    return {s: doc.get(s) or {} for s in SECTIONS}
+        if not isinstance(doc.get(s), dict):
+            raise ValueError(f"{path}: `{s}:` must be a mapping of its keys, got {doc.get(s)!r}")  # noqa: TRY004  # every refusal at load is a ValueError
+    return doc
 
 
 def _tuples(v: Any) -> Any:
@@ -247,6 +254,9 @@ def _build(cls: Any, mapping: dict[str, Any], where: str) -> Any:
     bad = set(mapping) - set(names)
     if bad:
         raise ValueError(f"{where}: unknown key(s) {sorted(bad)}; the fields are {names}")
+    missing = [n for n in names if n not in mapping]
+    if missing:
+        raise ValueError(f"{where}: missing key(s) {missing}: a spec states every key, and none has a default")
     for k, v in mapping.items():
         _check(where, k, v, hints[k])
     return cls(**mapping)
@@ -311,14 +321,20 @@ def load_spec(path: str | Path) -> Spec:
     where = f"{path.name} config"
     if "out_dir" in cfgd:
         raise ValueError(f"{where}: `out_dir` is derived from the file name, never a key")
+    removed = sorted(set(cfgd) & set(_REMOVED_CONFIG_KEYS))
+    if removed:
+        raise ValueError(f"{where}: " + "; ".join(f"`{k}` was removed, {_REMOVED_CONFIG_KEYS[k]}" for k in removed))
     names = {f.name for f in fields(C.Config)}
     bad = set(cfgd) - names
     if bad:
         raise ValueError(f"{where}: unknown key(s) {sorted(bad)}: not fields of config_schema.Config")
+    missing = sorted(case_keys.CASE_KEYS - set(cfgd))
+    if missing:
+        raise ValueError(f"{where}: missing key(s) {missing}: every spec states each, and none has a default")
     hints = typing.get_type_hints(C.Config)
     for k, v in cfgd.items():
         _check(where, k, v, hints[k])
-    if cfgd.get("obs_dir") is not None:
+    if cfgd["obs_dir"] is not None:
         od = Path(cfgd["obs_dir"])
         if not od.is_absolute():
             from retrieval_framework.forward import config as fwd_config  # the repo root (no jax)

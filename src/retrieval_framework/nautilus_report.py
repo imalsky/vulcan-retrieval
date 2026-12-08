@@ -608,7 +608,7 @@ def config_from_json(path: Path) -> C.Config:
         )
     names = {f.name for f in fields(C.Config)}
     kw: dict[str, Any] = {k: tuple(v) if isinstance(v, list) else v for k, v in d.items() if k in names}
-    missing = sorted(k for k in case_keys.required_keys(C.Config(**kw)) if kw.get(k) in (None, "", ()))
+    missing = sorted(case_keys.CASE_KEYS - set(kw))
     if missing:
         raise ValueError(
             f"{path} names no {missing}, which have no default. A run written before they were Config keys ran on the "
@@ -617,9 +617,6 @@ def config_from_json(path: Path) -> C.Config:
             + " to it"
         )
     log.info("%s: not Config fields, not read: %s", path.name, sorted(set(d) - names))
-    filled = sorted(names - set(d) - {"out_dir"})
-    if filled:
-        log.warning("%s: written before these Config keys, filled with today's defaults: %s", path.name, filled)
     for k in ("out_dir", "obs_dir"):
         if kw.get(k) is not None:
             kw[k] = Path(kw[k])

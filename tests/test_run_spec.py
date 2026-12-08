@@ -23,7 +23,28 @@ from retrieval_framework import config_schema as C
 from retrieval_framework import observations as OBS
 from retrieval_framework import run_setup as R
 
+RUNTIME = {"solver": "fast", "chem_rhs": "codegen", "bt_buffers": None, "gpu_memory_fraction": None, "xla_flags": None}
+SAMPLER = {"n_live": 1000, "n_eff": 10000, "n_batch": None, "warm_starts": False}
+
+# A whole config block: every key each spec states and those this mode reads, and no other.
 MINIMAL = {
+    "run_label": "minimal",
+    "art_nlayer": 67,
+    "rt_integration": "simpson",
+    "obs_dir": None,
+    "tp_infer_gamma": True,
+    "tp_infer_Tint": False,
+    "infer_offsets": True,
+    "infer_s_o": False,
+    "infer_lnM": False,
+    "infer_noise_inflation": False,
+    "integrate_nuisance": False,
+    "generate_synthetic_data": False,
+    "allow_condense_inference": False,
+    "smc_rt_chunk": 16,
+    "cold_refill_chunk": 8,
+    "report_kzz_ceiling_x": None,
+    "walltime_seconds": 0.0,
     "vulcan_cfg_name": "W39b",
     "network": "thermo/SNCHO_photo_network_2025.txt",
     "atom_list": ["H", "O", "C", "N", "S"],
@@ -72,12 +93,19 @@ TRUTHS = {
 }
 
 
+def _but(block, *keys):
+    return {k: v for k, v in block.items() if k not in keys}
+
+
 def _drop(*keys):
-    return {k: v for k, v in MINIMAL.items() if k not in keys}
+    return _but(MINIMAL, *keys)
 
 
 def _write(path: Path, doc) -> Path:
-    path.write_text(doc if isinstance(doc, str) else yaml.safe_dump(doc))
+    """Write a spec; a dict that leaves out ``runtime`` or ``sampler`` gets the whole block."""
+    if not isinstance(doc, str):
+        doc = yaml.safe_dump({"runtime": RUNTIME, "sampler": SAMPLER, **doc})
+    path.write_text(doc)
     return path
 
 
@@ -124,11 +152,6 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         R.load_spec(_write(tmp_path / "u.yaml", {"unset": ["seed"], "config": MINIMAL}))
 
 
-def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
-    spec = R.load_spec(_write(tmp_path / "s.yaml", {"config": MINIMAL}))
-    assert spec.sampler.warm_starts is False  # warm starts are experimental: a spec must ask for them
-
-
 @pytest.mark.parametrize(
     ("doc", "match"),
     [
@@ -137,19 +160,24 @@ def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
         ({"config": dict(MINIMAL, out_dir="x")}, "derived"),
         ({"config": dict(MINIMAL, nz=True)}, "must be a number"),
         ({"config": dict(MINIMAL, nz=2.5)}, "must be an integer"),
-        ({"sampler": {"n_live": 0}, "config": MINIMAL}, "positive"),
-        ({"runtime": {"solver": "cuda"}, "config": MINIMAL}, "fast, ffi or reference"),
+        ({"sampler": dict(SAMPLER, n_live=0), "config": MINIMAL}, "positive"),
+        ({"runtime": dict(RUNTIME, solver="cuda"), "config": MINIMAL}, "fast, ffi or reference"),
+        # no key has a default: a block that leaves one out is refused, the start mode among them
+        ({"sampler": _but(SAMPLER, "warm_starts"), "config": MINIMAL}, r"sampler: missing key\(s\) \['warm_starts'\]"),
+        ({"runtime": _but(RUNTIME, "xla_flags"), "config": MINIMAL}, r"runtime: missing key\(s\) \['xla_flags'\]"),
+        ({"runtime": None, "config": MINIMAL}, "`runtime:` must be a mapping"),
+        ({"config": dict(MINIMAL, use_rayleigh=True)}, "`use_rayleigh` was removed"),
         ({"job": {}, "config": MINIMAL}, "unknown top-level"),  # the PBS job is submit.py's
         ("config:\n  nz: 1\n  nz: 2\n", "duplicate key"),
-        # a spec states its planet: the schema's default is another planet's
-        ({"config": {k: v for k, v in MINIMAL.items() if k != "tp_gravity_cgs"}}, r"\['tp_gravity_cgs'\] unset"),
-        ({"config": _drop("molecules", "cloud_model")}, "would change nothing"),
-        # the run's own numbers, no schema default (case_keys.CASE_KEYS)
+        # a key every spec states (case_keys.CASE_KEYS): absent, or null where a value is needed
+        ({"config": _drop("molecules", "cloud_model")}, r"missing key\(s\) \['cloud_model', 'molecules'\]"),
         *[
-            ({"config": _drop(k)}, rf"\['{k}'\] unset")
-            for k in ("count_max", "cold_lanes", "prior_Tirr", "prior_lnM_sigma", "baseline_metallicity_solar")
+            ({"config": _drop(k)}, rf"missing key\(s\) \['{k}'\]")
+            for k in ("tp_gravity_cgs", "count_max", "cold_lanes", "prior_lnM_sigma", "baseline_metallicity_solar")
         ],
-        ({"config": dict(MINIMAL, count_max=None)}, r"\['count_max'\] unset"),
+        *[({"config": _drop(k)}, rf"missing key\(s\) \['{k}'\]") for k in ("infer_s_o", "obs_dir", "smc_rt_chunk")],
+        ({"config": dict(MINIMAL, count_max=None)}, "`count_max` must be a number"),
+        ({"config": _drop("prior_Tirr")}, r"\['prior_Tirr'\] unset"),
         # a key the case's mode reads, with no default (case_keys.required_keys)
         ({"config": _drop("tp_Tint_K")}, r"\['tp_Tint_K'\] unset"),
         (
@@ -158,7 +186,11 @@ def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
         ),
         ({"config": _drop("prior_log10kappa")}, r"\['prior_log10kappa'\] unset"),
         ({"config": _drop("prior_offset_ppm")}, r"\['prior_offset_ppm'\] unset"),
-        ({"config": dict(MINIMAL, infer_noise_inflation=True)}, r"\['prior_noise_inflation'\] unset"),
+        (
+            {"config": dict(MINIMAL, infer_noise_inflation=True)},
+            r"\['noise_inflation_per_group', 'prior_noise_inflation'\] unset",
+        ),
+        ({"config": dict(_drop("tp_Tint_K"), tp_infer_Tint=True)}, r"\['prior_Tint', 'tp_deep_param'\] unset"),
         (
             {"config": dict(MINIMAL, tp_infer_gamma=False)},
             r"\['prior_log10gamma'\] would change nothing: prior_log10gamma: no parameter",
@@ -177,7 +209,7 @@ def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
                     prior_T1bar=[320.0, 2980.0],
                 )
             },
-            r"\['tp_deep_p_bar'\] unset",
+            r"missing key\(s\) \['tp_deep_p_bar'\]",
         ),
         # a synthetic run states every truth it injects, truth_noise_inflation included
         (
@@ -194,7 +226,7 @@ def test_a_spec_that_names_no_start_mode_starts_every_solve_cold(tmp_path):
         ),
         (
             {"config": dict(MINIMAL, obs_dir="data/x", obs_products={"G": ["a.csv"]})},
-            r"\['combo', 'obs_wl_hi', 'obs_wl_lo'\] unset",
+            r"\['combo', 'obs_max_bin_R', 'obs_wl_hi', 'obs_wl_lo'\] unset",
         ),
         # a key the case's mode does not read (case_keys.refused_keys)
         ({"config": dict(MINIMAL, tp_gamma_fixed=0.3)}, r"tp_gamma_fixed: it is read only with tp_infer_gamma: false"),
@@ -217,7 +249,7 @@ def test_malformed_spec_is_refused_by_name(tmp_path, doc, match):
 
 
 def test_runtime_env_refuses_a_contradicting_environment():
-    rt = R.Runtime(solver="ffi", chem_rhs="grouped")
+    rt = R.Runtime(**{**RUNTIME, "solver": "ffi", "chem_rhs": "grouped"})
     assert R.runtime_env_updates(rt, {"VULCAN3_SOLVER": "ffi"}) == rt.env()
     with pytest.raises(RuntimeError, match="disagrees"):
         R.runtime_env_updates(rt, {"VULCAN3_SOLVER": "fast"})
@@ -302,6 +334,7 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
         "combo": ("G",),
         "obs_wl_lo": 2.9,
         "obs_wl_hi": 3.5,
+        "obs_max_bin_R": 0.0,
     }
     if broken == "network":
         over["network"] = "thermo/no_such_network.txt"
@@ -362,7 +395,7 @@ def test_the_lanes_that_run_are_cold_lanes_under_every_solver(
     """
     from retrieval_framework.run_nautilus import lanes_and_batch, main
 
-    doc = {"runtime": {"solver": solver}, "sampler": {"n_batch": n_batch}, "config": MINIMAL}
+    doc = {"runtime": dict(RUNTIME, solver=solver), "sampler": dict(SAMPLER, n_batch=n_batch), "config": MINIMAL}
     spec = R.load_spec(_write(tmp_path / "lanes.yaml", doc))
     assert lanes_and_batch(spec) == (MINIMAL["cold_lanes"], want_batch)
     monkeypatch.chdir(Path(__file__).resolve().parents[1])

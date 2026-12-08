@@ -10,8 +10,8 @@
 # The PBS job is not part of the run: tools/submit.py sets the queue, the node and a
 # walltime 2 h past walltime_seconds, and charges the allocation in $PBS_GROUP.
 # A variant is a copy of this file under another name, with its values changed. Every key under
-# config: is a field of config_schema.Config; a key not listed keeps the schema default, except the
-# keys every spec states (case_keys.required_keys).
+# config: is a field of config_schema.Config, and none has a default: a file states the keys every
+# spec states (case_keys.CASE_KEYS) and those its mode reads (case_keys.required_keys).
 # Every config key outside provenance.TARGET_FREE_KEYS, and the runtime block, enters the
 # target manifest: a change means a new file, never a resume. YAML reads 1e11 as text: write
 # floats with an exponent as 1.0e+11.
@@ -54,6 +54,7 @@ config:
   nu_max: 9900.0                       # cm^-1 (1.01 um, inside the H2-H2 CIA table)
   art_nlayer: 67                       # RT layers (ladder-converged)
   art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
+  rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
   dt_max: 1.0e+11                      # s: caps meaningless large-dt Ros2 oscillations; not a convergence criterion
   # Passed to the vulcan3 config. Rp: the chemistry puts Rp at the layer nearest 1 bar;
   # 1.21 R_Jup keeps its scale heights on the RT's (whose 1.279 R_Jup sits at 1 mbar).
@@ -91,6 +92,7 @@ config:
   generate_synthetic_data: false       # true: inject the truth_* values and recover them
 
   # ---- T-P: Guillot profile, f = 1/4 ---------------------------------------------
+  tp_infer_gamma: true                 # log10(gamma) is sampled
   tp_infer_Tint: true                  # the deep parameter is free ...
   tp_deep_param: T1bar                 # ... as T at tp_deep_p_bar; Tint follows in closed form
   tp_deep_p_bar: 1.0                   # bar
@@ -120,11 +122,13 @@ config:
   prior_lnM_sigma: 0.11                # the literature mass error
   # Report only: the posterior is also quoted truncated at Kzz x10, the Tsai+2023 GCM's full-H w_rms.
   report_kzz_ceiling_x: 10.0
+  allow_condense_inference: false      # no retrieval with condensation has been validated
 
   # ---- clouds and noise ------------------------------------------------------------
   cloud_model: powerlaw                # stated, not inherited: a uniformly mixed power-law opacity
   prior_log10kappa_cloud: [-7.0, 1.0]  # cm^2/g at 3.5 um
   prior_cloud_alpha: [0.0, 6.0]        # 0 grey, 4 Rayleigh-like
+  infer_offsets: true                  # one depth offset per group after the bluest
   prior_offset_ppm: [-800.0, 800.0]    # per group after the reference
   infer_noise_inflation: true          # free sigma multiplier (Line+2015), log10-uniform
   prior_noise_inflation: [1.0, 3.0]       # never below 1: the published errors are not shrunk
@@ -136,4 +140,6 @@ config:
 
   # ---- lanes and wall ------------------------------------------------------------
   cold_lanes: 528                      # the lanes that run on one GH200; 64.4 GiB peak at nz 100
+  cold_refill_chunk: 8                 # lanes refilled per pass
+  smc_rt_chunk: 16                     # rows per pass through the RT; 0 is one pass
   walltime_seconds: 165600             # the governor, 46 h: the run checkpoints and exits 0 here (PBS wall 48 h)
