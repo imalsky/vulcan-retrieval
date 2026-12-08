@@ -1,7 +1,7 @@
 # Run on a GPU
 
 The same code runs on a CPU and on a GPU. On a GPU, vulcan3 solves many atmospheres side by side, which makes a fit
-practical. The [WASP-39b example](example.md) needed 167,904 model atmospheres. This page gives the steps.
+practical. This page gives the steps.
 
 ## 1. Install JAX for the GPU
 

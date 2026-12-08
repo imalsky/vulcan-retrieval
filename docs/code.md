@@ -187,11 +187,11 @@ The package's [`thermo` folder](https://github.com/imalsky/VULCAN3/tree/main/src
 set of atmospheric parameters, then computes the transit depth of the result with ExoJAX. It has no config file of its
 own. The run file of vulcan-retrieval sets it.
 
-- **Molecules.** A spectrum includes the absorbers that the run file lists. Each one needs its opacity table
+- A spectrum includes the absorbers that the run file lists. Each one needs its opacity table
   ([install](install.md#opacity-data)). A missing table is an error.
-- **Required molecules.** A band that overlaps H2O, CO2, CO, CH4 or NH3 must include them. The code warns about HCN,
+- A band that overlaps H2O, CO2, CO, CH4 or NH3 must include them. The code warns about HCN,
   H2S, SO2, C2H2, OCS and SO.
-- **Data.** The `VULCAN_FORWARD_DATA` environment variable names the folder that holds the opacity data.
+- The `VULCAN_FORWARD_DATA` environment variable names the folder that holds the opacity data.
 
 ## vulcan-retrieval
 
@@ -212,9 +212,9 @@ python -m retrieval_framework.nautilus_report output/w39b_smc_retrieval/smoke_na
 
 The file has three blocks.
 [The WASP-39b run file](https://github.com/imalsky/vulcan-retrieval/blob/main/runs/w39b_smc_retrieval/wasp39_test1.yaml)
-shows every key in use, with comments.
+is a full example, with comments.
 
-**`runtime`** sets how vulcan3 and JAX start. [Run on a GPU](gpu.md) explains these keys.
+**`runtime`** sets how vulcan3 and JAX start. [Run on a GPU](gpu.md) explains the main ones.
 
 ```yaml
 runtime:

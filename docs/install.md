@@ -51,5 +51,5 @@ python -m pip install --group docs
 sphinx-build -W -b html docs docs/_build/html
 ```
 
-The first line needs pip 25.1 or later. The tutorials run once and are cached. Add `-D nb_execution_mode=force` to
+The first line needs a recent pip, one that has the `--group` option. The tutorials run once and are cached. Add `-D nb_execution_mode=force` to
 run them again.

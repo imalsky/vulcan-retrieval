@@ -37,10 +37,9 @@ $$
 where $P_i$ and $L_i$ are the chemical production and loss rates, and $\Phi_i$ is the vertical flux from eddy and
 molecular diffusion. The production includes the break-up of molecules by starlight.
 
-- **Start.** A solve starts from chemical equilibrium, computed with ExoGibbs.
-- **Steps.** The equations are stiff, so the solver uses a semi-implicit, second-order Rosenbrock method (Verwer et
-  al. 1999).
-- **End.** A solve ends when the atmosphere reaches a steady state, by VULCAN's own convergence test.
+A solve starts from chemical equilibrium, computed with ExoGibbs. The equations are stiff, so the solver uses a
+semi-implicit, second-order Rosenbrock method (Verwer et al. 1999). A solve ends when the atmosphere reaches a steady
+state, by VULCAN's own convergence test.
 
 ## The spectrum
 

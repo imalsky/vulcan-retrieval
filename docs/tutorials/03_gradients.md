@@ -13,7 +13,7 @@ temperature, in one solve.
 The sampler does not use derivatives. They show which parameter controls which molecule, and where.
 
 Forward mode, used here, carries one input through the solve to every output. Reverse mode traces one output back to
-every input. The [automatic differentiation](../autodiff.md) page explains both.
+every reaction rate. The [automatic differentiation](../autodiff.md) page explains both.
 
 ```{include} ../_fragments/ad_modes.md
 ```
