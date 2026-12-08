@@ -31,14 +31,15 @@ Name a notes section by its heading. Before proposing a solver, sampler or speed
   stale metadata.
 - Import order is guard-enforced: `vulcan_forward.vulcan_chem` raises if exojax was imported first.
 - Inputs live in the repo `data/` (`$VULCAN_PROJECT_ROOT` = the directory holding this repo); only the observed spectra
-  (`data/cm24_wasp39b/`) and the survey's inputs (`data/survey/<case>/`: spectra, each planet's vulcan3 config,
-  atmosphere and UV files) are tracked. A case config given as a path (`vulcan_cfg_name: data/survey/w39b/W39b.yaml`)
-  and its file paths resolve against the working directory: run from the repo root.
+  (`data/cm24_wasp39b/`), the WASP-39b case's vulcan3 configs (`data/w39b_smc_retrieval/`) and the survey's inputs
+  (`data/survey/<case>/`: spectra, each planet's vulcan3 config, atmosphere and UV files) are tracked. A case config
+  given as a path (`vulcan_cfg_name: data/survey/w39b/W39b.yaml`) and its file paths resolve against the working
+  directory: run from the repo root.
 - A run is one YAML spec, `runs/<case>/<name>.yaml` (`wasp39_test1.yaml`, `smoke.yaml`, a survey planet's file);
   `runs/<case>/` holds nothing else. A spec is the whole run: `runtime` (the engine's environment), `sampler` (nautilus)
-  and `config` (every `Config` field it sets), never the PBS job. Its stem is the run name, and every output goes under
-  `output/<case>/<name>_nautilus/`. A new run is a new file, complete by itself. Never set a run through the
-  environment or the command line.
+  and `config` (every `Config` field it sets), never the PBS job and never a chemistry setting. Its stem is the run
+  name, and every output goes under `output/<case>/<name>_nautilus/`. A new run is a new file, complete by itself.
+  Never set a run through the environment or the command line.
 - Run from the repo root: `python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/<name>.yaml [--resume]
   [--dry-run]` (`--dry-run` prints the resolved settings without jax), then `python -m
   retrieval_framework.nautilus_report <out dir> [--spectra N]` for the certificate and figures (`--spectra 0` skips the
@@ -94,6 +95,12 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   default value. Which parameters a mode samples is decided only in `active_parameters`. A number that belongs to a
   case is a spec key, never a value in the code.
   The synthetic bin grid is only for a spec that names no data source.
+- A chemistry setting has one owner, the vulcan3 config a spec names (`vulcan_cfg_name`): the network and `atom_list`,
+  `nz`, the model top `P_t`, `use_photo`, `yconv_cri`, `count_min`, `count_max`, `dt_max`, `rtol` and every other
+  vulcan3 key. `Config` has no field for one and a spec changes none: `load_spec` refuses each by name, and
+  `provenance.run_case` refuses a vulcan3 config that lacks one. A variant of a case is a whole second file
+  (`provenance.write_case_variant` in code). A run copies its vulcan3 config into its output directory, the spec
+  digest covers both files, and a re-solve refuses a vulcan3 config edited since the run.
 - The chemistry block `[lnZ, c_o, lnKzz, <extras>]` is positional (`theta[0:n_chem]`, then the T-P entries; the extras
   are `config_schema.chem_extras`: `s_o` with `infer_s_o`), and the first three are always inferred: never add a drop
   path. Read the block through `pipe.n_chem` / `pipe.n_chem_tp`,
@@ -109,7 +116,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   evaluation order. Every warm run checks itself: a guard on its tally and a cold spot-check of its rows at its end
   (`warm_checks`; `docs/method.md` "Warm starts"; notes "Warm starts"). Both only warn, and the report carries what they
   found; no check runs after the run. Never raise their limits to quiet a run.
-- The chemistry policy is the spec's: one program per draw, at the spec's `rtol` (`cfg_overrides`) within `count_max`
+- The chemistry policy is the case's vulcan3 config's: one program per draw, at its `rtol` within its `count_max`
   accepted steps, and only its VULCAN certificate keeps a draw. A second program (a presolve chain) needs a full-run A/B
   first (notes "Design records"); the cold re-solve of a frozen warm start is not one (the maintainer decided).
 - `count_max` is the certifying cap: a draw that does not certify within it is rejected (log L = -inf), never extended.
@@ -117,11 +124,12 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   each chunk's `termination_reason` and aborts on a cold freeze (notes "Design records"); `nautilus_report` and the forward
   checks abort on any freeze in the draws they re-solve; only a warm run's end-of-run spot-check counts a frozen row
   as not certified.
-- The run target is every Config key outside `provenance.TARGET_FREE_KEYS`, the solver env choices (`VULCAN3_SOLVER`,
+- The run target is every Config key outside `provenance.TARGET_FREE_KEYS`, the bytes of the case's vulcan3 config,
+  atmosphere and UV files (`provenance.case_inputs`), the solver env choices (`VULCAN3_SOLVER`,
   `VULCAN3_CHEM_RHS`, `VULCAN3_BT_BUFFERS`) and the rest of the runtime block, the composition table, the network and
   its thermo data and abundance preset when they resolve outside vulcan3's package, the JAX backend, both packages'
   fixed numbers (`constants.fixed_values`), the start policy and the nautilus settings. Changing any needs a new spec
-  file; `run_nautilus` refuses a resume across it.
+  file, or a new vulcan3 config with a spec that names it; `run_nautilus` refuses a resume across it.
 - After a config or physics change, synthetic observations, `data/*.npz` caches and every checkpoint are stale:
   regenerate, never resume.
 - Kept names, do not rename: the `runs/w39b_smc_retrieval` directory and `smc_rt_chunk` (the NAS tree and archived runs'
@@ -129,11 +137,11 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 ### Convergence and the chemistry map
 
-- Convergence is VULCAN's own: `yconv_cri` at the schema default; `slope_cri`, `yconv_min`, `flux_cri` and `conv_step`
-  from vulcan3's `W39b.yaml`. Never relax the gate (pressure masks, cap-exit acceptance, error-norm masks). Quote the
-  realised longdy, not the criterion.
-- Keep `dt_max` as the spec sets it. Ros2 conditioning grows with dt, so measure any "accuracy-neutral" solver claim
-  near the cap, not at small dt.
+- Convergence is VULCAN's own: `yconv_cri`, `slope_cri`, `yconv_min`, `flux_cri` and `conv_step` as the case's vulcan3
+  config states them, at the values of vulcan3's `W39b.yaml`. Never relax the gate (pressure masks, cap-exit
+  acceptance, error-norm masks). Quote the realised longdy, not the criterion.
+- Keep `dt_max` as the case's vulcan3 config sets it. Ros2 conditioning grows with dt, so measure any
+  "accuracy-neutral" solver claim near the cap, not at small dt.
 - One certificate for every likelihood entry point: the solver's `conv_normal`, with no accept-count clause (every cap
   exit is uncertified). Every batched evaluator rejects on it; a new sampler adapter goes through one of them;
   `generate_observations` refuses an uncertified synthetic truth. `observed_depth_from_y_jit` is the only ungated
@@ -148,8 +156,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - The elemental map is the only abundance map; do not add another. Keep `prior_c_o`'s upper edge below the b_z bound
   (`build_retrieval_forward` raises).
 - No minichem and no self-made or pruned network; any published upstream network may be used (notes "Design records").
-- The network is `config.network` with its `atom_list`, and neither has a default: every base spec names both
-  (`validate_config` refuses an unset one). They are import-frozen: every entry point that rebuilds a run calls
+- The network and its `atom_list` are the case's vulcan3 config's, and neither has a default (`provenance.run_case`
+  refuses a file without one). They are import-frozen: every entry point that rebuilds a run calls
   `config_schema.export_network(cfg)` (the engine's `select_network`, which imports jax: after `export_runtime`) before
   the first vulcan3 import; `pipeline.build_pipeline` calls it itself, and the engine refuses a second pair in one
   process. `tests/conftest.py` sets the session's one network. A re-solve of a finished run names that run's network.

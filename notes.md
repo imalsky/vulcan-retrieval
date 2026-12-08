@@ -392,7 +392,7 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   75: 0.45; 100: 0.43 (c_o median; 0.26 by mean); 125: 0.28; 150: 0.24; 200: 0.13; 300: 0.07.
 - 93269 reweighted to 284 layers (ESS 187): lnR0 -0.58 sigma, Tirr +0.29, c_o +0.19, log10kappa +0.18.
 - Moving the bottom to 47 bar changes ~10% of Tint >= 180 K draws, 8% uncertified: not worth it as is.
-- v4 and v5 run uniform 100 layers (the maintainer's choice; `nz: 100` in the spec; the schema default is still 62).
+- v4 and v5 run uniform 100 layers (the maintainer's choice; `nz: 100` in the case's vulcan3 config).
   Lane probe (job 94050): 528 lanes peak 64.4 GiB (cold presolve) of 85.6, 4.78 draws/s; 396 lanes 50.9 GiB, 4.59
   draws/s; 660 compiled at ~79 GiB, never timed.
 
@@ -728,8 +728,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   `OPENBLAS_THREAD_TIMEOUT` 4 costs 145 s alone. Pin a CPU run to unshared cores or start it with `OMP_NUM_THREADS=1`;
   the tests set one thread, except in the job-path test's job; `run_nautilus` logs a chunk `constants.SLOW_CHUNK_FACTOR`
   times slower than the run's best (CPU only, never a stop).
-- daw batched run (`fast`, no nvcc, so the lanes are `cold_lanes`): a variant spec (`base: wasp39_test1.yaml`; `runtime:
-  {solver: fast, xla_flags: null}`; `config: {cold_lanes: 284}`) with `XLA_PYTHON_CLIENT_PREALLOCATE=true` in the shell
+- daw batched run (`fast`, no nvcc, so the lanes are `cold_lanes`): a copy of `wasp39_test1.yaml` with `runtime:
+  {solver: fast, xla_flags: null}` and `config: {cold_lanes: 284}`, with `XLA_PYTHON_CLIENT_PREALLOCATE=true` in the shell
   (the lane count is in the target, so it is its own run). At 284 lanes the v4 ladder's 264 and 132 rungs stay active;
   their effect at that width is unmeasured.
 
@@ -817,7 +817,16 @@ HPC
 
 ## Design records
 
-- The maintainer decided: `art_nlayer` 100 in `survey_base.yaml`, ExoJAX's default (was 67, then 101, the ladder's
+- The maintainer decided: a setting is assigned in one place, and its absence is refused. A run file is whole (no
+  `base:`, no `unset:`). No `Config`, `Runtime` or `Sampler` field has a default. A chemistry setting lives only in the
+  vulcan3 config the spec names: a spec holds no `cfg_overrides`, `nz`, `count_min`, `count_max`, `dt_max`, `use_photo`,
+  `yconv_cri`, `network`, `atom_list` or `art_ptop_bar`, and the model top is the file's `P_t`. The change moved no
+  run [M]: the engine-resolved vulcan3 config (147 keys) of all 19 run files is the same before and after, and each
+  engine profile differs only by the removed keys. Cost: a case that differs in one chemistry number is a second whole
+  vulcan3 file (the six `_cap10k` survey files, `W39b_smoke.yaml`, `W39b_test1.yaml`). A run finished before the change
+  has the moved keys in its `config.json`: `nautilus_report` refuses it and names the last commit that reads it
+  (`9e9c310`).
+- The maintainer decided: `art_nlayer` 100 in every survey spec, ExoJAX's default (was 67, then 101, the ladder's
   second rung from 67). The ladder on the survey WASP-39b case [M, cold nominal column, daw CPU, vulcan3 `ae17ec8`]:
   100 against 150 layers moves the binned depth by 2.55 ppm (gate 5) and the lnZ Jacobian by 1.127% (gate 1%), so the
   depth gate passes and the Jacobian gate does not. No count passes it for a reason: against 225 layers the figure is
@@ -1052,8 +1061,8 @@ HPC
     Not covered: `ffi` on a GH200 (the end-to-end check) and more draws.
   - Standard, first campaign (the "Second campaign" entries below replace its data window, data products and priors).
     One NIRSpec transit (G395H; WASP-166b G395M, one group), the authors' R100 product per detector, fitted on
-    2.87-5.10 um, `obs_max_bin_R` 200. One model and one prior set in `survey_base.yaml` (never a run: it names no
-    planet); a planet file adds only its system numbers, data files, Tirr prior [0.4, 1.4] x sqrt(2) Teq and lnM's
+    2.87-5.10 um, `obs_max_bin_R` 200. One model and one prior set, the same in every planet's
+    file; a planet file differs only in its system numbers, data files, Tirr prior [0.4, 1.4] x sqrt(2) Teq and lnM's
     sigma. Machinery as the WASP-107b case (2025 network, rtol 0.2 within 5000, constant Kzz 1e7-1e13 about 1e9, 10 bar
     bottom, 83 deg; the maintainer decided the 1e7 floor from the pre-launch check below, run at 1e6); no re-solve of
     the posterior rows at a tighter rtol follows a run (the maintainer decided): the rtol 0.2 map is a stated limit;
@@ -1177,7 +1186,7 @@ HPC
     3-5x above a 5052 K photosphere's ratio at 170-230 nm (HD 189733) and ~0.7x at 6050-6091 K (WASP-166, HD 209458), a
     host-temperature-correlated UV in the SO2-destroying band, and HD 189733's Ly-alpha in the solar-scaled file is ~5x
     below its measured value [I, review]. The maintainer decided: the C/O floor 0.025 and, for the first campaign,
-    the metallicity floor 0.3x solar (the second campaign's is 0.1x, `survey_base.yaml`), and each host's published UV ("Rules"). Inferred, disclose: the G395H detector gap
+    the metallicity floor 0.3x solar (the second campaign's is 0.1x), and each host's published UV ("Rules"). Inferred, disclose: the G395H detector gap
     (3.72-3.82 um) removes part of the H2S band for the three G395H planets, which NIRCam and G395M keep.
   - Absorber screen [M] (`validation/opacity_leave_one_out.py --spec runs/survey/<planet>.yaml`, the 13 tabled species
     the survey's 12-molecule list left out, gate min(5 ppm, 0.1 sigma) per bin; daw CPU, retrieval `33ba761` with
@@ -1185,7 +1194,7 @@ HPC
     states on WASP-39b, -107b, -96b, -166b and HD 209458b and none on HD 189733b; `--states 3` at seeds 1-3 on HD
     189733b screened 2, 1 and 3. Over the gate: H2CO on WASP-107b (6.39 ppm at 3.553 um, 0.188 sigma, 3 of 55 bins) and
     CS on HD 189733b (3.18 ppm at 3.910 um, 0.152 sigma, 6 of 58 bins, seed 1); every other species on every planet, and
-    H2CO and CS on the other four, below it. The maintainer decided one list for all six planets: `survey_base.yaml`
+    H2CO and CS on the other four, below it. The maintainer decided one list for all six planets: every survey spec
     adds H2CO and CS (14 molecules), a new target for every survey run. Cold certification limited the screen: 15 of the
     25 first states (the nominal state where it is in the window, and prior draws) and 3 of the 9 HD 189733b draws did
     not certify; the 3 stopped at the 5000-step cap (stop reason 3 after 5001 steps), and the first screen's logs do not
@@ -1257,8 +1266,8 @@ HPC
     WASP-96b NIRISS only (Radica+2023, arXiv:2305.17001), its G395H (Radica+2026, arXiv:2604.05049) being in Zenodo
     17065171, whose description lists a transmission-spectra folder. Data rule: one reduction per instrument, the one
     its paper adopts for its main result, as published, every bin inside 1.02-5.25 um, bins finer than the model takes
-    binned to R 100. Model, the same for every planet: `survey_base.yaml` with the power-law cloud (the priors of
-    `wasp39b_soss_powerlaw.yaml`), the S/O prior x0.01-100 (the base's x0.1-10 was pressed at both ends), the blue
+    binned to R 100. Model, the same for every planet: the first campaign's with the power-law cloud (the priors of
+    `wasp39b_soss_powerlaw.yaml`), the S/O prior x0.01-100 (the first campaign's x0.1-10 was pressed at both ends), the blue
     edge at 1.02 um and `count_max` 10000; warm starts kept; one offset and one error factor per instrument; at most
     four runs at a time. A planet's file holds its own facts only. Literature [I, abstract pages opened on
     2026-12-03]: no elemental S/O for a sample from retrievals with the kinetics solved in the fit was found; the
@@ -1301,7 +1310,7 @@ HPC
   equilibrium start is known to break down below about 225 K [I, vulcan-forward `constants.T_OPA_MIN_K`], so a draw that
   cold raises or comes back uncertified and is rejected. The shipped `prior_T1bar` lower edges stay at 320 K.
 - Baseline C/O: the report's C/O and the banner's range are e^c_o times the case's C_H / O_H, read from its vulcan3
-  config after `cfg_overrides` (`provenance.baseline_c_to_o`). A case on vulcan3's solar preset, or whose start is not
+  config (`provenance.baseline_c_to_o`). A case on vulcan3's solar preset, or whose start is not
   the equilibrium one (`ini_mix` other than EQ, whose start column carries its own C/O), is refused; every shipped case
   is EQ (vulcan3's default). The stated `baseline_metallicity_solar` must equal the case file's O_H over the Lodders
   (2020) O within 1 % (`constants.BASELINE_METALLICITY_RTOL`; the files round to three figures): 0.00537 / 5.370e-4 =
