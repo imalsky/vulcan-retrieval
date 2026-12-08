@@ -36,6 +36,7 @@ html_theme = "pydata_sphinx_theme"
 html_title = "vulcan-retrieval"
 html_static_path = ["_static"]
 html_css_files = ["custom.css"]
+html_context = {"default_mode": "light"}  # the figures are drawn for a light page
 html_sidebars = {"**": ["sidebar-nav-global"]}  # every page in the left sidebar
 html_theme_options = {
     "github_url": "https://github.com/imalsky/vulcan-retrieval",

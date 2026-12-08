@@ -6,12 +6,12 @@ kernelspec:
 
 # 2. From an atmosphere to a spectrum
 
-A fit needs a model that turns atmospheric parameters into the spectrum a telescope would measure. The model has two
-steps. vulcan3 solves the chemistry for a given metallicity, C/O, mixing strength and temperature profile. ExoJAX then
-computes the transit depth of that atmosphere at each wavelength.
+This page computes the transmission spectrum of a model atmosphere, the model a fit compares with the data. vulcan3
+solves the chemistry at a given metallicity, C/O, mixing strength and temperature profile. ExoJAX then computes the
+transit depth of that atmosphere at each wavelength.
 
-This page uses the test case of the other tutorials, a WASP-39b-like atmosphere on a coarse column, seen over
-2.9-5.2 μm: the range of JWST's NIRSpec G395H. The spectrum has the twelve molecules of the WASP-39b fit.
+The atmosphere is the test case of the tutorials: WASP-39b on 30 layers instead of 100, so that it solves quickly on a laptop. The
+spectrum covers 2.9 to 5.2 μm, the range of JWST's NIRSpec G395H, with the twelve molecules of the WASP-39b fit.
 
 ```{code-cell} ipython3
 :tags: [remove-cell]
@@ -50,7 +50,8 @@ pipe = pipeline.build_pipeline(cfg)
 
 ## Simulate an observation
 
-Solve the atmosphere at known parameters, compute its spectrum and add noise.
+Make fake data to fit. The test case's run file gives a true value for each parameter. The code solves the chemistry
+at those values, computes the spectrum, averages it over the data bins and adds random noise.
 
 ```{code-cell} ipython3
 obs = pipeline.generate_observations(pipe, seed=cfg.seed)

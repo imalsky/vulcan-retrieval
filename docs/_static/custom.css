@@ -34,3 +34,44 @@ section#resources > ul > li a:hover {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* The figures have transparent or white backgrounds: in dark mode, show each on a white card. */
+html[data-theme="dark"] .bd-article img {
+  background: #ffffff;
+  border-radius: 0.3rem;
+  padding: 0.4rem;
+}
+
+/* Two figures side by side, one above the other on a narrow screen. */
+.figure-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.figure-row figure {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .figure-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The forward and reverse mode diagram, drawn in the theme's colours so it reads in light and dark mode. */
+figure.ad-modes svg {
+  width: 100%;
+  max-width: 760px;
+  display: block;
+  margin: 1rem auto;
+  font-family: "Times New Roman", Times, serif;
+}
+.ad-title { font-size: 19px; font-weight: 700; fill: var(--pst-color-text-base); }
+.ad-sub { font-size: 14px; fill: var(--pst-color-text-muted); }
+.ad-label { font-size: 15px; fill: var(--pst-color-text-base); }
+.ad-small { font-size: 14px; fill: var(--pst-color-text-base); }
+.ad-box { fill: var(--pst-color-surface); stroke: var(--pst-color-text-base); stroke-width: 1.2; }
+.ad-node { fill: var(--pst-color-surface); stroke: var(--pst-color-primary); stroke-width: 1.5; }
+.ad-flow { stroke: var(--pst-color-primary); stroke-width: 1.5; }
+.ad-accent-fill { fill: var(--pst-color-primary); }
+.ad-rule { stroke: var(--pst-color-border); stroke-width: 1; }

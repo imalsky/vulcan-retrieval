@@ -1,7 +1,19 @@
 # vulcan-retrieval
 
-vulcan-retrieval fits the transmission spectrum of an exoplanet. It solves the photochemistry for every model
-atmosphere: no chemical equilibrium, no precomputed grid and no emulator.
+Exoplanet atmospheres can be driven out of thermochemical equilibrium by photochemistry and transport-induced
+quenching. For example, assuming thermochemical equilibrium, SO<sub>2</sub> would be negligible in WASP-39b's
+transmission spectrum; yet JWST detected SO<sub>2</sub>, implying a photochemical origin (Tsai et al. 2023). Running
+photochemical codes within retrieval frameworks has been practically computationally prohibitive.
+
+vulcan-retrieval is a retrieval with full photochemistry in the forward model. Every model atmosphere the sampler
+draws is solved to a photochemical steady state, and the transit depth of the result is compared with the data. There
+is no equilibrium chemistry, no precomputed grid and no emulator.
+
+The chemistry is VULCAN 3.0, a fast, differentiable 1D photochemical kinetics solver designed for exoplanet
+atmospheres. The computational core of VULCAN 2.0 (Tsai et al. 2017, 2021) is rewritten as a JIT-compiled,
+differentiable JAX program. The new code is substantially faster, with single-CPU benchmark speedups of 4.3-7×, and
+also adds several major capabilities: batching, automatic differentiation, and GPU integration. The spectrum is
+computed with ExoJAX (Kawahara et al. 2022), and the sampler is nautilus (Lange 2023).
 
 ```{image} _static/example/wasp39b_v5_front.png
 :width: 100%
@@ -12,16 +24,17 @@ atmosphere: no chemical equilibrium, no precomputed grid and no emulator.
 
 - [Photochemistry of a hot Jupiter](tutorials/01_photochemistry.md)
 - [The transmission spectrum of a model atmosphere](tutorials/02_forward_spectrum.md)
-- [The response of the chemistry to metallicity, mixing and temperature](tutorials/03_gradients.md)
+- [Hundreds of atmospheres at once on a GPU](gpu.md)
+- [Derivatives of the chemistry and the spectrum](autodiff.md)
 - [A fit to a spectrum](tutorials/04_run_spec.md)
 - [The JWST spectrum of WASP-39b, fitted](example.md)
 
 ## Resources
 
 - [Install](install.md)
-- [Tutorials](tutorials/index.md)
 - [Method](method_summary.md)
-- [Code flow](code_flow.md)
+- [Tutorials](tutorials/index.md)
+- [The packages](packages/index.md)
 - [Citations](citing.md)
 
 ```{toctree}
@@ -29,9 +42,12 @@ atmosphere: no chemical equilibrium, no precomputed grid and no emulator.
 :maxdepth: 2
 
 install
-tutorials/index
-example
 method_summary
 code_flow
+tutorials/index
+gpu
+autodiff
+example
+packages/index
 Citations <citing>
 ```

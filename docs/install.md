@@ -4,19 +4,22 @@ Python 3.10 to 3.12. Clone the three repositories side by side and install them 
 
 ```bash
 mkdir vulcan && cd vulcan
-git clone https://github.com/imalsky/VULCAN3.git VULCAN-JAX
+git clone https://github.com/imalsky/VULCAN3.git
 git clone https://github.com/imalsky/vulcan-forward.git
 git clone https://github.com/imalsky/vulcan-retrieval.git
-python -m pip install -e ./VULCAN-JAX -e ./vulcan-forward -e "./vulcan-retrieval[dev,plot]"
+python -m pip install -e ./VULCAN3 -e ./vulcan-forward -e "./vulcan-retrieval[dev,plot]"
 cd vulcan-retrieval
 ```
 
-Keep the folder name `VULCAN-JAX` and the editable installs. The code checks both.
+The three packages are vulcan3, vulcan-forward and vulcan-retrieval ([the packages](packages/index.md)). Keep the
+installs editable: the check below refuses any other.
 
 ## Opacity data
 
-The opacity data are not in git. Fetch one table for each molecule in your run file, and the two H2 continuum files.
-The tutorials use the twelve molecules of the WASP-39b fit:
+The spectrum model needs the opacity of each molecule it includes: a correlated-k table from ExoMolOP (Chubb et al.
+2021). It also needs the H2-H2 and H2-He collision-induced absorption, the continuum opacity of a hydrogen atmosphere.
+These files are too large for git, so you fetch them once. Fetch one table for each molecule in your run file, and
+the two continuum files. The tutorials use the twelve molecules of the WASP-39b fit:
 
 ```bash
 export VULCAN_FORWARD_DATA="$PWD/data"

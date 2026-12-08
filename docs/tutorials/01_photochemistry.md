@@ -10,7 +10,9 @@ vulcan3 solves the chemistry of a one-dimensional atmosphere. It follows the che
 and the break-up of molecules by starlight until the atmosphere stops changing. It is a JAX port of VULCAN (Tsai et al.
 2017, 2021).
 
-This page solves the hot Jupiter HD 189733b, the case that ships with the package. It takes about a minute on a laptop.
+This page solves the hot Jupiter HD 189733b, vulcan3's default case. The package ships six more planets, from Earth
+to WASP-39b ([the list](../packages/vulcan3.md#the-planets)). The [config page](../packages/vulcan3_config.md) shows
+how to run another.
 
 ```{code-cell} ipython3
 :tags: [remove-cell]

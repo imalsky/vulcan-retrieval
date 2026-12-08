@@ -1,8 +1,14 @@
 # Tutorials
 
-Four short pages, from one atmosphere to a full fit. The first three run on a laptop in minutes.
+1. [Photochemistry of a hot Jupiter](01_photochemistry.md) (about 1 min)
+2. [From an atmosphere to a spectrum](02_forward_spectrum.md) (about 2.5 min)
+3. [How the chemistry responds](03_gradients.md) (about 3 min)
+4. [Fit a spectrum](04_run_spec.md) (seconds)
+
+The times are for a laptop CPU, with the first compilation included.
 
 ```{toctree}
+:hidden:
 :maxdepth: 1
 
 01_photochemistry
