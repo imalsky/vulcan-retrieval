@@ -51,10 +51,11 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   `runs/survey/hd189733b_so_wide_powerlaw.yaml`, NAS job 132749 at retrieval `ad84741`, vulcan3 `9f75015` and
   vulcan-forward `f7aca28`. The maintainer stopped it after 17 min, inside its first batch: it has no result
   [M, `qstat`, its run.log]; its output folder (1.4 MB) is still on the NAS. No next run is set.
-- Network: `config.network`, required (no default); the base specs name the 2025 SNCHO file (93 species). Every run up
-  to v5 and the three WASP-107b runs solved the 2021 `SNCHO_photo_network.txt` (89): their config.json lacks `network`,
-  `atom_list` and `art_pbtm_bar`, so the report and the forward checks refuse them until those lines are added (the
-  refusal names them: the 2021 network, H,O,C,N,S, 7.0 bar). The maintainer decided against rerunning the finished runs
+- Network: the case's vulcan3 config names it (`network`, `atom_list`; no default), and every shipped case names the
+  2025 SNCHO file (93 species). Every run up to v5 and the three WASP-107b runs solved the 2021
+  `SNCHO_photo_network.txt` (89). Their config.json holds chemistry settings the run file set then, so the report and
+  the forward checks refuse them and name the commit that reads them (`9e9c310`; there the refusal names the lines to
+  add: the 2021 network, H,O,C,N,S, 7.0 bar). The maintainer decided against rerunning the finished runs
   on the 2025 file and against the WASP-107b prior-edge rerun (Tirr, C/O and log10 gamma edges widened).
 - Tests [M]: normal tier 303 passed in 27 s on the laptop (`-n 6`); CI runs it serially on Python 3.10-3.12, and its
   stack-free unit job (`fail_under` 80) enforces the coverage floor. Full tier on daw CPU at retrieval `7432018` with
@@ -917,9 +918,9 @@ HPC
   move the target. `sampler` stays out of `Config` (n_eff is a stopping rule a resume may change); the resume identity
   is the target digest plus the sampler string, never a byte compare of the file. `config` takes the dataclass as the
   schema; text where a number belongs is refused with the `1.0e+11` hint, since YAML reads `1e11` as text. A variant
-  replaces values one level deep, whole (a deep merge cannot remove a key). Rejected: job settings in the `#PBS` header
+  is a whole second file (the first record of this section; a `base:` merge was tried first and removed). Rejected: job settings in the `#PBS` header
   (walltime and the governor in two files), a `job` block in the spec (it named one allocation, so another user edited
-  the run file to submit it), full explicit files per variant (the six JSON files had drifted), YAML anchors (one file,
+  the run file to submit it), YAML anchors (one file,
   one run name), renaming the case directory (the archived paths). The last tree with case.py presets, JSON overrides
   and per-run `qsub -v` lists is `8e3a21c`.
 - End-to-end check of the production stack (`validation/e2e_check.py`, GPU rungs by `tools/check_nas.pbs`; the
@@ -979,8 +980,8 @@ HPC
   counts (`n_warm`, `warm_certified`), by its cold verdict. Pinned by `tests/test_run_nautilus.py` (a stub, the routing
   only); not yet run on the real solver.
 - Launch guards (the maintainer decided: no check or pre-run a user must know to run; errors as early as possible).
-  `submit.py` and `validate_env --spec` refuse missing inputs (`run_setup.check_inputs`) and a job whose spec or base
-  was edited after submission (`run_setup.spec_digest`); `submit.py` and `run_nautilus` share one run-directory check
+  `submit.py` and `validate_env --spec` refuse missing inputs (`run_setup.check_inputs`) and a job whose spec or
+  vulcan3 config was edited after submission (`run_setup.spec_digest`); `submit.py` and `run_nautilus` share one run-directory check
   (`run_setup.check_run_dir`; an empty `anchors/` left by a startup refusal does not block a resubmit); the full tier
   runs `run_nautilus.main` on the smoke case end to end. A fresh run's first chunk is its startup check
   (`startup_check`, docs/method.md "Startup check"; 0 of 30 bounds a decade's certified fraction below 10% at 95%).
@@ -1371,9 +1372,9 @@ HPC
     which starts from its own columns, and the tally counts it twice (`docs/method.md`, "Warm starts").
   - `opacity_leave_one_out.py` reads an archived run through the current names and priors: use it on the run it came
     from. The ladder scripts build the RT inputs by hand (no `gas_mask`, `_artifact.bin_trapz`).
-  - Rebuilding an archived run (`nautilus_report.config_from_json`) fills the Config keys its config.json predates with
-    today's defaults and logs each one; a key with no default it lacks is refused, naming the line to add ("Current
-    state", Network).
+  - Rebuilding an archived run (`nautilus_report.config_from_json`) fills no key: a Config key its config.json lacks
+    is refused, and so is a chemistry setting it records, naming the commit that reads it ("Current state", Network).
+    It also refuses a vulcan3 config, atmosphere or stellar-flux file that differs from the run's.
   - The data loader (`observations.read_rprs_csv`) drops rows with a non-finite wavelength or sigma and repairs reversed
     bin edges, and logs the counts: published products carry padding rows.
   - The synthetic bin grid's R = 200 and 120 ppm (`constants.SYNTH_R`, `SYNTH_SIGMA_PPM`) are fixed constants of the

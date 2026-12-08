@@ -111,7 +111,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 ### Sampler and policy
 
 - `run_nautilus` on the stock nautilus-sampler pinned in pyproject is the only sampler.
-- Cold starts are the default. With `sampler.warm_starts: true` each solve continues from the nearest certified column
+- A spec states `sampler.warm_starts`. With `true` each solve continues from the nearest certified column
   whose start is physical (the engine's `warm_start_ok`; never the nearest alone), so the likelihood depends on the
   evaluation order. Every warm run checks itself: a guard on its tally and a cold spot-check of its rows at its end
   (`warm_checks`; `docs/method.md` "Warm starts"; notes "Warm starts"). Both only warn, and the report carries what they
