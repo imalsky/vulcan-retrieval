@@ -274,7 +274,10 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
     case.mkdir(parents=True)
     (case / "atm.txt").write_text("atm\n")
     (case / "sflux.txt").write_text("flux\n")
-    (case / "C.yaml").write_text("atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\n")
+    (case / "C.yaml").write_text(
+        "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\n"
+        "fastchem_solar_abundance_file: thermo/solar_element_abundances.dat\n"
+    )
     cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
     d0 = provenance.target_digest(cfg, digest_pipe)
     for f in ("atm.txt", "sflux.txt", "C.yaml"):

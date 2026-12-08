@@ -194,8 +194,8 @@ def _file_identity(path: Path) -> dict[str, str] | None:
 def case_config(name: str) -> tuple[Path, dict]:
     """Return the path and settings of a vulcan3 case config, resolved as vulcan3 does from the working directory.
 
-    A path or ``*.yaml``, else ``./configs/<name>.yaml``, else the packaged one; each key the file omits comes from the
-    packaged ``default.yaml``.
+    A path or ``*.yaml``, else ``./configs/<name>.yaml``, else the packaged one. The settings are the file's own: a
+    vulcan3 config file states every key, and vulcan3 refuses one that does not.
 
     Parameters
     ----------
@@ -211,6 +211,8 @@ def case_config(name: str) -> tuple[Path, dict]:
     ------
     FileNotFoundError
         If the config is not found.
+    ValueError
+        If the file does not parse to a mapping.
     """
     pkg = _vulcan3_root()
     p = Path(name)
@@ -220,8 +222,10 @@ def case_config(name: str) -> tuple[Path, dict]:
             p = pkg / "configs" / f"{name}.yaml"
     if not p.is_file():
         raise FileNotFoundError(f"vulcan3 config {name!r} not found (resolved to {p})")
-    default = yaml.safe_load((pkg / "configs" / "default.yaml").read_text())
-    return p.resolve(), {**default, **(yaml.safe_load(p.read_text()) or {})}
+    settings = yaml.safe_load(p.read_text())
+    if not isinstance(settings, dict):
+        raise ValueError(f"vulcan3 config {p} did not parse to a mapping")  # noqa: TRY004 (a bad file, not a bad argument)
+    return p.resolve(), settings
 
 
 def _start_abundances(name: str, cfg_overrides: dict) -> tuple[Path, float, float]:
