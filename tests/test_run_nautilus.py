@@ -441,7 +441,7 @@ def test_startup_check_refuses_a_solver_cut_decade_and_an_empty_first_chunk():
 
 
 @pytest.mark.slow
-def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path):
+def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path, monkeypatch):
     """The real job path on the CPU, each call in its own process as on NAS (the
     smoke case on a short sampler budget): the startup check on the first cold chunk,
     warm chunks after it, the return without a posterior when the budget ends, the
@@ -495,6 +495,17 @@ def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path):
     r = main("--resume")
     assert r.returncode == 0, r.stderr[-3000:]
     assert json.loads((out / "nautilus_tally.json").read_text())["n_eval"] > n0
+    # the run keeps its vulcan3 config, its manifest binds it, and the report's guard passes on the real directory
+    assert (out / provenance.CASE_FILE).read_bytes() == case.read_bytes()
+    monkeypatch.chdir(repo)
+    assert json.loads((out / provenance.MANIFEST_FILE).read_text())["case_inputs"] == provenance.case_inputs(str(case))
+    provenance.check_case_file(out, str(case))
+    # a vulcan3 config edited between jobs is another target: the resume is refused before the run writes anything
+    provenance.write_case_variant(SMOKE_CASE, case, count_max=1999)
+    r = main("--resume")
+    assert r.returncode != 0
+    assert "resume refused" in r.stderr
+    assert "count_max: 2000" in (out / provenance.CASE_FILE).read_text()
 
 
 VALID = {
