@@ -288,74 +288,112 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
         main([str(_write(tmp_path / "t.yaml", {"config": MINIMAL})), "--dry-run"])
 
 
-def test_submit_puts_several_runs_in_one_job_one_node_each(tmp_path, monkeypatch, capsys):
-    """Each spec gets a node of one gpu_long job, which walls past the longest governor and carries every run's spec,
-    digest and output directory in the order given; a ninth spec and a run named twice are refused.
+def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, capsys):
+    """One job holds --nodes nodes, 1 unless given. The i-th spec goes to node i modulo the node count, the wall covers
+    the node with the longest runs in turn, and the job carries every run's spec, digest and output directory in the
+    order given. More nodes than the queue or the specs allow, a run named twice and a wall past the queue are refused.
     """
     monkeypatch.chdir(tmp_path)  # submit.py moves to the repo; restored after
     monkeypatch.setenv("PBS_GROUP", "g0")
     main = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools" / "submit.py"))["main"]
     long = str(_write(tmp_path / "long.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
     short = str(_write(tmp_path / "short.yaml", {"config": dict(MINIMAL, walltime_seconds=3600.0)}))
-    main([short, long, "--dry-run"])
+    brief = str(_write(tmp_path / "brief.yaml", {"config": dict(MINIMAL, walltime_seconds=3600.0)}))
+    main([short, long, "--dry-run"])  # one node: 3 h, then 48 h
     line = capsys.readouterr().out
+    assert "node 1 (up to 51 h): short, then long" in line
+    assert "select=1:ncpus=72:ngpus=1:mem=400gb:model=gh200" in line
+    assert "walltime=51:00:00" in line
+    main([short, long, brief, "--nodes", "2", "--dry-run"])
+    line = capsys.readouterr().out
+    assert "node 1 (up to 6 h): short, then brief" in line
+    assert "node 2 (up to 48 h): long" in line
     assert "select=2:ncpus=72:ngpus=1:mem=400gb:model=gh200" in line
     assert "walltime=48:00:00" in line
-    assert "-N short_and_1_more" in line
-    assert f"VR_SPEC={short}:{long}," in line
-    runs = [R.load_spec(short), R.load_spec(long)]
-    assert f"VR_SPEC_DIGEST={R.spec_digest(runs[0])}:{R.spec_digest(runs[1])}," in line
-    assert f"VR_OUT={runs[0].cfg.out_dir}:{runs[1].cfg.out_dir}," in line
-    main([long, "--dry-run"])
-    assert "select=1:ncpus=72" in capsys.readouterr().out
+    assert "-N short_and_2_more" in line
+    assert f"VR_SPEC={short}:{long}:{brief}," in line
+    runs = [R.load_spec(path) for path in (short, long, brief)]
+    assert "VR_SPEC_DIGEST=" + ":".join(R.spec_digest(run) for run in runs) + "," in line
+    assert "VR_OUT=" + ":".join(str(run.cfg.out_dir) for run in runs) + "," in line
+    with pytest.raises(SystemExit, match="holds 1 to 8 nodes"):
+        main([long, "--nodes", "9", "--dry-run"])
+    with pytest.raises(SystemExit, match="--nodes 2 for 1 spec"):
+        main([long, "--nodes", "2", "--dry-run"])
     with pytest.raises(SystemExit, match="output directory of two specs"):
-        main([long, short, long, "--dry-run"])
-    with pytest.raises(SystemExit, match="9 specs: a gpu_long job holds at most 8 nodes"):
-        main([long] * 9 + ["--dry-run"])
+        main([long, short, long, "--nodes", "3", "--dry-run"])
+    another = str(_write(tmp_path / "another.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
+    third = str(_write(tmp_path / "third.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
+    with pytest.raises(SystemExit, match=r"walltime 144:00:00 .* past gpu_long's 120 h: use more nodes \(--nodes"):
+        main([long, another, third, "--dry-run"])
 
 
-def test_a_job_of_several_runs_starts_one_on_each_node_and_fails_if_any_fails(tmp_path):
-    """The job script gives its i-th node the i-th spec, digest and output directory, waits for every run and exits
-    nonzero when one fails; it refuses a node count that is not the run count.
+def test_a_job_of_several_runs_makes_them_in_turn_on_each_node_and_fails_if_any_fails(tmp_path):
+    """The job script deals the i-th run to node i modulo the node count, as submit.py sized the wall, gives each run
+    its own spec, digest and output directory, makes a node's runs in the order given whatever the first returns, and
+    exits nonzero when one fails. On one node it starts the runs itself, with no ssh. More nodes than runs are refused.
     """
     repo = Path(__file__).resolve().parents[1]
     ssh = tmp_path / "bin" / "ssh"
     ssh.parent.mkdir()
-    # the stub records the node's command, speaks on both streams and fails on n2
+    # the stub logs each call in order with its node, speaks on both streams and fails run a
     ssh.write_text(
-        '#!/bin/sh\nnode="$3"\necho "$4" > "$REC/$node"\necho "the run\'s own output"\n'
-        'echo "refused by $node" >&2\n[ "$node" != n2 ] || exit 3\n'
+        '#!/bin/sh\nnode="$3"\necho "$node $4" >> "$REC/calls"\necho "the run\'s own output"\n'
+        'echo "refused by $node" >&2\ncase "$4" in *a.yaml*) exit 3;; esac\n'
     )
     ssh.chmod(0o755)
     nodefile = tmp_path / "nodes"
     env = {
         "PATH": f"{ssh.parent}:{os.environ['PATH']}",
         "REC": str(tmp_path),
-        "VR_SPEC": "/x/a.yaml:/x/b.yaml",
-        "VR_SPEC_DIGEST": "d1:d2",
-        "VR_OUT": "/o/a:/o/b",
+        "VR_SPEC": "/x/a.yaml:/x/b.yaml:/x/c.yaml",
+        "VR_SPEC_DIGEST": "d1:d2:d3",
+        "VR_OUT": f"{tmp_path}/o/a:{tmp_path}/o/b:{tmp_path}/o/c",
         "VR_RESUME": "1",
         "PBS_O_WORKDIR": str(repo),
         "PBS_JOBID": "42.srv",
         "PBS_NODEFILE": str(nodefile),
+        "VULCAN_SCRATCH": str(tmp_path / "scratch"),
     }
+
+    def job():
+        return subprocess.run(
+            ["bash", "tools/run_nas.pbs"], cwd=repo, env=env, capture_output=True, text=True, check=False
+        )
+
     nodefile.write_text("n1\nn2\n")
-    r = subprocess.run(["bash", "tools/run_nas.pbs"], cwd=repo, env=env, capture_output=True, text=True, check=False)
+    r = job()
     assert r.returncode == 1, r.stdout + r.stderr
-    for node, name, digest in (("n1", "a", "d1"), ("n2", "b", "d2")):
-        sent = (tmp_path / node).read_text().split()
-        want = f"env VR_SPEC=/x/{name}.yaml VR_SPEC_DIGEST={digest} VR_OUT=/o/{name} VR_RESUME=1".split()
-        assert sent[: len(want)] == want
-        assert sent[-3:] == ["bash", "-l", f"{repo.resolve()}/tools/run_nas.pbs"]
+    calls = [ln.split() for ln in (tmp_path / "calls").read_text().splitlines()]
+    assert [c[0] for c in calls if c[0] == "n1"] == ["n1", "n1"]  # a then c on the first node, b on the second
+    by_spec = {c[2]: c for c in calls}
+    for node, name, digest in (("n1", "a", "d1"), ("n2", "b", "d2"), ("n1", "c", "d3")):
+        sent = by_spec[f"VR_SPEC=/x/{name}.yaml"]
+        want = f"{node} env VR_SPEC=/x/{name}.yaml VR_SPEC_DIGEST={digest} VR_OUT={tmp_path}/o/{name} VR_RESUME=1"
+        assert sent[:6] == want.split()
         assert "PBS_JOBID=42.srv" in sent
+        assert f"VULCAN_SCRATCH={tmp_path}/scratch" in sent
+        assert sent[-3:] == ["bash", "-l", f"{repo.resolve()}/tools/run_nas.pbs"]
         assert f"[{name}] refused by {node}" in r.stdout
+    n1 = [c[2] for c in calls if c[0] == "n1"]
+    assert n1 == ["VR_SPEC=/x/a.yaml", "VR_SPEC=/x/c.yaml"]  # c ran after a failed
+    assert "run a on n1 ended rc=3" in r.stdout
+    assert "run c on n1 ended rc=0" in r.stdout
     assert "own output" not in r.stdout  # each run's output is in its own log, not the job's
-    assert "run a on n1 ended rc=0" in r.stdout
-    assert "run b on n2 ended rc=3" in r.stdout
+
+    # one node: the script starts each run itself, which stops here where a GH200 node's setup is missing
+    (tmp_path / "calls").unlink()
     nodefile.write_text("n1\n")
-    r = subprocess.run(["bash", "tools/run_nas.pbs"], cwd=repo, env=env, capture_output=True, text=True, check=False)
+    r = job()
+    assert not (tmp_path / "calls").exists()
+    ends = [ln.split(" ended")[0] for ln in r.stdout.splitlines() if " ended rc=" in ln]
+    assert ends == ["run a on n1", "run b on n1", "run c on n1"]
+    for name in "abc":
+        assert "spec=/x/" + name + ".yaml" in (tmp_path / "o" / name / "jobs" / "42.log").read_text()
+
+    nodefile.write_text("n1\nn2\nn3\nn4\n")
+    r = job()
     assert r.returncode == 1
-    assert "2 specs with 2 digests, 2 output directories and 1 nodes" in r.stdout
+    assert "3 specs with 3 digests and 3 output directories on 4 nodes" in r.stdout
 
 
 # find_spec, not importorskip: importing exojax before vulcan_chem breaks the

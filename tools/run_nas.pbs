@@ -3,22 +3,22 @@
 #PBS -m abe
 #
 # =============================================================================
-# Nautilus retrieval runs on NASA NAS GH200 nodes, one run per node, each from a run
-# specification (runs/<case>/<name>.yaml). Submit through tools/submit.py, not qsub by hand:
+# Nautilus retrieval runs on NASA NAS GH200 nodes, one run at a time on each node, each
+# from a run specification (runs/<case>/<name>.yaml). Submit through tools/submit.py, not qsub by hand:
 #
 #   python tools/submit.py runs/w39b_smc_retrieval/wasp39_test1.yaml [--resume] [--dry-run]
-#   python tools/submit.py runs/survey/hd189733b.yaml runs/survey/wasp39b.yaml [--resume] [--dry-run]
+#   python tools/submit.py runs/survey/a.yaml runs/survey/b.yaml runs/survey/c.yaml --nodes 2 [--resume] [--dry-run]
 #
 # submit.py validates each spec, puts the job (queue, the allocation in $PBS_GROUP,
-# one node per spec, a walltime past the longest governor), the job name and the log
+# the node count, a walltime that covers each node's runs), the job name and the log
 # directory on the qsub command line (nothing run- or user-specific lives up here)
 # and passes four comma-free values, the first three with one entry per run, joined by ':':
 #   VR_SPEC         the spec file (absolute)
 #   VR_SPEC_DIGEST  its run_setup.spec_digest at submission: an edited spec or vulcan3 config is refused
 #   VR_OUT          the run's output directory, output/<case>/<name>_nautilus (absolute)
 #   VR_RESUME       0 fresh runs, 1 continue the checkpoint in each VR_OUT
-# With several runs this script starts itself once on each node, with that node's entries
-# ("several runs" below); everything after that block is one run on one node.
+# With several runs this script starts itself once per run, with that run's entries, on the
+# node the run is dealt to ("several runs" below); everything after that block is one run.
 # The spec's runtime block (VULCAN3_SOLVER, VULCAN3_CHEM_RHS, VULCAN3_BT_BUFFERS,
 # XLA_PYTHON_CLIENT_MEM_FRACTION, XLA_FLAGS) is exported below through
 # retrieval_framework.run_setup, so the kernel build, the preflight and the run see
@@ -49,7 +49,7 @@ if [ ! -f "${REPO_DIR}/src/retrieval_framework/run_nautilus.py" ]; then
   exit 1
 fi
 cd -P "${REPO_DIR}"   # the job's working directory: the spec's relative paths resolve here
-# --- several runs: this script once on each node, with that node's entries -----
+# --- several runs: this script once per run, one run at a time on each node ----
 IFS=: read -r -a SPECS <<< "${VR_SPEC}"
 if [ "${#SPECS[@]}" -gt 1 ]; then
   IFS=: read -r -a DIGESTS <<< "${VR_SPEC_DIGEST}"
@@ -57,36 +57,50 @@ if [ "${#SPECS[@]}" -gt 1 ]; then
   NODES=()
   while read -r node; do NODES+=("${node}"); done < <(uniq "${PBS_NODEFILE:?}")
   if [ "${#DIGESTS[@]}" -ne "${#SPECS[@]}" ] || [ "${#OUTS[@]}" -ne "${#SPECS[@]}" ] \
-     || [ "${#NODES[@]}" -ne "${#SPECS[@]}" ]; then
-    echo "ERROR: ${#SPECS[@]} specs with ${#DIGESTS[@]} digests, ${#OUTS[@]} output directories and" \
-         "${#NODES[@]} nodes: one of each per run (submit through tools/submit.py)"
+     || [ "${#NODES[@]}" -lt 1 ] || [ "${#NODES[@]}" -gt "${#SPECS[@]}" ]; then
+    echo "ERROR: ${#SPECS[@]} specs with ${#DIGESTS[@]} digests and ${#OUTS[@]} output directories on" \
+         "${#NODES[@]} nodes: one digest and directory per spec, and no more nodes than specs" \
+         "(submit through tools/submit.py)"
     exit 1
   fi
-  pids=()
-  for i in "${!SPECS[@]}"; do
-    # a remote shell has none of this job's variables: the run's four, the two the script reads from PBS and
-    # the knobs submit.py passes through
-    vars=("VR_SPEC=${SPECS[$i]}" "VR_SPEC_DIGEST=${DIGESTS[$i]}" "VR_OUT=${OUTS[$i]}" "VR_RESUME=${VR_RESUME}"
+  # Run spec $1 on node $2 and return its status. The run's output is in its own log, so only what the launch says
+  # before that log opens comes back here.
+  run_one() {
+    local name node="${NODES[$2]}" knob remote line run_rc=0
+    local -a vars launch
+    name="$(basename "${SPECS[$1]}" .yaml)"
+    vars=("VR_SPEC=${SPECS[$1]}" "VR_SPEC_DIGEST=${DIGESTS[$1]}" "VR_OUT=${OUTS[$1]}" "VR_RESUME=${VR_RESUME}"
           "PBS_O_WORKDIR=${REPO_DIR}" "PBS_JOBID=${PBS_JOBID:?}")
-    for knob in CONDA_ENV VULCAN_SCRATCH; do
-      if [ -n "${!knob:-}" ]; then vars+=("${knob}=${!knob}"); fi
-    done
-    printf -v remote '%q ' env "${vars[@]}" bash -l "${REPO_DIR}/tools/run_nas.pbs"
-    name="$(basename "${SPECS[$i]}" .yaml)"
-    echo "run ${name} on ${NODES[$i]}: tail -f ${OUTS[$i]}/jobs/${PBS_JOBID%%.*}.log"
-    # BatchMode: a node that asks for a password fails at once. The run's output is in its own log, so only what
-    # ssh and the node's shell say before that log opens comes back here. The subshell's status is ssh's (pipefail).
-    ( ssh -o BatchMode=yes "${NODES[$i]}" "${remote}" < /dev/null 2>&1 > /dev/null \
-        | while IFS= read -r line; do printf '[%s] %s\n' "${name}" "${line}"; done ) &
+    if [ "${#NODES[@]}" -eq 1 ]; then
+      launch=(env "${vars[@]}" bash "${REPO_DIR}/tools/run_nas.pbs")
+    else
+      # a remote shell has none of this job's variables: add the knobs submit.py passes through. BatchMode: a node
+      # that asks for a password fails at once.
+      for knob in CONDA_ENV VULCAN_SCRATCH; do
+        if [ -n "${!knob:-}" ]; then vars+=("${knob}=${!knob}"); fi
+      done
+      printf -v remote '%q ' env "${vars[@]}" bash -l "${REPO_DIR}/tools/run_nas.pbs"
+      launch=(ssh -o BatchMode=yes "${node}" "${remote}")
+    fi
+    echo "run ${name} on ${node}: tail -f ${OUTS[$1]}/jobs/${PBS_JOBID%%.*}.log"
+    # the subshell's status is the launch's (pipefail)
+    ( "${launch[@]}" < /dev/null 2>&1 > /dev/null \
+        | while IFS= read -r line; do printf '[%s] %s\n' "${name}" "${line}"; done ) || run_rc=$?
+    echo "run ${name} on ${node} ended rc=${run_rc}"
+    return "${run_rc}"
+  }
+  # the i-th run goes to node i modulo the node count, as submit.py sized the wall; a failed run does not stop the next
+  pids=()
+  for n in "${!NODES[@]}"; do
+    ( node_rc=0
+      for i in "${!SPECS[@]}"; do
+        if [ $(( i % ${#NODES[@]} )) -eq "${n}" ]; then run_one "${i}" "${n}" || node_rc=1; fi
+      done
+      exit "${node_rc}" ) &
     pids+=("$!")
   done
   rc=0
-  for i in "${!SPECS[@]}"; do
-    run_rc=0
-    wait "${pids[$i]}" || run_rc=$?
-    echo "run $(basename "${SPECS[$i]}" .yaml) on ${NODES[$i]} ended rc=${run_rc}"
-    if [ "${run_rc}" -ne 0 ]; then rc=1; fi
-  done
+  for pid in "${pids[@]}"; do wait "${pid}" || rc=1; done
   echo "job finished rc=${rc} at $(date)"
   exit "${rc}"
 fi

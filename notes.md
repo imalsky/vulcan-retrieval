@@ -685,14 +685,17 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   72 cores (804 nodes), so a job's GPUs are its nodes, and a node is charged whole whatever the request names [I, the
   NAS guide "PBS on Cabeus"]. So one user's most is 16 GPUs: two jobs of 8 nodes. Login: sfe -> `ssh -o
   PreferredAuthentications=keyboard-interactive cfe02` -> `ssh cghfe01`.
-- A job of several runs (`submit.py` with up to 8 specs; the maintainer asked for it): one node and one run per spec,
-  the wall past the longest governor. `run_nas.pbs` starts itself on each node of `$PBS_NODEFILE` through `ssh` with
-  that node's spec, digest and output directory, so every run has the single run's preflight, log and checks; it waits
-  for all and fails if one failed. The job's own PBS log holds one line per run and what `ssh` reports. A run that ends
-  early leaves its node idle and charged until the job ends. Covered by `tests/test_run_spec.py` with a stand-in for
-  `ssh`; not yet run on the nodes, so four things are open: whether a GH200 node accepts `ssh` from another node of its
-  job, whether a login shell there has `module`, whether a process started that way sees the node's GPU, and whether
-  `qdel` stops the runs on the other nodes. The NAS guide's own GH200 example starts work on a second node with `mpiexec
+- A job of several runs (`submit.py <specs> --nodes N`, N 1 unless given and at most 8; the maintainer asked for it):
+  each node makes one run at a time, the i-th spec on node i modulo N in the order given, and the wall is the longest
+  node's sum of each governor plus the headroom. `run_nas.pbs` starts itself once per run with that run's spec, digest
+  and output directory, so every run has the single run's preflight, log and checks; a failed run does not stop the
+  next, and the job fails if one failed. The job's own PBS log holds two lines per run and what the launch reports. A
+  node whose runs end early stays idle and charged until the job ends. On one node the script starts the runs itself; on
+  several it starts them through `ssh` to each node of `$PBS_NODEFILE`. Covered by `tests/test_run_spec.py` with a
+  stand-in for `ssh`; no job of several runs has run on the nodes yet. For the one-node case nothing new is needed
+  there. For several nodes four things are open: whether a GH200 node accepts `ssh` from another node of its job,
+  whether a login shell there has `module`, whether a process started that way sees the node's GPU, and whether `qdel`
+  stops the runs on the other nodes. The NAS guide's own GH200 example starts work on a second node with `mpiexec
   --machinefile`, which needs an MPI module in the job.
 - A `qsub` from the repo root without `-o` drops its PBS log (`<name>.o<id>`) at the root, which `.gitignore` does not
   cover: the checkout reads dirty, a certificate written then records it, and a resume watcher that requires a clean
