@@ -537,18 +537,17 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   posterior), against 0.20-0.37 dex for the step-zero draws the start choice removes
   (`scratch/warm_cold/deferred/kzz_values.py`).
 - WASP-107b's spot-check rows solved cold at a 30000-step cap [M, NAS job 131536, one GH200, 45 min;
-  `scratch/w107b_recheck/`, the run's code and spec with `count_max` 30000]. The survey run (job 128287) warned
-  twice: 44 of its 200 spot-check rows did not certify cold at 5000 (limit 15 %), and the 156 that did moved lnZ's
-  16th percentile by -0.135 sigma (limit 0.1). The same 200 rows (`default_rng(seed + 3)`, as `warm_checks`; the row
-  with the spot-check's largest |dL| gives 1.83811805 against its 1.83811804), solved cold in one batch: 191
-  certify. The 9 that do not have warm log L inside that withdrawn fit's posterior (495.6-502.9; its 1 % point 493.5). Over the 191,
-  |L_cold - L_run| has median 0.007 and is above 0.5 in 7 rows; reweighted by the cold likelihood the worst shift of a
-  16th, 50th or 84th percentile is +0.071 sigma (log10 gamma, 84th); lnZ's 16th moves -0.002. One row (lnKzz -3.36)
-  certifies cold at 2623 steps with log L 634 below the run's (L_run 503.7). The step counts do not predict a
-  smaller cap: 173 rows certify within 5000 steps here against the spot-check's 156, and that row is not among the
-  156, since their largest |dL| was 1.84. Over the 173 the lnZ 16th-percentile shift is -0.042, not -0.135. A batch
-  at a lower cap differs in more than its cutoff [I: the first stage also stops at the cap; the lane queue refills in
-  another order].
+  `scratch/w107b_recheck/`, the run's code and spec with `count_max` 30000]. The survey run (job 128287) warned twice:
+  44 of its 200 spot-check rows did not certify cold at 5000 (limit 15 %), and the 156 that did moved lnZ's 16th
+  percentile by -0.135 sigma (limit 0.1). The same 200 rows (`default_rng(seed + 3)`, as `warm_checks`; the row with the
+  spot-check's largest |dL| gives 1.83811805 against its 1.83811804), solved cold in one batch: 191 certify. The 9 that
+  do not have warm log L inside that withdrawn fit's posterior (495.6-502.9; its 1 % point 493.5). Over the 191, |L_cold
+  - L_run| has median 0.007 and is above 0.5 in 7 rows; reweighted by the cold likelihood the worst shift of a 16th,
+  50th or 84th percentile is +0.071 sigma (log10 gamma, 84th); lnZ's 16th moves -0.002. One row (lnKzz -3.36) certifies
+  cold at 2623 steps with log L 634 below the run's (L_run 503.7). The step counts do not predict a smaller cap: 173
+  rows certify within 5000 steps here against the spot-check's 156, and that row is not among the 156, since their
+  largest |dL| was 1.84. Over the 173 the lnZ 16th-percentile shift is -0.042, not -0.135. A batch at a lower cap
+  differs in more than its cutoff [I: the first stage also stops at the cap; the lane queue refills in another order].
 - The same 200 rows solved cold at 5000 and at 10000 [M, NAS jobs 131726 and 131727, one GH200 each, 52 min; the
   recheck's code, with `count_max` alone changed; `scratch/w107b_recheck/cap5000`, `cap10000`, `analyse_cap.py`].
   At 5000: 155 certify (the spot-check: 156), 22.5 % lost, past the 15 % limit; the worst reweighted shift is +0.078
@@ -1369,6 +1368,7 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 
 ## Ideas not adopted
 
+- The deep T-P parameter drawn between its own bounds (the temperature at the chemistry bottom, uniform between the Guillot value with no internal heat and the window's ceiling, Tint derived from it), so that every draw is inside the window at depth: on the WASP-39b survey box at constant gravity 82 % of draws are inside, against 64 % for Tint uniform 100-550 K and 16 % for T at 1 bar uniform (50 % with no solution), the rest lost to the irradiation term at small gamma [E, `scratch/deep_temperature/guillot_box.py`, 2e5 draws]. The profile's gradient at 0.1-10 bar never exceeds 0.25 there, under the H2-He adiabat's 2/7, so a convective adjustment would change nothing. No published retrieval with this construction was found; ARCiS (Min+2020, arXiv:2006.12821; Kawashima & Min 2021, arXiv:2110.13443) samples Tint in the Guillot profile, as the survey does, and POSEIDON and Piette & Madhusudhan 2020 (arXiv:2007.15004) sample a temperature at 10 and 3.2 bar in other profiles [I, a literature search's reading, the pages not re-opened]. The maintainer decided: the survey keeps the four-parameter Guillot profile with Tint uniform.
 - An injection-recovery test under 10 minutes on daw (inject with `pipeline.generate_observations` on the smoke case, run `run_nautilus`, the truth inside each 95 % interval): not built, the maintainer dropped it; the smoke case's run time was never measured.
 - Abort doomed lanes early (dt < 1e4 s and reject fraction > 0.3 at step 801: 64/75 caught, 1 false positive): a new rejection rule, the maintainer's call.
 - Refill across batches (a nautilus subclass plus a re-entrant queue, 300-1000 lines [E], up to 1.22x) and a multi-GPU batch split (MPI across nodes, 150-200 lines [E]): declined by the maintainer as not simple enough ("Pipeline speed", v5 queue replay).
