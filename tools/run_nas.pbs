@@ -74,8 +74,9 @@ if [ "${#SPECS[@]}" -gt 1 ]; then
     printf -v remote '%q ' env "${vars[@]}" bash -l "${REPO_DIR}/tools/run_nas.pbs"
     name="$(basename "${SPECS[$i]}" .yaml)"
     echo "run ${name} on ${NODES[$i]}: tail -f ${OUTS[$i]}/jobs/${PBS_JOBID%%.*}.log"
-    # BatchMode: a node that asks for a password fails at once. The subshell's status is ssh's (pipefail).
-    ( ssh -o BatchMode=yes "${NODES[$i]}" "${remote}" < /dev/null 2>&1 \
+    # BatchMode: a node that asks for a password fails at once. The run's output is in its own log, so only what
+    # ssh and the node's shell say before that log opens comes back here. The subshell's status is ssh's (pipefail).
+    ( ssh -o BatchMode=yes "${NODES[$i]}" "${remote}" < /dev/null 2>&1 > /dev/null \
         | while IFS= read -r line; do printf '[%s] %s\n' "${name}" "${line}"; done ) &
     pids+=("$!")
   done

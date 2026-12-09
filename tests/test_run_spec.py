@@ -321,9 +321,10 @@ def test_a_job_of_several_runs_starts_one_on_each_node_and_fails_if_any_fails(tm
     repo = Path(__file__).resolve().parents[1]
     ssh = tmp_path / "bin" / "ssh"
     ssh.parent.mkdir()
-    # the stub records the node's command, speaks one line and fails on n2
+    # the stub records the node's command, speaks on both streams and fails on n2
     ssh.write_text(
-        '#!/bin/sh\nnode="$3"\necho "$4" > "$REC/$node"\necho "hello from $node"\n[ "$node" != n2 ] || exit 3\n'
+        '#!/bin/sh\nnode="$3"\necho "$4" > "$REC/$node"\necho "the run\'s own output"\n'
+        'echo "refused by $node" >&2\n[ "$node" != n2 ] || exit 3\n'
     )
     ssh.chmod(0o755)
     nodefile = tmp_path / "nodes"
@@ -347,7 +348,8 @@ def test_a_job_of_several_runs_starts_one_on_each_node_and_fails_if_any_fails(tm
         assert sent[: len(want)] == want
         assert sent[-3:] == ["bash", "-l", f"{repo.resolve()}/tools/run_nas.pbs"]
         assert "PBS_JOBID=42.srv" in sent
-        assert f"[{name}] hello from {node}" in r.stdout
+        assert f"[{name}] refused by {node}" in r.stdout
+    assert "own output" not in r.stdout  # each run's output is in its own log, not the job's
     assert "run a on n1 ended rc=0" in r.stdout
     assert "run b on n2 ended rc=3" in r.stdout
     nodefile.write_text("n1\n")
