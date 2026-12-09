@@ -875,7 +875,7 @@ HPC
 - Work order (the maintainer decided): checks and changes that make the model right in general come first; WASP-39b
   result work (sensitivity runs, how a number is quoted) waits for the paper plan, which designs those tests.
 - v5 model options (0.28.0; the chemistry block's order is a CLAUDE.md rule): the warm references and the anchors are
-  three wide (lnZ, c_o, s_o; an old two-wide anchor file reads as s_o = 0) and stage 1 zeroes all three composition
+  three wide (lnZ, c_o, s_o; an anchor file of another width is refused) and stage 1 zeroes all three composition
   knobs. `lnM` follows `lnR0` with the first Gaussian prior type (`make_uspace`: mean + sigma Phi^-1(z));
   `cloud_model="deck"` replaces the two power-law entries by `log10P_deck` (an opaque grey deck below a free pressure).
   `make_loglike(rejects=)` writes every rejected draw with its class (`rejected/`); the certificate's `derived` block
