@@ -403,7 +403,7 @@ def test_resume_chains_only_after_a_job_pbs_still_holds(tmp_path, monkeypatch, s
 
 def test_one_run_directory_check_for_submit_and_the_runner(tmp_path):
     """submit.py and run_nautilus refuse with the same check: a resume needs the
-    checkpoint, a fresh run refuses a checkpoint or anchor files, and the empty
+    checkpoint and the tally, a fresh run refuses a checkpoint or anchor files, and the empty
     anchors/ a run stopped at its startup check leaves does not block a resubmit.
     """
     (tmp_path / "anchors").mkdir()
@@ -414,6 +414,9 @@ def test_one_run_directory_check_for_submit_and_the_runner(tmp_path):
     with pytest.raises(FileExistsError, match="--resume"):
         R.check_run_dir(tmp_path, resume=False)
     (tmp_path / "nautilus_checkpoint.hdf5").write_bytes(b"")
+    with pytest.raises(FileNotFoundError, match=r"nautilus_tally\.json is missing"):
+        R.check_run_dir(tmp_path, resume=True)
+    (tmp_path / R.TALLY_FILE).write_text("{}")
     R.check_run_dir(tmp_path, resume=True)
 
 

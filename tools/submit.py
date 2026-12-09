@@ -6,8 +6,8 @@ The spec and its input files are checked here, so a bad file fails before anythi
 GH200 node on gpu_long, charges $PBS_GROUP and sets the walltime ``JOB_HEADROOM_S`` past the spec's governor; either
 unset, or a walltime past the queue's limit, is refused. The job receives the spec file, its digest (it refuses a spec
 or vulcan3 config edited after submission), the output directory and the resume flag. A fresh submit into a directory
-holding a run is refused; ``--resume`` needs the checkpoint and chains after a job still queued or running. Each
-submission is one line of ``<out_dir>/jobs/jobs.txt``.
+holding a run is refused; ``--resume`` needs the checkpoint and the tally, and chains after a job still queued or
+running. Each submission is one line of ``<out_dir>/jobs/jobs.txt``.
 """
 
 from __future__ import annotations

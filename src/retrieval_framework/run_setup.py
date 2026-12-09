@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from retrieval_framework.pipeline import Pipeline
 
 __all__ = [
+    "TALLY_FILE",
     "Runtime",
     "Sampler",
     "Spec",
@@ -57,6 +58,7 @@ __all__ = [
 
 log = logging.getLogger("retrieval")
 
+TALLY_FILE = "nautilus_tally.json"
 SECTIONS = ("runtime", "sampler", "config")
 # Top-level keys a spec refuses, each with what to do instead.
 _REMOVED_SECTIONS = {
@@ -391,7 +393,7 @@ def spec_digest(spec: Spec) -> str:
 
 
 def check_run_dir(out: Path, resume: bool) -> None:
-    """Refuse a resume with no checkpoint, and a fresh run into a directory that holds a previous run.
+    """Refuse a resume with no checkpoint or no tally, and a fresh run into a directory that holds a previous run.
 
     An empty ``anchors/`` is a run stopped before its first chunk, and is not refused.
 
@@ -405,13 +407,19 @@ def check_run_dir(out: Path, resume: bool) -> None:
     Raises
     ------
     FileNotFoundError
-        On a resume with no checkpoint.
+        On a resume with no checkpoint or no tally.
     FileExistsError
         On a fresh run into a previous run's directory.
     """
     ckpt = Path(out) / "nautilus_checkpoint.hdf5"
     if resume and not ckpt.exists():
         raise FileNotFoundError(f"--resume but no checkpoint at {ckpt}; drop --resume to start a fresh run.")
+    tally = Path(out) / TALLY_FILE
+    if resume and not tally.exists():
+        raise FileNotFoundError(
+            f"--resume but {tally} is missing, so the rejection and warm-start counts of the earlier jobs are lost. "
+            "Restore it, or start the run again in an empty directory."
+        )
     if not resume and (ckpt.exists() or any((Path(out) / "anchors").glob("anchors_*.npz"))):
         raise FileExistsError(
             f"{out} holds a previous nautilus run (checkpoint or anchors/): "

@@ -374,21 +374,24 @@ def test_a_changed_target_is_refused_before_the_run_writes_anything(job):
     job.out.mkdir(parents=True)
     (job.out / "nautilus_checkpoint.hdf5").write_text("")
     (job.out / "target_digest.txt").write_text("another target\n")
+    (job.out / RN.TALLY_FILE).write_text("{}")
     with pytest.raises(RuntimeError, match="resume refused"):
         RN.main([job.spec, "--resume"])
     assert job.events == []
     assert (job.out / "target_digest.txt").read_text() == "another target\n"
     assert not (job.out / "spec.yaml").exists()
-    assert not (job.out / RN.TALLY_FILE).exists()
+    assert (job.out / RN.TALLY_FILE).read_text() == "{}"
 
 
-def test_a_resume_with_no_tally_is_refused(job):
+def test_a_resume_with_no_tally_is_refused_before_the_run_writes_anything(job):
     """The tally holds the earlier jobs' rejection and warm-start counts: without it the certificate undercounts."""
     job.out.mkdir(parents=True)
     (job.out / "nautilus_checkpoint.hdf5").write_text("")
     (job.out / "target_digest.txt").write_text(IDENTITY + "\n")
-    with pytest.raises(RuntimeError, match=r"nautilus_tally\.json is missing"):
+    with pytest.raises(FileNotFoundError, match=r"nautilus_tally\.json is missing"):
         RN.main([job.spec, "--resume"])
+    assert job.events == []
+    assert not (job.out / "spec.yaml").exists()
 
 
 def test_a_spec_edited_while_the_run_starts_is_refused(job, monkeypatch):

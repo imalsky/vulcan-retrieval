@@ -28,6 +28,7 @@ from retrieval_framework.anchors import Anchors, atomic_savez
 from retrieval_framework.batch_profiler import BatchProfiler
 from retrieval_framework.chunks import Rejections, cold_log_l, pad, verdict
 from retrieval_framework.run_setup import (
+    TALLY_FILE,
     check_run_dir,
     export_runtime,
     load_spec,
@@ -58,8 +59,6 @@ __all__ = [
 ]
 
 log = logging.getLogger("retrieval")
-
-TALLY_FILE = "nautilus_tally.json"
 
 
 def startup_check(log10_kzz: ArrayLike, in_window: np.ndarray, kept: np.ndarray, counts: dict) -> list[str]:
@@ -662,7 +661,7 @@ def main(argv: list[str] | None = None) -> None:
     Raises
     ------
     RuntimeError
-        If the spec or its vulcan3 config changed while the run was starting, or a resume has no tally.
+        If the spec or its vulcan3 config changed while the run was starting.
     """
     t_start = time.time()
     args = _parse_args(argv)
@@ -709,13 +708,7 @@ def main(argv: list[str] | None = None) -> None:
     _copy_specs(spec, out)
     digest_path.write_text(want + "\n")
 
-    tally_path = out / TALLY_FILE
-    if resume and not tally_path.exists():
-        raise RuntimeError(
-            f"nautilus resume refused: {tally_path} is missing, so the rejection and warm-start counts of the earlier "
-            "jobs are lost. Restore it, or start the run again in an empty directory."
-        )
-    tally = json.loads(tally_path.read_text()) if resume else {}
+    tally = json.loads((out / TALLY_FILE).read_text()) if resume else {}
     like, cold = _saved_loglike(pipe, cfg, out, n_batch, settings.warm, resume, tally)
     sampler = make_sampler(like, pipe.n_dim, settings, filepath=str(ckpt), resume=resume)
     budget = float(cfg.walltime_seconds)
