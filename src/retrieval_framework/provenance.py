@@ -588,22 +588,17 @@ def _tree_sha256(path: Path) -> str:
 def _external_chemistry_inputs(cfg: C.Config) -> dict[str, dict[str, str]]:
     """Return the network, NASA9 folder, abundance preset and cross sections that resolve outside vulcan3's package.
 
-    The packaged ones are bound by vulcan3's code state.
+    The packaged ones are bound by vulcan3's code state. The cross sections count only with photochemistry on, when
+    vulcan3 reads them.
     """
     pkg = _vulcan3_root()
     _, case = case_config(C.need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
     net = case_data_file(case["network"])
     preset = case_data_file(case["fastchem_solar_abundance_file"])
-    return {
-        label: {"path": str(f), "sha256": _tree_sha256(f)}
-        for label, f in (
-            ("network", net),
-            ("nasa9", net.parent / "NASA9"),
-            ("abundance_preset", preset),
-            ("cross_folder", case_data_file(case["cross_folder"])),
-        )
-        if not f.is_relative_to(pkg)
-    }
+    inputs = [("network", net), ("nasa9", net.parent / "NASA9"), ("abundance_preset", preset)]
+    if case["use_photo"]:
+        inputs.append(("cross_folder", case_data_file(case["cross_folder"])))
+    return {label: {"path": str(f), "sha256": _tree_sha256(f)} for label, f in inputs if not f.is_relative_to(pkg)}
 
 
 def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:

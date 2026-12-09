@@ -168,7 +168,7 @@ def test_target_digest_binds_a_network_its_thermo_data_and_a_preset_outside_the_
         (case / name).write_text(text)
     (case / "C.yaml").write_text(
         "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: data/c/thermo/net.txt\n"
-        "fastchem_solar_abundance_file: data/c/preset.dat\ncross_folder: data/c/cross/\n"
+        "fastchem_solar_abundance_file: data/c/preset.dat\ncross_folder: data/c/cross/\nuse_photo: true\n"
     )
     cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
     m = provenance.target_manifest(cfg, digest_pipe)
@@ -179,6 +179,9 @@ def test_target_digest_binds_a_network_its_thermo_data_and_a_preset_outside_the_
         assert provenance.target_digest(cfg, digest_pipe) != d0, f"{name} not bound"
         (case / name).write_text(files[name])
     assert provenance.target_digest(cfg, digest_pipe) == d0
+    # vulcan3 reads no cross section with photochemistry off, so the folder is not part of that target
+    (case / "C.yaml").write_text((case / "C.yaml").read_text().replace("use_photo: true", "use_photo: false"))
+    assert "cross_folder" not in provenance.target_manifest(cfg, digest_pipe)["external_chemistry_inputs"]
 
 
 def test_a_run_record_refuses_a_config_that_names_no_vulcan3_config(digest_pipe):
@@ -301,6 +304,7 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
     (case / "C.yaml").write_text(
         "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: thermo/SNCHO_photo_network_2025.txt\n"
         "fastchem_solar_abundance_file: thermo/solar_element_abundances.dat\ncross_folder: thermo/photo_cross/\n"
+        "use_photo: true\n"
     )
     cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
     d0 = provenance.target_digest(cfg, digest_pipe)
