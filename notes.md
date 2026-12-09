@@ -679,7 +679,19 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   bootstrap again. Rsync a run home, excluding `anchors/` and, unless the conditioning map needs it, the checkpoint.
 - Queues: the GH200 queues (`gpu_long` 120 h, `gpu_normal` 24 h, `gpu_devel` 2 h) are served by `pbs05a` and take jobs
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
-  submits to `gpu_long` only (the maintainer decided). Login: sfe -> `ssh -o
+  submits to `gpu_long` only (the maintainer decided). Limits [M, `qstat -Qf` and `pbsnodes -a` on a front end]:
+  `gpu_long` runs 2 jobs per user and 8 in all, with at most 8 nodes in a job; `gpu_normal` shows no per-user run
+  limit and takes 100 nodes in a job; `gpu_devel` takes 2 queued jobs per user and 2 nodes. Every GH200 node holds one
+  GPU and 72 cores (804 nodes), so a job's GPUs are its nodes, and a node is charged whole whatever the request
+  names [I, the NAS guide "PBS on Cabeus"]. So one user's most is 16 GPUs: two jobs of 8 nodes.
+- A job of several runs (`submit.py` with up to 8 specs; the maintainer asked for it): one node and one run per spec,
+  the wall past the longest governor. `run_nas.pbs` starts itself on each node of `$PBS_NODEFILE` through `ssh` with
+  that node's spec, digest and output directory, so every run has the single run's preflight, log and checks; it
+  waits for all and fails if one failed. A run that ends early leaves its node idle and charged until the job ends.
+  Covered by `tests/test_run_spec.py` with a stand-in for `ssh`; not yet run on the nodes, so three things are open:
+  whether a GH200 node accepts `ssh` from another node of its job, whether a login shell there has `module`, and
+  whether `qdel` stops the runs on the other nodes. The NAS guide's own GH200 example starts work on a second node
+  with `mpiexec --machinefile`, which needs an MPI module in the job. Login: sfe -> `ssh -o
   PreferredAuthentications=keyboard-interactive cfe02` -> `ssh cghfe01`.
 - A `qsub` from the repo root without `-o` drops its PBS log (`<name>.o<id>`) at the root, which `.gitignore` does not
   cover: the checkout reads dirty, a certificate written then records it, and a resume watcher that requires a clean

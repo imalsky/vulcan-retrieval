@@ -3,19 +3,22 @@
 #PBS -m abe
 #
 # =============================================================================
-# One nautilus retrieval run on a NASA NAS GH200 node, from a run specification
-# (runs/<case>/<name>.yaml). Submit through tools/submit.py, not qsub by hand:
+# Nautilus retrieval runs on NASA NAS GH200 nodes, one run per node, each from a run
+# specification (runs/<case>/<name>.yaml). Submit through tools/submit.py, not qsub by hand:
 #
 #   python tools/submit.py runs/w39b_smc_retrieval/wasp39_test1.yaml [--resume] [--dry-run]
+#   python tools/submit.py runs/survey/hd189733b.yaml runs/survey/wasp39b.yaml [--resume] [--dry-run]
 #
-# submit.py validates the spec, puts the job (queue, the allocation in $PBS_GROUP,
-# select line, a walltime past the spec's governor), the run name and the log
+# submit.py validates each spec, puts the job (queue, the allocation in $PBS_GROUP,
+# one node per spec, a walltime past the longest governor), the job name and the log
 # directory on the qsub command line (nothing run- or user-specific lives up here)
-# and passes four comma-free values:
+# and passes four comma-free values, the first three with one entry per run, joined by ':':
 #   VR_SPEC         the spec file (absolute)
 #   VR_SPEC_DIGEST  its run_setup.spec_digest at submission: an edited spec or vulcan3 config is refused
 #   VR_OUT          the run's output directory, output/<case>/<name>_nautilus (absolute)
-#   VR_RESUME       0 fresh run, 1 continue the checkpoint in VR_OUT
+#   VR_RESUME       0 fresh runs, 1 continue the checkpoint in each VR_OUT
+# With several runs this script starts itself once on each node, with that node's entries
+# ("several runs" below); everything after that block is one run on one node.
 # The spec's runtime block (VULCAN3_SOLVER, VULCAN3_CHEM_RHS, VULCAN3_BT_BUFFERS,
 # XLA_PYTHON_CLIENT_MEM_FRACTION, XLA_FLAGS) is exported below through
 # retrieval_framework.run_setup, so the kernel build, the preflight and the run see
@@ -46,6 +49,46 @@ if [ ! -f "${REPO_DIR}/src/retrieval_framework/run_nautilus.py" ]; then
   exit 1
 fi
 cd -P "${REPO_DIR}"   # the job's working directory: the spec's relative paths resolve here
+# --- several runs: this script once on each node, with that node's entries -----
+IFS=: read -r -a SPECS <<< "${VR_SPEC}"
+if [ "${#SPECS[@]}" -gt 1 ]; then
+  IFS=: read -r -a DIGESTS <<< "${VR_SPEC_DIGEST}"
+  IFS=: read -r -a OUTS <<< "${VR_OUT}"
+  NODES=()
+  while read -r node; do NODES+=("${node}"); done < <(uniq "${PBS_NODEFILE:?}")
+  if [ "${#DIGESTS[@]}" -ne "${#SPECS[@]}" ] || [ "${#OUTS[@]}" -ne "${#SPECS[@]}" ] \
+     || [ "${#NODES[@]}" -ne "${#SPECS[@]}" ]; then
+    echo "ERROR: ${#SPECS[@]} specs with ${#DIGESTS[@]} digests, ${#OUTS[@]} output directories and" \
+         "${#NODES[@]} nodes: one of each per run (submit through tools/submit.py)"
+    exit 1
+  fi
+  pids=()
+  for i in "${!SPECS[@]}"; do
+    # a remote shell has none of this job's variables: the run's four, the two the script reads from PBS and
+    # the knobs submit.py passes through
+    vars=("VR_SPEC=${SPECS[$i]}" "VR_SPEC_DIGEST=${DIGESTS[$i]}" "VR_OUT=${OUTS[$i]}" "VR_RESUME=${VR_RESUME}"
+          "PBS_O_WORKDIR=${REPO_DIR}" "PBS_JOBID=${PBS_JOBID:?}")
+    for knob in CONDA_ENV VULCAN_SCRATCH; do
+      if [ -n "${!knob:-}" ]; then vars+=("${knob}=${!knob}"); fi
+    done
+    printf -v remote '%q ' env "${vars[@]}" bash -l "${REPO_DIR}/tools/run_nas.pbs"
+    name="$(basename "${SPECS[$i]}" .yaml)"
+    echo "run ${name} on ${NODES[$i]}: tail -f ${OUTS[$i]}/jobs/${PBS_JOBID%%.*}.log"
+    # BatchMode: a node that asks for a password fails at once. The subshell's status is ssh's (pipefail).
+    ( ssh -o BatchMode=yes "${NODES[$i]}" "${remote}" < /dev/null 2>&1 \
+        | while IFS= read -r line; do printf '[%s] %s\n' "${name}" "${line}"; done ) &
+    pids+=("$!")
+  done
+  rc=0
+  for i in "${!SPECS[@]}"; do
+    run_rc=0
+    wait "${pids[$i]}" || run_rc=$?
+    echo "run $(basename "${SPECS[$i]}" .yaml) on ${NODES[$i]} ended rc=${run_rc}"
+    if [ "${run_rc}" -ne 0 ]; then rc=1; fi
+  done
+  echo "job finished rc=${rc} at $(date)"
+  exit "${rc}"
+fi
 PROJECT_ROOT="$(dirname "${REPO_DIR}")"
 export PROJECT_ROOT
 export VULCAN_PROJECT_ROOT="${PROJECT_ROOT}"   # makes forward/config.py portable

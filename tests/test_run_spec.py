@@ -288,6 +288,74 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
         main([str(_write(tmp_path / "t.yaml", {"config": MINIMAL})), "--dry-run"])
 
 
+def test_submit_puts_several_runs_in_one_job_one_node_each(tmp_path, monkeypatch, capsys):
+    """Each spec gets a node of one gpu_long job, which walls past the longest governor and carries every run's spec,
+    digest and output directory in the order given; a ninth spec and a run named twice are refused.
+    """
+    monkeypatch.chdir(tmp_path)  # submit.py moves to the repo; restored after
+    monkeypatch.setenv("PBS_GROUP", "g0")
+    main = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools" / "submit.py"))["main"]
+    long = str(_write(tmp_path / "long.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
+    short = str(_write(tmp_path / "short.yaml", {"config": dict(MINIMAL, walltime_seconds=3600.0)}))
+    main([short, long, "--dry-run"])
+    line = capsys.readouterr().out
+    assert "select=2:ncpus=72:ngpus=1:mem=400gb:model=gh200" in line
+    assert "walltime=48:00:00" in line
+    assert "-N short_and_1_more" in line
+    assert f"VR_SPEC={short}:{long}," in line
+    runs = [R.load_spec(short), R.load_spec(long)]
+    assert f"VR_SPEC_DIGEST={R.spec_digest(runs[0])}:{R.spec_digest(runs[1])}," in line
+    assert f"VR_OUT={runs[0].cfg.out_dir}:{runs[1].cfg.out_dir}," in line
+    main([long, "--dry-run"])
+    assert "select=1:ncpus=72" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="output directory of two specs"):
+        main([long, short, long, "--dry-run"])
+    with pytest.raises(SystemExit, match="9 specs: a gpu_long job holds at most 8 nodes"):
+        main([long] * 9 + ["--dry-run"])
+
+
+def test_a_job_of_several_runs_starts_one_on_each_node_and_fails_if_any_fails(tmp_path):
+    """The job script gives its i-th node the i-th spec, digest and output directory, waits for every run and exits
+    nonzero when one fails; it refuses a node count that is not the run count.
+    """
+    repo = Path(__file__).resolve().parents[1]
+    ssh = tmp_path / "bin" / "ssh"
+    ssh.parent.mkdir()
+    # the stub records the node's command, speaks one line and fails on n2
+    ssh.write_text(
+        '#!/bin/sh\nnode="$3"\necho "$4" > "$REC/$node"\necho "hello from $node"\n[ "$node" != n2 ] || exit 3\n'
+    )
+    ssh.chmod(0o755)
+    nodefile = tmp_path / "nodes"
+    env = {
+        "PATH": f"{ssh.parent}:{os.environ['PATH']}",
+        "REC": str(tmp_path),
+        "VR_SPEC": "/x/a.yaml:/x/b.yaml",
+        "VR_SPEC_DIGEST": "d1:d2",
+        "VR_OUT": "/o/a:/o/b",
+        "VR_RESUME": "1",
+        "PBS_O_WORKDIR": str(repo),
+        "PBS_JOBID": "42.srv",
+        "PBS_NODEFILE": str(nodefile),
+    }
+    nodefile.write_text("n1\nn2\n")
+    r = subprocess.run(["bash", "tools/run_nas.pbs"], cwd=repo, env=env, capture_output=True, text=True, check=False)
+    assert r.returncode == 1, r.stdout + r.stderr
+    for node, name, digest in (("n1", "a", "d1"), ("n2", "b", "d2")):
+        sent = (tmp_path / node).read_text().split()
+        want = f"env VR_SPEC=/x/{name}.yaml VR_SPEC_DIGEST={digest} VR_OUT=/o/{name} VR_RESUME=1".split()
+        assert sent[: len(want)] == want
+        assert sent[-3:] == ["bash", "-l", f"{repo.resolve()}/tools/run_nas.pbs"]
+        assert "PBS_JOBID=42.srv" in sent
+        assert f"[{name}] hello from {node}" in r.stdout
+    assert "run a on n1 ended rc=0" in r.stdout
+    assert "run b on n2 ended rc=3" in r.stdout
+    nodefile.write_text("n1\n")
+    r = subprocess.run(["bash", "tools/run_nas.pbs"], cwd=repo, env=env, capture_output=True, text=True, check=False)
+    assert r.returncode == 1
+    assert "2 specs with 2 digests, 2 output directories and 1 nodes" in r.stdout
+
+
 # find_spec, not importorskip: importing exojax before vulcan_chem breaks the
 # import-order guard for every later test in the worker.
 @pytest.mark.skipif(

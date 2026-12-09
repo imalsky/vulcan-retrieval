@@ -64,9 +64,11 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - Submit from `cghfe01`/`cghfe02` to `gpu_long`, short jobs too (short walltime); never `-q queue@server`.
 - `PROJECT_ROOT` holds `vulcan-retrieval`, `VULCAN-JAX` (the clone name is load-bearing) and `vulcan-forward`. Update
   with `git pull --ff-only` in all three; a version or dependency change needs `tools/bootstrap_nas_env.pbs` again.
-- Submit with `python tools/submit.py runs/<case>/<name>.yaml [--resume] [--dry-run]` from the activated env: it
-  validates the spec, builds the qsub line and records the submission under `<out dir>/jobs/`; the job refuses a spec
-  edited after submission. The bootstrap, the kernel test and the GPU checks (`tools/check_nas.pbs -v CHECK=e2e`, the
+- Submit with `python tools/submit.py runs/<case>/<name>.yaml [more specs] [--resume] [--dry-run]` from the activated
+  env: it validates each spec, builds the qsub line and records the submission under each `<out dir>/jobs/`; the job
+  refuses a spec edited after submission. Several specs are one job with one node and one run each, up to the queue's
+  node limit (notes "HPC (NAS GH200) and daw", queues); its nodes are held until the longest run ends, so put runs
+  of similar length together. The bootstrap, the kernel test and the GPU checks (`tools/check_nas.pbs -v CHECK=e2e`, the
   end-to-end ladder) go through `qsub -W "group_list=${PBS_GROUP:?}" [-v ...] tools/<script>.pbs`. Never `qsub` the job
   script by hand and never pass a run setting through `qsub -v`.
 - Production jobs never install anything; `validate_env` runs in every preflight. Chain dependent jobs on `afterany` and

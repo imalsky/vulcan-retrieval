@@ -1,13 +1,16 @@
-"""Submit one run specification to PBS on NAS, from the activated environment on cghfe01 or cghfe02.
+"""Submit run specifications to PBS on NAS as one job, from the activated environment on cghfe01 or cghfe02.
 
     python tools/submit.py runs/w39b_smc_retrieval/wasp39_test1.yaml [--resume] [--dry-run]
+    python tools/submit.py runs/survey/hd189733b.yaml runs/survey/wasp39b.yaml [--resume] [--dry-run]
 
-The spec and its input files are checked here, so a bad file fails before anything is queued. The qsub line asks for one
-GH200 node on gpu_long, charges $PBS_GROUP and sets the walltime ``JOB_HEADROOM_S`` past the spec's governor; either
-unset, or a walltime past the queue's limit, is refused. The job receives the spec file, its digest (it refuses a spec
-or vulcan3 config edited after submission), the output directory and the resume flag. A fresh submit into a directory
-holding a run is refused; ``--resume`` needs the checkpoint and the tally, and chains after a job still queued or
-running. Each submission is one line of ``<out_dir>/jobs/jobs.txt``.
+Each spec is one run on one GH200 node of the job, up to ``QUEUE_NODES`` specs; the nodes are charged until the longest
+run ends. Every spec and its input files are checked here, so a bad file fails before anything is queued. The qsub line
+asks gpu_long for one node per spec, charges $PBS_GROUP and sets the walltime ``JOB_HEADROOM_S`` past the longest
+governor; an unset group or governor, or a walltime past the queue's limit, is refused. The job receives, per run, the
+spec file, its digest (it refuses a spec or vulcan3 config edited after submission) and the output directory, and the
+resume flag for all. A fresh submit into a directory holding a run is refused; ``--resume`` needs each run's checkpoint
+and tally, and chains after every job still queued or running. Each submission is one line of every run's
+``<out_dir>/jobs/jobs.txt``.
 """
 
 from __future__ import annotations
@@ -25,17 +28,18 @@ from retrieval_framework.constants import JOB_HEADROOM_S
 
 REPO = Path(__file__).resolve().parents[1]
 PBS_SCRIPT = REPO / "tools" / "run_nas.pbs"
-# the NAS job every run asks for; the allocation is the submitter's ($PBS_GROUP)
+# the NAS job every submission asks for; the allocation is the submitter's ($PBS_GROUP)
 QUEUE, QUEUE_WALL_H = "gpu_long", 120
-SELECT = "1:ncpus=72:ngpus=1:mem=400gb:model=gh200"
+QUEUE_NODES = 8  # the queue's most nodes in one job
+NODE = "ncpus=72:ngpus=1:mem=400gb:model=gh200"  # one GH200 node: one run
 # infrastructure knobs the job script reads; passed through when set in the caller's shell
 PASS_THROUGH = ("CONDA_ENV", "VULCAN_SCRATCH")
 ACTIVE_STATES = {"Q", "R", "H", "W", "S", "E", "B"}
 
 
 def _safe(value: str, what: str) -> str:
-    if any(c in value for c in ", '\"\\\n"):
-        sys.exit(f"{what} {value!r} holds a character qsub -v cannot carry")
+    if any(c in value for c in ",: '\"\\\n"):
+        sys.exit(f"{what} {value!r} holds a character the job's variables cannot carry")
     return value
 
 
@@ -70,7 +74,7 @@ def _walltime(governor_s: float) -> str:
     return walltime
 
 
-def _qsub_command(name: str, walltime: str, jobs: Path, attrs: list[str], env: list[str]) -> list[str]:
+def _qsub_command(name: str, nodes: int, walltime: str, jobs: Path, attrs: list[str], env: list[str]) -> list[str]:
     """Return the qsub command line."""
     return [
         "qsub",
@@ -79,7 +83,7 @@ def _qsub_command(name: str, walltime: str, jobs: Path, attrs: list[str], env: l
         "-q",
         QUEUE,
         "-l",
-        f"select={SELECT}",
+        f"select={nodes}:{NODE}",
         "-l",
         f"walltime={walltime}",
         "-j",
@@ -95,7 +99,7 @@ def _qsub_command(name: str, walltime: str, jobs: Path, attrs: list[str], env: l
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Submit the spec on the command line.
+    """Submit the specs on the command line as one job.
 
     Parameters
     ----------
@@ -103,59 +107,69 @@ def main(argv: list[str] | None = None) -> None:
         The arguments; default ``sys.argv``.
     """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("spec", type=Path, help="runs/<case>/<name>.yaml")
-    ap.add_argument("--resume", action="store_true", help="continue the run's checkpoint")
+    ap.add_argument("spec", type=Path, nargs="+", help="runs/<case>/<name>.yaml, one per node")
+    ap.add_argument("--resume", action="store_true", help="continue every run's checkpoint")
     ap.add_argument("--dry-run", action="store_true", help="print the qsub command, submit nothing")
     args = ap.parse_args(argv)
 
     from retrieval_framework import provenance
     from retrieval_framework.run_setup import check_inputs, check_run_dir, load_spec, spec_digest
 
-    spec = load_spec(args.spec.resolve())
+    if len(args.spec) > QUEUE_NODES:
+        sys.exit(f"{len(args.spec)} specs: a {QUEUE} job holds at most {QUEUE_NODES} nodes, so submit them in two jobs")
+    specs = [load_spec(path.resolve()) for path in args.spec]
     os.chdir(REPO)  # the job's working directory: paths resolve as there
-    try:
-        check_inputs(spec.cfg)
-    except (OSError, ValueError) as e:
-        sys.exit(f"{spec.path.name}: {e}")
     group = _safe(os.environ.get("PBS_GROUP", ""), "PBS_GROUP")
     if not group:
         sys.exit("set PBS_GROUP to the allocation the job is charged to (qsub -W group_list)")
-    if not spec.cfg.walltime_seconds > 0:
-        sys.exit(
-            f"{spec.path.name}: config.walltime_seconds is not set: a PBS run must checkpoint and exit before the wall"
-        )
-    walltime = _walltime(spec.cfg.walltime_seconds)
-    out = spec.cfg.out_dir
-    jobs = out / "jobs"
-    try:
-        check_run_dir(out, args.resume)  # the job's own check, before queueing
-    except OSError as e:
-        sys.exit(str(e))
+    outs = [spec.cfg.out_dir for spec in specs]
+    for spec, out in zip(specs, outs, strict=True):
+        if outs.count(out) > 1:
+            sys.exit(f"{spec.path.name}: {out} is the output directory of two specs in this job: name each run once")
+        try:
+            check_inputs(spec.cfg)
+        except (OSError, ValueError) as e:
+            sys.exit(f"{spec.path.name}: {e}")
+        if not spec.cfg.walltime_seconds > 0:
+            sys.exit(
+                f"{spec.path.name}: config.walltime_seconds is not set: a PBS run must checkpoint and exit before the"
+                " wall"
+            )
+        try:
+            check_run_dir(out, args.resume)  # the job's own check, before queueing
+        except OSError as e:
+            sys.exit(str(e))
+    walltime = _walltime(max(spec.cfg.walltime_seconds for spec in specs))
 
     attrs = [f"group_list={group}"]
-    prev = _last_active_job(jobs / "jobs.txt") if args.resume else None
+    held = [_last_active_job(out / "jobs" / "jobs.txt") for out in outs] if args.resume else []
+    prev = sorted({job for job in held if job})
     if prev:
-        attrs.append(f"depend=afterany:{prev}")
-    digest = spec_digest(spec)
+        attrs.append("depend=afterany:" + ":".join(prev))
+    digests = [spec_digest(spec) for spec in specs]
+    # one entry per run, joined as PATH is: the job gives the i-th entries to its i-th node
     env = [
-        f"VR_SPEC={_safe(str(spec.path), 'spec path')}",
-        f"VR_SPEC_DIGEST={digest}",
-        f"VR_OUT={_safe(str(out), 'output directory')}",
+        "VR_SPEC=" + ":".join(_safe(str(spec.path), "spec path") for spec in specs),
+        "VR_SPEC_DIGEST=" + ":".join(digests),
+        "VR_OUT=" + ":".join(_safe(str(out), "output directory") for out in outs),
         f"VR_RESUME={int(args.resume)}",
     ]
     env += [f"{k}={_safe(os.environ[k], k)}" for k in PASS_THROUGH if k in os.environ]
-    cmd = _qsub_command(spec.name, walltime, jobs, attrs, env)
+    name = specs[0].name if len(specs) == 1 else f"{specs[0].name}_and_{len(specs) - 1}_more"
+    cmd = _qsub_command(name, len(specs), walltime, outs[0] / "jobs", attrs, env)
     print(shlex.join(cmd))
     if args.dry_run:
         return
-    jobs.mkdir(parents=True, exist_ok=True)
+    for out in outs:
+        (out / "jobs").mkdir(parents=True, exist_ok=True)
     r = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True, check=False)  # PBS_O_WORKDIR = REPO
     if r.returncode:
         sys.exit(r.stderr.strip() or f"qsub exited {r.returncode}")
     jobid = r.stdout.strip()
     rev = provenance._git(REPO, "rev-parse", "--short", "HEAD") or "?"
-    with (jobs / "jobs.txt").open("a") as f:
-        f.write(f"{jobid} resume={int(args.resume)} git={rev} spec={digest} {shlex.join(cmd)}\n")
+    for out, digest in zip(outs, digests, strict=True):
+        with (out / "jobs" / "jobs.txt").open("a") as f:
+            f.write(f"{jobid} resume={int(args.resume)} git={rev} spec={digest} {shlex.join(cmd)}\n")
     print(jobid)
 
 
