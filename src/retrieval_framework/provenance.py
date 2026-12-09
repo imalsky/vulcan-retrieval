@@ -333,10 +333,17 @@ def run_case(name: str) -> dict:
     Raises
     ------
     ValueError
-        If the file leaves out a setting the run reads, or its ``P_t`` is not kept by the conversion to bar and back
-        (the engine sets the chemistry top from the RT top, in bar).
+        If the file leaves out a key of vulcan3's template or a setting the run reads, or its ``P_t`` is not kept by
+        the conversion to bar and back (the engine sets the chemistry top from the RT top, in bar).
     """
     path, case = case_config(name)
+    # vulcan3 refuses the same file when it loads it, at the model build: here the refusal is at spec load.
+    omitted = sorted(set(load_yaml(_vulcan3_root() / "configs" / "default.yaml")) - set(case))
+    if omitted:
+        raise ValueError(
+            f"{path} omits vulcan3 config key(s) {omitted}: a vulcan3 config states every key of vulcan3's "
+            "configs/default.yaml. Copy them from there and set them for this case."
+        )
     absent = [k for k in _RUN_CASE_KEYS if k not in case or case[k] is None]
     if absent:
         raise ValueError(

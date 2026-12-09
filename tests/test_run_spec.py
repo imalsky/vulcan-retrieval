@@ -327,6 +327,10 @@ def test_the_vulcan3_config_is_the_only_source_of_a_chemistry_setting(tmp_path):
 
     with pytest.raises(ValueError, match=r"does not state \['dt_max'\]"):
         provenance.run_case("W39b")  # vulcan3's packaged file leaves dt_max to its derivation
+    short = tmp_path / "short.yaml"
+    short.write_text("".join(ln for ln in Path(SMOKE_CASE).read_text().splitlines(keepends=True) if "Kzz" not in ln))
+    with pytest.raises(ValueError, match=r"omits vulcan3 config key\(s\) \[.*'const_Kzz'"):
+        provenance.run_case(str(short))  # refused at spec load, not at the model build
     moved = provenance.write_case_variant(SMOKE_CASE, tmp_path / "moved.yaml", P_t=0.0004697)
     with pytest.raises(ValueError, match="changes when converted to bar and back"):
         provenance.run_case(str(moved))
