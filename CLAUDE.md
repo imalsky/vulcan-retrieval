@@ -126,8 +126,9 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   as not certified.
 - The run target is every Config key outside `provenance.TARGET_FREE_KEYS`, the bytes of the case's vulcan3 config,
   atmosphere and UV files (`provenance.case_inputs`), the solver env choices (`VULCAN3_SOLVER`,
-  `VULCAN3_CHEM_RHS`, `VULCAN3_BT_BUFFERS`) and the rest of the runtime block, the composition table, the network and
-  its thermo data and abundance preset when they resolve outside vulcan3's package, the JAX backend, both packages'
+  `VULCAN3_CHEM_RHS`, `VULCAN3_BT_BUFFERS`) and the rest of the runtime block, the composition table, the network,
+  its thermo data, the abundance preset and (with photochemistry on) the cross sections when they resolve outside
+  vulcan3's package, the JAX backend, both packages'
   fixed numbers (`constants.fixed_values`), the start policy and the nautilus settings. Changing any needs a new spec
   file, or a new vulcan3 config with a spec that names it; `run_nautilus` refuses a resume across it.
 - After a config or physics change, synthetic observations, `data/*.npz` caches and every checkpoint are stale:
