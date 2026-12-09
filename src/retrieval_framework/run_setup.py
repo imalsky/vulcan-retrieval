@@ -5,8 +5,8 @@ Sections: ``runtime`` (the environment the engine is imported under), ``sampler`
 ``<repo>/output/<case>/<name>_nautilus``. A spec is one whole file: it takes no key from another file, and no key has a
 default. It states every key of ``runtime`` and ``sampler``, every ``config`` key each case states
 (``case_keys.CASE_KEYS``) and those its mode reads (``case_keys.required_keys``); a key its mode does not read is
-refused (``case_keys.refused_keys``). Loading writes no environment and imports no
-jax; ``export_runtime`` writes the runtime block before the engine is imported and refuses a value that disagrees.
+refused (``case_keys.refused_keys``). Loading writes no environment and imports no jax; ``export_runtime`` writes the
+runtime block before the engine is imported and refuses a value that disagrees.
 
     python -m retrieval_framework.run_setup runs/<case>/<name>.yaml   # the runtime as export lines
 """
@@ -58,12 +58,12 @@ __all__ = [
 log = logging.getLogger("retrieval")
 
 SECTIONS = ("runtime", "sampler", "config")
-# Top-level keys a spec no longer takes, each with what to do instead.
+# Top-level keys a spec refuses, each with what to do instead.
 _REMOVED_SECTIONS = {
     "base": "a spec is one whole file: copy the keys of the file it named into this one",
     "unset": "a spec is one whole file: leave out the key instead",
 }
-# Config keys a spec no longer takes, each with what to do instead.
+# Config keys a spec refuses, each with what to do instead.
 _IN_THE_CASE_FILE = "set it in the vulcan3 config the spec names (vulcan_cfg_name), the only file that holds it"
 _REMOVED_CONFIG_KEYS = {
     "use_rayleigh": "H2 and He Rayleigh scattering is in every retrieval: drop the key",
@@ -662,7 +662,7 @@ def main(argv: list[str] | None = None) -> None:
     spec = load_spec(args.spec)
     if args.digest is not None and spec_digest(spec) != args.digest:
         sys.exit(
-            f"{spec.path}: the spec changed after it was submitted (digest "
+            f"{spec.path}: the spec or its vulcan3 config changed after it was submitted (digest "
             f"{spec_digest(spec)}, submitted {args.digest}): resubmit it"
         )
     for var, val in spec.runtime.env().items():

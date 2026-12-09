@@ -72,7 +72,7 @@ def _wquant(x: ArrayLike, w: np.ndarray, qs: tuple[float, ...] = (0.16, 0.5, 0.8
 _ARCHIVED_LINES = {
     "art_pbtm_bar": '"art_pbtm_bar": 7.0',
 }
-# Chemistry settings a run's config.json held when the run file set them. The vulcan3 config is now their only source,
+# Chemistry settings a run's config.json held when the run file set them. The vulcan3 config is their only source,
 # so a run that recorded one is reported at the last commit that read it from config.json.
 _MOVED_TO_CASE_FILE = frozenset(
     {"network", "atom_list", "nz", "use_photo", "yconv_cri", "art_ptop_bar", "count_min", "count_max", "dt_max"}
@@ -450,7 +450,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
     """
     out = Path(out_dir).resolve()
     cfg = read_json(out, "config.json")
-    run_case = provenance.run_case(str(out / provenance.CASE_FILE))
+    case = provenance.run_case(str(out / provenance.CASE_FILE))
     summ = read_json(out, "nautilus_summary.json")
     tally = read_json(out, "nautilus_tally.json")
     manifest = read_json(out, provenance.MANIFEST_FILE)
@@ -531,7 +531,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
             # A presolve-chain run: its certifying rtol and cap.
             **({"chem_retry": summ["chem_retry"]} if "chem_retry" in summ else {}),
             # The run's own copy of its vulcan3 config, not the live file.
-            **{k: run_case[k] for k in ("count_max", "yconv_cri", "dt_max", "nz")},
+            **{k: case[k] for k in ("count_max", "yconv_cri", "dt_max", "nz")},
             "cold_lanes": cfg["cold_lanes"],
             "vulcan_cfg": cfg["vulcan_cfg_name"],
         },
@@ -630,7 +630,7 @@ def config_from_json(path: Path) -> C.Config:
             kw[k] = Path(kw[k])
     cfg = C.Config(**kw)
     C.validate_config(cfg)
-    provenance.check_case_file(Path(path).parent, cfg.vulcan_cfg_name)
+    provenance.check_case_file(path.parent, cfg.vulcan_cfg_name)
     return cfg
 
 

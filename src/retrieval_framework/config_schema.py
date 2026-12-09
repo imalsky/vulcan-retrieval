@@ -89,7 +89,7 @@ class Config:
     nu_min: float  # cm^-1
     nu_max: float  # cm^-1
     art_nlayer: int  # RT layers
-    # RT grid bottom, bar; no default: it must sit above the case's chemistry bottom (the engine refuses one below).
+    # RT grid bottom, bar: it must sit above the case's chemistry bottom (the engine refuses one below).
     art_pbtm_bar: float
     # exojax ArtTransPure's chord quadrature: "simpson" or "trapezoid".
     rt_integration: str

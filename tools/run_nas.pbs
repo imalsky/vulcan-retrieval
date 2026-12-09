@@ -13,7 +13,7 @@
 # directory on the qsub command line (nothing run- or user-specific lives up here)
 # and passes four comma-free values:
 #   VR_SPEC         the spec file (absolute)
-#   VR_SPEC_DIGEST  its run_setup.spec_digest at submission: an edited spec is refused
+#   VR_SPEC_DIGEST  its run_setup.spec_digest at submission: an edited spec or vulcan3 config is refused
 #   VR_OUT          the run's output directory, output/<case>/<name>_nautilus (absolute)
 #   VR_RESUME       0 fresh run, 1 continue the checkpoint in VR_OUT
 # The spec's runtime block (VULCAN3_SOLVER, VULCAN3_CHEM_RHS, VULCAN3_BT_BUFFERS,

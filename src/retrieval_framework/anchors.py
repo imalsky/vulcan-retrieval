@@ -58,7 +58,8 @@ class Anchors:
         if refs.shape[1] != self.N_REF:
             raise ValueError(
                 f"the anchor references are {refs.shape[1]} wide, not {self.N_REF} (lnZ, c_o, s_o): the files in "
-                f"{self.folder} are from another version of the run and cannot continue this one"
+                f"{self.folder} are from another version of the run and cannot continue this one. Start the run again "
+                "in an empty directory."
             )
         self.part = np.concatenate([self.part, np.full(len(z), len(self.parts))])
         self.row = np.concatenate([self.row, np.arange(len(z))])

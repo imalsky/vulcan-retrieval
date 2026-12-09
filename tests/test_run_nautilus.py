@@ -445,7 +445,8 @@ def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path, monke
     """The real job path on the CPU, each call in its own process as on NAS (the
     smoke case on a short sampler budget): the startup check on the first cold chunk,
     warm chunks after it, the return without a posterior when the budget ends, the
-    refusal of a fresh run over an existing one, and --resume continuing it.
+    refusal of a fresh run over an existing one, --resume continuing it, and the refusal of a --resume after the
+    vulcan3 config was edited.
     """
     repo = Path(__file__).resolve().parents[1]
     case = provenance.write_case_variant(SMOKE_CASE, tmp_path / "W39b_short.yaml", count_max=2000)
@@ -463,7 +464,7 @@ def test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes(tmp_path, monke
         "main(sys.argv[1:])\n"
     )
 
-    # one compile cache for the three calls: the resume reuses the first call's programs
+    # one compile cache for the calls: the resume reuses the first call's programs
     env = {**os.environ, "JAX_COMPILATION_CACHE_DIR": str(tmp_path / "jax_cache")}
     if not OMP_SET_BY_CALLER:
         del env["OMP_NUM_THREADS"]  # the job starts as a job does; one thread was the test session's own default

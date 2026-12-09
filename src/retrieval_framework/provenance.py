@@ -378,8 +378,12 @@ def check_case_file(out_dir: Path, name: str) -> None:
     """
     ran = json.loads((out_dir / MANIFEST_FILE).read_text())["case_inputs"]
     now = {**C.need(case_inputs(name), "vulcan_cfg_name"), "config copy": _file_identity(out_dir / CASE_FILE)}
-    labels = {"config": "vulcan3 config", "config copy": "vulcan3 config"}
-    labels |= {"atm_file": "atmosphere file", "sflux_file": "stellar-flux file"}
+    labels = {
+        "config": "vulcan3 config",
+        "config copy": "vulcan3 config",
+        "atm_file": "atmosphere file",
+        "sflux_file": "stellar-flux file",
+    }
     for key, have in now.items():
         want = ran["config" if key == "config copy" else key]["sha256"]
         if have is None or have["sha256"] != want:
@@ -419,10 +423,10 @@ def _start_abundances(name: str) -> tuple[Path, float, float]:
 def baseline_c_to_o(name: str) -> float:
     """Return the C/O of a case's baseline composition, the ratio that ``exp(c_o)`` multiplies.
 
-    Read from the case's vulcan3 config, as ``C_H / O_H``: the elemental inventory of the
-    equilibrium start, which the engine's C/O knob scales. ``_start_abundances`` raises ``ValueError`` for a case that
-    takes its abundances from vulcan3's solar preset, whose start is not the equilibrium one, or whose C_H or O_H is
-    not positive.
+    Read from the case's vulcan3 config, as ``C_H / O_H``: the elemental inventory of the equilibrium start, which the
+    engine's C/O knob scales. ``_start_abundances`` raises ``ValueError`` for a case that takes its abundances from
+    vulcan3's solar preset, whose start is not the equilibrium one, that sequesters part of an element, or whose C_H or
+    O_H is not positive.
 
     Parameters
     ----------

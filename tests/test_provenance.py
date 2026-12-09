@@ -181,7 +181,7 @@ def test_target_digest_binds_a_network_its_thermo_data_and_a_preset_outside_the_
     assert provenance.target_digest(cfg, digest_pipe) == d0
 
 
-def test_a_run_record_refuses_a_config_that_names_no_chemistry(digest_pipe):
+def test_a_run_record_refuses_a_config_that_names_no_vulcan3_config(digest_pipe):
     """The external-input binding needs the case config, which names the network: an unset one is refused."""
     with pytest.raises(ValueError, match="vulcan_cfg_name is unset"):
         provenance.target_manifest(case_config(vulcan_cfg_name=None), digest_pipe)
