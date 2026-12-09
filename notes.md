@@ -19,40 +19,18 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   The headline run is v5 (`runs/w39b_smc_retrieval/wasp39_test1.yaml`, the external-review configuration; "Runs",
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
-- The sulfur survey (`runs/survey/<planet>.yaml`; "Design records", sulfur survey case): the six runs finished on the
-  NAS, one job each with no resume, each at n_eff >= 5000 [M, the runs' summaries]: jobs 127918, 127919, 128171, 128287,
-  128573 and 128622 (HD 189733b, HD 209458b, WASP-39b, -107b, -96b, -166b), at retrieval `77382c1`, vulcan3 `9f75015`
-  and vulcan-forward `f7aca28`, each with its report job's certificate and figures. HD 189733b's numbers are in "Runs";
-  the other five are owed (todo). The first cold batch of each run certified 70-72 % of its in-window draws (867 of
-  1229, 729 of 1016, 726 of 1021, 799 of 1130, 742 of 1047 and 725 of 1029, in that order) [M, the tallies], against
-  63-73 % in the pre-launch check ("Design records"). A sensitivity run beside them,
-  `runs/survey/hd189733b_so_wide.yaml` (NAS job 128959, retrieval `c2b2ba9`, whose `src/` and `validation/` are
-  `77382c1`'s), HD 189733b with the S/O ceiling at 100x solar, also finished (n_eff 6245, its report job 128960 done; no
-  guard or spot-check warning) [M, its summary]: the survey run's S/O posterior rises to its 10x ceiling, with 0.39 of
-  the weight in the top tenth of the prior range, and under the wider prior it turns over, with 0.22 of the weight above
-  10x and none above 30x [M, the two posterior files; "Runs"]. The second sensitivity run,
-  `runs/survey/wasp39b_soss.yaml` (NAS job 129226, retrieval `d2d26da`, the same `src/` and `validation/`; its report
-  job 129227 done), WASP-39b with the NIRISS SOSS spectrum added ("Design records", sulfur survey case): 152 bins over
-  1.03-5.13 um in three groups (NIRISS 93, NRS1 30, NRS2 29) against the survey run's 59 [M, the loader on the two
-  specs]. It finished in one job: nautilus 15.4 h, 136,224 calls, n_eff 5031; no guard or spot-check warning (8 % of the
-  posterior weight not certified cold; worst shift +0.090 sigma, the 16th percentile of lnZ, against the 0.1 limit) [M,
-  its certificate and run.log]. Its certificate reports HSO, which has no opacity table, at VMR up to 1.4e-4 in the
-  photosphere. Its numbers are owed to "Runs" (todo). A one-change run beside it has finished,
-  `runs/survey/wasp39b_soss_powerlaw.yaml` (NAS job 131823, retrieval `93e438c`, the same `src/` and `validation/`;
-  vulcan3 `9f75015`, vulcan-forward `f7aca28`): that spec with v5's power-law cloud. It fits 18.1 better in best log L
-  and gives S/O x2.70 where the deck gave x0.17 ("Runs", what separates the two WASP-39b fits); it has one spot-check
-  warning, and its report job and forward checks are owed. The first-campaign submissions (retrieval `49badf9`) were
-  stopped before any finished. The 10000-step campaign's one run, `runs/survey/wasp107b_cap10k.yaml` (NAS job 131881,
-  retrieval `93e438c`), was stopped after 22 h and its output deleted. On 2026-12-03 the maintainer replaced these runs
-  as the paper's data with the sulfur census ("Design records", the sulfur census): none is rerun or resumed. Their
-  `anchors/` are deleted on the NAS; posterior, certificate, logs and checkpoint are kept, so a report rebuilt there has
-  no conditioning map. The NAS trees are at vulcan3 `bc718ef`, vulcan-forward `2d3ae16` and the retrieval commit after
-  `ed19bd3`, clean, with the environment rebuilt for vulcan3 0.21.0 and `validate_env` passing on a node (NAS job
-  137199) and no job queued [M]; the end-to-end check has not run on these commits. The maintainer then put one planet
-  before the census: HD 189733b under the power-law cloud ("Design records", the HD 189733b cloud test):
-  `runs/survey/hd189733b_so_wide_powerlaw.yaml`, NAS job 132749 at retrieval `ad84741`, vulcan3 `9f75015` and
-  vulcan-forward `f7aca28`. The maintainer stopped it after 17 min, inside its first batch: it has no result [M,
-  `qstat`, its run.log]; its output folder (1.4 MB) is still on the NAS. No next run is set.
+- The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
+  withdrew its eight fits under the grey deck (the six planets, `hd189733b_so_wide` and `wasp39b_soss`; "Superseded
+  designs", the grey-deck survey fits): the deck has no slope, and on the one planet fitted under both clouds the cloud
+  law alone moved S/O from x0.17 to x2.70 ("Runs", wasp39b_soss_powerlaw). That sloped-cloud fit of WASP-39b is the one
+  that stands; its report job and forward checks are owed. The HD 189733b fit under the power-law cloud
+  (`runs/survey/hd189733b_so_wide_powerlaw.yaml`, NAS job 132749; "Design records", the HD 189733b cloud test) was
+  stopped after 17 min, inside its first batch, and has no result [M, `qstat`, its run.log]; its output folder (1.4 MB)
+  is still on the NAS. The withdrawn runs' posterior, certificate, logs and checkpoint are kept on the NAS without their
+  `anchors/`, so a report rebuilt there has no conditioning map. The maintainer's later design, the sulfur census
+  ("Design records"), is not started. The NAS trees are at vulcan3 `bc718ef`, vulcan-forward `2d3ae16` and the retrieval
+  commit after `ed19bd3`, clean, with the environment rebuilt for vulcan3 0.21.0 and `validate_env` passing on a node
+  (NAS job 137199) and no job queued [M]; the end-to-end check has not run on these commits. No next run is set.
 - Network: the case's vulcan3 config names it (`network`, `atom_list`; no default), and every shipped case names the
   2025 SNCHO file (93 species). Every run up to v5 and the three WASP-107b runs solved the 2021
   `SNCHO_photo_network.txt` (89). Their config.json holds chemistry settings the run file set then, so the report and
@@ -202,166 +180,74 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   32 draws (joint, Welbanks's bands, G395H) certify cold for the spectrum (ffi with the default codegen RHS, bitwise
   with the runs' grouped RHS on the ffi path); the rewritten certificates' `derived` blocks equal the run-end ones.
 
-### Survey: hd189733b (job 127918) and hd189733b_so_wide (job 128959)
-- The survey spec and its sensitivity twin with the S/O ceiling at 100x solar ("Design records", sulfur survey case):
-  10 sampled parameters, rtol 0.2 within 5000, 528 lanes, warm starts, seed 20261029, 139 NIRCam bins in two groups.
-  Code: VULCAN3 `9f75015`, vulcan-forward `f7aca28`, vulcan-retrieval `77382c1` and `c2b2ba9` (the same `src/`).
-- Survey run [M, certificate]: 66 batches, 104,544 calls, n_eff 5399, logZ_box 1216.193. T-P out 3.8% of calls; of
-  in-window draws 5.8% rejected (cap 5.7%, stalled 0.09%, 0 non-finite); 98.5% of calls warm. Posterior (`derived`,
-  16/50/84%): O/H 4.74 [3.12, 12.48] x solar, total metals 4.45 [2.92, 10.15]; C/O 0.240 [0.155, 0.333]; S/O 5.50
-  [2.83, 8.28] x solar; log10 Kzz at 1 mbar 11.49 [8.57, 12.33]; T(1 bar) 1849 [1643, 2154] K; Tint 330 [175, 480] K
-  (its prior); offset F444W -9.2 [-19.3, 0.5] ppm; inflations F322W2 1.06, F444W 1.08. Spot-check: 192 of 200 rows
-  certify cold, worst shift +0.004 sigma, no warning. The S/O posterior rises to the 10x ceiling: 0.39 of the weight
-  in the top tenth of the prior range [M, posterior file], so this run's S/O is a lower limit.
-- Ceiling at 100x [M, certificate]: 10.63 h, 66 batches, 104,544 calls, n_eff 6245, logZ_box 1216.037. T-P out 3.5%;
-  6.0% rejected (cap 5.9%, stalled 0.17%); spot-check 191 of 200, worst shift -0.003 sigma, no warning. O/H 4.28
-  [3.18, 10.90], total metals 4.29 [3.02, 9.07]; C/O 0.264 [0.170, 0.370]; S/O 6.68 [3.25, 11.13] x solar; log10 Kzz
-  10.72 [8.51, 12.20]; T(1 bar) 1829 [1626, 2142] K; offset F444W -9.9 [-19.7, -0.3] ppm. S/O at 2.5% and 97.5%: 1.79
-  and 16.4; 0.22 of the weight above 10x and under 0.001 above 30x [M, posterior file]. S/H, O/H x S/O on each
-  weighted row (not in `derived`): 32.7 [20.9, 51.3] x solar. The upper edge is the data's, not a solver cut: the
-  share of rows with zero likelihood (out-of-window rows included) is 0.04-0.13 for S/O between 4x and 25x in each
-  of three Kzz ranges (below 10^9, to 10^10.5, above) and 0.11-0.36 above 25x, where the posterior holds no weight. The two warm logZ_box values are single
-  seeds and are not compared.
-- Kzz has two branches, split near 10^10.5 [M, posterior file]: below it (weight 0.39 at the 10x ceiling, 0.48 at
-  100x) S/O is 8.6 [5.8, 12.5] and O/H 3.5 [2.9, 4.3]; above it S/O 4.4 [2.5, 8.6] and O/H 7.8 [4.1, 14.3] (the
-  100x run). The median moved 0.8 dex with the S/O ceiling alone, so no single Kzz is quotable for this planet.
-- Which molecule carries the sulfur [M, laptop CPU, the same vulcan3 and vulcan-forward, cold solves at twelve
-  weighted rows of the 100x posterior with each molecule's opacity removed in turn: three below Kzz 10^9, five at
-  10^9-10^10.5 and four above; of fourteen rows tried one ran out of steps and one cold start was refused;
-  `scratch/sulfur_carriers/carriers.py`]: H2S, in every row. Its largest contribution is +94 to +225 ppm at
-  3.78-3.92 um, against SO2 at most 37 ppm (4.01-4.05 um; at most 7 ppm above 10^10.5) and OCS 10-45 ppm (4.86 um).
-  In the first six rows SH, SO and CS are at most 8 ppm and H2S is 67-129 ppm in the mean over 3.5-4.1 um. On this
-  planet's own bins and errors, at fixed parameters, the five bins inside 3.72-3.82 um (the detector gap of the
-  three G395H planets) hold 0.16-0.18 of the H2S signal (the sum of (contribution / sigma)^2; the first six rows).
-  That bounds what the gap alone removes; it does not measure what a G395H fit keeps, whose free NRS1-NRS2 offset
-  sits across the same gap, inside the H2S band.
-- Not done: the forward checks and the accepted joint prior (todo).
+### Survey: wasp39b_soss_powerlaw (job 131823)
+- The survey model's one standing fit: WASP-39b on 152 bins over 1.03-5.13 um in three groups (NIRISS SOSS 93, NRS1 30,
+  NRS2 29; the Carter & May product), the 2025 network at rtol 0.2 within 5000, Tint sampled, the power-law cloud of the
+  earlier WASP-39b case with its priors, 528 lanes, warm starts: 11 sampled parameters. Code: retrieval `93e438c`,
+  vulcan3 `9f75015`, vulcan-forward `f7aca28`.
+- Result [M, its certificate, `spot_check.json` and saved points, fetched 2026-12-03 with matching sha256]: one job,
+  nautilus 17.29 h, 150,480 calls, n_eff 5355, T-P out 3.6 %, rejected 6.2 %. S/O x2.70 [1.52, 3.96] (2.5-97.5 %:
+  0.54-5.40), O/H 8.16 [6.35, 10.92], C/O 0.386 [0.279, 0.505], S/H 21.6 [14.7, 29.2], log10 Kzz at 1e-3 bar 8.76 [7.98,
+  9.74], Tint 180 [127, 243] K, T(1 bar) 1912 [1544, 2441] K; cloud slope 1.72 [1.35, 2.18], log10 kappa_cloud -3.19
+  [-3.47, -2.96]; offsets NRS1 +106 [82, 130] and NRS2 +50 [5, 96] ppm; error factors 1.23, 1.07, 1.19 (NIRISS, NRS1,
+  NRS2). Best log L 1199.89; logZ_box 1171.5. Best point: S/O x3.55, O/H 7.6, C/O 0.372. Drop of the best point under
+  the maximum in the S/O bins x0.1-0.2, 0.2-0.4, 0.4-0.8, 0.8-1.6, 1.6-3.2, 3.2-6.4 and 6.4-10: 7.6, 6.3, 4.2, 1.4, 0.1,
+  0.0, 4.5. A low-sulfur solution is still there, 5.2 under (best point S/O x0.30, O/H 20.2, C/O 0.195): S/O under x1
+  holds 0.07 of the weight, under x0.5 0.02. A flat cloud is disfavoured: slopes under 0.5 lie 11.3 under the maximum
+  (1e-4 of the weight), 0.5-1 lie 4.0 under (0.02). Lowest Kzz bin: 42 % rejected, 0.023 of the weight.
+- Spot-check [M]: 174 of 200 posterior rows certify cold (13 % of the weight not certified, limit 15 %); one warning,
+  the 16th percentile of lnR0 moves -0.116 sigma (limit 0.1); warm-cold |dlog L| median 0.007, max 22.57; of 100
+  rejected rows 32 certify cold, 6 above the posterior's 1 % point.
+- Against the grey deck [M]: the same bins and nuisance priors under the deck (`wasp39b_soss`, job 129226, a withdrawn
+  fit) reached a best log L of 1181.75, 18.1 lower with one parameter fewer, with S/O x0.168 [0.116, 0.358] pressed on
+  the x0.1 prior edge, O/H 23.0, C/O 0.178 and a NIRISS error factor of 1.48 (logZ_box 1158.8 against 1171.5, one warm
+  seed each, so not an evidence claim). So over 1.0-5.1 um the grey deck is the wrong cloud for WASP-39b, and its low
+  S/O was the deck's doing [I]. Against v5 ("Runs", wasp39_test1: the 2021 network, rtol 0.05, T at 1 bar sampled, the
+  same three data groups), which gave S/O x2.55 [1.46, 3.99], O/H 9.0 and C/O 0.45: the cloud law alone moves the survey
+  model to v5's solution. v5 holds the low-sulfur solution as a disfavoured branch too [M,
+  `scratch/w39b_factor15/v5_trends.py` on its saved points]: its points with S/O below x0.3 hold 0.0049 of the weight,
+  8.5 under its maximum, and the branch's share of the weight grows as its cloud slope goes to grey (0.003 at slopes of
+  1 and above, 0.055 at 0.5-1, 0.58 below 0.5, 21 effective samples in all); v5 puts the slope at 1.75 [1.32, 2.30], its
+  best log L is 12.2 lower below 0.5, and its NIRISS error factor is 1.36 below 0.5 and 1.24 above 1. An outside review
+  re-derived these v5 numbers and adds, not re-run here: reweighting v5 to an error-factor floor of 1 gives S/O 2.33,
+  and to a flat Tint prior 2.43 (571 effective samples); with Kzz matched at 1 mbar the v5 profile mixes 0.031 times as
+  fast as the survey's flat one at 1 bar and 9.9 times at 10 ubar. Small at fixed parameters: the 2025 network ("Physics
+  assumptions and limitations") and rtol 0.2 against 0.05 ("Design records", why rtol 0.2). Not tested between v5 and
+  the survey model: the Kzz profile's shape, the geometry (radii, gravity, the lnR0 range), the incident UV (x0.942 in
+  the survey), the chemistry bottom (7.6 against 10 bar), 100 against 67 RT layers, the two added absorbers, the
+  geometry refresh and `dt_min`, the code versions. The two specs, `runs/survey/wasp39b_soss.yaml` and
+  `wasp39b_soss_powerlaw.yaml`, differ in the cloud keys alone [M, a diff of the two files].
+- Not done: the report job (species with no opacity table are unchecked), the forward checks, the accepted joint prior,
+  and the mirror (v5's archived target with the deck).
 
-### Survey: hd209458b, wasp39b, wasp107b, wasp96b, wasp166b (jobs 127919, 128171, 128287, 128573, 128622)
-- The survey spec per planet, as HD 189733b's above (the same code; 10 sampled parameters). All [M, each certificate, `derived` at 16/50/84%]; S/O at 2.5/16/50/84/97.5% and the weight per
-  tenth of a prior from the weighted posterior points (`scratch/survey_results/`). Not done for any: the forward
-  checks and the accepted joint prior (todo), so each S/O below is against the stated flat prior (x0.1-10), not the
-  accepted one.
-- HD 209458b (69 NIRCam bins, one group): 178,992 calls, n_eff 5007, logZ_box 609.772; T-P out 3.4%, rejected 5.7%
-  of in-window draws; 99.1% warm. O/H 2.70 [1.75, 4.89] x solar, total metals 1.96 [1.28, 3.44]; C/O 0.043 [0.029,
-  0.079], pressed on the 0.025 prior edge (0.33 of the weight in the lowest tenth): an upper limit; S/O 0.89 [0.20,
-  4.11], its prior (0.06-0.11 of the weight in every tenth); log10 Kzz 9.60 [7.75, 12.20], near its prior, with
-  0.12 of the weight in the lowest Kzz bin, where 17% of draws were rejected; T(1 bar) 1298 [1055, 1798] K;
-  inflation 1.02. Spot-check 176 of 200, worst shift -0.057 sigma (s_o, 84th), no warning.
-- WASP-39b (59 G395H bins): 148,896 calls, n_eff 5088, logZ_box 446.750; T-P out 3.2%, rejected 4.9%. O/H 13.9
-  [7.1, 32.4], total 12.5 [7.0, 29.2]; C/O 0.444 [0.246, 0.617], rising to the 0.70 edge (0.39 in the top tenth);
-  S/O 0.58 [0.16, 3.43] (2.5-97.5%: 0.11-6.6), near its prior; log10 Kzz 10.73 [8.51, 11.72]; T(1 bar) 1672 [1330,
-  2163] K; offset NRS2 -59.5 [-100.4, -17.3] ppm; inflations 1.07, 1.20. Spot-check 180 of 200, +0.034 sigma, no
-  warning. HSO, with no opacity table, reaches VMR 2.4e-4 in the photosphere.
-- WASP-107b (61 G395H bins at R 100): 302,544 calls, n_eff 5042, logZ_box 482.339; T-P out 2.0%, rejected 7.0%.
-  O/H 47.6 [20.8, 81.6], total 39.0 [17.4, 66.4]; C/O 0.244 [0.158, 0.384]; S/O 0.33 [0.15, 1.06] (97.5%: 3.7);
-  log10 Kzz 8.69 [7.90, 9.78], beside the solver's reachable floor ("Design records", why rtol 0.2), with 0.04 of
-  the weight in the lowest bin, where 53% were rejected; T(1 bar) 1592 [1376, 1859] K; offset NRS2 -38.1 [-62.0,
-  -14.0] ppm; inflations 1.30, 1.44. Spot-check 156 of 200 and -0.135 sigma: both warnings, and the 30000-step
-  re-solve of the same rows ("Warm starts").
-- WASP-96b (176 G395H bins at R 300): 74,448 calls, n_eff 5421, logZ_box 1185.584; T-P out 4.7%, rejected 7.3%.
-  O/H 25.8 [15.8, 42.4], total 21.4 [12.9, 35.5]; C/O 0.255 [0.137, 0.415]; S/O 0.37 [0.16, 1.14] (97.5%: 3.6);
-  log10 Kzz 11.21 [10.31, 11.90]; T(1 bar) 1504 [1230, 1910] K; offset NRS2 -134.8 [-188.2, -76.6] ppm; inflations
-  1.30, 1.62. Spot-check 185 of 200, -0.010 sigma, no warning.
-- WASP-166b (132 G395M bins, one group): 88,704 calls, n_eff 5248, logZ_box 1086.047; T-P out 4.6%, rejected 6.4%.
-  O/H 27.6 [15.3, 53.7], total 20.6 [11.6, 39.8]; C/O 0.128 [0.079, 0.211]; S/O 0.25 [0.13, 0.79] (97.5%: 2.6);
-  log10 Kzz 11.47 [10.45, 12.18]; T(1 bar) 1557 [1254, 2022] K; inflation 1.07. Spot-check 194 of 200, -0.021
-  sigma, no warning.
-- WASP-39b with NIRISS SOSS (`wasp39b_soss`, job 129226; 152 bins in three groups) [M, certificate]: 136,224 calls,
-  n_eff 5031, logZ_box 1158.834; T-P out 3.8%, rejected 7.2%. O/H 23.0 [14.3, 33.9], total 17.6 [11.2, 27.3]; C/O
-  0.178 [0.116, 0.315]; S/O 0.168 [0.116, 0.358], pressed on the x0.1 prior edge: an upper limit; log10 Kzz 9.59
-  [8.31, 10.81]; T(1 bar) 1640 [1313, 2012] K; offsets NRS1 +47.0 [25.5, 66.9], NRS2 -3.5 [-39.6, 31.1] ppm;
-  inflations NIRISS 1.48, NRS1 1.08, NRS2 1.22. So the water bands do fix S/O, and low. The same three data groups
-  under the v5 model ("Runs", wasp39_test1: the 2021 network, rtol 0.05, a power-law cloud, T at 1 bar sampled)
-  gave S/O 2.55 [1.46, 3.99] and C/O 0.454 [0.339, 0.572], with a NIRISS inflation of 1.245: the two fits of one
-  planet differ by a factor of 15 in S/O.
-- What separates the two WASP-39b fits [M, `scratch/w39b_factor15/v5_trends.py` on the v5 run's saved points, unless
-  marked]. The v5 posterior holds the survey fit's solution as a second, disfavoured branch: its points with S/O below
-  x0.3 hold 0.0049 of the weight and reach a best log L 8.5 under the maximum, and those with a cloud slope of 1 or
-  more give S/O 0.22, O/H 24.5 and C/O 0.231 (0.168, 23.0 and 0.178 in `wasp39b_soss`). So the two models choose
-  between the same two solutions: this oxygen-rich, carbon- and sulfur-poor one, and v5's (2.57, 9.0, 0.455). The
-  branch's share of the weight grows as v5's cloud slope goes to grey: 0.003 at `cloud_alpha` of 1 and above (299
-  effective samples in the branch), 0.055 at 0.5-1, 0.58 below 0.5 (21 effective samples in all). v5 puts the slope at
-  1.75 [1.32, 2.30] and its best log L is 12.2 lower below 0.5; its NIRISS error factor is 1.36 below 0.5 and 1.24
-  above 1 (1.48 in `wasp39b_soss`). So the cloud law is the first candidate for what tips the choice [I], on weak
-  evidence: few samples, a uniformly mixed grey opacity is not an opaque deck, and the branch exists at every slope.
-  Small at fixed parameters: the 2025 network ("Physics assumptions and limitations") and rtol 0.2 against 0.05
-  ("Design records", why rtol 0.2). An outside review re-derived the numbers above and adds, not re-run here:
-  reweighting v5 to the survey's error-factor floor of 1 gives S/O 2.33, and to a flat Tint prior 2.43 (571 effective
-  samples); the two bins the survey adds carry 0.07 % of the inverse-variance weight; with Kzz matched at 1 mbar the
-  v5 profile mixes 0.031 times as fast as the survey's flat one at 1 bar and 9.9 times at 10 ubar, the review's
-  candidate for the second test. Not tested: the Kzz profile's shape, the geometry (radii, gravity, the lnR0 range),
-  the incident UV (x0.942 in the survey), the chemistry bottom (7.6 against 10 bar), 100 against 67 RT layers, the two
-  added absorbers, the geometry refresh and `dt_min`, the code versions. The survey fit's own points hold v5's
-  solution too [M, `so_profile.py` and `v5_trends.py` in the same folder]: its best point at S/O x1.6-3.2 has O/H 7.3
-  and C/O 0.436 and lies 3.8 under its maximum (5.3 at x3.2-6.4, 12.3 at x6.4-10), with a NIRISS error factor of 1.65
-  against 1.24 at its best point; its deck sits at 10^-2.6 bar. So under the grey deck the two solutions are 3.8 apart
-  in best log L, and under v5's sloped cloud 8.5 apart the other way. The one-change test is
-  `runs/survey/wasp39b_soss_powerlaw.yaml`: `wasp39b_soss` with v5's power-law cloud and cloud priors, 11 sampled
-  parameters (NAS job 131823). Stated before its result: if the cloud law tips the choice, its S/O median is above x1
-  and its best log L is more than 4 above `wasp39b_soss`'s 1181.75 (the same bins and nuisance priors); an S/O that
-  stays near 0.17 refutes the cloud law as sufficient. Result [M, its certificate, `spot_check.json` and saved points,
-  fetched 2026-12-03 with matching sha256]: the prediction holds. One job, nautilus 17.29 h, 150,480 calls, n_eff
-  5355, T-P out 3.6 %, rejected 6.2 %. S/O x2.70 [1.52, 3.96] (2.5-97.5 %: 0.54-5.40), O/H 8.16 [6.35, 10.92], C/O
-  0.386 [0.279, 0.505], S/H 21.6 [14.7, 29.2], log10 Kzz at 1e-3 bar 8.76 [7.98, 9.74], Tint 180 [127, 243] K, T(1
-  bar) 1912 [1544, 2441] K; cloud slope 1.72 [1.35, 2.18], log10 kappa_cloud -3.19 [-3.47, -2.96]; offsets NRS1 +106
-  [82, 130] and NRS2 +50 [5, 96] ppm; error factors 1.23, 1.07, 1.19 (NIRISS, NRS1, NRS2; the deck run 1.48, 1.08,
-  1.22). Best log L 1199.89, 18.1 above the deck's 1181.75 for one more parameter; logZ_box 1171.5 against 1158.8, one
-  warm seed each, so not an evidence claim. Best point: S/O x3.55, O/H 7.6, C/O 0.372. Drop of the best point under
-  the maximum in the S/O bins x0.1-0.2 to 6.4-10: 7.6, 6.3, 4.2, 1.4, 0.1, 0.0, 4.5. The low-sulfur solution is still
-  there, 5.2 under (best point S/O x0.30, O/H 20.2, C/O 0.195): S/O under x1 holds 0.07 of the weight, under x0.5
-  0.02. A flat cloud is disfavoured: slopes under 0.5 lie 11.3 under the maximum (1e-4 of the weight), 0.5-1 lie 4.0
-  under (0.02). v5 gave S/O x2.55 [1.46, 3.99], O/H 9.0, C/O 0.45, so the cloud law alone moves the survey model from
-  the low-sulfur solution to v5's. Spot-check: 174 of 200 posterior rows certify cold (13 % of the weight not
-  certified, limit 15 %); one warning, the 16th percentile of lnR0 moves -0.116 sigma (limit 0.1); warm-cold |dlog L|
-  median 0.007, max 22.57; of 100 rejected rows 32 certify cold, 6 above the posterior's 1 % point. Lowest Kzz bin: 42
-  % rejected, 0.023 of the weight. Not done: the report job (species with no opacity table are unchecked), the forward
-  checks, the mirror. What follows [I]: over 1.0-5.1 um the grey deck is the wrong cloud for WASP-39b, and its low S/O
-  was the deck's doing; the five deck-only survey fits have not been tried with a sloped cloud, so their numbers are
-  open to the same change. Its mirror, v5's archived target with the deck, is not written.
-- Best log L along S/O in each run's saved points [M, `scratch/w39b_factor15/so_profile.py`]: the drop of the best
-  point under the run's maximum in the S/O bins x0.1-0.2, 0.2-0.4, 0.4-0.8, 0.8-1.6, 1.6-3.2, 3.2-6.4 and 6.4-10. HD
-  189733b 15.4, 12.0, 8.3, 1.9, 0.5, 0.0, 0.0 (`hd189733b_so_wide`: 0.4 at x10-30 and 7.8 at x30-100); HD 209458b at
-  most 1.2 in any bin; WASP-39b at most 1.1; WASP-107b 0.0 below x0.8, about 1 to x6.4, 2.6 above; WASP-96b 0.2, 0.1,
-  0.0, 0.0, 0.6, 1.1, 2.0; WASP-166b 0.0, 0.0, 0.1, 0.6, 0.8, 1.4, 2.9; `wasp39b_soss` 0.0, 0.4, 1.1, 2.7, 3.8, 5.3,
-  12.3. So inside x0.1-6.4 only HD 189733b's data separate S/O values by more than 6 in log L; the other survey
-  planets' limits rest on drops of 1 to 3, and `wasp39b_soss`'s low S/O on 3 to 5.
-- Across the six [M, `scratch/survey_results/population.py`, the marginals only]: S/O is informed against its flat
-  prior on HD 189733b alone (0.39 of the weight in the top tenth; the others hold 0.00-0.06 there and 0.11-0.28 in
-  the lowest tenth). The Bayes factor of one shared S/O against six free values is 0.017 with HD 189733b and 3.8
-  without it, so the contrast between planets rests on that one planet. It ignores each S/O's correlation with its
-  planet's other parameters, and the rejections' shape along S/O is not measured for the five.
-- Residuals of the report's re-solved draws, no offset or inflation applied [M, `scratch/survey_results/
-  residuals.py`]: band means beyond 2 sigma of the band's own error are WASP-96b +172 ppm at 4.2-4.45 um (+3.9),
-  WASP-107b -99 ppm at 4.7-5.25 um (-4.1) and +40 ppm at 2.5-3.0 um (+2.1), WASP-166b -43 ppm at 4.7-5.25 um
-  (-2.4); the fitted error factors of 1.3-1.6 on WASP-96b and WASP-107b absorb them.
-- What each run's data constrain [M, `scratch/results_audit/audit.py`: the best log L in each tenth of a parameter's
-  prior, as a drop under the run's maximum]. In every survey run the data fix lnZ (the largest drop is 28-91), Tirr
-  (11-65), the deck pressure (54-205) and C/O (5-16: its low side, but its high side on HD 209458b and WASP-166b), and
-  leave Tint at its prior (at most 0.8). The top tenth of the C/O prior (0.50-0.70, which holds the solar 0.549) costs
-  11.4 on HD 209458b, 6.9 on WASP-166b, 3.6 on HD 189733b, 2.0 on WASP-107b, 1.5 on `wasp39b_soss`, 0.5 on WASP-96b
-  and 0.0 on WASP-39b: a C/O under solar is the data's on the first two or three only. Kzz: at most 2.1 anywhere on HD
-  189733b, HD 209458b and WASP-39b (their Kzz is the prior); WASP-107b 3.7 at 10^10.6-11.2 and 12.8-15.5 above, an
-  upper limit the solver's cut at low Kzz does not touch; WASP-166b and WASP-96b 5.2 and 3.0 below 10^7.6 and 2.1-3.0
-  up to 10^10, a weak lower limit; `wasp39b_soss` 6.8 below 10^7.6 and 11.9 above 10^12.4, with at most 1.9 across
-  10^7.6-11.8.
-- HD 189733b's sulfur against the published value [M, the posterior files; the comparison is inferred]. S/H (O/H x S/O
-  per row) at 2.5/16/50/84/97.5%: 12.9, 19.6, 28.9, 42.5, 68.7 x solar (ceiling 10x) and 13.3, 20.9, 32.7, 51.3, 84.5
-  (ceiling 100x); the two Kzz branches agree (29.7 and 34.9). The best log L by S/H in the 100x run: 9.0 under the
-  maximum below 5x, 3.7 at 5-10x, 1.2 at 10-15x, at most 0.3 at 15-50x, 1.2 at 50-100x, 4.3 above. Fu+2024's 10.48
-  (+3.25/-2.4) therefore lies 1 to 4 under the best fit and is not excluded; the weight under 13.7 is 0.028. The
-  median three times that value is where the prior volume sits, not a likelihood preference [I]. What the data exclude
-  is S/H under 5x solar and S/O under x0.8 (drops of 8 to 15).
-- The cold spot-checks' rejected rows [M, each certificate's spot-check block]: of 100 rows the warm run rejected,
-  21-39 certify cold and 7-12 of them have a log L above the posterior's 1% point (19 on WASP-107b and on
-  `wasp39b_soss`). So each warm run rejects some draws that belong in its posterior; the size of the effect on a
-  posterior is not measured. The largest warm-cold difference in log L on a posterior row is 12.56 on WASP-39b (median
-  0.0017), 4.79 on `wasp39b_soss`, 1.84 on WASP-107b, 1.52 on HD 209458b and at most 0.25 on the others.
-- O/H against mass across the six [M, the same script's inputs; marginals only]: a weighted line through log10 O/H
-  gives a slope of -0.92 +- 0.28 per dex of mass (chi2 7.4 for 4 degrees of freedom; Spearman -0.89, p 0.019; -0.96
-  with `wasp39b_soss` in WASP-39b's place). Not a result: six planets, one cloud law, WASP-39b's O/H moves between 9
-  and 23 with the model and the data set, the two lightest planets carry it, and WASP-107b and WASP-96b are the two
-  fits with error factors of 1.3-1.6.
+### Survey: the grey-deck fits (withdrawn)
+- Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
+  each one job with no resume and its report job done: the six planets at retrieval `77382c1` (jobs 127918, 127919,
+  128171, 128287, 128573 and 128622: HD 189733b, HD 209458b, WASP-39b, -107b, -96b, -166b), `hd189733b_so_wide` (128959,
+  `c2b2ba9`) and `wasp39b_soss` (129226, `d2d26da`; both the same `src/`). Their posterior numbers and every reading
+  built on them are withdrawn and are not to be quoted ("Superseded designs", the grey-deck survey fits). The first
+  campaign's submissions (retrieval `49badf9`) were stopped before any finished.
+- How they ran, kept because it does not rest on the cloud [M, each certificate]. Calls / n_eff / T-P out of window /
+  in-window draws rejected / spot-check rows certified cold of 200 / the spot-check's worst shift in sigma: HD 189733b
+  104,544 / 5399 / 3.8 % / 5.8 % / 192 / +0.004; its 100x twin 104,544 / 6245 / 3.5 % / 6.0 % / 191 / -0.003; HD 209458b
+  178,992 / 5007 / 3.4 % / 5.7 % / 176 / -0.057; WASP-39b 148,896 / 5088 / 3.2 % / 4.9 % / 180 / +0.034; WASP-107b
+  302,544 / 5042 / 2.0 % / 7.0 % / 156 / -0.135; WASP-96b 74,448 / 5421 / 4.7 % / 7.3 % / 185 / -0.010; WASP-166b 88,704
+  / 5248 / 4.6 % / 6.4 % / 194 / -0.021; `wasp39b_soss` 136,224 / 5031 / 3.8 % / 7.2 % / 8 % of its weight not certified
+  / +0.090. Both HD 189733b fits took 66 batches; the 100x twin ran 10.63 h and `wasp39b_soss` 15.4 h of nautilus time.
+  Almost every rejection is a cap exit: stalled rows are 0.09 % and 0.17 % of the in-window draws on the two HD 189733b
+  fits, and none is non-finite. Only WASP-107b warned (156 of 200 and -0.135 sigma; "Warm starts"); 53 % of the
+  in-window draws of its lowest Kzz bin were rejected, and 17 % of HD 209458b's. In the 100x twin the share of rows with
+  zero likelihood (out-of-window rows included) is 0.04-0.13 for S/O between 4x and 25x in each of three Kzz ranges
+  (below 10^9, to 10^10.5, above) and 0.11-0.36 above 25x. The first cold batch of the six certified 70-72 % of its
+  in-window draws (867 of 1229, 729 of 1016, 726 of 1021, 799 of 1130, 742 of 1047 and 725 of 1029, in the job order
+  above), against 63-73 % in the pre-launch check ("Design records").
+- The cold spot-checks' rejected rows [M, each certificate's spot-check block]: of 100 rows the warm run rejected, 21-39
+  certify cold and 7-12 of them have a log L above the posterior's 1 % point (19 on WASP-107b and on `wasp39b_soss`). So
+  each warm run rejects some draws that belong in its posterior; the size of the effect on a posterior is not measured.
+  The largest warm-cold difference in log L on a posterior row is 12.56 on WASP-39b (median 0.0017), 4.79 on
+  `wasp39b_soss`, 1.84 on WASP-107b, 1.52 on HD 209458b and at most 0.25 on the others.
+- HSO, which has no opacity table, reached VMR 2.4e-4 (WASP-39b) and 1.4e-4 (`wasp39b_soss`) in the photosphere of those
+  fits' re-solved draws [M, the certificates]; it is unchecked under the sloped cloud, whose report job is owed.
 
 ## Low-Kzz hole
 
@@ -655,7 +541,7 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   twice: 44 of its 200 spot-check rows did not certify cold at 5000 (limit 15 %), and the 156 that did moved lnZ's
   16th percentile by -0.135 sigma (limit 0.1). The same 200 rows (`default_rng(seed + 3)`, as `warm_checks`; the row
   with the spot-check's largest |dL| gives 1.83811805 against its 1.83811804), solved cold in one batch: 191
-  certify. The 9 that do not have warm log L inside the posterior (495.6-502.9; its 1 % point 493.5). Over the 191,
+  certify. The 9 that do not have warm log L inside that withdrawn fit's posterior (495.6-502.9; its 1 % point 493.5). Over the 191,
   |L_cold - L_run| has median 0.007 and is above 0.5 in 7 rows; reweighted by the cold likelihood the worst shift of a
   16th, 50th or 84th percentile is +0.071 sigma (log10 gamma, 84th); lnZ's 16th moves -0.002. One row (lnKzz -3.36)
   certifies cold at 2623 steps with log L 634 below the run's (L_run 503.7). The step counts do not predict a
@@ -993,8 +879,8 @@ HPC
   2.4e-2; 3000 more steps move it up to 1.41 and 0.28, so two certified paths to one draw can differ by this much. The
   survey at rtol 0.2 and 1e-14 s would have cleared by 1 % at its hot, sulfur-rich corner (`runs/survey/wasp39b.yaml`:
   lnZ 3.40, s_o 2.30, 2976 K, 10 bar: ratio 0.198); its 3 draws solved did not freeze.
-- A frozen warm draw is re-solved cold (the maintainer decided, after the four survey freezes in todo "Sulfur survey
-  runs"): the warm start, not the path, froze each of them, and cold none did [M]. The cold result stands: certified, or
+- A frozen warm draw is re-solved cold (the maintainer decided, after four warm rows froze in the first survey
+  runs): the warm start, not the path, froze each of them, and cold none did [M]. The cold result stands: certified, or
   an ordinary rejection. The count is the certificate's `starts.warm_frozen_resolved_cold`; such a row stays in the warm
   counts (`n_warm`, `warm_certified`), by its cold verdict. Pinned by `tests/test_run_nautilus.py` (a stub, the routing
   only); not yet run on the real solver.
@@ -1124,25 +1010,26 @@ HPC
     the rest lost above 2980 K at depth. A 3380 K ceiling (the k-tables end at 3400 K; it needs another H2-H2 CIA
     table) would keep 70-83%: not done. Each case file now states the P_t, step cap and photolysis cadence that run.
   - Second campaign, shared choices (the maintainer decided: the published or default choice wherever one exists;
-    sources and sizes in the audit of the first survey, the git-ignored `scratch/survey_audit/survey_choices.md`). System: R*, Mp and Teff from one published solution per
-    planet (Mancini+2018, Piaulet+2021, Hellier+2014, Hellier+2019, Stassun+2017 for both HD planets); a/R* from the
-    JWST data paper's own fit (11.390, 18.0923, 8.9890, 11.57, 8.88, 8.84), so a = (a/R*) R* and Teq = Teff / sqrt(2
-    a/R*). No data paper states a full set of system numbers, so this is the nearest rule to "the paper's own
-    values". The mass is fixed (`infer_lnM: false`): it acted in the RT only. Stellar flux: the three Sun-like hosts
-    read upstream's solar file with their own radius and no Teff scaling (upstream's HD 209458b recipe); WASP-39's
-    file is scaled by (0.932 / 0.939)^2, the rule of the HD 189733 file. Data: every published bin the model band
-    covers (2.30-5.25 um in the spec; 59, 61, 176, 132, 139 and 69 bins); HD 209458b is the Eureka! columns as
-    published, one group and no offset, as its authors fitted it (no row is assigned to a visit here). Cloud: the
-    grey deck with a free top pressure, 1e-8 bar to the RT bottom (every data paper has a top pressure or a cloud
-    fraction). Sampler and step cap: 1000 live points, n_eff 5000, cap 5000 and warm starts ("Warm starts").
-    Priors: metallicity 0.1x to 1000x solar (a published WASP-96b value is 0.23x; a cold nominal solve at 0.1x
-    certifies on WASP-96b in 1076 steps and on HD 209458b in 1250 [M, daw CPU, the first campaign's case files]),
-    radius -18% to +22%; the Kzz and C/O edges stay, and a posterior that piles at the Kzz 1e7 floor is reported as an
-    upper limit, with no rerun (the maintainer decided). WASP-107b stays binned to R 100, the one exception to "as
-    published", with no side run at R 500. Offsets and error inflation are one rule for every planet, though WASP-107b's paper
-    fits neither: its fitted offset is reported. The planet
-    numbers and the nominal atmosphere files come from `scratch/survey_data/build_cases.py`, whose recipe rebuilds
-    the first survey's atmosphere files byte for byte and its 1 bar radii to 1e-6.
+    sources and sizes in the audit of the first survey, the git-ignored `scratch/survey_audit/survey_choices.md`).
+    System: R*, Mp and Teff from one published solution per planet (Mancini+2018, Piaulet+2021, Hellier+2014,
+    Hellier+2019, Stassun+2017 for both HD planets); a/R* from the JWST data paper's own fit (11.390, 18.0923, 8.9890,
+    11.57, 8.88, 8.84), so a = (a/R*) R* and Teq = Teff / sqrt(2 a/R*). No data paper states a full set of system
+    numbers, so this is the nearest rule to "the paper's own values". The mass is fixed (`infer_lnM: false`): it acted
+    in the RT only. Stellar flux: the three Sun-like hosts read upstream's solar file with their own radius and no Teff
+    scaling (upstream's HD 209458b recipe); WASP-39's file is scaled by (0.932 / 0.939)^2, the rule of the HD 189733
+    file. Data: every published bin the model band covers (2.30-5.25 um in the spec; 59, 61, 176, 132, 139 and 69 bins);
+    HD 209458b is the Eureka! columns as published, one group and no offset, as its authors fitted it (no row is
+    assigned to a visit here). Cloud: the grey deck with a free top pressure, 1e-8 bar to the RT bottom (every data
+    paper has a top pressure or a cloud fraction); this choice is withdrawn with the fits made under it ("Superseded
+    designs", the grey-deck survey fits). Sampler and step cap: 1000 live points, n_eff 5000, cap 5000 and warm starts
+    ("Warm starts"). Priors: metallicity 0.1x to 1000x solar (a published WASP-96b value is 0.23x; a cold nominal solve
+    at 0.1x certifies on WASP-96b in 1076 steps and on HD 209458b in 1250 [M, daw CPU, the first campaign's case
+    files]), radius -18% to +22%; the Kzz and C/O edges stay, and a posterior that piles at the Kzz 1e7 floor is
+    reported as an upper limit, with no rerun (the maintainer decided). WASP-107b stays binned to R 100, the one
+    exception to "as published", with no side run at R 500. Offsets and error inflation are one rule for every planet,
+    though WASP-107b's paper fits neither: its fitted offset is reported. The planet numbers and the nominal atmosphere
+    files come from `scratch/survey_data/build_cases.py`, whose recipe rebuilds the first survey's atmosphere files byte
+    for byte and its 1 bar radii to 1e-6.
   - Second campaign, two choices kept with their measured size (the maintainer decided). Network: the survey keeps
     vulcan3's `N + CS -> S + CN` row. Against upstream's `S + CN -> N + CS` on 528 cold prior draws [M, GH200, vulcan3
     `ae17ec8`, `e2e_check.py compare`]: WASP-39b 415 draws certified on both, worst bin 2.69 sigma, columns to 1.61
@@ -1219,97 +1106,95 @@ HPC
     25 first states (the nominal state where it is in the window, and prior draws) and 3 of the 9 HD 189733b draws did
     not certify; the 3 stopped at the 5000-step cap (stop reason 3 after 5001 steps), and the first screen's logs do not
     record the 15's stop reason.
-  - Sensitivity runs beside the six (the maintainer decided; each is its own spec, restating its planet's keys, and
-    changes one thing). `hd189733b_so_wide.yaml`: the S/O ceiling at 100x solar, because the survey run's S/O
-    posterior rises to the 10x ceiling. `wasp39b_soss.yaml`: the NIRISS SOSS orders of the same Carter & May product
-    added as the bluest group (the offset reference), the window's blue edge at 1.02 um, the survey's model and
-    priors otherwise (the grey deck, where the earlier WASP-39b case fitted a power-law cloud over this band);
-    `obs_max_bin_R` 500 keeps the two masked-gap remnant bins (R 252 and 464) that the earlier case's 200 dropped.
-    It asks whether S/O, which returns its prior on G395H alone, is fixed once the water bands below 2.3 um fix
-    O/H. Short-wavelength spectra are not added to the other planets: the survey would then not have them for
-    every planet (the maintainer's first reading, not yet a decision). For the same reason neither sensitivity run
-    joins the six: each is read beside its survey run.
-  - The 10000-step campaign (the maintainer decided): the six planets again with `count_max` 10000, the step cap
-    alone changed (`runs/survey/<planet>_cap10k.yaml`, each restating its planet's keys; n_eff, live points, rtol and
-    warm starts as the base). The maintainer accepts up to 72 GPU-hours per planet, so a run the 46 h governor stops
-    is resumed once. Why the cap: the low-Kzz rejections ("Warm starts"; the certificates' Kzz caveat [M]: 45-56 % of the
-    lowest Kzz bin's in-window draws rejected on WASP-39b, -96b and -166b, 17-21 % on HD 189733b and HD 209458b) and the posterior rows a cold solve loses at 5000
-    (17 of 19 certified at 30000, "Warm starts"). Cost [E]: a batch waits for its slowest row, which runs to the cap,
-    so about 1.5-2x per batch: 12-36 h for five planets and 60-80 h for WASP-107b against 8-18 h and 40 h at 5000.
-  - The paper's question (the maintainer decided): a census of elemental S/O across the giant planets with a public
-    JWST transmission spectrum, as a test of how giants got their heavy elements (sulfur in solids, oxygen mostly in
-    ice and gas; Crossfield 2023, arXiv:2303.17622, predicts about stellar O/S from planetesimals and more often
-    superstellar O/S from pebbles). WASP-39b and HD 189733b are its benchmark: the S/O measurement is shown sound
-    on them first. Not decided: the planet list, the data window, the S/O prior edges and solar against host-star
-    ratios. Two outside reviews, each asked alone, put the present six-planet result at a specialist journal,
-    since five of the six return limits; one asks for 15 or more planets with a clean trend. On the window two
-    reviews differ: one would headline a common 2.40-5.00 um window with the broad fit as a sensitivity run, one
-    the reverse. A common window exists for both benchmark planets: WASP-39b's NIRCam F322W2 (2.43-3.99 um,
-    in `data/cm24_wasp39b/`) with G395H against HD 189733b's NIRCam pair, and that NIRCam spectrum covers G395H's
-    detector gap, which sits on the H2S band [M, the files]. JWST GO 5924 is not a 25-planet G395H set: its
-    programme file lists 4 targets on G395H, 3 on the prism and 9 on NIRISS SOSS alone (0.6-2.8 um, no sulfur band)
-    [M, the public programme PDF]. The common-window spec for WASP-39b is `runs/survey/wasp39b_common.yaml`, not
-    submitted: every grism and grating bin of the Carter & May product with its centre in 2.40-5.00 um, 119 bins
-    in four groups (NIRISS order 1 14, NIRCam F322W2 49, NRS1 30, NRS2 26), three offsets and four error factors,
-    the survey's model and priors [M, the loader]. HD 189733b needs no new spec: its survey specs already select
-    all 139 of its bins (2.405-4.974 um), so its two finished runs are its common-window runs [M, the loader].
-    Whether NIRISS's 14 bins (2.41-2.81 um, two of them the masked-gap remnants) belong in the window is open.
-    Planets beyond the six with a public reduced transmission spectrum over 2.4-5 um [I, each paper's abstract page
-    and data record, opened; the flags are the papers' own]. NIRSpec G395H: WASP-94Ab (Ahrer+2025,
-    arXiv:2505.11224; Zenodo 15430203), WASP-15b (Kirk+2025, arXiv:2410.08116; Zenodo 14779026), TrES-4b
-    (Meech+2025, arXiv:2503.24280; Zenodo 15097695), NGTS-2b (Fairman+2026, arXiv:2603.18332; Zenodo 18864528; a
-    muted spectrum), KELT-7b (Ahrer+2025, arXiv:2509.12479; Zenodo 17092001; weak features), WASP-52b (Pan+2026,
-    arXiv:2609.21810; Zenodo 18734230; starspots, modelled in the paper). G395M: TOI-199b (Bello-Arufe+2026,
-    arXiv:2511.15835; Zenodo 17653116). In the record of Fu+2025 (arXiv:2501.02081; Zenodo 13366851), beside four
-    of the six: WASP-127b (part of the star's flux outside the slit), WASP-121b (ultra-hot), HIP 67522b (a 17 Myr
-    host, a disputed mass) and GJ 3470b (under 15 Earth masses). NIRSpec prism: six giants of M dwarfs (Zenodo
+  - Sensitivity specs beside the six (the maintainer decided; each is its own spec, restating its planet's keys, and
+    changes one thing). `hd189733b_so_wide.yaml`: the S/O ceiling at 100x solar. `wasp39b_soss.yaml`: the NIRISS SOSS
+    orders of the same Carter & May product added as the bluest group (the offset reference), the window's blue edge at
+    1.02 um, the survey's model and priors otherwise; `obs_max_bin_R` 500 keeps the two masked-gap remnant bins (R 252
+    and 464) that the earlier case's 200 dropped. Both ran under the grey deck and are withdrawn with the six.
+    `wasp39b_soss_powerlaw.yaml` and `hd189733b_so_wide_powerlaw.yaml` are their twins under the power-law cloud
+    ("Runs", wasp39b_soss_powerlaw; the HD 189733b cloud test below). Short-wavelength spectra are not added to the
+    other planets: the survey would then not have them for every planet (the maintainer's first reading, not yet a
+    decision).
+  - The 10000-step campaign (the maintainer decided): the six planets again with `count_max` 10000, the step cap alone
+    changed (`runs/survey/<planet>_cap10k.yaml`, each restating its planet's keys; n_eff, live points, rtol and warm
+    starts as the base). The maintainer accepts up to 72 GPU-hours per planet, so a run the 46 h governor stops is
+    resumed once. Why the cap: the low-Kzz rejections ("Warm starts"; the certificates' Kzz caveat [M]: 45-56 % of the
+    lowest Kzz bin's in-window draws rejected on WASP-39b, -96b and -166b, 17-21 % on HD 189733b and HD 209458b) and the
+    posterior rows a cold solve loses at 5000 (17 of 19 certified at 30000, "Warm starts"). Cost [E]: a batch waits for
+    its slowest row, which runs to the cap, so about 1.5-2x per batch: 12-36 h for five planets and 60-80 h for
+    WASP-107b against 8-18 h and 40 h at 5000. Its one run (`wasp107b_cap10k`, NAS job 131881, retrieval `93e438c`) was
+    stopped after 22 h and its output deleted.
+  - The paper's question (the maintainer decided): a census of elemental S/O across the giant planets with a public JWST
+    transmission spectrum, as a test of how giants got their heavy elements (sulfur in solids, oxygen mostly in ice and
+    gas; Crossfield 2023, arXiv:2303.17622, predicts about stellar O/S from planetesimals and more often superstellar
+    O/S from pebbles). WASP-39b and HD 189733b are its benchmark: the S/O measurement is shown sound on them first. Not
+    decided: the planet list, the data window, the S/O prior edges and solar against host-star ratios. On the window two
+    reviews differ: one would headline a common 2.40-5.00 um window with the broad fit as a sensitivity run, one the
+    reverse. A common window exists for both benchmark planets: WASP-39b's NIRCam F322W2 (2.43-3.99 um, in
+    `data/cm24_wasp39b/`) with G395H against HD 189733b's NIRCam pair, and that NIRCam spectrum covers G395H's detector
+    gap, which sits on the H2S band [M, the files]. JWST GO 5924 is not a 25-planet G395H set: its programme file lists
+    4 targets on G395H, 3 on the prism and 9 on NIRISS SOSS alone (0.6-2.8 um, no sulfur band) [M, the public programme
+    PDF]. The common-window spec for WASP-39b is `runs/survey/wasp39b_common.yaml`, not submitted: every grism and
+    grating bin of the Carter & May product with its centre in 2.40-5.00 um, 119 bins in four groups (NIRISS order 1 14,
+    NIRCam F322W2 49, NRS1 30, NRS2 26), three offsets and four error factors, the survey's model and priors [M, the
+    loader]. HD 189733b needs no new spec: its survey specs already select all 139 of its bins (2.405-4.974 um), so they
+    are its common-window specs [M, the loader]; its two fits, under the grey deck, are withdrawn. Whether NIRISS's 14
+    bins (2.41-2.81 um, two of them the masked-gap remnants) belong in the window is open. Planets beyond the six with a
+    public reduced transmission spectrum over 2.4-5 um [I, each paper's abstract page and data record, opened; the flags
+    are the papers' own]. NIRSpec G395H: WASP-94Ab (Ahrer+2025, arXiv:2505.11224; Zenodo 15430203), WASP-15b (Kirk+2025,
+    arXiv:2410.08116; Zenodo 14779026), TrES-4b (Meech+2025, arXiv:2503.24280; Zenodo 15097695), NGTS-2b (Fairman+2026,
+    arXiv:2603.18332; Zenodo 18864528; a muted spectrum), KELT-7b (Ahrer+2025, arXiv:2509.12479; Zenodo 17092001; weak
+    features), WASP-52b (Pan+2026, arXiv:2609.21810; Zenodo 18734230; starspots, modelled in the paper). G395M: TOI-199b
+    (Bello-Arufe+2026, arXiv:2511.15835; Zenodo 17653116). In the record of Fu+2025 (arXiv:2501.02081; Zenodo 13366851),
+    beside four of the six: WASP-127b (part of the star's flux outside the slit), WASP-121b (ultra-hot), HIP 67522b (a
+    17 Myr host, a disputed mass) and GJ 3470b (under 15 Earth masses). NIRSpec prism: six giants of M dwarfs (Zenodo
     24296970; HATS-6b is Guzman Caloca+2026, arXiv:2608.16990), with stellar contamination. So a census of 15 is
-    reachable now only with flagged planets: WASP-94Ab, WASP-15b and TrES-4b carry no flag, and every spectrum is
-    its own team's reduction. HAT-P-26b (Gressier+2025, arXiv:2509.16082: SO2 at ln B 13.5 on G395H) has no public
-    reduced spectrum that was found. Not opened: the contents of the records' archive files.
+    reachable now only with flagged planets: WASP-94Ab, WASP-15b and TrES-4b carry no flag, and every spectrum is its
+    own team's reduction. HAT-P-26b (Gressier+2025, arXiv:2509.16082: SO2 at ln B 13.5 on G395H) has no public reduced
+    spectrum that was found. Not opened: the contents of the records' archive files.
   - The sulfur census (the maintainer decided, 2026-12-03): one survey that replaces the six-planet survey, its
-    sensitivity runs and the 10000-step campaign as the paper's data. Question: how much sulfur, relative to oxygen,
-    hot giant planets carry. Why a new sample: S/O is measured only where the water bands below 2.8 um are fitted and
-    the cloud slope is free (WASP-39b returns its S/O prior on G395H alone; with NIRISS it gives x0.17 under the deck
-    and x2.70 under the power-law cloud, "Runs"). Sample rule: mass above 0.05 Jupiter masses; equilibrium temperature
-    600-2000 K (the model has no metal-oxide opacity); published JWST transit spectra in both NIRISS SOSS and NIRSpec
-    G395H or G395M, with the reduced spectra public; a host whose JWST papers needed no starspot correction (the model
-    has no term for one). Seven planets pass today: WASP-39b, WASP-96b, WASP-107b, WASP-166b, HAT-P-12b, HAT-P-14b and
-    WASP-94Ab; the masses and temperatures of the three new ones are not yet read from their papers. Left out: HD
-    189733b and HD 209458b (NIRCam only, nothing below 2.4 um), WASP-52b and the giants of M dwarfs (starspots),
-    KELT-7b (an ultra-hot Jupiter whose paper reports TiO, arXiv:2607.06708), TOI-1130b (a mini-Neptune,
-    arXiv:2605.02036) and WASP-17b (no reduced G395H transmission table was found; it joins when one is public).
-    Reduced spectra [I, the NASA Exoplanet Archive `spectra` table read on 2026-12-03, the files not opened]: rows for
-    both instruments of WASP-39b (Carter+2024), WASP-107b (NIRISS Krishnamurthy+2026, NIRSpec Sing+2024), WASP-166b
-    (Mayo+2025), HAT-P-12b (NIRISS Heinke+2026, arXiv:2604.01219; NIRSpec Crouzet+2025, arXiv:2507.18722), HAT-P-14b
-    (Liu+2025, arXiv:2504.08903) and WASP-94Ab (NIRISS Mukherjee+2026, arXiv:2505.10910; NIRSpec Ahrer+2025); for
-    WASP-96b NIRISS only (Radica+2023, arXiv:2305.17001), its G395H (Radica+2026, arXiv:2604.05049) being in Zenodo
-    17065171, whose description lists a transmission-spectra folder. Data rule: one reduction per instrument, the one
-    its paper adopts for its main result, as published, every bin inside 1.02-5.25 um, bins finer than the model takes
-    binned to R 100. Model, the same for every planet: the first campaign's with the power-law cloud (the priors of
-    `wasp39b_soss_powerlaw.yaml`), the S/O prior x0.01-100 (the first campaign's x0.1-10 was pressed at both ends), the blue
-    edge at 1.02 um and `count_max` 10000; warm starts kept; one offset and one error factor per instrument; at most
-    four runs at a time. A planet's file holds its own facts only. Literature [I, abstract pages opened on
-    2026-12-03]: no elemental S/O for a sample from retrievals with the kinetics solved in the fit was found; the
-    multi-planet sulfur comparisons are an SO2 band index for 8 planets (Fu+2025, arXiv:2501.02081), compiled SO2
-    abundances for 11 (Gressier+2025, arXiv:2509.16082) and free retrievals of 20 with tentative C/S and O/S
-    (Dubey+2026, arXiv:2611.26548). The sample is set by which planets have the data, not by a target count. Not in
-    the census (the maintainer decided): sloped-cloud twins of the old runs, photochemistry-off fits, cold three-seed
-    fits and a mid-infrared prediction test. Not decided: a recovery test on synthetic data with a known S/O. Stated
-    limits: the ratios are against solar (no host sulfur abundance was found for these stars), and the model is
-    one-dimensional.
-  - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why:
-    it is the one survey planet whose data separate S/O values ("Runs"), both its fits use the grey deck, and on
-    WASP-39b the cloud law alone moved S/O from x0.17 to x2.70. Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`,
-    `hd189733b_so_wide.yaml` with the power-law cloud and the cloud priors of `wasp39b_soss_powerlaw.yaml`. The
-    resolved settings differ from the twin's in the cloud keys alone (11 sampled parameters against 10) [M, the
-    loader on the two specs]; the retrieval `src/` differs from the twin's in the report code alone
-    (`fit_quality.py`, `nautilus_report.py`), and vulcan3 `9f75015` and vulcan-forward `f7aca28` are still the
-    heads [M, `git diff --stat`]. Read: S/O above solar under both clouds, or not. Its bins span 2.405-4.974 um, so
-    nothing below 2.4 um constrains the cloud slope. Two outside reviews, each asked alone, put the census last;
-    one puts HD 189733b first and one WASP-39b. Not decided: if S/O stays above solar, fits of the second
-    reduction of the same two transits (Zhang+2025, "Literature") under both clouds. The maintainer stopped the
-    run inside its first batch, so the test is not done; the spec stays.
+    sensitivity runs and the 10000-step campaign as the paper's data. Question: how much sulfur, relative to oxygen, hot
+    giant planets carry. Why a new sample, as reasoned then: S/O was taken to be measured only where the water bands
+    below 2.8 um are fitted and the cloud slope is free (on WASP-39b with NIRISS the cloud law alone moved S/O from
+    x0.17 under the grey deck to x2.70 under the power-law cloud, "Runs"; that S/O returns its prior on G395H alone was
+    seen under the deck only, in a withdrawn fit, and is not tested under a sloped cloud). Sample rule: mass above 0.05
+    Jupiter masses; equilibrium temperature 600-2000 K (the model has no metal-oxide opacity); published JWST transit
+    spectra in both NIRISS SOSS and NIRSpec G395H or G395M, with the reduced spectra public; a host whose JWST papers
+    needed no starspot correction (the model has no term for one). Seven planets pass today: WASP-39b, WASP-96b,
+    WASP-107b, WASP-166b, HAT-P-12b, HAT-P-14b and WASP-94Ab; the masses and temperatures of the three new ones are not
+    yet read from their papers. Left out: HD 189733b and HD 209458b (NIRCam only, nothing below 2.4 um), WASP-52b and
+    the giants of M dwarfs (starspots), KELT-7b (an ultra-hot Jupiter whose paper reports TiO, arXiv:2607.06708),
+    TOI-1130b (a mini-Neptune, arXiv:2605.02036) and WASP-17b (no reduced G395H transmission table was found; it joins
+    when one is public). Reduced spectra [I, the NASA Exoplanet Archive `spectra` table read on 2026-12-03, the files
+    not opened]: rows for both instruments of WASP-39b (Carter+2024), WASP-107b (NIRISS Krishnamurthy+2026, NIRSpec
+    Sing+2024), WASP-166b (Mayo+2025), HAT-P-12b (NIRISS Heinke+2026, arXiv:2604.01219; NIRSpec Crouzet+2025,
+    arXiv:2507.18722), HAT-P-14b (Liu+2025, arXiv:2504.08903) and WASP-94Ab (NIRISS Mukherjee+2026, arXiv:2505.10910;
+    NIRSpec Ahrer+2025); for WASP-96b NIRISS only (Radica+2023, arXiv:2305.17001), its G395H (Radica+2026,
+    arXiv:2604.05049) being in Zenodo 17065171, whose description lists a transmission-spectra folder. Data rule: one
+    reduction per instrument, the one its paper adopts for its main result, as published, every bin inside 1.02-5.25 um,
+    bins finer than the model takes binned to R 100. Model, the same for every planet: the first campaign's with the
+    power-law cloud (the priors of `wasp39b_soss_powerlaw.yaml`), the S/O prior x0.01-100 (x0.1-10 was pressed at both
+    ends in the withdrawn grey-deck fits), the blue edge at 1.02 um and `count_max` 10000; warm starts kept; one offset
+    and one error factor per instrument; at most four runs at a time. A planet's file holds its own facts only.
+    Literature [I, abstract pages opened on 2026-12-03]: no elemental S/O for a sample from retrievals with the kinetics
+    solved in the fit was found; the multi-planet sulfur comparisons are an SO2 band index for 8 planets (Fu+2025,
+    arXiv:2501.02081), compiled SO2 abundances for 11 (Gressier+2025, arXiv:2509.16082) and free retrievals of 20 with
+    tentative C/S and O/S (Dubey+2026, arXiv:2611.26548). The sample is set by which planets have the data, not by a
+    target count. Not in the census (the maintainer decided): sloped-cloud twins of the old runs, photochemistry-off
+    fits, cold three-seed fits and a mid-infrared prediction test. Not decided: a recovery test on synthetic data with a
+    known S/O. Stated limits: the ratios are against solar (no host sulfur abundance was found for these stars), and the
+    model is one-dimensional.
+  - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
+    its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
+    ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
+    the power-law cloud and the cloud priors of `wasp39b_soss_powerlaw.yaml`. The resolved settings differ from the
+    twin's in the cloud keys alone (11 sampled parameters against 10) [M, the loader on the two specs]; the retrieval
+    `src/` differs from the twin's in the report code alone (`fit_quality.py`, `nautilus_report.py`), and vulcan3
+    `9f75015` and vulcan-forward `f7aca28` are still the heads [M, `git diff --stat`]. Read: S/O above solar under both
+    clouds, or not. Its bins span 2.405-4.974 um, so nothing below 2.4 um constrains the cloud slope. Two outside
+    reviews, each asked alone, put the census last; one puts HD 189733b first and one WASP-39b. Not decided: if S/O
+    stays above solar, fits of the second reduction of the same two transits (Zhang+2025, "Literature") under both
+    clouds. The maintainer stopped the run inside its first batch, so the test is not done; the spec stays.
 
 ## Physics assumptions and limitations (read before publishing a number)
 
@@ -1472,6 +1357,15 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
   0.26.0. Abundance `masks` mode -> elemental only (0.26.0, 75cceff). Block-MALA schedule (0d56afa, deleted d549f34);
   `Stage1Cache` (removed cd96136); `warm_extrapolate`; single-stage cold solve (removed 7a1c2e1).
 - Sampled line-by-line opacity and the Mie deck: retired with vulcan-forward 0.11.0.
+- The grey-deck survey fits (the six planets of the second campaign, `hd189733b_so_wide` and `wasp39b_soss`; NAS jobs
+  127918, 127919, 128171, 128287, 128573, 128622, 128959 and 129226): withdrawn by the maintainer. The deck is grey, so
+  those fits had no cloud slope, and on the one planet fitted under both clouds on the same bins the sloped cloud fits
+  18.1 better in best log L and moves S/O from x0.17 to x2.70 ("Runs", wasp39b_soss_powerlaw); none of the other seven
+  was repeated under a sloped cloud. Withdrawn with them: every posterior number of those runs and the readings built on
+  them (S/O informed on one planet of six, the shared-S/O Bayes factor, the O/H-mass slope, the likelihood drops per
+  parameter, HD 189733b's Kzz branches, sulfur carriers and S/H against the published value, the residual bands). That
+  text is last in `e11a8d8`; how the runs ran is kept in "Runs", and their files are on the NAS without their
+  `anchors/`.
 
 ## Ideas not adopted
 
