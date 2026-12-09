@@ -39,8 +39,8 @@ dependencies = [
     # The forward-model engine (chemistry + ExoJAX RT) owns the exojax pin.
     # Floor: the engine without the omit_core_molecules profile key, which this package no longer sends (0.35.0).
     "vulcan-forward>=0.35.0",
-    # Floor: vulcan-forward's own (the seed functions that take the run config).
-    "vulcan3>=0.20.0",
+    # Floor: vulcan-forward's own (the loader that refuses a vulcan3 config file that omits a key).
+    "vulcan3>=0.21.0",
 ]
 
 [project.urls]

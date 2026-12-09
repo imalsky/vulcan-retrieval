@@ -9,7 +9,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 - Version 0.28.0: the v5 model options (T at a deep level in place of Tint, the window on the chemistry grid, `s_o`, a
   Gaussian `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
   pyproject floors: vulcan-forward>=0.35.0 (no `omit_core_molecules` profile key),
-  vulcan3>=0.20.0. `requirements-hpc.txt` pins vulcan3 `eb13008` (0.20.0, tag `v0.20.0`) and vulcan-forward `79ce4cd`
+  vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet released) and vulcan-forward `2d3ae16`
   (0.35.0, not yet released), jax 0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
