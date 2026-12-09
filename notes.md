@@ -1183,6 +1183,17 @@ HPC
     fits, cold three-seed fits and a mid-infrared prediction test. Not decided: a recovery test on synthetic data with a
     known S/O. Stated limits: the ratios are against solar (no host sulfur abundance was found for these stars), and the
     model is one-dimensional.
+  - The maximalist survey (the maintainer decided, 2026-12-09): every public reduced transit spectrum of each planet,
+    MIRI LRS included, with one offset and one error factor per instrument; any population trend is checked again on the
+    planets with 2.8-5.2 um data. Hosts that need a starspot or facula correction are left out (the model has no term
+    for one), and the one-dimensional terminator is a stated limit. This replaces the census's data rule (bins inside
+    1.02-5.25 um). The band is the spec's `nu_min`/`nu_max`, not the engine's: vulcan-forward accepts 1-15 um
+    (`constants.check_band`), and a copy of `wasp39b_soss_powerlaw.yaml` with `nu_min` 833 cm^-1 (12 um) passes the
+    loader [M, `--dry-run`]; the opacity build, the RT ladder gates and the cost past 5.26 um are not measured. MIRI
+    brings back the condensate feature at 8-12 um (quartz on WASP-17b, arXiv:2310.08637; silicates on WASP-107b,
+    arXiv:2311.12515, and HD 209458b, arXiv:2606.00177), which overlaps SO2's 8.7 um band and which the power-law cloud
+    cannot make (on WASP-107b the model left a +300 to +630 ppm excess at 6.5-11 um, "Design records", WASP-107b case).
+    Not decided: the planet list, the treatment of the 8-12 um feature, the host UV rule and whether the mass is fitted.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
