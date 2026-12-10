@@ -1209,12 +1209,17 @@ HPC
     replaces the power-law cloud in a run: a spectrum that needs both a slope and a feature has no model here yet.
     Decided after the plan was laid out (the maintainer decided, 2026-12-09), each in place of the setting the earlier
     survey runs used: the published errors with no inflation factor (`infer_noise_inflation: false`), and offsets
-    within +/-500 ppm, both as Dubey et al. (2026, arXiv:2611.26548) do; no separate MIRI cut check; on each MIRI
+    within +/-500 ppm, both as Dubey et al. (2026, arXiv:2611.26548) do, with one rerun per planet at the earlier
+    error factor kept as a check; no separate MIRI cut check; on each MIRI
     planet all three condensates are fitted and all three reported, none picked by evidence. The planets: the sixteen
     with a published reduced spectrum over 2.8-5.0 um and no fitted starspot term (WASP-107b, TOI-1130b, HAT-P-12b,
     HAT-P-26b, WASP-39b, HD 189733b, WASP-166b, WASP-96b, HAT-P-1b, WASP-127b, HD 209458b, NGTS-2b, WASP-94Ab,
     HAT-P-30b, WASP-15b, TrES-4b), the four above 1500 K kept though their S/O may be a limit only, plus WASP-80b and
     WASP-17b once the model has the CS2 and H- opacity their papers needed, which the maintainer asked to be added.
+    Public tables [M, the NASA Exoplanet Archive `spectra` files and the papers' data links, opened]: fifteen of the
+    sixteen have one over 2.8-5.0 um; HAT-P-1b has none (its paper links the MAST observations only). WASP-17b has
+    NIRISS to 2.8 um and MIRI from 5.1 um and nothing between; WASP-80b has NIRCam 2.4-4.06 um, and the paper with
+    its 2.4-10 um spectrum gives no data link yet. So an opacity alone brings in neither today.
     Left out: WASP-69b (nothing published at 4 um) and Kepler-12b (limb-resolved spectra, visits that differ). Not
     decided: how H- gets its abundance (the network has no electrons) and where a CS2 table comes from (ExoMolOP has
     none); the host UV file of each new planet; the Mie priors of a production run.
@@ -1222,7 +1227,7 @@ HPC
     10000-step config with the S/O prior x0.01-100) and `wasp39b_fit_b_{sio2,mgsio3,mg2sio4}.yaml`, which add MIRI LRS
     and the band to 826 cm^-1 and swap in the Mie cloud with test priors (log10 X -12 to -2, log10 radius -3 to 1).
     The MIRI file, `data/cm24_wasp39b/MIRI_LRS_Powell2024.csv`, is the Eureka! reduction of Powell et al. (2024,
-    2024Natur.626..979P; its fiducial one by "Literature (WASP-39b comparison set)" [I]) as the NASA Exoplanet Archive serves it: 28 bins of
+    2024Natur.626..979P; its fiducial one by "Literature (WASP-39b comparison set)" [I]) as the NASA Exoplanet Archive serves it (`WASP_39_b_3.11466_5352_3.tbl`): 28 bins of
     0.25 um over 5.0-12.0 um, the depth in percent converted to Rp/Rs with the error divided by twice the ratio. On a
     CPU the SiO2 spec builds on the real data (180 bins, 2483 bands) and two prior draws solve cold, both certified
     with finite spectra, the cloud adding up to 1661 ppm in one and under 2 ppm in the other [M, retrieval `709b07a`
