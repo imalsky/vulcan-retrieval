@@ -30,5 +30,5 @@ h5py>=3
 # the former SiLU / spread_batch fork, which carried the same version string)
 nautilus-sampler==1.0.6
 vulcan3 @ git+https://github.com/imalsky/VULCAN3.git@bc718ef5e51a32affe96623f3982fba2ce2a30c2
-vulcan-forward @ git+https://github.com/imalsky/vulcan-forward.git@feb075d3c10ca0af74710b2f6d3c8fcd448133c0
+vulcan-forward @ git+https://github.com/imalsky/vulcan-forward.git@dd8a36d357f65a24930e51392636d318a0c7e4b8
 -e .

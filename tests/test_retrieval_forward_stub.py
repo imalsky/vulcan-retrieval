@@ -153,6 +153,15 @@ def test_the_combined_cloud_sends_the_power_law_and_the_condensate_each_its_own_
     np.testing.assert_array_equal(np.asarray(kw["cloud"]), [-2.0, 0.5])
     np.testing.assert_array_equal(np.asarray(kw["aerosol"]), [-9.0, -1.0])
     assert case_config(cloud_model="powerlaw_mie").profile()["aerosol"] == "SiO2_alpha"
+    # H- is the block's last entry, after the cloud's own; with no cloud term it is the whole block
+    hm = {"infer_hminus": True, "prior_log10X_hminus": (-14.0, -6.0)}
+    fwd, _ = _forward(monkeypatch, cloud_model="powerlaw_mie", prior_log10r_mie=(-2.0, 0.5), **hm)
+    kw = fwd.rt_kwargs(jnp.asarray([-2.0, 0.5, -9.0, -1.0, -10.0]), 0.0)
+    assert set(kw) == {"lnM", "cloud", "aerosol", "hminus"}
+    np.testing.assert_array_equal(np.asarray(kw["aerosol"]), [-9.0, -1.0])
+    assert float(kw["hminus"]) == -10.0
+    fwd, _ = _forward(monkeypatch, cloud_model="none", **hm)
+    assert set(fwd.rt_kwargs(jnp.asarray([-10.0]), 0.0)) == {"lnM", "hminus"}
 
 
 def test_a_radius_prior_wider_than_the_installed_table_is_refused(monkeypatch):

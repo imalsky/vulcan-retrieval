@@ -266,6 +266,7 @@ These `config` keys choose the model. The last column gives the part of the code
 | `molecules` | the absorbers of the spectrum | ExoJAX, the spectrum |
 | `cloud_model` | `powerlaw` is a power-law opacity. `deck` is a grey cloud deck. `mie` is one condensate's Mie extinction. `powerlaw_mie` is both power law and condensate. `none` is no cloud. | ExoJAX, the spectrum |
 | `infer_lnM` | fit the planet mass | ExoJAX, the spectrum. The chemistry keeps the fixed mass. |
+| `infer_hminus` | add the H- bound-free continuum with a free abundance | vulcan-retrieval, the RT keywords |
 | `stellar_contamination` | fit unocculted spots or faculae: a covering fraction per visit (`het_visits`) and two temperatures, with the host's `star_teff_k` and `star_logg_cgs` | vulcan-retrieval, the binned depth |
 | `infer_offsets` | fit an offset for every group but `offset_reference` | vulcan-retrieval, the likelihood |
 | `infer_noise_inflation`, `noise_inflation_per_group` | fit one noise factor, or one for each instrument | vulcan-retrieval, the likelihood |

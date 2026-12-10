@@ -1,3 +1,4 @@
+# size-limit-ok: the one schema: each Config field beside its parameter and its refusal; a split would part them
 """The static configuration of one retrieval: the frozen ``Config``, the parameter list and the run banner.
 
 The planet and the run live in the spec, ``runs/<case>/<name>.yaml`` (``run_setup.load_spec``). The parameter vector
@@ -174,6 +175,10 @@ class Config:
     truth_log10X_mie: float | None = None
     prior_log10r_mie: tuple[float, float] | None = None  # log10 median grain radius, um; inside the table's range
     truth_log10r_mie: float | None = None
+    # H- bound-free continuum (John 1988) with a free number fraction, constant in height; last in the cloud block
+    infer_hminus: bool
+    prior_log10X_hminus: tuple[float, float] | None = None  # log10 H- number fraction; the engine refuses > 0
+    truth_log10X_hminus: float | None = None
 
     # ---- unocculted stellar heterogeneity (stellar.py): a fraction f_het of the disk at T_het, the rest at
     #      T_phot = star_teff_k + delta_T_phot; f_het = 0 is the unspotted star ----
@@ -439,6 +444,9 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
             p("log10r_mie", r"$\log_{10}r_{\rm med}$ ($\mu$m)", "cloud"),
         ]
 
+    if cfg.infer_hminus:
+        out.append(p("log10X_hminus", r"$\log_{10}X_{\rm H^-}$", "cloud"))
+
     if cfg.stellar_contamination:
         for v in need(cfg.het_visits, "het_visits"):  # one covering fraction per visit
             tex = v[0].replace("_", r"\_")  # mathtext: a literal underscore
@@ -645,6 +653,8 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             raise ValueError(f"prior_noise_inflation needs 0 < lo < hi, got {noise}")
     if cfg.tp_infer_Tint and cfg.tp_deep_param not in ("Tint", "T1bar"):
         raise ValueError(f"tp_deep_param={cfg.tp_deep_param!r}: expected 'Tint' or 'T1bar'")
+    if cfg.infer_hminus and not need(cfg.prior_log10X_hminus, "prior_log10X_hminus")[1] <= 0.0:
+        raise ValueError(f"prior_log10X_hminus={cfg.prior_log10X_hminus} must stop at 0: X is a number fraction")
     if cfg.cloud_model not in CLOUD_MODELS:
         raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected one of {CLOUD_MODELS}")
     if has_mie(cfg):

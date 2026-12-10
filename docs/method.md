@@ -83,6 +83,14 @@ Diagonal Gaussian with an optional noise inflation: one factor per group that mu
 and the inflation(s) out at the same priors: the offset integral is closed form, the inflation a trapezoid in $\log_{10} b$.
 Every group but `offset_reference` has an offset; the spec names the reference.
 
+## H- continuum
+
+With `infer_hminus`, the RT adds the H- bound-free continuum of John (1988, eq. 4; threshold 1.6419 um) with a free
+number fraction $X_{\rm H^-}$, the same in every layer, sampled as `log10X_hminus` (prior `prior_log10X_hminus`, at most
+0) and placed last in the cloud block. There is no free-free term and no equilibrium electron density: the abundance is
+a free continuum, as in Louie et al. (2025). The term acts only blueward of 1.64 um; the engine computes its band means
+(vulcan-forward `docs/method.md`).
+
 ## Stellar heterogeneity
 
 With `stellar_contamination`, unocculted spots or faculae scale the planet's depth by the transit light source factor
@@ -270,16 +278,19 @@ resolution ladder's rungs are the case's `art_nlayer` times 1, 1.5 and 2.25, rou
 | `b`, `o_g`, `K` | A noise inflation, group g's offset, the trapezoid node count in $\log_{10} b$ |
 | `U`, `Y`, `Z`, `C_`, `L`, `Theta`, `AUX`, `CD` | Batched u, columns, unit-cube points, chemistry blocks, log L, theta, profiles, `ConvDiag` |
 | `T`, `P`, `M` | Temperature, pressure, planet mass |
+| `X` | An abundance: the condensate's mass fraction (`log10X_mie`), the H- number fraction (`log10X_hminus`) |
 
 ## References
 
 - Allard, F., Homeier, D., & Freytag, B. 2012, Phil. Trans. R. Soc. A, 370, 2765
 - Carter, A. L., May, E. M., et al. 2024, Nature Astronomy, 8, 1008
 - Guillot, T. 2010, A&A, 520, A27
+- John, T. L. 1988, A&A, 193, 189
 - Kawahara, H., et al. 2022, ApJS, 258, 31
 - Lange, J. U. 2023, MNRAS, 525, 3181, doi:10.1093/mnras/stad2441
 - Line, M. R., et al. 2015, ApJ, 807, 183, doi:10.1088/0004-637X/807/2/183
 - Lodders, K. 2020, Oxford Research Encyclopedia of Planetary Science, doi:10.1093/acrefore/9780190647926.013.145
+- Louie, D. R., et al. 2025, arXiv:2412.03675
 - Rackham, B. V., Apai, D., & Giampapa, M. S. 2018, ApJ, 853, 122
 - Tsai, S.-M., et al. 2021, ApJ, 923, 264
 - Welbanks, L., et al. 2024, Nature, 630, 836

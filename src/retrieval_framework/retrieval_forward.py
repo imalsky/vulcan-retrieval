@@ -253,8 +253,10 @@ class RetrievalForward:
         return self._chem_batch_route(C_, active, warm_y=Y, lnZ_ref=lnZ_ref, c_o_ref=c_o_ref, s_o_ref=s_o_ref)
 
     def rt_kwargs(self, cloud: Array | None, lnM: Array | float) -> dict[str, Any]:
-        """Return the RT's cloud and mass keywords for this Config's cloud model."""
+        """Return the RT's cloud, H- and mass keywords for this Config's cloud model; H- is the block's last entry."""
         kw: dict[str, Any] = {"lnM": jnp.asarray(lnM)}
+        if self._cfg.infer_hminus and cloud is not None:
+            kw["hminus"], cloud = jnp.asarray(cloud)[-1], jnp.asarray(cloud)[:-1]
         if str(self._cfg.cloud_model) == "deck":
             kw["deck"] = None if cloud is None else jnp.asarray(cloud)[0]
         elif str(self._cfg.cloud_model) == "powerlaw":
