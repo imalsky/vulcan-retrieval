@@ -1189,11 +1189,12 @@ HPC
   - The maximalist survey (the maintainer decided): one fit per planet on every published reduced JWST transit
     spectrum of it inside the model band, MIRI LRS included, with one offset per instrument or detector. A split into
     a 1.0-5.3 um fit and a separate MIRI fit, and a common 2.8-5.2 um window, were both proposed and not adopted.
-    This replaces the census's data rule (bins inside 1.02-5.25 um). Settings, each as Dubey et al. (2026,
-    arXiv:2611.26548) do: the spectra as published, one reduction per instrument (the one its paper adopts for its
-    main result); the published errors with no inflation factor (`infer_noise_inflation: false`) and no rerun at the
-    earlier factor; offsets within +/-500 ppm; the mass fixed (`infer_lnM: false`), which overrides two outside
-    reviews. No H- and no CS2 opacity is added, and no starspot term: a host that needed a fitted starspot or facula
+    This replaces the census's data rule (bins inside 1.02-5.25 um). As Dubey et al. (2026, arXiv:2611.26548) do:
+    every published spectrum as published, the published errors with no inflation factor
+    (`infer_noise_inflation: false`, and no rerun at the earlier factor), offsets within +/-500 ppm. Ours: one
+    reduction per instrument (the one its paper adopts for its main result), and the mass fixed (`infer_lnM:
+    false`), which overrides two outside reviews; Dubey et al. free the gravity for some planets. No H- and no CS2
+    opacity is added, and no starspot term: a host that needed a fitted starspot or facula
     term is left out, and the one-dimensional terminator is a stated limit.
     Coverage in population papers [M, the papers' text]: Dubey et al. (2026) fit every published spectrum of a
     planet, HST included, with no common range ("We did not require continuous wavelength coverage"), on one baseline
@@ -1210,7 +1211,7 @@ HPC
     (2.80-5.18 um for WASP-17b; bin centre, full width, depth, error). Left out: WASP-80b (its public table ends at
     4.06 um; the paper with its 2.4-10 um spectrum, arXiv:2604.13168, gives no data link and fits occulted starspots
     in its light curves [M, the paper's text]; CS2 has only room-temperature line data [I]), WASP-69b (nothing
-    published at 4 um), KELT-7b (above 1800 K).
+    published at 4 um), KELT-7b (above 1800 K [I]).
     The cloud. `cloud_model` takes one value, so one fit has one cloud. `mie` is the Mie extinction of one condensate
     from a table (SiO2, MgSiO3 or Mg2SiO4; vulcan-forward notes "Aerosol") with two free numbers, the amount and the
     median grain radius, uniformly mixed; it replaces the power-law cloud, so a spectrum that needs both a slope and
@@ -1219,19 +1220,21 @@ HPC
     (2026), and log10 radius from -3 to 1, the whole table and the size range of Mullens et al.'s database, whose own
     fits of HD 189733b sampled -3 to -1 [M, both papers' text]. What each MIRI paper reports [M, the papers' text,
     but for WASP-39b]: WASP-17b quartz at 8.6 um (Grant et al. 2023, arXiv:2310.08637); HD 209458b magnesium
-    silicates, "most likely" Mg2SiO4 or its mix with MgSiO3 (arXiv:2606.00177); WASP-107b silicate clouds with no
-    material singled out, SiO, SiO2 and MgSiO3 each preferred over a featureless cloud (Dyrek et al. 2024,
-    arXiv:2311.12515); WASP-39b no known aerosol feature ("Literature (WASP-39b comparison set)" [I]). The feature
+    silicates, "most likely" amorphous Mg2SiO4 or its mix with MgSiO3 (arXiv:2606.00177); WASP-107b silicate clouds
+    with no material singled out: alone, against a featureless cloud, SiO 7.8 sigma, MgSiO3 6.6 and SiO2 5.1 (Dyrek
+    et al. 2024, arXiv:2311.12515, its supplementary table 3), and SiO has no table here; WASP-39b no known aerosol feature ("Literature (WASP-39b comparison set)" [I]). The feature
     overlaps SO2's 8.7 um band, and under the power-law cloud the model left a +300 to +630 ppm excess at 6.5-11 um
     on WASP-107b ("Design records", WASP-107b case). Proposed and not decided: the power-law cloud for every planet,
     and `mie` in its place only where the planet's own MIRI paper reports a silicate feature, with that paper's
-    material (WASP-17b SiO2, HD 209458b Mg2SiO4; WASP-107b's paper names none).
+    material (WASP-17b SiO2, HD 209458b Mg2SiO4; for WASP-107b MgSiO3 on that ranking, or the power law).
     Proposed and not decided: (a) a spectrum whose own paper needed an opacity the model lacks is left out, which
-    removes WASP-17b's NIRISS spectrum alone (Louie et al. 2025 prefer H- at 5.1 sigma; neither the WASP-94Ab NIRISS
-    paper, arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M, text search]); (b) Kepler-12b comes in: its
-    paper (arXiv:2611.41912) publishes a limb-averaged PRISM spectrum, the mean of two visits, at OSF T654A [M, the
-    record's file list], and its own limb-averaged retrieval agrees with its two-limb one, but its likelihood uses
-    the full covariance and the two visits differ; (c) the host UV rule: the host's own MUSCLES spectrum where one
+    removes WASP-17b's NIRISS spectrum alone (Louie et al. 2025 prefer H- at 5.1 sigma, and Dubey et al. fit this
+    planet with H-; neither the WASP-94Ab NIRISS paper, arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M,
+    text search]); (b) Kepler-12b comes in: its paper (arXiv:2611.41912) publishes a limb-averaged PRISM spectrum,
+    the mean of two visits, at OSF T654A [M, the record's file list]; its limb-averaged retrieval agrees with its
+    two-limb one and disfavours a starspot term (ln B = -1.6), but the two visits differ (a cloud that varies
+    between them is preferred at ln B = 6.5; H2S is detected in the first visit only) and its likelihood uses the
+    full covariance [M, the paper's text]; (c) the host UV rule: the host's own MUSCLES spectrum where one
     exists (HAT-P-12, HAT-P-26, WASP-127 and WASP-17 are among the eleven stars of the v23-v24 release [M, the
     archive's directory]), else the composite the planet's own photochemistry paper used (WASP-39, HD 189733), else
     the MUSCLES star nearest in effective temperature (HD 85512, HD 149026, WASP-77A, WASP-17) [I for the
