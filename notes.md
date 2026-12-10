@@ -1216,7 +1216,8 @@ HPC
     HAT-P-26b, WASP-39b, HD 189733b, WASP-166b, WASP-96b, HAT-P-1b, WASP-127b, HD 209458b, NGTS-2b, WASP-94Ab,
     HAT-P-30b, WASP-15b, TrES-4b), the four above 1500 K kept though their S/O may be a limit only, plus WASP-80b and
     WASP-17b once the model has the CS2 and H- opacity their papers needed, which the maintainer asked to be added.
-    Public tables [M, the NASA Exoplanet Archive `spectra` files and the papers' data links, opened]: fifteen of the
+    Public tables [M for the wavelength ranges of the NASA Exoplanet Archive `spectra` files; I for the papers' data
+    links, read once]: fifteen of the
     sixteen have one over 2.8-5.0 um; HAT-P-1b has none (its paper links the MAST observations only). WASP-17b has
     NIRISS to 2.8 um and MIRI from 5.1 um and nothing between; WASP-80b has NIRCam 2.4-4.06 um, and the paper with
     its 2.4-10 um spectrum gives no data link yet. So an opacity alone brings in neither today.
