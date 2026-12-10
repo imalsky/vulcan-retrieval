@@ -60,13 +60,14 @@ config:
   tp_deep_param: Tint
   tp_deep_p_bar: 1.0                   # bar: the level the report quotes the deep temperature at
   prior_Tint: [100.0, 800.0]           # K: up to the hottest interiors Thorngren et al. 2019 predict (700 K)
-  prior_log10kappa: [-4.0, 2.0]          # IR opacity, cm^2/g: Line et al. 2013's lower bound, Lothringer's upper
+  prior_log10kappa: [-4.0, 1.0]          # IR opacity, cm^2/g: the top a decade above the ~1 cm^2/g the WASP-39b data prefer
   prior_log10gamma: [-3.0, 0.3010299956639812]  # gamma <= 2: no thermal inversion below 2000 K
 
   # ---- composition and mixing --------------------------------------------------------
   prior_lnZ: [-4.605170185988091, 4.605170185988092]    # 0.1x-1000x solar about the 10x baseline
   baseline_metallicity_solar: 10.0
   prior_c_o: [-3.08922261664133, 0.24]  # C/O 0.025-0.70 about the 0.549 baseline
+  c_o_prior_shape: linear                 # uniform in C/O, as every published retrieval that states a shape
   prior_lnKzz: [-4.605170185988091, 6.907755278982137]  # constant Kzz 1e7-1e12 about 1e9 cm^2/s
   infer_s_o: true
   prior_s_o: [-4.605170185988091, 4.605170185988092]    # S/O x0.01-100 about the baseline (the census's prior)
@@ -77,14 +78,9 @@ config:
 
   # ---- clouds and noise, stated so the campaign cannot drift -------------------------
   infer_offsets: true                  # one depth offset per group after the bluest
-  stellar_contamination: true                 # unocculted spots or faculae (Rackham et al. 2018)
-  star_teff_k: 6200.0                 # K, the archive's host Teff
-  star_logg_cgs: 4.060
-  het_visits: [[NRS1, NRS2]]  # one covering fraction per visit below 2 um; the rest share one
-  prior_f_het: [0.0, 0.5]
-  prior_T_het: [3720.0, 7440.0]       # 0.6-1.2 Teff
-  prior_delta_T_phot: 75.0            # K: the archive's Teff error
-  infer_hminus: false                  # no bin blueward of 1.64 um
+  stellar_contamination: false                # no unocculted-spot term (Dubey et al. 2026; Ahrer et al. 2026)
+  infer_cloud_fraction: false          # one cloud over the whole limb
+  infer_hminus: false                  # no bin blueward of 1.64 um, or Teq < 1500 K
   prior_offset_ppm: [-600.0, 600.0]    # per group but the reference
   infer_noise_inflation: false         # the published errors as they are, as Dubey et al. 2026
   integrate_nuisance: true
