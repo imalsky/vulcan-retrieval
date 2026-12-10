@@ -1206,7 +1206,8 @@ HPC
     G395H alone with a grey deck, an isothermal profile and a detector offset.
     The planets [M for the wavelength ranges of the files; I for the papers' data links, read once]: WASP-107b,
     TOI-1130b, HAT-P-12b, HAT-P-26b, WASP-39b, HD 189733b, WASP-166b, WASP-96b, WASP-127b, HD 209458b, NGTS-2b,
-    WASP-94Ab, HAT-P-30b, WASP-15b, TrES-4b and WASP-17b, sixteen with a public table over 2.8-5.0 um; the four above
+    WASP-94Ab, HAT-P-30b, WASP-15b, TrES-4b and WASP-17b, sixteen with a public table over 2.8-5.0 um, and
+    Kepler-12b (below); the four above
     1500 K of the first fifteen are kept though their S/O may be a limit only. HAT-P-1b passes the rules and has no
     public table (its paper links the MAST observations only). WASP-17b's G395H is in Zenodo 23244472 [M, the files
     opened], the data of Ahrer et al. (2026) and Kirk et al. (2026, arXiv:2612.07154): Eureka! and Tiberius spectra
@@ -1225,27 +1226,30 @@ HPC
     but for WASP-39b]: WASP-17b quartz at 8.6 um (Grant et al. 2023, arXiv:2310.08637); HD 209458b magnesium
     silicates, "most likely" amorphous Mg2SiO4 or its mix with MgSiO3 (arXiv:2606.00177); WASP-107b silicate clouds
     with no material singled out: alone, against a featureless cloud, SiO 7.8 sigma, MgSiO3 6.6 and SiO2 5.1 (Dyrek
-    et al. 2024, arXiv:2311.12515, its supplementary table 3), and SiO has no table here; WASP-39b no known aerosol feature ("Literature (WASP-39b comparison set)" [I]). The feature
+    et al. 2024, arXiv:2311.12515, its supplementary table 3), and SiO has no table here; WASP-39b no known aerosol
+    feature ("Literature (WASP-39b comparison set)" [I]). The feature
     overlaps SO2's 8.7 um band, and under the power-law cloud the model left a +300 to +630 ppm excess at 6.5-11 um
     on WASP-107b ("Design records", WASP-107b case). The cloud rule (the maintainer decided): the power-law cloud
     for every planet, and `mie` in its place only where the planet's own MIRI paper reports a silicate feature, with
-    that paper's material: WASP-17b SiO2, HD 209458b Mg2SiO4; WASP-39b and HAT-P-12b keep the power law. Not
-    decided for WASP-107b: MIRI in with MgSiO3 on that ranking, MIRI in under the power law, or MIRI left out as
-    Dubey et al. do.
-    Proposed and not decided: (d) where two instruments cover the same wavelengths one is fitted, the one Dubey et
-    al. fit: G395H on WASP-39b (NIRCam and the PRISM out), NIRCam on WASP-107b (2.46-5.04 um, against G395H at
-    2.74-5.16 um); no other planet of the sample has such an overlap [M, the downloaded files' ranges]; (a) a spectrum whose own paper needed an opacity the model lacks is left out, which
-    removes WASP-17b's NIRISS spectrum alone (Louie et al. 2025 prefer H- at 5.1 sigma, and Dubey et al. fit this
-    planet with H-; neither the WASP-94Ab NIRISS paper, arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M,
-    text search]); (b) Kepler-12b comes in: its paper (arXiv:2611.41912) publishes a limb-averaged PRISM spectrum,
-    the mean of two visits, at OSF T654A [M, the record's file list]; its limb-averaged retrieval agrees with its
-    two-limb one and disfavours a starspot term (ln B = -1.6), but the two visits differ (a cloud that varies
-    between them is preferred at ln B = 6.5; H2S is detected in the first visit only) and its likelihood uses the
-    full covariance [M, the paper's text]; (c) the host UV rule: the host's own MUSCLES spectrum where one
-    exists (HAT-P-12, HAT-P-26, WASP-127 and WASP-17 are among the eleven stars of the v23-v24 release [M, the
-    archive's directory]), else the composite the planet's own photochemistry paper used (WASP-39, HD 189733), else
-    the MUSCLES star nearest in effective temperature (HD 85512, HD 149026, WASP-77A, WASP-17) [I for the
-    assignments]; under it HD 209458, WASP-166 and WASP-96 would leave the solar file.
+    that paper's material: WASP-17b SiO2, HD 209458b Mg2SiO4, and WASP-107b MgSiO3, the best-ranked material with a
+    table here, with its MIRI data in (Dubey et al. leave them out); WASP-39b and HAT-P-12b keep the power law.
+    Four more rules (the maintainer decided, each over the alternative named). Overlap: where two instruments cover
+    the same wavelengths one is fitted, the one Dubey et al. fit: G395H on WASP-39b (NIRCam and the PRISM out), NIRCam
+    on WASP-107b (2.46-5.04 um, against G395H at 2.74-5.16 um); no other planet of the sample has such an overlap
+    [M, the downloaded files' ranges]. Over: every instrument with its own offset. Missing opacity: a spectrum whose
+    own paper needed an opacity the model lacks is left out, which removes WASP-17b's NIRISS spectrum alone (Louie
+    et al. 2025 prefer H- at 5.1 sigma, and Dubey et al. fit this planet with H-; neither the WASP-94Ab NIRISS paper,
+    arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M, text search]). Over: fitting it with no H-.
+    Kepler-12b is in, on the limb-averaged PRISM spectrum its paper (arXiv:2611.41912) publishes, the mean of two
+    visits, at OSF T654A [M, the record's file list], with the visit difference named beside its result: its
+    limb-averaged retrieval agrees with its two-limb one and disfavours a starspot term (ln B = -1.6), but a cloud
+    that varies between the visits is preferred at ln B = 6.5, H2S is detected in the first visit only, and its
+    likelihood uses the full covariance where ours is diagonal [M, the paper's text]. Over: leaving it out for the
+    visit difference. Host UV: the host's own MUSCLES spectrum where one exists (HAT-P-12, HAT-P-26, WASP-127 and
+    WASP-17 are among the eleven stars of the v23-v24 release [M, the archive's directory]), else the composite the
+    planet's own photochemistry paper used (WASP-39, HD 189733), else the MUSCLES star nearest in effective
+    temperature (HD 85512, HD 149026, WASP-77A, WASP-17) [I for the assignments]; under it HD 209458, WASP-166 and
+    WASP-96 leave the solar file. Over: keeping the files in use. The sample is then seventeen planets with data.
     The band is the spec's `nu_min`/`nu_max`, not the engine's: vulcan-forward accepts 1-15 um
     (`constants.check_band`). In the code [M, the tests named]: the spec states `mie_species`, `mie_ln_sigma` and the
     two priors; a radius prior outside the table is refused at load and at the build (`tests/test_run_nautilus.py`,
