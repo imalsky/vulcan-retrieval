@@ -18,6 +18,7 @@ from typing import Any, NamedTuple, TypeVar
 
 from vulcan_forward.constants import (
     AEROSOL_DENSITY_G_CM3,
+    AEROSOL_LN_SIGMA_MAX,
     AEROSOL_LOG10_R_MAX_UM,
     AEROSOL_LOG10_R_MIN_UM,
     BAR_CGS,
@@ -504,8 +505,11 @@ def _check_mie(cfg: Config) -> None:
     species = need(cfg.mie_species, "mie_species")
     if species not in AEROSOL_DENSITY_G_CM3:
         raise ValueError(f"mie_species={species!r}: expected one of {sorted(AEROSOL_DENSITY_G_CM3)}")
-    if not float(need(cfg.mie_ln_sigma, "mie_ln_sigma")) > 0.0:
-        raise ValueError(f"mie_ln_sigma must be > 0 (a width in ln r), got {cfg.mie_ln_sigma!r}")
+    if not 0.0 < float(need(cfg.mie_ln_sigma, "mie_ln_sigma")) <= AEROSOL_LN_SIGMA_MAX:
+        raise ValueError(
+            f"mie_ln_sigma={cfg.mie_ln_sigma!r} must be in (0, {AEROSOL_LN_SIGMA_MAX}], a width in ln r: the engine "
+            "builds no wider table."
+        )
     lo, hi = need(cfg.prior_log10r_mie, "prior_log10r_mie")
     if not AEROSOL_LOG10_R_MIN_UM <= lo < hi <= AEROSOL_LOG10_R_MAX_UM:
         raise ValueError(

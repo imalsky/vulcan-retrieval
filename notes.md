@@ -9,7 +9,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 - Version 0.28.0: the v5 model options (T at a deep level in place of Tint, the window on the chemistry grid, `s_o`, a
   Gaussian `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
   pyproject floors: vulcan-forward>=0.36.0 (the aerosol continuum, which `cloud_model: mie` passes),
-  vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet released) and vulcan-forward `fb017bb`
+  vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet released) and vulcan-forward `feb075d`
   (0.36.0, not yet released), jax 0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
@@ -1204,7 +1204,8 @@ HPC
     named]: the spec states `mie_species`, `mie_ln_sigma` and the two priors; a radius prior outside the table is
     refused at load and at the build (`tests/test_run_nautilus.py`, `tests/test_retrieval_forward_stub.py`); the run
     target holds the table's hash (`tests/test_provenance.py`). Not run: any fit with it; the MIRI spectra are not in
-    `data/survey/`. The width 0.5 of the installed tables is a choice with no measurement behind it, and the term
+    `data/survey/`. The width 0.5 of the installed tables is the value Mullens et al. (2024, arXiv:2410.19253) assume throughout,
+    and the widest the engine builds; no measurement here chose it. The term
     replaces the power-law cloud in a run: a spectrum that needs both a slope and a feature has no model here yet.
     Not decided: the planet list and the host UV rule.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both

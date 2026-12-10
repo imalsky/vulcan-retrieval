@@ -537,6 +537,7 @@ VALID = {
         ({"cloud_model": "mie", "mie_species": "SiO2"}, "mie_species"),  # the name states the polymorph
         ({"cloud_model": "mie", "mie_species": None}, r"\['mie_species'\] unset"),
         ({"cloud_model": "mie", "mie_ln_sigma": 0.0}, "mie_ln_sigma"),
+        ({"cloud_model": "mie", "mie_ln_sigma": float("inf")}, "mie_ln_sigma"),  # the engine builds none this wide
         ({"cloud_model": "mie", "prior_log10r_mie": (-4.0, 1.0)}, "prior_log10r_mie"),  # outside the tables
         ({"infer_lnM": True, "prior_lnM_sigma": 0.0}, "prior_lnM_sigma"),
         ({"case": {"network": None}}, r"does not state \['network'\]"),  # the vulcan3 config names the network

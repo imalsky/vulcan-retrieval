@@ -483,7 +483,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
             "run_code": run_code,
             "run_versions": manifest.get("versions"),
             "vulcan3_solver": manifest.get("vulcan3_solver"),
-            "science_data": {k: manifest.get(k) for k in ("opacity_sha256", "cia_sha256")},
+            "science_data": {k: manifest.get(k) for k in ("opacity_sha256", "cia_sha256", "aerosol_sha256")},
             "data": provenance._data_identity(out, cfg),
             "code_now": code_now,
             "versions_now": provenance._versions(),
