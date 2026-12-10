@@ -534,6 +534,8 @@ VALID = {
         ({"tp_deep_p_bar": 0.0, "tp_infer_Tint": True}, "tp_deep_p_bar"),
         ({"cloud_model": "patchy"}, "cloud_model"),
         ({"cloud_model": "mie"}, None),  # one condensate's Mie extinction
+        ({"cloud_model": "powerlaw_mie"}, None),  # the power law and the condensate together
+        ({"cloud_model": "powerlaw_mie", "prior_log10r_mie": (-4.0, 1.0)}, "prior_log10r_mie"),
         ({"cloud_model": "mie", "mie_species": "SiO2"}, "mie_species"),  # the name states the polymorph
         ({"cloud_model": "mie", "mie_species": None}, r"\['mie_species'\] unset"),
         ({"cloud_model": "mie", "mie_ln_sigma": 0.0}, "mie_ln_sigma"),

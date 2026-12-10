@@ -187,7 +187,7 @@ def _aerosol_identity(cfg: C.Config) -> dict[str, str]:
 
     The table is outside git and is rebuilt by hand, so nothing else can notice a swapped one. An absent table raises.
     """
-    if cfg.cloud_model != "mie":
+    if not C.has_mie(cfg):
         return {}
     from vulcan_forward import aerosol
 

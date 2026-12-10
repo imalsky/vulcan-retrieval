@@ -161,7 +161,7 @@ def _check_cross_repo_pin() -> None:
 
 def _check_aerosol_table(cfg: C.Config) -> None:
     """Check that a Mie cloud's condensate table is installed; after ``_check_data_tree``, which sets the data root."""
-    if cfg.cloud_model != "mie":
+    if not C.has_mie(cfg):
         return
     from vulcan_forward import aerosol
 
@@ -171,7 +171,7 @@ def _check_aerosol_table(cfg: C.Config) -> None:
         _ok(f"condensate table present: {table}")
     else:
         _err(
-            f"missing condensate table {table}, which cloud_model 'mie' reads. Build it once with: python -m "
+            f"missing condensate table {table}, which the Mie cloud reads. Build it once with: python -m "
             f"vulcan_forward.fetch_aerosol --species {species} --ln-sigma {width}"
         )
 

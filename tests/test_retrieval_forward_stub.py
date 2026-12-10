@@ -139,6 +139,16 @@ def test_the_rt_keywords_route_the_cloud_block_by_the_cloud_model(monkeypatch, o
         assert float(jnp.ravel(kw[key])[0]) == -2.0
 
 
+def test_the_combined_cloud_sends_the_power_law_and_the_condensate_each_its_own_pair(monkeypatch):
+    """powerlaw_mie: the block's first two entries are the power law's, the last two the condensate's."""
+    fwd, _ = _forward(monkeypatch, cloud_model="powerlaw_mie", prior_log10r_mie=(-2.0, 0.5))
+    kw = fwd.rt_kwargs(jnp.asarray([-2.0, 0.5, -9.0, -1.0]), 0.0)
+    assert set(kw) == {"lnM", "cloud", "aerosol"}
+    np.testing.assert_array_equal(np.asarray(kw["cloud"]), [-2.0, 0.5])
+    np.testing.assert_array_equal(np.asarray(kw["aerosol"]), [-9.0, -1.0])
+    assert case_config(cloud_model="powerlaw_mie").profile()["aerosol"] == "SiO2_alpha"
+
+
 def test_a_radius_prior_wider_than_the_installed_table_is_refused(monkeypatch):
     """The RT gives NaN outside the table, so a prior that reaches there would lose draws silently.
 

@@ -29,6 +29,7 @@ from vulcan_forward.constants import (
 from retrieval_framework import constants
 
 __all__ = [
+    "CLOUD_MODELS",
     "Config",
     "ParamSpec",
     "Parameter",
@@ -36,6 +37,8 @@ __all__ = [
     "chem_extras",
     "describe_config",
     "export_network",
+    "has_mie",
+    "has_powerlaw",
     "need",
     "specs_from_config",
     "validate_config",
@@ -43,6 +46,18 @@ __all__ = [
 
 
 _T = TypeVar("_T")
+
+CLOUD_MODELS = ("powerlaw", "deck", "mie", "powerlaw_mie", "none")
+
+
+def has_powerlaw(cfg: Any) -> bool:
+    """Return whether the cloud model has the power-law term (its two parameters lead the cloud block)."""
+    return cfg.cloud_model in ("powerlaw", "powerlaw_mie")
+
+
+def has_mie(cfg: Any) -> bool:
+    """Return whether the cloud model has the Mie condensate term (its two parameters end the cloud block)."""
+    return cfg.cloud_model in ("mie", "powerlaw_mie")
 
 
 def need(value: _T | None, key: str) -> _T:
@@ -143,8 +158,8 @@ class Config:
 
     # ---- clouds: "powerlaw" is ExoJax's kappa(nu) = kappac0 (nu / CLOUD_NUC0)^alphac, cm^2 per gram
     #      of atmosphere, uniformly mixed; "deck" is an opaque grey deck below a free pressure; "mie" is the Mie
-    #      extinction of one condensate, uniformly mixed (the engine's aerosol term); "none" is a clear atmosphere
-    #      with no cloud term ----
+    #      extinction of one condensate, uniformly mixed (the engine's aerosol term); "powerlaw_mie" is both, their
+    #      extinctions added; "none" is a clear atmosphere with no cloud term ----
     cloud_model: str
     prior_log10kappa_cloud: tuple[float, float] | None = None  # cm^2/g at 3.5 um
     truth_log10kappa_cloud: float | None = None
@@ -284,7 +299,7 @@ class Config:
             p["p_ref_bar"] = float(self.p_ref_bar)  # where rp_cm/gs_cgs apply
         if self.art_pbtm_bar is not None:
             p["art_pbtm_bar"] = float(self.art_pbtm_bar)
-        if self.cloud_model == "mie":
+        if has_mie(self):
             p["aerosol"] = str(need(self.mie_species, "mie_species"))
             p["aerosol_ln_sigma"] = float(need(self.mie_ln_sigma, "mie_ln_sigma"))
         return p
@@ -397,12 +412,12 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
 
     if cfg.cloud_model == "deck":
         out.append(p("log10P_deck", r"$\log_{10}P_{\rm deck}$", "cloud"))
-    elif cfg.cloud_model == "powerlaw":
+    if has_powerlaw(cfg):
         out += [
             p("log10kappa_cloud", r"$\log_{10}\kappa_{\rm cl}$", "cloud"),
             p("cloud_alpha", r"$\alpha_{\rm cl}$", "cloud"),
         ]
-    elif cfg.cloud_model == "mie":
+    if has_mie(cfg):
         out += [
             p("log10X_mie", r"$\log_{10}X_{\rm cond}$", "cloud"),
             p("log10r_mie", r"$\log_{10}r_{\rm med}$ ($\mu$m)", "cloud"),
@@ -571,9 +586,9 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             raise ValueError(f"prior_noise_inflation needs 0 < lo < hi, got {noise}")
     if cfg.tp_infer_Tint and cfg.tp_deep_param not in ("Tint", "T1bar"):
         raise ValueError(f"tp_deep_param={cfg.tp_deep_param!r}: expected 'Tint' or 'T1bar'")
-    if cfg.cloud_model not in ("powerlaw", "deck", "mie", "none"):
-        raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected 'powerlaw', 'deck', 'mie' or 'none'")
-    if cfg.cloud_model == "mie":
+    if cfg.cloud_model not in CLOUD_MODELS:
+        raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected one of {CLOUD_MODELS}")
+    if has_mie(cfg):
         _check_mie(cfg)
     if cfg.generate_synthetic_data and not (
         math.isfinite(need(cfg.truth_noise_inflation, "truth_noise_inflation"))

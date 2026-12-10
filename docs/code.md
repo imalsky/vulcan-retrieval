@@ -264,7 +264,7 @@ These `config` keys choose the model. The last column gives the part of the code
 | `tp_infer_gamma` | fit the ratio of the visible opacity to the infrared opacity | the temperature profile, which vulcan3 and ExoJAX both read |
 | `tp_infer_Tint`, `tp_deep_param` | fit a deep temperature, as `Tint` or as `T1bar`, the temperature at `tp_deep_p_bar` | the temperature profile |
 | `molecules` | the absorbers of the spectrum | ExoJAX, the spectrum |
-| `cloud_model` | `powerlaw` is a power-law opacity. `deck` is a grey cloud deck. `none` is no cloud. | ExoJAX, the spectrum |
+| `cloud_model` | `powerlaw` is a power-law opacity. `deck` is a grey cloud deck. `mie` is one condensate's Mie extinction. `powerlaw_mie` is both power law and condensate. `none` is no cloud. | ExoJAX, the spectrum |
 | `infer_lnM` | fit the planet mass | ExoJAX, the spectrum. The chemistry keeps the fixed mass. |
 | `infer_offsets` | fit an offset between instruments | vulcan-retrieval, the likelihood |
 | `infer_noise_inflation`, `noise_inflation_per_group` | fit one noise factor, or one for each instrument | vulcan-retrieval, the likelihood |

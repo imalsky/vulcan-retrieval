@@ -78,7 +78,7 @@ def _refuse_c_o_bound(chem: SimpleNamespace, cfg: C.Config) -> None:
 
 def _refuse_radius_prior_outside_table(rt: SimpleNamespace, cfg: C.Config) -> None:
     """Refuse a Mie radius prior wider than the installed table: the RT gives NaN there and the draw would be lost."""
-    if cfg.cloud_model != "mie":
+    if not C.has_mie(cfg):
         return
     nodes = np.asarray(rt.aerosol.log10_r_um)
     lo, hi = C.need(cfg.prior_log10r_mie, "prior_log10r_mie")
@@ -260,6 +260,9 @@ class RetrievalForward:
             kw["cloud"] = cloud
         elif str(self._cfg.cloud_model) == "mie":
             kw["aerosol"] = cloud
+        elif str(self._cfg.cloud_model) == "powerlaw_mie":  # the power law's two entries, then the condensate's two
+            kw["cloud"] = None if cloud is None else jnp.asarray(cloud)[:2]
+            kw["aerosol"] = None if cloud is None else jnp.asarray(cloud)[2:]
         return kw  # "none": no cloud term
 
     def aux_from_y(self, y: Array, chem_theta: Array) -> tuple[Any, ...]:
@@ -301,8 +304,8 @@ class RetrievalForward:
         lnR0 : float
             ln of the radius multiple at ``p_ref_bar``.
         cloud : jax.Array [2] or [1], optional
-            ``[log10 kappac0, alphac]``, ``[log10 P_deck]`` with ``cloud_model="deck"``, or ``[log10 X, log10 r_med]``
-            with ``cloud_model="mie"``.
+            ``[log10 kappac0, alphac]``, ``[log10 P_deck]`` with ``cloud_model="deck"``, ``[log10 X, log10 r_med]``
+            with ``cloud_model="mie"``, or the power law's two entries then the condensate's with ``"powerlaw_mie"``.
         lnM : float, optional
             ln of the planet-mass multiple, RT-only.
 
