@@ -154,6 +154,7 @@ class RetrievalForward:
         self.chem_rtol = _rtol_accept(chem)
         self.y_baseline = np.asarray(chem.y0, dtype=np.float64)
         self.wl_um = np.asarray(rt.wl_um, dtype=np.float64)
+        self.nu_edges = np.asarray(rt.nu_edges, dtype=np.float64)  # cm^-1, one more than the bands
         self.p_art_bar = np.asarray(rt.p_art_bar, dtype=np.float64)
         self.p_chem_bar = np.asarray(chem.p_bar, dtype=np.float64)
 

@@ -57,7 +57,13 @@ def _forward(monkeypatch, stage_diag=None, **over):
         _integ=SimpleNamespace(statics=SimpleNamespace(rtol_accept=0.05)),
     )
     table = SimpleNamespace(name="SiO2_alpha", log10_r_um=np.array([-2.0, 0.5]))  # narrower than the engine's range
-    rt = SimpleNamespace(molecules=("H2O",), p_art_bar=P_GRID, wl_um=np.array([3.0, 4.0]), aerosol=table)
+    rt = SimpleNamespace(
+        molecules=("H2O",),
+        p_art_bar=P_GRID,
+        wl_um=np.array([3.0, 4.0]),
+        nu_edges=np.array([3800.0, 2900.0, 2200.0]),
+        aerosol=table,
+    )
     monkeypatch.setattr(RF.vulcan_chem, "build_chem_model", lambda *_a, **_k: chem)
     monkeypatch.setattr(RF.exojax_rt, "build_rt_model", lambda _profile: rt)
     monkeypatch.setattr(

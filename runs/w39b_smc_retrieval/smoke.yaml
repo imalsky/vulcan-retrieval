@@ -37,6 +37,7 @@ config:
   tp_gravity_cgs: 422.0
   p_ref_bar: 1.0e-3
   infer_offsets: false                 # one synthetic group: no offsets
+  stellar_contamination: false        # no unocculted stellar heterogeneity term
   infer_s_o: false                     # sulfur scales with lnZ
   infer_lnM: false                     # the mass is fixed
   infer_noise_inflation: false         # the errors are used as given

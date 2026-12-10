@@ -73,6 +73,23 @@ def test_data_tree_checks_flag_missing_and_pass_when_seeded(tmp_path: Path, monk
     assert V._ERRORS == []
 
 
+def test_the_stellar_grid_is_checked_with_the_heterogeneity_term_only(tmp_path, monkeypatch):
+    from retrieval_framework import stellar
+
+    grid = tmp_path / "grid.npz"
+    monkeypatch.setattr(stellar, "grid_path", lambda: grid)
+    _reset()
+    V._check_stellar_grid(SimpleNamespace(stellar_contamination=False))
+    assert V._ERRORS == []
+    V._check_stellar_grid(SimpleNamespace(stellar_contamination=True))
+    assert len(V._ERRORS) == 1
+    assert "python -m retrieval_framework.stellar" in V._ERRORS[0]
+    _reset()
+    grid.write_text("")
+    V._check_stellar_grid(SimpleNamespace(stellar_contamination=True))
+    assert V._ERRORS == []
+
+
 def test_exogibbs_floor_rejects_an_old_release(monkeypatch):
     """The equilibrium cold seed needs exogibbs >= EXOGIBBS_MIN; an older one
     imports fine and then returns a seed the solver cannot use, so the preflight
@@ -279,6 +296,7 @@ def _record_checks(monkeypatch, calls):
     for name in ("python", "jax", "editable", "cross_repo_pin", "engine_features", "exojax", "exogibbs", "nautilus"):
         monkeypatch.setattr(V, f"_check_{name}", rec(name))
     monkeypatch.setattr(V, "_check_aerosol_table", lambda cfg: calls.append(("aerosol_table", cfg.path)))
+    monkeypatch.setattr(V, "_check_stellar_grid", lambda cfg: calls.append(("stellar_grid", cfg.path)))
     monkeypatch.setattr(V, "_check_spec_inputs", lambda cfg: calls.append(("spec_inputs", cfg.path)))
     monkeypatch.setattr(V, "_check_data_tree", lambda root, prod: calls.append(("data_tree", root, prod)))
     monkeypatch.setattr(
@@ -312,6 +330,7 @@ def test_main_runs_the_checks_in_import_safe_order_on_the_requested_spec(tmp_pat
         "spec_inputs",
         "data_tree",
         "aerosol_table",
+        "stellar_grid",
         "exogibbs",
         "nautilus",
     ]

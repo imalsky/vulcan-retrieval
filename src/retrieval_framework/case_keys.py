@@ -52,6 +52,7 @@ MODE_KEYS = (
     ModeKey(("noise_inflation_per_group",), lambda c: c.infer_noise_inflation, "infer_noise_inflation: true"),
     ModeKey(_DATA_KEYS, lambda c: bool(c.obs_dir), "a data source (obs_dir)"),
     ModeKey(("mie_species", "mie_ln_sigma"), C.has_mie, "cloud_model: mie or powerlaw_mie"),
+    ModeKey(("star_teff_k", "star_logg_cgs"), lambda c: c.stellar_contamination, "stellar_contamination: true"),
 )
 
 # Two placeholder groups, so the offsets and the per-group inflations count as read whenever they are inferred.

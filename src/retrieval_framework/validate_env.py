@@ -176,6 +176,19 @@ def _check_aerosol_table(cfg: C.Config) -> None:
         )
 
 
+def _check_stellar_grid(cfg: C.Config) -> None:
+    """Check that the heterogeneity term's stellar grid is installed; after ``_check_data_tree``."""
+    if not cfg.stellar_contamination:
+        return
+    from retrieval_framework import stellar
+
+    path = stellar.grid_path()
+    if path.is_file():
+        _ok(f"stellar grid present: {path}")
+    else:
+        _err(f"missing stellar grid {path}. Build it once with: python -m retrieval_framework.stellar --cdbs <dir>")
+
+
 def _check_engine_features() -> None:
     """Check that the engine reports a column frozen at dt_min; vulcan3 0.18.0 spans commits without that guard."""
     from vulcan3 import state
@@ -352,6 +365,7 @@ def main(argv: list[str] | None = None) -> int:
         _check_spec_inputs(cfg)
         _check_data_tree(root, tuple(C.need(cfg.molecules, "molecules")))
         _check_aerosol_table(cfg)
+        _check_stellar_grid(cfg)
         _check_exogibbs()
         _check_nautilus()
 

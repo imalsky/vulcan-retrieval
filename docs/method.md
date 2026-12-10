@@ -11,6 +11,7 @@ What the retrieval does, with the source of each method. Results and the reasons
 | `run_setup` | The run specification (`load_spec`, `export_runtime`), logging, a run's identity files |
 | `observations` | The observed spectrum and the exact binning and offset operators |
 | `tp_profile` | The Guillot T-P evaluator |
+| `stellar` | The unocculted stellar heterogeneity factor and its stellar grid |
 | `retrieval_forward` | `RetrievalForward`: theta to the native transit depth, on the engine in `vulcan-forward`; the lane route |
 | `pipeline` | `Pipeline`: the u-space posterior, the batched likelihood evaluators, the T-P window |
 | `nuisance` | The integrated offsets and inflations |
@@ -80,6 +81,23 @@ the R1000 tables; that admits the native 0.015 um NIRCam bins of Welbanks et al.
 
 Diagonal Gaussian with an optional noise inflation: one factor per group that multiplies the errors (Line et al. 2015 add a variance instead). `make_nuisance_marginal` integrates the offsets
 and the inflation(s) out at the same priors: the offset integral is closed form, the inflation a trapezoid in $\log_{10} b$.
+
+## Stellar heterogeneity
+
+With `stellar_contamination`, unocculted spots or faculae scale the planet's depth by the transit light source factor
+(Rackham et al. 2018, eq. 2):
+
+$$\epsilon_\lambda = \frac{1}{1 - f_{\rm het}\,(1 - S_\lambda(T_{\rm het}) / S_\lambda(T_{\rm phot}))},$$
+
+with $f_{\rm het}$ the covering fraction of the heterogeneity outside the transit chord, $T_{\rm het}$ its temperature
+and $T_{\rm phot}$ = `star_teff_k` + $\Delta T_{\rm phot}$ the photosphere's, $\Delta T_{\rm phot}$ Gaussian with sigma
+`prior_delta_T_phot`. $S_\lambda$ is the mean surface flux in each RT band from the BT-Settl PHOENIX grid of the STScI
+reference atlases (Allard et al. 2012; solar metallicity, 100 K steps), interpolated in log g at `star_logg_cgs` when the
+pipeline is built and linearly in $\ln S$ in temperature per draw. $\epsilon$ multiplies the native depth before the
+binning and the offsets; $f_{\rm het} = 0$ gives $\epsilon = 1$ and the unspotted model. A temperature outside the grid
+gives a non-finite depth, and the draw is rejected. The grid (`data/stellar/`, outside git) is built once with
+`python -m retrieval_framework.stellar --cdbs <grid/phoenix folder>`; `validate_env` checks it and the run target holds
+its hash.
 
 ## Sampler
 
@@ -251,11 +269,13 @@ resolution ladder's rungs are the case's `art_nlayer` times 1, 1.5 and 2.25, rou
 
 ## References
 
+- Allard, F., Homeier, D., & Freytag, B. 2012, Phil. Trans. R. Soc. A, 370, 2765
 - Carter, A. L., May, E. M., et al. 2024, Nature Astronomy, 8, 1008
 - Guillot, T. 2010, A&A, 520, A27
 - Kawahara, H., et al. 2022, ApJS, 258, 31
 - Lange, J. U. 2023, MNRAS, 525, 3181, doi:10.1093/mnras/stad2441
 - Line, M. R., et al. 2015, ApJ, 807, 183, doi:10.1088/0004-637X/807/2/183
 - Lodders, K. 2020, Oxford Research Encyclopedia of Planetary Science, doi:10.1093/acrefore/9780190647926.013.145
+- Rackham, B. V., Apai, D., & Giampapa, M. S. 2018, ApJ, 853, 122
 - Tsai, S.-M., et al. 2021, ApJ, 923, 264
 - Welbanks, L., et al. 2024, Nature, 630, 836

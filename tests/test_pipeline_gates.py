@@ -66,6 +66,7 @@ def _stub_forward(n_tp):
 
     return SimpleNamespace(
         wl_um=1e4 / np.linspace(1923.0, 3450.0, 400),
+        nu_edges=np.linspace(1923.0, 3450.0, 401),  # cm^-1: edges of the stub's bands, as the RT reports them
         n_tp=n_tp,
         n_chem=3,
         p_art_bar=P_ART,
@@ -87,18 +88,20 @@ def _stub_forward(n_tp):
 
 def _build(monkeypatch, **over):
     cfg = case_config(
-        rp_cm=1.0,
-        rstar_cm=10.0,
-        p_ref_bar=1.0e-3,
-        art_pbtm_bar=7.0,
-        cold_lanes=8,
-        generate_synthetic_data=True,
-        infer_offsets=True,
-        infer_noise_inflation=True,
-        prior_lnZ=(-1.0, 1.0),
-        prior_Tirr=(1000.0, 2500.0),
-        smc_rt_chunk=2,  # the needed-first reorder of the RT chunks
-        **over,
+        **{
+            "rp_cm": 1.0,
+            "rstar_cm": 10.0,
+            "p_ref_bar": 1.0e-3,
+            "art_pbtm_bar": 7.0,
+            "cold_lanes": 8,
+            "generate_synthetic_data": True,
+            "infer_offsets": True,
+            "infer_noise_inflation": True,
+            "prior_lnZ": (-1.0, 1.0),
+            "prior_Tirr": (1000.0, 2500.0),
+            "smc_rt_chunk": 2,  # the needed-first reorder of the RT chunks
+            **over,
+        }
     )
     n_tp = sum(s.kind == "tp" for s in C.specs_from_config(cfg))
     stub = SimpleNamespace(build_retrieval_forward=lambda _cfg: _stub_forward(n_tp))
@@ -249,3 +252,49 @@ def test_a_data_bin_outside_the_model_band_is_refused(monkeypatch):
     monkeypatch.setattr(OBS, "load_real_observations", lambda _cfg: dict(thin))
     with pytest.raises(ValueError, match="name no data source"):
         OBS.get_observation_grid(dataclasses.replace(cfg, generate_synthetic_data=True), np.linspace(2.9, 5.1, 400))
+
+
+def _toy_stellar_grid(tmp_path, monkeypatch):
+    """A grid whose band flux is (T / 5000 K)^4 at every wavelength: S_het / S_phot is then analytic."""
+    from retrieval_framework import stellar
+
+    teff = np.arange(3000.0, 7001.0, 100.0)
+    wl = np.geomspace(0.5, 15.0, 2000)
+    flux = np.broadcast_to(((teff / 5000.0) ** 4)[:, None, None], (teff.size, 2, wl.size)).copy()
+    path = tmp_path / "grid.npz"
+    np.savez(path, teff_k=teff, logg=np.asarray([4.0, 5.0]), wl_um=wl, flux=flux)
+    monkeypatch.setattr(stellar, "grid_path", lambda: path)
+
+
+STAR = {
+    "stellar_contamination": True,
+    "star_teff_k": 5000.0,
+    "star_logg_cgs": 4.5,
+    "prior_f_het": (0.0, 0.5),
+    "prior_T_het": (3000.0, 6000.0),
+    "prior_delta_T_phot": 100.0,
+    "truth_f_het": 0.0,
+    "truth_T_het": 4000.0,
+    "truth_delta_T_phot": 0.0,
+}
+
+
+def test_the_heterogeneity_term_is_the_rackham_factor_and_vanishes_with_no_coverage(tmp_path, monkeypatch):
+    """f_het = 0 reproduces the unspotted binned depth bit for bit; f_het = 0.2 at 4000 K over 5000 K multiplies the
+    depth by 1 / (1 - 0.2 (1 - 0.8^4)); a heterogeneity hotter than the grid is rejected as non-finite.
+    """
+    _toy_stellar_grid(tmp_path, monkeypatch)
+    bare = {"truth_lnZ": 0.0, "truth_Tirr": 1500.0, "infer_offsets": False, "infer_noise_inflation": False}
+    plain = _build(monkeypatch, **bare)
+    spotted = _build(monkeypatch, **bare, **STAR)
+    assert [spotted.kinds[spotted.names.index(n)] for n in ("f_het", "T_het", "delta_T_phot")] == ["star"] * 3
+
+    def mu(f_het, t_het):
+        th = np.asarray(spotted.theta_truth).copy()
+        th[spotted.names.index("f_het")], th[spotted.names.index("T_het")] = f_het, t_het
+        return np.asarray(spotted.binned_ok_jit(jnp.asarray(th))[0])
+
+    mu_plain = np.asarray(plain.binned_ok_jit(plain.theta_truth)[0])
+    np.testing.assert_array_equal(mu(0.0, 4000.0), mu_plain)
+    np.testing.assert_allclose(mu(0.2, 4000.0), mu_plain / (1.0 - 0.2 * (1.0 - 0.8**4)), rtol=1e-12)
+    assert not np.isfinite(mu(0.2, 7500.0)).any()

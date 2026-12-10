@@ -39,6 +39,11 @@ __all__ = [
     "SPOT_CHECK_REJECTED_ROWS",
     "SPOT_CHECK_SHIFT_SIGMA",
     "STARTUP_MIN_DRAWS",
+    "STELLAR_GRID_LOGG",
+    "STELLAR_GRID_R",
+    "STELLAR_GRID_TEFF_K",
+    "STELLAR_GRID_WL_UM",
+    "STELLAR_PRIOR_REACH_SIGMA",
     "SYNTH_BAND_PAD_FRAC",
     "SYNTH_R",
     "SYNTH_SIGMA_PPM",
@@ -161,6 +166,16 @@ NOT_A_TABLE_ABSORBER = (
 SLOW_CHUNK_FACTOR = 5.0
 # Floor for a denominator or log argument that may be exactly zero.
 UNDERFLOW_DENOM = 1e-300
+# The stellar grid of the heterogeneity term (stellar.py): 100 K steps over the survey's photosphere and heterogeneity
+# priors (hosts 4300-6500 K, heterogeneities 0.5-1.2 times that), log g 3.5-5.0 cgs in steps of 0.5 (every host's
+# gravity inside), 0.6-14 um (the RT bands with margin), at resolving power 3000, three times the RT's band grid.
+STELLAR_GRID_TEFF_K = (2300, 8000)
+STELLAR_GRID_LOGG = (3.5, 5.0)
+STELLAR_GRID_WL_UM = (0.6, 14.0)
+STELLAR_GRID_R = 3000.0
+# The photosphere's Gaussian prior reaches about 5 sigma at sample_prior_u's z = 1e-6; the grid must hold 6 sigma, and a
+# draw beyond it is rejected as non-finite (stellar.tls_factor).
+STELLAR_PRIOR_REACH_SIGMA = 6.0
 # sample_prior_u draws z = sigmoid(u) inside [eps, 1 - eps], so u stays finite.
 PRIOR_Z_EPS = 1e-6
 # T-P window rejection sampling: the floor on candidates per round, and the cap (max(factor * n, min)) where it raises.

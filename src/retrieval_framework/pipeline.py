@@ -17,7 +17,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 
-from retrieval_framework import config_schema as C, constants, observations as OBS
+from retrieval_framework import config_schema as C, constants, observations as OBS, stellar
 from retrieval_framework.nuisance import make_nuisance_marginal
 
 if TYPE_CHECKING:
@@ -348,6 +348,14 @@ class Pipeline:
         self._n_off = len(off_idx)
         self._cloud_lo = self.cloud_idx[0] if self.cloud_idx else 0  # cloud_model "none" has no cloud block
         self.n_cloud = len(self.cloud_idx)
+        star_idx = [i for i, k in enumerate(self.kinds) if k == "star"]  # f_het, T_het, delta_T_phot
+        self._star_lo = star_idx[0] if star_idx else None
+        if self._star_lo is not None:
+            grid = stellar.load_grid(stellar.grid_path())
+            self._star_teff_j = jnp.asarray(grid.teff_k, dtype)
+            log_s = stellar.band_log_flux(grid, fwd.nu_edges, float(C.need(cfg.star_logg_cgs, "star_logg_cgs")))
+            self._star_log_s_j = jnp.asarray(log_s, dtype)
+            self._star_teff0 = float(C.need(cfg.star_teff_k, "star_teff_k"))
 
         self.prior_types = [s.prior_type for s in specs]
         self.param_prior_lo = np.asarray([s.lo for s in specs], np.float64)
@@ -491,7 +499,15 @@ class Pipeline:
         return jnp.stack([C_[:, 0], C_[:, 1], s], axis=1)
 
     def _mu_from_depth(self, depth: Any, theta: Array) -> Array:
-        """Return the binned model depth: B @ native depth + O @ offsets."""
+        """Return the binned model depth: B @ (eps native depth) + O @ offsets; eps is 1 without a stellar term.
+
+        eps is NaN where a stellar temperature leaves the grid, so the draw is rejected as non-finite.
+        """
+        if self._star_lo is not None:
+            f_het, t_het, dt_phot = (theta[self._star_lo + k] for k in range(3))
+            depth = depth * stellar.tls_factor(
+                f_het, t_het, self._star_teff0 + dt_phot, self._star_teff_j, self._star_log_s_j
+            )
         mu = self._B_jax @ depth
         if self._n_off > 0:
             mu = mu + self._O_jax @ (theta[self._off_lo : self._off_lo + self._n_off] * constants.PPM)
@@ -519,7 +535,7 @@ class Pipeline:
         aux, theta = args
         depth = self.fwd.rt_depth(aux, *self.rt_args(theta))
         mu = self._mu_from_depth(depth, theta)
-        finite = jnp.all(jnp.isfinite(depth))
+        finite = jnp.all(jnp.isfinite(mu))  # a NaN native band reaches mu through B
         if self.nuisance is None:
             return jnp.where(finite, self._gauss_loglik(mu, theta), self._reject)
         st = self.nuisance.stats(mu, self.obs_depth_jax, self.obs_sigma_jax)

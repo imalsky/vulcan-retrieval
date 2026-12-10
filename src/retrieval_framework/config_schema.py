@@ -174,6 +174,18 @@ class Config:
     prior_log10r_mie: tuple[float, float] | None = None  # log10 median grain radius, um; inside the table's range
     truth_log10r_mie: float | None = None
 
+    # ---- unocculted stellar heterogeneity (stellar.py): a fraction f_het of the disk at T_het, the rest at
+    #      T_phot = star_teff_k + delta_T_phot; f_het = 0 is the unspotted star ----
+    stellar_contamination: bool
+    star_teff_k: float | None = None  # K: the host's effective temperature, the photosphere prior's centre
+    star_logg_cgs: float | None = None  # log10 cm s^-2: the host's gravity, where the stellar grid is read
+    prior_f_het: tuple[float, float] | None = None  # covering fraction
+    truth_f_het: float | None = None
+    prior_T_het: tuple[float, float] | None = None  # K
+    truth_T_het: float | None = None
+    prior_delta_T_phot: float | None = None  # K: the sigma of the Gaussian photosphere offset from star_teff_k
+    truth_delta_T_phot: float | None = None
+
     # ---- inference toggles: the chemistry block is always inferred ----
     infer_offsets: bool  # one flat depth offset per instrument group beyond the reference
 
@@ -324,7 +336,7 @@ class ParamSpec:
     truth : float
         The synthetic-injection value.
     kind : str
-        How the forward consumes it: "chem", "tp", "lnR0", "lnM", "cloud", "offset" or "noise".
+        How the forward consumes it: "chem", "tp", "lnR0", "lnM", "cloud", "star", "offset" or "noise".
     """
 
     name: str
@@ -421,6 +433,20 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
         out += [
             p("log10X_mie", r"$\log_{10}X_{\rm cond}$", "cloud"),
             p("log10r_mie", r"$\log_{10}r_{\rm med}$ ($\mu$m)", "cloud"),
+        ]
+
+    if cfg.stellar_contamination:
+        out += [
+            p("f_het", r"$f_{\rm het}$", "star"),
+            p("T_het", r"$T_{\rm het}$ (K)", "star"),
+            Parameter(
+                "delta_T_phot",
+                r"$\Delta T_{\rm phot}$ (K)",
+                "star",
+                "prior_delta_T_phot",
+                "truth_delta_T_phot",
+                "gaussian",
+            ),
         ]
 
     # the integrated nuisances are not parameters (nuisance.make_nuisance_marginal)
@@ -533,6 +559,27 @@ def _check_mie(cfg: Config) -> None:
         )
 
 
+def _check_stellar(cfg: Config) -> None:
+    """Refuse a heterogeneity prior that reaches outside the stellar grid or past a whole-disk covering fraction."""
+    t_lo, t_hi = constants.STELLAR_GRID_TEFF_K
+    f_lo, f_hi = need(cfg.prior_f_het, "prior_f_het")
+    if not 0.0 <= f_lo < f_hi < 1.0:
+        raise ValueError(f"prior_f_het=[{f_lo}, {f_hi}] must satisfy 0 <= lo < hi < 1: a covering fraction")
+    h_lo, h_hi = need(cfg.prior_T_het, "prior_T_het")
+    if not t_lo <= h_lo < h_hi <= t_hi:
+        raise ValueError(f"prior_T_het=[{h_lo}, {h_hi}] K must lie inside the stellar grid's [{t_lo}, {t_hi}] K")
+    teff, sigma = float(need(cfg.star_teff_k, "star_teff_k")), float(need(cfg.prior_delta_T_phot, "prior_delta_T_phot"))
+    reach = constants.STELLAR_PRIOR_REACH_SIGMA * sigma
+    if not (t_lo <= teff - reach and teff + reach <= t_hi):
+        raise ValueError(
+            f"star_teff_k={teff} K +- {constants.STELLAR_PRIOR_REACH_SIGMA} x prior_delta_T_phot={sigma} K leaves the "
+            f"stellar grid's [{t_lo}, {t_hi}] K"
+        )
+    g_lo, g_hi = constants.STELLAR_GRID_LOGG
+    if not g_lo <= float(need(cfg.star_logg_cgs, "star_logg_cgs")) <= g_hi:
+        raise ValueError(f"star_logg_cgs={cfg.star_logg_cgs} is outside the stellar grid's [{g_lo}, {g_hi}]")
+
+
 def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     """Refuse a configuration that is inconsistent or leaves the planet unset.
 
@@ -590,6 +637,8 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
         raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected one of {CLOUD_MODELS}")
     if has_mie(cfg):
         _check_mie(cfg)
+    if cfg.stellar_contamination:
+        _check_stellar(cfg)
     if cfg.generate_synthetic_data and not (
         math.isfinite(need(cfg.truth_noise_inflation, "truth_noise_inflation"))
         and need(cfg.truth_noise_inflation, "truth_noise_inflation") > 0.0

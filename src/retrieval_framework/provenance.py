@@ -197,6 +197,15 @@ def _aerosol_identity(cfg: C.Config) -> dict[str, str]:
     return {species: _sha256(aerosol.table_path(species))}
 
 
+def _stellar_identity(cfg: C.Config) -> str | None:
+    """Return the sha256 of the stellar grid the heterogeneity term reads; None without the term."""
+    if not cfg.stellar_contamination:
+        return None
+    from retrieval_framework import stellar
+
+    return _sha256(stellar.grid_path())
+
+
 def _vulcan3_root() -> Path:
     """Return the installed vulcan3 package directory, by find_spec: importing vulcan3 import-locks its network."""
     import importlib.util
@@ -662,6 +671,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
         "n_bin": int(pipe.n_bin),
         **science_data_identity(C.need(cfg.molecules, "molecules")),
         "aerosol_sha256": _aerosol_identity(cfg),
+        "stellar_grid_sha256": _stellar_identity(cfg),
         "case_inputs": case_inputs(cfg.vulcan_cfg_name),
         # The source tree binds the run, not the commit: a docs-only commit must not refuse a resume, so the commit is
         # recorded but not hashed (`_canonical`). Not dirty_files: that list churns with any scratch edit, while

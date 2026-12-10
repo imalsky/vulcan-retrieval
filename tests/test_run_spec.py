@@ -36,6 +36,7 @@ MINIMAL = {
     "tp_infer_gamma": True,
     "tp_infer_Tint": False,
     "infer_offsets": True,
+    "stellar_contamination": False,
     "infer_s_o": False,
     "infer_lnM": False,
     "infer_noise_inflation": False,

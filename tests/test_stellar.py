@@ -1,0 +1,46 @@
+"""The stellar grid's band means and the refusals of a heterogeneity prior the grid cannot hold."""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from retrieval_framework import config_schema as C
+from retrieval_framework import stellar
+from conftest import case_config
+
+
+def test_band_means_are_the_flux_averaged_over_each_band_at_the_hosts_gravity():
+    """A flux linear in wavelength has its band mean at the band's centre; gravity interpolates linearly."""
+    wl = np.linspace(1.0, 10.0, 9001)
+    flux = np.stack([np.stack([wl, 3.0 * wl])] * 2)  # [nT=2, ng=2, nw]: log g 4 gives wl, log g 5 gives 3 wl
+    grid = stellar.StellarGrid(np.asarray([4000.0, 4100.0]), np.asarray([4.0, 5.0]), wl, flux)
+    edges_um = np.asarray([2.0, 3.0, 5.0])
+    log_s = stellar.band_log_flux(grid, 1.0e4 / edges_um, 4.5)  # in the order of the edges given
+    np.testing.assert_allclose(np.exp(log_s[0]), 2.0 * np.asarray([2.5, 4.0]), rtol=1e-9)
+    with pytest.raises(ValueError, match="outside the stellar grid"):
+        stellar.band_log_flux(grid, 1.0e4 / edges_um, 5.5)
+
+
+@pytest.mark.parametrize(
+    ("over", "match"),
+    [
+        ({"prior_f_het": (0.0, 1.0)}, "covering fraction"),
+        ({"prior_T_het": (2000.0, 6000.0)}, "prior_T_het"),
+        ({"star_teff_k": 7900.0}, "leaves the stellar grid"),
+        ({"star_logg_cgs": 5.5}, "star_logg_cgs"),
+        ({"star_teff_k": None}, "star_teff_k"),
+    ],
+)
+def test_a_heterogeneity_prior_outside_the_grid_is_refused(over, match):
+    cfg = case_config(
+        stellar_contamination=True,
+        star_teff_k=5000.0,
+        star_logg_cgs=4.5,
+        prior_f_het=(0.0, 0.5),
+        prior_T_het=(2500.0, 6000.0),
+        prior_delta_T_phot=100.0,
+    )
+    C.validate_config(cfg)
+    with pytest.raises(ValueError, match=match):
+        C.validate_config(case_config(**{**cfg.__dict__, **over}))

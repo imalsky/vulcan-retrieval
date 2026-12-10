@@ -78,6 +78,7 @@ config:
 
   # ---- clouds and noise, stated so the campaign cannot drift -------------------------
   infer_offsets: true                  # one depth offset per group after the bluest
+  stellar_contamination: false        # no unocculted stellar heterogeneity term
   prior_offset_ppm: [-500.0, 500.0]    # per extra group, as Dubey et al. 2026
   infer_noise_inflation: false         # the published errors as they are, as Dubey et al. 2026
   integrate_nuisance: true

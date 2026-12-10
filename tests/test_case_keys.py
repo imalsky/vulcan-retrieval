@@ -51,6 +51,7 @@ def _modes():
             tp_deep_param=deep[1],
             cloud_model=cloud,
             infer_s_o=s_o,
+            stellar_contamination=s_o,  # toggled with s_o, so the product does not double
             infer_lnM=lnm,
             infer_offsets=off,
             infer_noise_inflation=noise[0],
@@ -88,3 +89,9 @@ def test_the_condensate_and_its_width_are_stated_with_the_mie_cloud_only():
         cfg = case_config(cloud_model=cloud)
         assert not keys & K.required_keys(cfg)
         assert keys <= set(K.refused_keys(cfg))
+
+
+def test_the_hosts_temperature_and_gravity_are_stated_with_the_stellar_term_only():
+    keys = {"star_teff_k", "star_logg_cgs"}
+    assert keys <= K.required_keys(case_config(stellar_contamination=True))
+    assert keys <= set(K.refused_keys(case_config(stellar_contamination=False)))

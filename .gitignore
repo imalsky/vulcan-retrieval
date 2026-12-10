@@ -15,6 +15,8 @@ data/opacity_cache/
 data/exomolop/
 # Condensate extinction tables (python -m vulcan_forward.fetch_aerosol), regenerable.
 data/aerosol/
+# The stellar grid of the heterogeneity term (python -m retrieval_framework.stellar), regenerable.
+data/stellar/
 
 # Run outputs (posteriors, checkpoints, logs, PBS job logs) -- regenerated per run
 # ** so a nested run dir (a repo-root-relative SMC_RETRIEVAL_OUT_DIR

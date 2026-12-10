@@ -117,6 +117,7 @@ config:
   prior_log10kappa_cloud: [-7.0, 1.0]  # cm^2/g at 3.5 um
   prior_cloud_alpha: [0.0, 6.0]        # 0 grey, 4 Rayleigh-like
   infer_offsets: true                  # one depth offset per group after the bluest
+  stellar_contamination: false        # no unocculted stellar heterogeneity term
   prior_offset_ppm: [-800.0, 800.0]    # per group after the reference
   infer_noise_inflation: true          # free sigma multiplier (Line+2015), log10-uniform
   prior_noise_inflation: [1.0, 3.0]       # never below 1: the published errors are not shrunk
