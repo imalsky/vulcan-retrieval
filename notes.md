@@ -1194,8 +1194,8 @@ HPC
     (`infer_noise_inflation: false`, and no rerun at the earlier factor), offsets within +/-500 ppm. Ours: one
     reduction per instrument (the one its paper adopts for its main result), and the mass fixed (`infer_lnM:
     false`), which overrides two outside reviews; Dubey et al. free the gravity for some planets. No H- and no CS2
-    opacity is added, and no starspot term: a host that needed a fitted starspot or facula
-    term is left out, and the one-dimensional terminator is a stated limit.
+    opacity is added, and no starspot term is fitted: a planet whose own paper fitted one is kept with that named
+    (the maintainer decided; WASP-107b, HAT-P-26b and HAT-P-12b), and the one-dimensional terminator is a stated limit.
     Coverage in population papers [M, the papers' text]: Dubey et al. (2026) fit every published spectrum of a
     planet, HST included, with no common range ("We did not require continuous wavelength coverage"), on one baseline
     set-up with extensions "only when motivated by wavelength coverage, retrieval statistics, or previous dedicated
@@ -1236,10 +1236,12 @@ HPC
     Four more rules (the maintainer decided, each over the alternative named). Overlap: where two instruments cover
     the same wavelengths one is fitted, the one Dubey et al. fit: G395H on WASP-39b (NIRCam and the PRISM out), NIRCam
     on WASP-107b (2.46-5.04 um, against G395H at 2.74-5.16 um); no other planet of the sample has such an overlap
-    [M, the downloaded files' ranges]. Over: every instrument with its own offset. Missing opacity: a spectrum whose
-    own paper needed an opacity the model lacks is left out, which removes WASP-17b's NIRISS spectrum alone (Louie
-    et al. 2025 prefer H- at 5.1 sigma, and Dubey et al. fit this planet with H-; neither the WASP-94Ab NIRISS paper,
-    arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M, text search]). Over: fitting it with no H-.
+    [M, the downMissing opacity (the maintainer decided): only the
+    wavelengths where the planet's own paper needed an opacity the model lacks are left out, the planet only if they
+    are the whole spectrum: WASP-17b's NIRISS bins below 1.6 um, where Louie et al. 2025 place the H- continuum
+    ("0.4 to 1.5-1.6 um"; H- preferred at 5.1 sigma), and nothing else (neither the WASP-94Ab NIRISS paper,
+    arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M, text search]). Two outside reviews note that H-
+    free-free continues past the 1.64 um edge; not measured here. Over: leaving the whole spectrum out.b paper mentions H- [M, text search]). Over: fitting it with no H-.
     Kepler-12b is in, on the limb-averaged PRISM spectrum its paper (arXiv:2611.41912) publishes, the mean of two
     visits, at OSF T654A [M, the record's file list], with the visit difference named beside its result: its
     limb-averaged retrieval agrees with its two-limb one and disfavours a starspot term (ln B = -1.6), but a cloud
@@ -1268,6 +1270,30 @@ HPC
     certified with finite spectra; the cloud adds up to 1661 (SiO2), 1596 (MgSiO3) and 1591 ppm (Mg2SiO4) in the
     cloudy draw and under 2 ppm in the other [M, retrieval `3b66f33`, vulcan-forward `feb075d`, before the amount
     prior changed; about 745 s each]. Not run: any GPU batch at this band, the RT ladder gates past 5.26 um.
+    The whole survey, built (the maintainer asked for it ready to go): one spec per planet, `runs/survey/<planet>_all.yaml`
+    (seventeen, WASP-39b's above among them), each passing `--dry-run` and loading its bins on the model grid [M]. The
+    inputs come from `scratch/survey_build/` (git-ignored; the planet table is `planets.py`). Its nominal atmosphere
+    recipe rebuilds five of the six earlier atmosphere files byte for byte and their 1 bar radii to 1e-4 to 4e-4, not
+    the 1e-6 the lost script reached [M]. Shared choices beyond the rules above (the maintainer asked for the minimum
+    method, copied from population papers): one reduction per instrument, the one its paper adopts; for a planet in
+    Zenodo 23244472 its Eureka! R100 files per detector (NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b and WASP-17b's G395H,
+    WASP-94Ab's G395H), the homogeneous reduction of Ahrer et al. 2026; a single-file G395H spectrum split at 3.78 um
+    into two detector groups; data from 1.02 um (no Na or K opacity); a file whose width column is half the bin
+    spacing read as half widths (WASP-107b's Welbanks et al. 2024 files) [M]. Kepler-12b's error is the square root of
+    its covariance's diagonal, within 0.3% of its independent errors at the median [M]. Host UV: a MUSCLES
+    adapt-const-res SED scaled so its flux plus a blackbody tail past 5.5 um is sigma Teff^4 of the host, the recipe
+    of the WASP-107b file, which it reproduces to 1e-3 [M]; assignments in each config's comment. The T-P profile stays
+    the four-number Guillot profile: petitRADTRANS's Guillot function is this profile, and its modified six-number
+    profile (Molliere et al. 2019) is in no population paper read. Dubey et al. use an isothermal profile, which beat
+    Guillot on evidence for every planet in their free-chemistry fits [M, the paper's text]; Guillot is kept because
+    Kzz rests on the deep temperature through quenching, as both outside reviews argued. On a CPU two new cases build on
+    their real data and two prior draws each solve cold, all certified with finite spectra [M, solver `fast`,
+    `scratch/survey_specs/prove_build.py`]: `wasp17b_all` (144 bins, 2483 bands, the SiO2 cloud adding up to 179 ppm;
+    985 s) and `toi1130b_all` (104 bins, 1650 bands; 776 s). Not run: any GPU fit, the RT ladder past 5.26 um, a CPU
+    build of the other new cases. Candidates not yet in [I, one reader's search; data records not opened]: WASP-52b
+    (G395H; spots preferred at ln B 5.7, a spotless fit also adequate), HATS-6b and TOI-5205b (PRISM, M-dwarf hosts,
+    Teq near 700 K), KELT-7b (2048 K; its BOWIE-ALIGN files are on disk); WASP-80b's 2.4-10 um spectrum is not public
+    and needs CS2 at 4.6 and 6.5 um.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
