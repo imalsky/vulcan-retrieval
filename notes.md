@@ -1280,10 +1280,12 @@ HPC
     WASP-94Ab's G395H), the homogeneous reduction of Ahrer et al. 2026; a single-file G395H spectrum split at 3.78 um
     into two detector groups; data from 1.02 um (no Na or K opacity); a file whose width column is half the bin
     spacing read as half widths (WASP-107b's Welbanks et al. 2024 files) [M]. Kepler-12b's error is the square root of
-    its covariance's diagonal, within 0.3% of its independent errors at the median [M]. Host UV: a MUSCLES
+    its covariance's diagonal, within 0.3% of its independent errors at the median ; the bins' correlations are small (mean off-diagonal 0.0055, none above 0.1), mostly a
+    common shift the free radius absorbs (a uniform 1-sigma shift scores chi-square 106 on the full matrix, 174 on the
+    diagonal) [M]. No planet gets a parameter of its own beyond one offset per extra instrument group. Host UV: a MUSCLES
     adapt-const-res SED scaled so its flux plus a blackbody tail past 5.5 um is sigma Teff^4 of the host, the recipe
     of the WASP-107b file, which it reproduces to 1e-3 [M]; assignments in each config's comment. The T-P profile stays
-    the four-number Guillot profile: petitRADTRANS's Guillot function is this profile, and its modified six-number
+    the four-number Guillot profile (the maintainer decided; isothermal not used): petitRADTRANS's Guillot function is this profile, and its modified six-number
     profile (Molliere et al. 2019) is in no population paper read. Dubey et al. use an isothermal profile, which beat
     Guillot on evidence for every planet in their free-chemistry fits [M, the paper's text]; Guillot is kept because
     Kzz rests on the deep temperature through quenching, as both outside reviews argued. On a CPU two new cases build on
