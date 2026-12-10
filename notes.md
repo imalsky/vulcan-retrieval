@@ -1232,9 +1232,9 @@ HPC
     that paper's material: WASP-17b SiO2, HD 209458b Mg2SiO4; WASP-39b and HAT-P-12b keep the power law. Not
     decided for WASP-107b: MIRI in with MgSiO3 on that ranking, MIRI in under the power law, or MIRI left out as
     Dubey et al. do.
-    Proposed and not decided: (d) where two instruments cover the same wavelengths one is fitted, as Dubey et al. do
-    for WASP-39b, and G395H or G395M is the one kept; it bears on WASP-39b (NIRCam, PRISM) and WASP-107b (NIRCam
-    against G395H); (a) a spectrum whose own paper needed an opacity the model lacks is left out, which
+    Proposed and not decided: (d) where two instruments cover the same wavelengths one is fitted, the one Dubey et
+    al. fit: G395H on WASP-39b (NIRCam and the PRISM out), NIRCam on WASP-107b (2.46-5.04 um, against G395H at
+    2.74-5.16 um); no other planet of the sample has such an overlap [M, the downloaded files' ranges]; (a) a spectrum whose own paper needed an opacity the model lacks is left out, which
     removes WASP-17b's NIRISS spectrum alone (Louie et al. 2025 prefer H- at 5.1 sigma, and Dubey et al. fit this
     planet with H-; neither the WASP-94Ab NIRISS paper, arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M,
     text search]); (b) Kepler-12b comes in: its paper (arXiv:2611.41912) publishes a limb-averaged PRISM spectrum,
