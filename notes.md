@@ -1230,10 +1230,10 @@ HPC
     The MIRI file, `data/cm24_wasp39b/MIRI_LRS_Powell2024.csv`, is the Eureka! reduction of Powell et al. (2024,
     2024Natur.626..979P; its fiducial one by "Literature (WASP-39b comparison set)" [I]) as the NASA Exoplanet Archive serves it (`WASP_39_b_3.11466_5352_3.tbl`): 28 bins of
     0.25 um over 5.0-12.0 um, the depth in percent converted to Rp/Rs with the error divided by twice the ratio. On a
-    CPU the SiO2 spec builds on the real data (180 bins, 2483 bands) and two prior draws solve cold, both certified
-    with finite spectra, the cloud adding up to 1661 ppm in one and under 2 ppm in the other [M, retrieval `709b07a`
-    plus these files, vulcan-forward `feb075d`; 746 s]. Not run: the other two materials past the loader, any GPU
-    batch at this band, the RT ladder gates past 5.26 um.
+    CPU each of the three specs builds on the real data (180 bins, 2483 bands) and two prior draws solve cold, both
+    certified with finite spectra; the cloud adds up to 1661 (SiO2), 1596 (MgSiO3) and 1591 ppm (Mg2SiO4) in the
+    cloudy draw and under 2 ppm in the other [M, retrieval `3b66f33`, vulcan-forward `feb075d`; about 745 s each].
+    Not run: any GPU batch at this band, the RT ladder gates past 5.26 um.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
