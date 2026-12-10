@@ -1233,7 +1233,12 @@ HPC
     the papers' text]: Dubey et al. (2026) fit every published spectrum of a planet, HST included, with no common
     range ("We did not require continuous wavelength coverage"); Ahrer et al. (2026) fit seven hot Jupiters on
     G395H alone with one set-up, a grey deck, an isothermal profile and a detector offset. Not decided: whether the
-    trend rests on a common 2.8-5.2 um window or on each planet's whole 1.0-5.3 um data.
+    trend rests on a common 2.8-5.2 um window or on each planet's whole 1.0-5.3 um data. Host UV, proposed and not
+    decided: the host's own MUSCLES spectrum where one exists (HAT-P-12, HAT-P-26, WASP-127 and WASP-17 are among the
+    eleven stars of the v23-v24 release [M, the archive's directory]), else the composite the planet's own
+    photochemistry paper used (WASP-39, HD 189733), else the MUSCLES star nearest in effective temperature (HD 85512,
+    HD 149026, WASP-77A, WASP-17) [I for the assignments]; under it HD 209458, WASP-166 and WASP-96 would leave the
+    solar file.
     Left out: WASP-69b (nothing published at 4 um) and Kepler-12b (limb-resolved spectra, visits that differ). Not
     decided: how H- gets its abundance (the network has no electrons) and where a CS2 table comes from (ExoMolOP has
     none); the host UV file of each new planet; the Mie priors of a production run.
