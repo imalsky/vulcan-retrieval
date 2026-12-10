@@ -1314,8 +1314,12 @@ HPC
     HAT-P-12b 6.64 (fail). The layer count stays 100 in every survey spec (the maintainer decided), the count of the
     population papers: Dubey et al. 2026 (100 layers, 1e2-1e-7 bar), Ahrer et al. 2026 (100, 1e2-1e-8 bar), and the
     single-planet papers of TrES-4b, KELT-7b, NGTS-2b, WASP-52b, HD 209458b and Kepler-12b read here (all 100) [M, the
-    papers' text]; ours spans 7 to 1e-9 bar, about the same 10 layers per decade. The misses above are stated beside
-    the MIRI results, not fixed. The model top stays 1e-9 bar. The three Mie tables are on the NAS front
+    papers' text]; ours spans 7 to 1e-9 bar, about the same 10 layers per decade. Then the grid of every survey case (the maintainer decided): 100 RT
+    layers from 10 bar (`art_pbtm_bar`, now the chemistry bottom `P_b`) to 1e-8 bar (`P_t`, which the engine makes the
+    RT top), chemistry `nz` 100, and a ladder gate of 25 ppm for every case (`validation/_artifact.GATE_PPM`; the
+    opacity leave-one-out check keeps its own 5 ppm). The ladder numbers above are on the earlier 7 bar / 1e-9 bar
+    grid. WASP-39b, HD 189733b and WASP-107b get survey copies of their configs (`*_survey_cap10k.yaml`), so the older
+    specs that share the originals keep their targets. The three Mie tables are on the NAS front
     end and daw, copied from the local build (identical SHA-256); the front end's `python3` module has no numpy, so
     `fetch_aerosol` does not run there.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both

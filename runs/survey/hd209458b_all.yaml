@@ -46,7 +46,7 @@ config:
   nu_min: 826.0                        # cm^-1 (12.11 um); past the last MIRI LRS bin
   nu_max: 9900.0                       # cm^-1 (1.01 um)
   art_nlayer: 100                      # ExoJAX's default (notes "Design records")
-  art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
+  art_pbtm_bar: 10.0                   # bar: the RT grid bottom, at the chemistry bottom
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
   p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
 

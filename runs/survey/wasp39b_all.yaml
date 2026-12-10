@@ -22,7 +22,7 @@ sampler:
 config:
   # ---- this run: planet, data and what it changes -------------------------------
   run_label: WASP-39b
-  vulcan_cfg_name: data/survey/w39b/W39b_cap10k.yaml
+  vulcan_cfg_name: data/survey/w39b/W39b_survey_cap10k.yaml
   rp_cm: 9.552527e+09                # wasp39b.yaml's value, so the chemistry column is that run's (lnR0 is free)
   rstar_cm: 6.532623e+10
   tp_gravity_cgs: 390.12                # G Mp / rp_cm^2, Mp 0.281 M_J (Mancini+2018)
@@ -45,7 +45,7 @@ config:
   nu_min: 826.0                        # cm^-1 (12.1 um): past the last MIRI LRS bin
   nu_max: 9900.0                       # cm^-1 (1.01 um)
   art_nlayer: 100                      # ExoJAX's default (notes "Design records")
-  art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
+  art_pbtm_bar: 10.0                   # bar: the RT grid bottom, at the chemistry bottom
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
   p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
 

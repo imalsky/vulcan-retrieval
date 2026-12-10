@@ -24,8 +24,9 @@ from retrieval_framework.provenance import _data_identity, _repo_states, _sha256
 
 logger = logging.getLogger(__name__)
 REPO = Path(__file__).resolve().parent.parent
-# The validation scripts' depth gate, in ppm, and the resolving power their spectra are binned to.
-GATE_PPM = 5.0
+# The RT-grid ladders' depth gate, in ppm (the maintainer decided: notes "Design records", the maximalist survey),
+# and the resolving power their spectra are binned to.
+GATE_PPM = 25.0
 BIN_R = 100.0
 
 

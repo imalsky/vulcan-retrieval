@@ -23,7 +23,7 @@ sampler:
 config:
   # ---- this run: planet, data and what it changes -------------------------------
   run_label: WASP-107b
-  vulcan_cfg_name: data/survey/w107b/W107b_cap10k.yaml
+  vulcan_cfg_name: data/survey/w107b/W107b_survey_cap10k.yaml
   rp_cm: 6.684137e+09                # Rp/Rs 0.14340 (median depth of the fitted bins) x R* 0.67 R_Sun
   rstar_cm: 4.661190e+10
   tp_gravity_cgs: 272.22                # G Mp / rp_cm^2, Mp 0.096 M_J (Piaulet+2021)
@@ -48,7 +48,7 @@ config:
   nu_min: 826.0                        # cm^-1 (12.11 um); past the last MIRI LRS bin
   nu_max: 9900.0                       # cm^-1 (1.01 um)
   art_nlayer: 100                      # ExoJAX's default (notes "Design records")
-  art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
+  art_pbtm_bar: 10.0                   # bar: the RT grid bottom, at the chemistry bottom
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
   p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
 

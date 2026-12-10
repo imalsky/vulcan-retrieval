@@ -87,8 +87,8 @@ rocky: false  # true puts Rp and the surface gravity at the bottom layer; false 
 nz: 100  # number of vertical layers
 # 10 bar bottom, as the WASP-107b case (the T window applies on the chemistry grid too)
 P_b: 1.0e+07
-# 1e-9 bar: the engine puts the chemistry top at the RT top
-P_t: 1.0e-03
+# 1e-8 bar: the engine puts the chemistry top at the RT top
+P_t: 1.0e-02
 use_Kzz: true  # include eddy diffusion
 use_vz: false  # include vertical advection
 atm_type: file  # how P-T is prescribed: isothermal, analytical, file, vulcan_ini or table

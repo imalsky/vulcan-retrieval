@@ -6,8 +6,8 @@ Transmission is nonlinear in optical depth, so a grid that does not resolve the 
 correct R=100 bin. The band grid and quadrature come from the tables, so the free axis is the ART vertical grid. The
 chemistry converges once, then the RT is rebuilt at each rung and every spectrum binned on the same bins.
 
-Gates: the case's rung changes by < 5 ppm against the next rung, and its Jacobian direction by < 1% where the depth
-response is significant.
+Gates: the case's rung changes by < _artifact.GATE_PPM (25 ppm) against the next rung, and its Jacobian direction
+by < 1% where the depth response is significant.
 """
 
 from __future__ import annotations

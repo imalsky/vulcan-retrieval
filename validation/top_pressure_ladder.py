@@ -7,7 +7,7 @@ compares the R=100 binned depth with the case's.
 
     python validation/top_pressure_ladder.py --spec runs/<case>/<name>.yaml
 
-PASS gate: |Delta binned depth| < 5 ppm.
+PASS gate: |Delta binned depth| < _artifact.GATE_PPM (25 ppm).
 """
 
 from __future__ import annotations
