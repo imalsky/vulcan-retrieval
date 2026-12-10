@@ -180,7 +180,7 @@ In `output/<case>/<name>_nautilus`: the run's identity, written at every start (
 columns per batch; `rejected/`, one npz per chunk of the rejected draws (`z`, class `cls` 0 T-P out, 1 exhausted, 2 stalled,
 3 non-finite, `acc`, `warm`); with integrated nuisances `nuisance/`, one npz per chunk of the certified rows (`z`, `log_l`,
 `stats`); `batches.jsonl`, each chunk's wall time, start mode and accepted steps; `nautilus_tally.json`, the rejection and
-warm-start counts summed over jobs. A finished run adds `nautilus_posterior.npz`, `nautilus_summary.json` (with a warm
+warm-start counts summed over jobs. A finished run adds `nautilus_posterior.npz` (the weighted points, the equal-weight samples and the stated prior: each parameter's kind and bounds and the prior's log density at each point, which a population model reweights by), `nautilus_summary.json` (with a warm
 run's guard and spot-check), a warm run's `spot_check.json`, and `nautilus_certificate.json`. The run stops at `cfg.walltime_seconds` and exits 0 unfinished; resubmit with `--resume`.
 
 ## Report

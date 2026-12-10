@@ -513,8 +513,25 @@ def _saved_loglike(
     return loglike_saved, cold
 
 
+def _log_box_prior(pipe: Pipeline, theta: np.ndarray) -> np.ndarray:
+    """Return the stated (box) prior's log density at each row of theta [n, n_dim], per unit theta.
+
+    The sampled prior is this box inside the T-P window; a population model reweights the posterior by its ratio to it.
+    """
+    lo, hi = pipe.param_prior_lo, pipe.param_prior_hi
+    out = np.zeros(theta.shape[0])
+    for k, kind in enumerate(pipe.prior_types):
+        if kind == "uniform":
+            out -= np.log(hi[k] - lo[k])
+        elif kind == "log10_uniform":
+            out -= np.log(theta[:, k] * np.log(10.0) * (np.log10(hi[k]) - np.log10(lo[k])))
+        else:  # gaussian: lo is the mean, hi the sigma
+            out -= 0.5 * ((theta[:, k] - lo[k]) / hi[k]) ** 2 + np.log(hi[k] * np.sqrt(2.0 * np.pi))
+    return out
+
+
 def _write_posterior(sampler: nautilus.Sampler, pipe: Pipeline, out: Path, want: str, seed: int) -> None:
-    """Write nautilus_posterior.npz: the weighted points, the equal-weight samples and any integrated nuisances."""
+    """Write nautilus_posterior.npz: the posterior points, the stated prior's density at each, and any nuisances."""
     from retrieval_framework import pipeline as P
 
     z, log_w, log_l = sampler.posterior()
@@ -537,6 +554,10 @@ def _write_posterior(sampler: nautilus.Sampler, pipe: Pipeline, out: Path, want:
     P.save_npz(
         out / "nautilus_posterior.npz",
         param_names=np.asarray(pipe.names, dtype="<U64"),
+        prior_type=np.asarray(pipe.prior_types, dtype="<U16"),
+        prior_lo=pipe.param_prior_lo,
+        prior_hi=pipe.param_prior_hi,
+        log_prior=_log_box_prior(pipe, theta),
         target_digest=np.asarray(want),
         theta=theta,
         log_w=log_w,

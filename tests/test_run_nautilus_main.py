@@ -66,6 +66,8 @@ def job(tmp_path, monkeypatch):
     )
     pipe = _stub_pipe()
     pipe.names = ["p0", "p1", "lnKzz"]
+    pipe.prior_types = ["uniform"] * 3  # on [0, 1], as the stub's theta map
+    pipe.param_prior_lo, pipe.param_prior_hi = np.zeros(3), np.ones(3)
     pipe.nuisance = None
     pipe.target_digest = DIGEST
     pipe.fwd.chem_rtol = 0.05
@@ -151,6 +153,9 @@ def test_a_finished_run_writes_its_posterior_summary_and_identity(job):
     assert float(post["logZ_box"]) == LOG_Z
     assert int(post["n_like"]) == len(s.z)
     assert "nuisance" not in post.files
+    # the stated prior, for a population model to reweight by: uniform on [0, 1], log density 0
+    assert [str(k) for k in post["prior_type"]] == ["uniform"] * 3
+    np.testing.assert_array_equal(post["log_prior"], np.zeros(len(s.z)))
 
     summary = json.loads((job.out / "nautilus_summary.json").read_text())
     tally = json.loads((job.out / RN.TALLY_FILE).read_text())
@@ -556,3 +561,17 @@ def test_a_solver_error_aborts_the_run_and_is_not_taken_for_a_rejection(job):
     assert not (job.out / RN.TALLY_FILE).exists()
     assert list((job.out / "rejected").iterdir()) == []
     assert not (job.out / "nautilus_posterior.npz").exists()
+
+
+@pytest.mark.parametrize(
+    ("kind", "lo", "hi", "x"),
+    [
+        ("uniform", -2.0, 3.0, np.linspace(-2.0, 3.0, 20001)),
+        ("log10_uniform", 0.1, 10.0, np.linspace(0.1, 10.0, 200001)),
+        ("gaussian", 5.0, 2.0, np.linspace(-15.0, 25.0, 20001)),  # lo the mean, hi the sigma
+    ],
+)
+def test_the_saved_prior_density_integrates_to_one_for_every_prior_kind(kind, lo, hi, x):
+    pipe = SimpleNamespace(prior_types=[kind], param_prior_lo=np.asarray([lo]), param_prior_hi=np.asarray([hi]))
+    dens = np.exp(RN._log_box_prior(pipe, x[:, None]))
+    assert abs(np.sum(0.5 * (dens[1:] + dens[:-1]) * np.diff(x)) - 1.0) < 1e-4
