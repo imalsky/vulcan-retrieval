@@ -1311,7 +1311,11 @@ HPC
     `fcf3ffd`, about 3-5 min each) [M]: `art_nlayer` 100 against 150, gate 5 ppm: WASP-39b 4.12, HD 209458b 0.74 (pass);
     WASP-17b 5.17, WASP-107b 5.59, HAT-P-12b 23.10 (fail); 150 against 225: 4.09, 0.33, 1.01, 1.70 and 16.23. Model top
     one decade higher: WASP-39b 3.95, WASP-17b 1.44 (pass), WASP-107b 11.11 ppm (fail), HD 209458b 0.34 (pass),
-    HAT-P-12b 6.64 (fail). Not decided: the layer count and top for the failing cases. The three Mie tables are on the NAS front
+    HAT-P-12b 6.64 (fail). The layer count stays 100 in every survey spec (the maintainer decided), the count of the
+    population papers: Dubey et al. 2026 (100 layers, 1e2-1e-7 bar), Ahrer et al. 2026 (100, 1e2-1e-8 bar), and the
+    single-planet papers of TrES-4b, KELT-7b, NGTS-2b, WASP-52b, HD 209458b and Kepler-12b read here (all 100) [M, the
+    papers' text]; ours spans 7 to 1e-9 bar, about the same 10 layers per decade. The misses above are stated beside
+    the MIRI results, not fixed. The model top stays 1e-9 bar. The three Mie tables are on the NAS front
     end and daw, copied from the local build (identical SHA-256); the front end's `python3` module has no numpy, so
     `fetch_aerosol` does not run there.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
