@@ -52,10 +52,14 @@ MODE_KEYS = (
     ModeKey(("noise_inflation_per_group",), lambda c: c.infer_noise_inflation, "infer_noise_inflation: true"),
     ModeKey(_DATA_KEYS, lambda c: bool(c.obs_dir), "a data source (obs_dir)"),
     ModeKey(("mie_species", "mie_ln_sigma"), C.has_mie, "cloud_model: mie or powerlaw_mie"),
-    ModeKey(("star_teff_k", "star_logg_cgs"), lambda c: c.stellar_contamination, "stellar_contamination: true"),
+    ModeKey(
+        ("star_teff_k", "star_logg_cgs", "het_visits"), lambda c: c.stellar_contamination, "stellar_contamination: true"
+    ),
+    ModeKey(("offset_reference",), lambda c: c.infer_offsets and bool(c.obs_dir), "infer_offsets with a data source"),
 )
 
-# Two placeholder groups, so the offsets and the per-group inflations count as read whenever they are inferred.
+# Two placeholder groups, so the offsets, the per-group inflations and a visit's f_het count as read whenever they
+# are inferred.
 _GROUPS = ["group_a", "group_b"]
 _PARAMETER_KEYS = frozenset(f.name for f in fields(C.Config) if f.name.startswith(("prior_", "truth_")))
 
@@ -75,7 +79,7 @@ def read_parameter_keys(cfg: C.Config) -> frozenset[str]:
     frozenset of str
         The keys.
     """
-    params = C.active_parameters(replace(cfg, integrate_nuisance=False), groups=_GROUPS)
+    params = C.active_parameters(replace(cfg, integrate_nuisance=False, het_visits=(tuple(_GROUPS),)), groups=_GROUPS)
     keys = {p.prior_key for p in params}
     if cfg.generate_synthetic_data:
         keys |= {p.truth_key for p in params} | {"truth_noise_inflation"}

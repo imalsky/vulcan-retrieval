@@ -28,7 +28,8 @@ config:
   tp_gravity_cgs: 608.08                # G Mp / rp_cm^2, Mp 0.201 M_J (Mancini+2018)
   obs_dir: data/survey/hatp12b
   obs_products: {NIRISS: [NIRISS_SOSS.csv], G395M: [G395M_CASCADe.csv], MIRI: [MIRI_LRS_CASCADe.csv]}
-  combo: [NIRISS, G395M, MIRI]      # the bluest group is the offset reference
+  combo: [NIRISS, G395M, MIRI]      # the fitted groups
+  offset_reference: NIRISS                 # the group with no offset: the bluest
   obs_wl_lo: 1.02                        # um: the bluest bin the model takes: no Na or K opacity below 1 um
   prior_Tirr: [545.8, 1910.2]            # [0.4, 1.4] x sqrt(2) Teq, Teq 965 K
   prior_lnM_sigma: 0.1000             # no error read; 0.1 stated (the mass is fixed: read by the mass check only)

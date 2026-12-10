@@ -35,7 +35,8 @@ config:
   tp_gravity_cgs: 390.12                # G Mp / rp_cm^2, Mp 0.281 M_J (Mancini+2018)
   obs_dir: data/cm24_wasp39b
   obs_products: {NRS1: [G395H_NRS1_R100.csv], NRS2: [G395H_NRS2_R100.csv]}
-  combo: [NRS1, NRS2]                 # the bluest group is the offset reference
+  combo: [NRS1, NRS2]                 # the fitted groups
+  offset_reference: NRS1                 # the group with no offset: the bluest
   prior_Tirr: [650.1, 2275.3]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1149 K
   prior_lnM_sigma: 0.1139             # the mass error of Mancini+2018 (the mass is fixed: read by the mass check only)
 

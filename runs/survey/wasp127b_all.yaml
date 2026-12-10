@@ -25,7 +25,8 @@ config:
   tp_gravity_cgs: 242.99                # G Mp / rp_cm^2, Mp 0.1647 M_J (Seidel+2020 via the archive)
   obs_dir: data/survey/wasp127b
   obs_products: {NRS1: [G395H_NRS1.csv], NRS2: [G395H_NRS2.csv]}
-  combo: [NRS1, NRS2]      # the bluest group is the offset reference
+  combo: [NRS1, NRS2]      # the fitted groups
+  offset_reference: NRS1                 # the group with no offset: the bluest
   obs_wl_lo: 1.02                        # um: the bluest bin the model takes: no Na or K opacity below 1 um
   prior_Tirr: [804.4, 2815.4]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1422 K
   prior_lnM_sigma: 0.1300             # no error read; 0.13 stated (the mass is fixed: read by the mass check only)

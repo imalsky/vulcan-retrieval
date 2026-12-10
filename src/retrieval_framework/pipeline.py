@@ -287,6 +287,8 @@ class Pipeline:
     ------
     RuntimeError
         With fewer than two usable observed bins in the model band.
+    ValueError
+        If a visit in ``het_visits`` has no bin in the fit.
     """
 
     # set by set_observations, since observations are the target's last input
@@ -348,9 +350,18 @@ class Pipeline:
         self._n_off = len(off_idx)
         self._cloud_lo = self.cloud_idx[0] if self.cloud_idx else 0  # cloud_model "none" has no cloud block
         self.n_cloud = len(self.cloud_idx)
-        star_idx = [i for i, k in enumerate(self.kinds) if k == "star"]  # f_het, T_het, delta_T_phot
+        star_idx = [i for i, k in enumerate(self.kinds) if k == "star"]  # f_het per visit, T_het, delta_T_phot
         self._star_lo = star_idx[0] if star_idx else None
         if self._star_lo is not None:
+            visits = C.need(cfg.het_visits, "het_visits")
+            self._n_visit = len(visits)
+            visit_of = {g: k for k, v in enumerate(visits) for g in v}
+            group_per_bin = np.asarray(self.obs["group"])
+            present = {visit_of[g] for g in group_per_bin}
+            empty = [v[0] for k, v in enumerate(visits) if k not in present]
+            if empty:
+                raise ValueError(f"het_visits {empty} have no bin in the fit: drop them from het_visits")
+            self._visit_per_bin_j = jnp.asarray([visit_of[g] for g in group_per_bin], dtype=jnp.int32)  # [n_bin]
             grid = stellar.load_grid(stellar.grid_path())
             self._star_teff_j = jnp.asarray(grid.teff_k, dtype)
             log_s = stellar.band_log_flux(grid, fwd.nu_edges, float(C.need(cfg.star_logg_cgs, "star_logg_cgs")))
@@ -499,16 +510,18 @@ class Pipeline:
         return jnp.stack([C_[:, 0], C_[:, 1], s], axis=1)
 
     def _mu_from_depth(self, depth: Any, theta: Array) -> Array:
-        """Return the binned model depth: B @ (eps native depth) + O @ offsets; eps is 1 without a stellar term.
+        """Return B @ (eps_v native depth) + O @ offsets, eps_v the stellar factor of a bin's visit (1 with none).
 
         eps is NaN where a stellar temperature leaves the grid, so the draw is rejected as non-finite.
         """
-        if self._star_lo is not None:
-            f_het, t_het, dt_phot = (theta[self._star_lo + k] for k in range(3))
-            depth = depth * stellar.tls_factor(
-                f_het, t_het, self._star_teff0 + dt_phot, self._star_teff_j, self._star_log_s_j
-            )
         mu = self._B_jax @ depth
+        if self._star_lo is not None:
+            n, lo = self._n_visit, self._star_lo
+            t_het, t_phot = theta[lo + n], self._star_teff0 + theta[lo + n + 1]
+            # each bin takes its own visit's binned depth: one matvec per visit, selected bin by bin (exact for one)
+            for k in range(n):
+                eps = stellar.tls_factor(theta[lo + k], t_het, t_phot, self._star_teff_j, self._star_log_s_j)
+                mu = jnp.where(self._visit_per_bin_j == k, self._B_jax @ (depth * eps), mu)
         if self._n_off > 0:
             mu = mu + self._O_jax @ (theta[self._off_lo : self._off_lo + self._n_off] * constants.PPM)
         return mu

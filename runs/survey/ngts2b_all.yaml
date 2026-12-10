@@ -26,7 +26,8 @@ config:
   tp_gravity_cgs: 684.40                # G Mp / rp_cm^2, Mp 0.74 M_J (Fairman+2026)
   obs_dir: data/survey/ngts2b
   obs_products: {NRS1: [G395H_NRS1_R100.csv], NRS2: [G395H_NRS2_R100.csv]}
-  combo: [NRS1, NRS2]      # the bluest group is the offset reference
+  combo: [NRS1, NRS2]      # the fitted groups
+  offset_reference: NRS1                 # the group with no offset: the bluest
   obs_wl_lo: 1.02                        # um: the bluest bin the model takes: no Na or K opacity below 1 um
   prior_Tirr: [933.0, 3265.3]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1649 K
   prior_lnM_sigma: 0.1700             # +0.13/-0.12 M_J (the mass is fixed: read by the mass check only)

@@ -28,6 +28,8 @@ def _keys(name: str) -> tuple[str, str]:
         return "prior_noise_inflation", "truth_noise_inflation"
     if name == "lnM":
         return "prior_lnM_sigma", "truth_lnM"
+    if name.startswith("f_het_"):
+        return "prior_f_het", "truth_f_het"
     return f"prior_{name}", f"truth_{name}"
 
 
@@ -52,6 +54,7 @@ def _modes():
             cloud_model=cloud,
             infer_s_o=s_o,
             stellar_contamination=s_o,  # toggled with s_o, so the product does not double
+            het_visits=(tuple(GROUPS),) if s_o else None,
             infer_lnM=lnm,
             infer_offsets=off,
             infer_noise_inflation=noise[0],
@@ -92,6 +95,6 @@ def test_the_condensate_and_its_width_are_stated_with_the_mie_cloud_only():
 
 
 def test_the_hosts_temperature_and_gravity_are_stated_with_the_stellar_term_only():
-    keys = {"star_teff_k", "star_logg_cgs"}
+    keys = {"star_teff_k", "star_logg_cgs", "het_visits"}
     assert keys <= K.required_keys(case_config(stellar_contamination=True))
     assert keys <= set(K.refused_keys(case_config(stellar_contamination=False)))

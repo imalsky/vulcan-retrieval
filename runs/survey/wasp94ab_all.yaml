@@ -27,7 +27,8 @@ config:
   tp_gravity_cgs: 422.69                # G Mp / rp_cm^2, Mp 0.452 M_J (Neveu-VanMalle+2014)
   obs_dir: data/survey/wasp94ab
   obs_products: {NIRISS: [NIRISS_SOSS.csv], NRS1: [G395H_NRS1_R100.csv], NRS2: [G395H_NRS2_R100.csv]}
-  combo: [NIRISS, NRS1, NRS2]      # the bluest group is the offset reference
+  combo: [NIRISS, NRS1, NRS2]      # the fitted groups
+  offset_reference: NIRISS                 # the group with no offset: the bluest
   obs_wl_lo: 1.02                        # um: the bluest bin the model takes: no Na or K opacity below 1 um
   prior_Tirr: [920.4, 3221.4]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1627 K
   prior_lnM_sigma: 0.0740             # +0.035/-0.032 M_J (the mass is fixed: read by the mass check only)

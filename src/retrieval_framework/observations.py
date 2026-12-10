@@ -99,7 +99,8 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
     -------
     dict
         Per-bin arrays sorted by wavelength: ``wl``, ``wl_lo``, ``wl_hi`` (um), ``depth``, ``sigma`` (fractional),
-        ``group``, and ``groups``, the ordered unique labels; the reference is ``groups[0]``.
+        ``group``, and ``groups``, the unique labels in wavelength order, with ``offset_reference`` first when
+        offsets are inferred; the reference is ``groups[0]``.
 
     Raises
     ------
@@ -133,7 +134,12 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
         sel &= ~drop
     wl, lo, hi, depth, sigma, group = (wl[sel], lo[sel], hi[sel], depth[sel], sigma[sel], group[sel])
     o = np.argsort(wl)
-    groups = list(dict.fromkeys(group[o].tolist()))  # ordered-unique; ref = groups[0]
+    groups = list(dict.fromkeys(group[o].tolist()))  # ordered-unique by wavelength
+    if cfg.infer_offsets and groups:  # the reference first: groups[0] gets no offset; no bins is refused later
+        ref = C.need(cfg.offset_reference, "offset_reference")
+        if ref not in groups:
+            raise ValueError(f"offset_reference {ref!r} has no bin inside the fit window: groups {groups}")
+        groups = [ref, *(g for g in groups if g != ref)]
     return {
         "wl": wl[o],
         "wl_lo": lo[o],
@@ -183,6 +189,11 @@ def restrict_to_model_band(obs: dict[str, Any], wl_model_um: np.ndarray) -> dict
     -------
     dict
         The observations, cut, with ``groups`` recomputed.
+
+    Raises
+    ------
+    ValueError
+        If the cut drops every bin of the reference group.
     """
     wl = np.asarray(wl_model_um, float)
     wmin, wmax = float(wl.min()), float(wl.max())
@@ -193,7 +204,10 @@ def restrict_to_model_band(obs: dict[str, Any], wl_model_um: np.ndarray) -> dict
         for k, v in obs.items()
     }
     if "group" in out and np.asarray(out["group"]).size:
-        out["groups"] = list(dict.fromkeys(np.asarray(out["group"]).tolist()))
+        left = set(np.asarray(out["group"]).tolist())
+        if obs["groups"][0] not in left:
+            raise ValueError(f"the model band drops every bin of the reference group {obs['groups'][0]!r}")
+        out["groups"] = [g for g in obs["groups"] if g in left]  # keeps the reference first
     return out
 
 

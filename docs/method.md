@@ -81,6 +81,7 @@ the R1000 tables; that admits the native 0.015 um NIRCam bins of Welbanks et al.
 
 Diagonal Gaussian with an optional noise inflation: one factor per group that multiplies the errors (Line et al. 2015 add a variance instead). `make_nuisance_marginal` integrates the offsets
 and the inflation(s) out at the same priors: the offset integral is closed form, the inflation a trapezoid in $\log_{10} b$.
+Every group but `offset_reference` has an offset; the spec names the reference.
 
 ## Stellar heterogeneity
 
@@ -94,8 +95,11 @@ and $T_{\rm phot}$ = `star_teff_k` + $\Delta T_{\rm phot}$ the photosphere's, $\
 `prior_delta_T_phot`. $S_\lambda$ is the mean surface flux in each RT band from the BT-Settl PHOENIX grid of the STScI
 reference atlases (Allard et al. 2012; solar metallicity, 100 K steps), interpolated in log g at `star_logg_cgs` when the
 pipeline is built and linearly in $\ln S$ in temperature per draw. $\epsilon$ multiplies the native depth before the
-binning and the offsets; $f_{\rm het} = 0$ gives $\epsilon = 1$ and the unspotted model. A temperature outside the grid
-gives a non-finite depth, and the draw is rejected. The grid (`data/stellar/`, outside git) is built once with
+binning and the offsets; $f_{\rm het} = 0$ gives $\epsilon = 1$ and the unspotted model. Activity changes between
+epochs, so each visit in `het_visits` (a list of the groups observed together) has its own $f_{\rm het}$, sampled as
+`f_het_<first group>` with the prior `prior_f_het`; $T_{\rm het}$ and $T_{\rm phot}$ belong to the star and are shared.
+Each bin takes the factor of its own visit. A temperature outside the grid gives a non-finite depth, and the draw is
+rejected. The grid (`data/stellar/`, outside git) is built once with
 `python -m retrieval_framework.stellar --cdbs <grid/phoenix folder>`; `validate_env` checks it and the run target holds
 its hash.
 

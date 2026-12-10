@@ -230,7 +230,7 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         ),
         (
             {"config": dict(MINIMAL, obs_dir="data/x", obs_products={"G": ["a.csv"]})},
-            r"\['combo', 'obs_max_bin_R', 'obs_wl_hi', 'obs_wl_lo'\] unset",
+            r"\['combo', 'obs_max_bin_R', 'obs_wl_hi', 'obs_wl_lo', 'offset_reference'\] unset",
         ),
         # a key the case's mode does not read (case_keys.refused_keys)
         ({"config": dict(MINIMAL, tp_gamma_fixed=0.3)}, r"tp_gamma_fixed: it is read only with tp_infer_gamma: false"),
@@ -475,6 +475,7 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
         "obs_dir": "data/c",
         "obs_products": {"G": ["obs.csv"]},
         "combo": ("G",),
+        "offset_reference": "G",
         "obs_wl_lo": 2.9,
         "obs_wl_hi": 3.5,
         "obs_max_bin_R": 0.0,

@@ -131,11 +131,12 @@ class Config:
 
     # ---- observed spectrum source ----
     # obs_products maps a group label to its product CSVs in obs_dir; combo selects the groups to
-    # fit. The offset reference is the group of the shortest-wavelength kept bin, not combo[0];
-    # G groups give G-1 offsets. No obs_dir or products: a synthetic bin grid.
+    # fit. G groups give G-1 offsets: offset_reference names the group with none. No obs_dir or products: a
+    # synthetic bin grid.
     obs_dir: Path | None  # stated by every spec: null is the synthetic bin grid
     obs_products: dict[str, tuple[str, ...]] | None = None
     combo: tuple[str, ...] | None = None
+    offset_reference: str | None = None  # the combo group with no offset; read with infer_offsets and a data source
     obs_wl_lo: float | None = None  # um: the fit window's edges
     obs_wl_hi: float | None = None
     # Drop product bins finer than this R before they reach the binning operator.
@@ -179,6 +180,9 @@ class Config:
     stellar_contamination: bool
     star_teff_k: float | None = None  # K: the host's effective temperature, the photosphere prior's centre
     star_logg_cgs: float | None = None  # log10 cm s^-2: the host's gravity, where the stellar grid is read
+    # The groups of each visit that has its own covering fraction f_het_<first group>; T_het and T_phot are shared.
+    # Every fitted group is in exactly one visit (the synthetic grid's one group is SYNTH).
+    het_visits: tuple[tuple[str, ...], ...] | None = None
     prior_f_het: tuple[float, float] | None = None  # covering fraction
     truth_f_het: float | None = None
     prior_T_het: tuple[float, float] | None = None  # K
@@ -436,8 +440,10 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
         ]
 
     if cfg.stellar_contamination:
+        for v in need(cfg.het_visits, "het_visits"):  # one covering fraction per visit
+            tex = v[0].replace("_", r"\_")  # mathtext: a literal underscore
+            out.append(Parameter(f"f_het_{v[0]}", rf"$f_{{\rm het,{tex}}}$", "star", "prior_f_het", "truth_f_het"))
         out += [
-            p("f_het", r"$f_{\rm het}$", "star"),
             p("T_het", r"$T_{\rm het}$ (K)", "star"),
             Parameter(
                 "delta_T_phot",
@@ -578,6 +584,10 @@ def _check_stellar(cfg: Config) -> None:
     g_lo, g_hi = constants.STELLAR_GRID_LOGG
     if not g_lo <= float(need(cfg.star_logg_cgs, "star_logg_cgs")) <= g_hi:
         raise ValueError(f"star_logg_cgs={cfg.star_logg_cgs} is outside the stellar grid's [{g_lo}, {g_hi}]")
+    visits = [g for v in need(cfg.het_visits, "het_visits") for g in v]
+    fitted = list(need(cfg.combo, "combo")) if cfg.obs_dir else ["SYNTH"]
+    if sorted(visits) != sorted(fitted):
+        raise ValueError(f"het_visits={cfg.het_visits} must hold every fitted group {fitted} exactly once")
 
 
 def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
@@ -598,6 +608,8 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     unset = sorted(k for k in case_keys.required_keys(cfg) if getattr(cfg, k) in (None, "", (), {}))
     if unset:
         raise ValueError(f"{unset} unset: this spec reads each, so it states a value for it; none has a default")
+    if cfg.infer_offsets and cfg.obs_dir and cfg.offset_reference not in need(cfg.combo, "combo"):
+        raise ValueError(f"offset_reference={cfg.offset_reference!r} is not a combo group {cfg.combo}")
     if int(cfg.cold_refill_chunk) < 1:
         raise ValueError(f"cold_refill_chunk must be >= 1, got {cfg.cold_refill_chunk!r}")
     if int(cfg.smc_rt_chunk) < 0:
@@ -703,8 +715,8 @@ def describe_config(cfg: Config, name: str = "") -> str:
         Forward-model fidelity, convergence criteria, T-P handling, data source, run settings and the parameter
         table.
     """
-    # The offset reference is the wavelength-first group, not combo[0], so the group order comes from
-    # the product CSVs; band-edge drops can still differ, and the built pipeline logs its groups.
+    # The group order (offset_reference first, then wavelength order) comes from the product CSVs; band-edge drops can
+    # still differ, and the built pipeline logs its groups.
     groups = ["SYNTH"]  # the synthetic grid's one group
     if cfg.obs_dir and cfg.obs_products:
         from retrieval_framework import observations as OBS

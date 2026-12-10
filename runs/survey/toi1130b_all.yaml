@@ -26,7 +26,8 @@ config:
   tp_gravity_cgs: 1447.17                # G Mp / rp_cm^2, Mp 0.0623 M_J (Borsato+2024)
   obs_dir: data/survey/toi1130b
   obs_products: {NIRISS: [NIRISS_SOSS_O1.csv], NRS1: [G395H_NRS1.csv], NRS2: [G395H_NRS2.csv]}
-  combo: [NIRISS, NRS1, NRS2]      # the bluest group is the offset reference
+  combo: [NIRISS, NRS1, NRS2]      # the fitted groups
+  offset_reference: NIRISS                 # the group with no offset: the bluest
   obs_wl_lo: 1.02                        # um: the bluest bin the model takes: no Na or K opacity below 1 um
   prior_Tirr: [470.0, 1644.9]            # [0.4, 1.4] x sqrt(2) Teq, Teq 831 K
   prior_lnM_sigma: 0.1000             # no error read; 0.1 stated (the mass is fixed: read by the mass check only)

@@ -26,7 +26,8 @@ config:
   tp_gravity_cgs: 804.71                # G Mp / rp_cm^2, Mp 0.48 M_J (Hellier+2014)
   obs_dir: data/survey/w96b
   obs_products: {NIRISS: [NIRISS_SOSS_R300.csv], NRS1: [G395H_NRS1_R300.csv], NRS2: [G395H_NRS2_R300.csv]}
-  combo: [NIRISS, NRS1, NRS2]      # the bluest group is the offset reference
+  combo: [NIRISS, NRS1, NRS2]      # the fitted groups
+  offset_reference: NIRISS                 # the group with no offset: the bluest
   obs_wl_lo: 1.02                        # um: the bluest bin the model takes: no Na or K opacity below 1 um
   prior_Tirr: [739.1, 2586.9]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1307 K
   prior_lnM_sigma: 0.0625             # the mass error of Hellier+2014 (the mass is fixed: read by the mass check only)

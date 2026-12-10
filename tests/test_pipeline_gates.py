@@ -238,6 +238,7 @@ def test_a_data_bin_outside_the_model_band_is_refused(monkeypatch):
         "depth": np.full(20, 0.02),
         "sigma": np.full(20, 1.0e-4),
         "group": np.array(["A"] * 20),
+        "groups": ["A"],
     }
     monkeypatch.setattr(OBS, "load_real_observations", lambda _cfg: dict(obs))
     cfg = case_config(obs_dir=Path("data"), obs_products={"A": ("a.csv",)})
@@ -276,25 +277,33 @@ STAR = {
     "truth_f_het": 0.0,
     "truth_T_het": 4000.0,
     "truth_delta_T_phot": 0.0,
+    "het_visits": (("SYNTH",),),
 }
 
 
-def test_the_heterogeneity_term_is_the_rackham_factor_and_vanishes_with_no_coverage(tmp_path, monkeypatch):
-    """f_het = 0 reproduces the unspotted binned depth bit for bit; f_het = 0.2 at 4000 K over 5000 K multiplies the
-    depth by 1 / (1 - 0.2 (1 - 0.8^4)); a heterogeneity hotter than the grid is rejected as non-finite.
+def test_the_heterogeneity_term_is_the_rackham_factor_per_visit_and_vanishes_with_no_coverage(tmp_path, monkeypatch):
+    """f_het = 0 reproduces the unspotted binned depth bit for bit; f_het = 0.2 at 4000 K over 5000 K on visit A
+    multiplies A's bins by 1 / (1 - 0.2 (1 - 0.8^4)) and leaves B's; a heterogeneity hotter than the grid is rejected
+    as non-finite.
     """
     _toy_stellar_grid(tmp_path, monkeypatch)
     bare = {"truth_lnZ": 0.0, "truth_Tirr": 1500.0, "infer_offsets": False, "infer_noise_inflation": False}
     plain = _build(monkeypatch, **bare)
-    spotted = _build(monkeypatch, **bare, **STAR)
-    assert [spotted.kinds[spotted.names.index(n)] for n in ("f_het", "T_het", "delta_T_phot")] == ["star"] * 3
+    # the stub splits the synthetic grid into groups A and B, which the spec-level partition check cannot see
+    monkeypatch.setattr(C, "_check_stellar", lambda _cfg: None)
+    spotted = _build(monkeypatch, **bare, **{**STAR, "het_visits": (("A",), ("B",))})
+    names = ("f_het_A", "f_het_B", "T_het", "delta_T_phot")
+    assert [spotted.kinds[spotted.names.index(n)] for n in names] == ["star"] * 4
 
-    def mu(f_het, t_het):
+    def mu(f_a, t_het):
         th = np.asarray(spotted.theta_truth).copy()
-        th[spotted.names.index("f_het")], th[spotted.names.index("T_het")] = f_het, t_het
+        th[spotted.names.index("f_het_A")], th[spotted.names.index("T_het")] = f_a, t_het
         return np.asarray(spotted.binned_ok_jit(jnp.asarray(th))[0])
 
     mu_plain = np.asarray(plain.binned_ok_jit(plain.theta_truth)[0])
     np.testing.assert_array_equal(mu(0.0, 4000.0), mu_plain)
-    np.testing.assert_allclose(mu(0.2, 4000.0), mu_plain / (1.0 - 0.2 * (1.0 - 0.8**4)), rtol=1e-12)
+    in_a = np.asarray(spotted.obs["group"]) == "A"
+    in_b = np.logical_not(in_a)
+    np.testing.assert_allclose(mu(0.2, 4000.0)[in_a], mu_plain[in_a] / (1.0 - 0.2 * (1.0 - 0.8**4)), rtol=1e-12)
+    np.testing.assert_array_equal(mu(0.2, 4000.0)[in_b], mu_plain[in_b])
     assert not np.isfinite(mu(0.2, 7500.0)).any()

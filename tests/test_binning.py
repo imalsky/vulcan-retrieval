@@ -82,6 +82,7 @@ def test_binning_matrix_on_real_cm24_bins():
             "G395H": ("G395H_NRS1_R100.csv", "G395H_NRS2_R100.csv"),
         },
         combo=("NIRISS", "G395H"),
+        infer_offsets=False,
         obs_max_bin_R=0.0,
         obs_wl_lo=2.02,
         obs_wl_hi=5.24,
@@ -146,7 +147,13 @@ def test_bins_narrower_than_the_resolving_cap_are_dropped(monkeypatch):
     half = np.array([0.015, 0.002, 0.02])  # R 100, 875, 100
     monkeypatch.setattr(OBS, "read_rprs_csv", lambda _f: (wl, wl - half, wl + half, 0.02 + 0 * wl, 1e-4 + 0 * wl))
     cfg = SimpleNamespace(
-        obs_dir="x", obs_products={"G": ("f.csv",)}, combo=("G",), obs_wl_lo=1.0, obs_wl_hi=9.0, obs_max_bin_R=200.0
+        obs_dir="x",
+        obs_products={"G": ("f.csv",)},
+        combo=("G",),
+        infer_offsets=False,
+        obs_wl_lo=1.0,
+        obs_wl_hi=9.0,
+        obs_max_bin_R=200.0,
     )
     assert OBS.load_real_observations(cfg)["wl"].tolist() == [3.0, 4.0]
     assert (

@@ -27,7 +27,8 @@ config:
   tp_gravity_cgs: 2174.50                # G Mp / rp_cm^2, Mp 1.13 M_J (Stassun+2017)
   obs_dir: data/survey/hd189b
   obs_products: {F322W2: [NIRCam_F322W2.csv], F444W: [NIRCam_F444W.csv]}
-  combo: [F322W2, F444W]                 # the bluest group is the offset reference
+  combo: [F322W2, F444W]                 # the fitted groups
+  offset_reference: F322W2                 # the group with no offset: the bluest
   prior_Tirr: [678.1, 2373.5]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1199 K
   prior_lnM_sigma: 0.0708             # the mass error of Stassun+2017 (the mass is fixed: read by the mass check only)
   prior_s_o: [-2.302585092994046, 4.605170185988092]    # S/O x0.1-100 about the baseline (the other survey runs: x0.1-10)

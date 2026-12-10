@@ -74,6 +74,7 @@ config:
   # the CO2/SO2/CO (NRS2) bands. The offset reference is the shortest-wavelength group
   # (NIRISS); two offsets are inferred.
   combo: [NIRISS, G395H_NRS1, G395H_NRS2]
+  offset_reference: NIRISS                 # the group with no offset: the bluest
   obs_wl_lo: 1.02                      # um, strictly inside the model band (1.01-5.26)
   obs_wl_hi: 5.24
   obs_max_bin_R: 200.0                 # drops two masked-gap remnants (R 252 and 464) of the R100 products
