@@ -34,7 +34,7 @@ config:
   cloud_model: mie                       # one condensate's Mie extinction, uniformly mixed
   mie_species: MgSiO3_amorph_sol-gel
   mie_ln_sigma: 0.5                      # the log-normal width of Mullens et al. 2024
-  prior_log10X_mie: [-12.0, -2.0]        # log10 mass mixing ratio, g condensate per g gas; a test range
+  prior_log10X_mie: [-11.0, 0.0]         # log10 mass fraction of the condensate, the range of Dubey et al. 2026
   prior_log10r_mie: [-3.0, 1.0]          # log10 median radius, um: the table's whole range
 
   seed: 20261209

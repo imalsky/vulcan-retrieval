@@ -1215,18 +1215,33 @@ HPC
     with a published reduced spectrum over 2.8-5.0 um and no fitted starspot term (WASP-107b, TOI-1130b, HAT-P-12b,
     HAT-P-26b, WASP-39b, HD 189733b, WASP-166b, WASP-96b, HAT-P-1b, WASP-127b, HD 209458b, NGTS-2b, WASP-94Ab,
     HAT-P-30b, WASP-15b, TrES-4b), the four above 1500 K kept though their S/O may be a limit only, plus WASP-80b and
-    WASP-17b once the model has the CS2 and H- opacity their papers needed, which the maintainer asked to be added.
+    WASP-17b once the model has the CS2 and H- opacity their papers needed, which the maintainer asked to be added,
+    and later asked to be dropped unless a clear route was found (below: none is needed for WASP-17b, none exists
+    for CS2).
     Public tables [M for the wavelength ranges of the NASA Exoplanet Archive `spectra` files; I for the papers' data
     links, read once]: fifteen of the
     sixteen have one over 2.8-5.0 um; HAT-P-1b has none (its paper links the MAST observations only). WASP-17b has
-    NIRISS to 2.8 um and MIRI from 5.1 um and nothing between; WASP-80b has NIRCam 2.4-4.06 um, and the paper with
-    its 2.4-10 um spectrum gives no data link yet. So an opacity alone brings in neither today.
+    NIRSpec G395H too [M, the files opened]: Zenodo 23244472, the data of Ahrer et al. (2026, arXiv:2612.07155) and
+    Kirk et al. (2026, arXiv:2612.07154), holds Eureka! and Tiberius spectra at R 100 and R 400 per detector for
+    HAT-P-30b, KELT-7b, NGTS-2b, TrES-4b, WASP-15b, WASP-17b and WASP-94Ab (2.80-5.18 um for WASP-17b; columns: bin
+    centre, full width, depth and its error). That paper's retrievals of WASP-17b on G395H alone carry no H- [M, its
+    data record's parameter list], so WASP-17b joins on its 2.8-5.2 um data with no new opacity; its NIRISS bins
+    under 1.64 um would need H- (Louie et al. 2025 fit a free H- abundance). WASP-80b stays out, and no CS2 table is
+    built: its public table ends at 4.06 um, the paper with its 2.4-10 um spectrum (arXiv:2604.13168) gives no data
+    link and fits occulted starspots in its NIRCam and MIRI light curves [M, the paper's text], which the starspot
+    rule excludes, and CS2 has only room-temperature line data [I]. What population papers do about coverage [M,
+    the papers' text]: Dubey et al. (2026) fit every published spectrum of a planet, HST included, with no common
+    range ("We did not require continuous wavelength coverage"); Ahrer et al. (2026) fit seven hot Jupiters on
+    G395H alone with one set-up, a grey deck, an isothermal profile and a detector offset. Not decided: whether the
+    trend rests on a common 2.8-5.2 um window or on each planet's whole 1.0-5.3 um data.
     Left out: WASP-69b (nothing published at 4 um) and Kepler-12b (limb-resolved spectra, visits that differ). Not
     decided: how H- gets its abundance (the network has no electrons) and where a CS2 table comes from (ExoMolOP has
     none); the host UV file of each new planet; the Mie priors of a production run.
     First specs at these settings, WASP-39b only: `wasp39b_fit_a.yaml` (the 1.02-5.25 um power-law fit, on the
     10000-step config with the S/O prior x0.01-100) and `wasp39b_fit_b_{sio2,mgsio3,mg2sio4}.yaml`, which add MIRI LRS
-    and the band to 826 cm^-1 and swap in the Mie cloud with test priors (log10 X -12 to -2, log10 radius -3 to 1).
+    and the band to 826 cm^-1 and swap in the Mie cloud: log10 X from -11 to 0, the SiO2 mass-fraction prior of Dubey et al. (2026), and
+    log10 radius from -3 to 1, the whole table, which is also the size range of the aerosol database of Mullens et
+    al. (2024), whose own fits of HD 189733b sampled -3 to -1 [M, both papers' text].
     The MIRI file, `data/cm24_wasp39b/MIRI_LRS_Powell2024.csv`, is the Eureka! reduction of Powell et al. (2024,
     2024Natur.626..979P; its fiducial one by "Literature (WASP-39b comparison set)" [I]) as the NASA Exoplanet Archive serves it (`WASP_39_b_3.11466_5352_3.tbl`): 28 bins of
     0.25 um over 5.0-12.0 um, the depth in percent converted to Rp/Rs with the error divided by twice the ratio. On a
