@@ -1187,7 +1187,7 @@ HPC
     known S/O. Stated limits: the ratios are against solar (no host sulfur abundance was found for these stars), and the
     model is one-dimensional.
   - The maximalist survey (the maintainer decided, 2026-12-09): every public reduced transit spectrum of each planet,
-    MIRI LRS included, with one offset and one error factor per instrument; any population trend is checked again on the
+    MIRI LRS included, with one offset per instrument; any population trend is checked again on the
     planets with 2.8-5.2 um data. Hosts that need a starspot or facula correction are left out (the model has no term
     for one), and the one-dimensional terminator is a stated limit. This replaces the census's data rule (bins inside
     1.02-5.25 um). The band is the spec's `nu_min`/`nu_max`, not the engine's: vulcan-forward accepts 1-15 um
@@ -1198,8 +1198,8 @@ HPC
     cannot make (on WASP-107b the model left a +300 to +630 ppm excess at 6.5-11 um, "Design records", WASP-107b case).
     The 8-12 um feature (the maintainer decided): `cloud_model: mie`, the Mie extinction of one condensate from a
     table (SiO2, MgSiO3 or Mg2SiO4; vulcan-forward notes "Aerosol"), with two free numbers, the amount and the median
-    grain radius, uniformly mixed as the power-law cloud is. It runs on the planets with MIRI data only, and each such
-    fit is checked once against a fit of the same planet cut at 8 um. The mass is fixed (`infer_lnM: false`), as in
+    grain radius, uniformly mixed as the power-law cloud is. It runs on the planets with MIRI data only, beside the
+    1.0-5.3 um power-law fit every planet gets; there is no separate cut fit as a check. The mass is fixed (`infer_lnM: false`), as in
     the census; this overrides the two outside reviews, which both asked for a fitted mass. In the code [M, the tests
     named]: the spec states `mie_species`, `mie_ln_sigma` and the two priors; a radius prior outside the table is
     refused at load and at the build (`tests/test_run_nautilus.py`, `tests/test_retrieval_forward_stub.py`); the run
@@ -1207,7 +1207,17 @@ HPC
     `data/survey/`. The width 0.5 of the installed tables is the value Mullens et al. (2024, arXiv:2410.19253) assume throughout,
     and the widest the engine builds; no measurement here chose it. The term
     replaces the power-law cloud in a run: a spectrum that needs both a slope and a feature has no model here yet.
-    Not decided: the planet list and the host UV rule.
+    Decided after the plan was laid out (the maintainer decided, 2026-12-09), each in place of the setting the earlier
+    survey runs used: the published errors with no inflation factor (`infer_noise_inflation: false`), and offsets
+    within +/-500 ppm, both as Dubey et al. (2026, arXiv:2611.26548) do; no separate MIRI cut check; on each MIRI
+    planet all three condensates are fitted and all three reported, none picked by evidence. The planets: the sixteen
+    with a published reduced spectrum over 2.8-5.0 um and no fitted starspot term (WASP-107b, TOI-1130b, HAT-P-12b,
+    HAT-P-26b, WASP-39b, HD 189733b, WASP-166b, WASP-96b, HAT-P-1b, WASP-127b, HD 209458b, NGTS-2b, WASP-94Ab,
+    HAT-P-30b, WASP-15b, TrES-4b), the four above 1500 K kept though their S/O may be a limit only, plus WASP-80b and
+    WASP-17b once the model has the CS2 and H- opacity their papers needed, which the maintainer asked to be added.
+    Left out: WASP-69b (nothing published at 4 um) and Kepler-12b (limb-resolved spectra, visits that differ). Not
+    decided: how H- gets its abundance (the network has no electrons) and where a CS2 table comes from (ExoMolOP has
+    none); the host UV file of each new planet; the Mie priors of a production run.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
