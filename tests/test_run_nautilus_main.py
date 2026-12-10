@@ -28,6 +28,8 @@ from retrieval_framework import warm_checks
 from retrieval_framework.chunks import cold_log_l
 from conftest import case_config, write_smoke_variant
 
+DLOG_L_ROUNDING = 1e-12  # |d log L| that is float rounding: about 4500 ulp of a log L near 1
+
 DIGEST = "d" * 64
 N_BATCH, N_LIVE = 8, 16
 IDENTITY = (
@@ -221,7 +223,10 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, monkeypatch, caplog,
     assert (spot["posterior_not_certified_cold"], spot["frozen_rows"]) == (0, 0)
     assert spot["estimate_seconds"] > 0
     if tilt == 0.0:
-        assert (spot["median_abs_dlog_l"], spot["max_abs_dlog_l"], spot["worst_shift_sigma"]) == (0.0, 0.0, 0.0)
+        # the same likelihood through the warm and the cold evaluator: equal up to the order of the float operations
+        # (1.8e-15 measured on x86-64, 0 elsewhere), against the d log L > 1 of the tilted case
+        dlog_l = (spot["median_abs_dlog_l"], spot["max_abs_dlog_l"], spot["worst_shift_sigma"])
+        assert dlog_l == pytest.approx((0.0, 0.0, 0.0), abs=DLOG_L_ROUNDING)
         assert spot["warnings"] == []
     else:
         assert spot["max_abs_dlog_l"] > 1.0
