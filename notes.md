@@ -1218,6 +1218,16 @@ HPC
     Left out: WASP-69b (nothing published at 4 um) and Kepler-12b (limb-resolved spectra, visits that differ). Not
     decided: how H- gets its abundance (the network has no electrons) and where a CS2 table comes from (ExoMolOP has
     none); the host UV file of each new planet; the Mie priors of a production run.
+    First specs at these settings, WASP-39b only: `wasp39b_fit_a.yaml` (the 1.02-5.25 um power-law fit, on the
+    10000-step config with the S/O prior x0.01-100) and `wasp39b_fit_b_{sio2,mgsio3,mg2sio4}.yaml`, which add MIRI LRS
+    and the band to 826 cm^-1 and swap in the Mie cloud with test priors (log10 X -12 to -2, log10 radius -3 to 1).
+    The MIRI file, `data/cm24_wasp39b/MIRI_LRS_Powell2024.csv`, is the Eureka! reduction of Powell et al. (2024,
+    2024Natur.626..979P; its fiducial one by "Literature (WASP-39b comparison set)" [I]) as the NASA Exoplanet Archive serves it: 28 bins of
+    0.25 um over 5.0-12.0 um, the depth in percent converted to Rp/Rs with the error divided by twice the ratio. On a
+    CPU the SiO2 spec builds on the real data (180 bins, 2483 bands) and two prior draws solve cold, both certified
+    with finite spectra, the cloud adding up to 1661 ppm in one and under 2 ppm in the other [M, retrieval `709b07a`
+    plus these files, vulcan-forward `feb075d`; 746 s]. Not run: the other two materials past the loader, any GPU
+    batch at this band, the RT ladder gates past 5.26 um.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
