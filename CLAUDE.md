@@ -181,7 +181,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 - Correlated-k over the ExoMolOP tables is the only opacity path, with no key to choose it. Never re-open sampled
   line-by-line opacity or the Mie deck. Rayleigh is in every retrieval (no key: `load_spec` refuses `use_rayleigh:
-  false`); `cloud_model` is `powerlaw`, `deck`, `mie` or `none` (no cloud term), and a spec states it.
+  false`); `cloud_model` is `powerlaw`, `deck`, `mie`, `powerlaw_mie` (both terms) or `none` (no cloud term), and a spec
+  states it.
 - The `mie` cloud is the engine's aerosol table, not the retired deck: one condensate (`mie_species`), its
   size-distribution width (`mie_ln_sigma`) and two sampled parameters. The table is built once, offline, into
   `data/aerosol/` (untracked; the command is in notes "HPC (NAS GH200) and daw"), `validate_env` checks it and the run

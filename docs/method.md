@@ -85,7 +85,7 @@ and the inflation(s) out at the same priors: the offset integral is closed form,
 ## Stellar heterogeneity
 
 With `stellar_contamination`, unocculted spots or faculae scale the planet's depth by the transit light source factor
-(Rackham et al. 2018, eq. 2):
+(Rackham et al. 2018, eq. 1):
 
 $$\epsilon_\lambda = \frac{1}{1 - f_{\rm het}\,(1 - S_\lambda(T_{\rm het}) / S_\lambda(T_{\rm phot}))},$$
 

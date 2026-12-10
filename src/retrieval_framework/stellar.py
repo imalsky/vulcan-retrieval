@@ -1,7 +1,7 @@
 """Unocculted stellar heterogeneity: the transit light source factor and the stellar model grid it reads.
 
 A fraction ``f_het`` of the stellar disk, outside the transit chord, is at ``T_het``; the rest is at ``T_phot``. The
-observed depth is the planet's depth times eps = 1 / (1 - f_het (1 - S_het / S_phot)) (Rackham et al. 2018, eq. 2),
+observed depth is the planet's depth times eps = 1 / (1 - f_het (1 - S_het / S_phot)) (Rackham et al. 2018, eq. 1),
 with S the stellar surface flux in each band. f_het = 0 is the unspotted star. S comes from the BT-Settl PHOENIX grid
 of the STScI reference atlases (Allard et al. 2012; the ``phoenix`` catalogue of pysynphot), solar metallicity,
 interpolated in log g at build and in T, in log S, per draw. Method and sources: docs/method.md, "Stellar
