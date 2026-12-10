@@ -30,6 +30,7 @@ def test_band_means_are_the_flux_averaged_over_each_band_at_the_hosts_gravity():
         ({"star_teff_k": 7900.0}, "leaves the stellar grid"),
         ({"star_logg_cgs": 5.5}, "star_logg_cgs"),
         ({"star_teff_k": None}, "star_teff_k"),
+        ({"het_visits": (("SYNTH",), ("X",))}, "every fitted group"),
     ],
 )
 def test_a_heterogeneity_prior_outside_the_grid_is_refused(over, match):
@@ -40,7 +41,23 @@ def test_a_heterogeneity_prior_outside_the_grid_is_refused(over, match):
         prior_f_het=(0.0, 0.5),
         prior_T_het=(2500.0, 6000.0),
         prior_delta_T_phot=100.0,
+        het_visits=(("SYNTH",),),
     )
     C.validate_config(cfg)
     with pytest.raises(ValueError, match=match):
         C.validate_config(case_config(**{**cfg.__dict__, **over}))
+
+
+def test_a_temperature_outside_the_grid_gives_nan_under_jit():
+    """A draw outside the grid must reach the likelihood as NaN, so it is rejected: under jit on the CPU, a NaN fed into
+    exp comes back finite, so the factor sets its NaN after the exp.
+    """
+    import jax
+    import jax.numpy as jnp
+
+    teff = jnp.arange(3000.0, 7001.0, 100.0)
+    log_s = 4.0 * jnp.log(teff / 5000.0)[:, None] + jnp.zeros((1, 50))
+    eps = jax.jit(lambda t_het, t_phot: stellar.tls_factor(0.2, t_het, t_phot, teff, log_s))
+    assert np.isnan(np.asarray(eps(7500.0, 5000.0))).all()
+    assert np.isnan(np.asarray(eps(4000.0, 2500.0))).all()
+    np.testing.assert_allclose(np.asarray(eps(4000.0, 5000.0)), 1.0 / (1.0 - 0.2 * (1.0 - 0.8**4)), rtol=1e-12)

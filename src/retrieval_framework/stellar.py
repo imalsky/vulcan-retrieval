@@ -133,11 +133,15 @@ def tls_factor(f_het: Any, t_het: Any, t_phot: Any, teff_k: Any, log_s: Any) -> 
     def log_s_at(t: Any) -> Any:
         x = (t - teff_k[0]) / (teff_k[1] - teff_k[0])
         i = jnp.clip(jnp.floor(x).astype(jnp.int32), 0, teff_k.shape[0] - 2)
-        w = x - i
-        inside = (t >= teff_k[0]) & (t <= teff_k[-1])
-        return jnp.where(inside, (1.0 - w) * log_s[i] + w * log_s[i + 1], jnp.nan)
+        w = jnp.clip(x - i, 0.0, 1.0)
+        return (1.0 - w) * log_s[i] + w * log_s[i + 1]
 
-    return 1.0 / (1.0 - f_het * (1.0 - jnp.exp(log_s_at(t_het) - log_s_at(t_phot))))
+    def inside(t: Any) -> Any:
+        return (t >= teff_k[0]) & (t <= teff_k[-1])
+
+    eps = 1.0 / (1.0 - f_het * (1.0 - jnp.exp(log_s_at(t_het) - log_s_at(t_phot))))
+    # the NaN is set last: XLA's CPU exp clamps its argument and would turn a NaN input into a finite number
+    return jnp.where(inside(t_het) & inside(t_phot), eps, jnp.nan)
 
 
 def build_grid(cdbs_dir: Path, out: Path) -> None:
