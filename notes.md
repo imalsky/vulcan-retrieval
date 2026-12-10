@@ -1190,7 +1190,7 @@ HPC
     spectrum of it inside the model band, MIRI LRS included, with one offset per instrument or detector. A split into
     a 1.0-5.3 um fit and a separate MIRI fit, and a common 2.8-5.2 um window, were both proposed and not adopted.
     This replaces the census's data rule (bins inside 1.02-5.25 um). As Dubey et al. (2026, arXiv:2611.26548) do:
-    every published spectrum as published, the published errors with no inflation factor
+    the published spectra as they are, the published errors with no inflation factor
     (`infer_noise_inflation: false`, and no rerun at the earlier factor), offsets within +/-500 ppm. Ours: one
     reduction per instrument (the one its paper adopts for its main result), and the mass fixed (`infer_lnM:
     false`), which overrides two outside reviews; Dubey et al. free the gravity for some planets. No H- and no CS2
@@ -1199,7 +1199,10 @@ HPC
     Coverage in population papers [M, the papers' text]: Dubey et al. (2026) fit every published spectrum of a
     planet, HST included, with no common range ("We did not require continuous wavelength coverage"), on one baseline
     set-up with extensions "only when motivated by wavelength coverage, retrieval statistics, or previous dedicated
-    analyses", the SiO2 cloud of WASP-17b among them; Ahrer et al. (2026, arXiv:2612.07155) fit seven hot Jupiters on
+    analyses", the SiO2 cloud of WASP-17b among them. For "a small number of targets" they "exclude overlapping
+    spectral segments": WASP-39b is fitted on NIRISS SOSS, G395H and MIRI, with NIRCam F322W2 and the PRISM left
+    out (G395H kept "because it extends to the chemically important 5 um region"), and WASP-107b's MIRI is left
+    out for its tension with the HST and NIRCam spectra (reduced chi-square 1.60 without it, 2.59 with). Ahrer et al. (2026, arXiv:2612.07155) fit seven hot Jupiters on
     G395H alone with a grey deck, an isothermal profile and a detector offset.
     The planets [M for the wavelength ranges of the files; I for the papers' data links, read once]: WASP-107b,
     TOI-1130b, HAT-P-12b, HAT-P-26b, WASP-39b, HD 189733b, WASP-166b, WASP-96b, WASP-127b, HD 209458b, NGTS-2b,
@@ -1224,10 +1227,14 @@ HPC
     with no material singled out: alone, against a featureless cloud, SiO 7.8 sigma, MgSiO3 6.6 and SiO2 5.1 (Dyrek
     et al. 2024, arXiv:2311.12515, its supplementary table 3), and SiO has no table here; WASP-39b no known aerosol feature ("Literature (WASP-39b comparison set)" [I]). The feature
     overlaps SO2's 8.7 um band, and under the power-law cloud the model left a +300 to +630 ppm excess at 6.5-11 um
-    on WASP-107b ("Design records", WASP-107b case). Proposed and not decided: the power-law cloud for every planet,
-    and `mie` in its place only where the planet's own MIRI paper reports a silicate feature, with that paper's
-    material (WASP-17b SiO2, HD 209458b Mg2SiO4; for WASP-107b MgSiO3 on that ranking, or the power law).
-    Proposed and not decided: (a) a spectrum whose own paper needed an opacity the model lacks is left out, which
+    on WASP-107b ("Design records", WASP-107b case). The cloud rule (the maintainer decided): the power-law cloud
+    for every planet, and `mie` in its place only where the planet's own MIRI paper reports a silicate feature, with
+    that paper's material: WASP-17b SiO2, HD 209458b Mg2SiO4; WASP-39b and HAT-P-12b keep the power law. Not
+    decided for WASP-107b: MIRI in with MgSiO3 on that ranking, MIRI in under the power law, or MIRI left out as
+    Dubey et al. do.
+    Proposed and not decided: (d) where two instruments cover the same wavelengths one is fitted, as Dubey et al. do
+    for WASP-39b, and G395H or G395M is the one kept; it bears on WASP-39b (NIRCam, PRISM) and WASP-107b (NIRCam
+    against G395H); (a) a spectrum whose own paper needed an opacity the model lacks is left out, which
     removes WASP-17b's NIRISS spectrum alone (Louie et al. 2025 prefer H- at 5.1 sigma, and Dubey et al. fit this
     planet with H-; neither the WASP-94Ab NIRISS paper, arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M,
     text search]); (b) Kepler-12b comes in: its paper (arXiv:2611.41912) publishes a limb-averaged PRISM spectrum,
@@ -1243,13 +1250,17 @@ HPC
     (`constants.check_band`). In the code [M, the tests named]: the spec states `mie_species`, `mie_ln_sigma` and the
     two priors; a radius prior outside the table is refused at load and at the build (`tests/test_run_nautilus.py`,
     `tests/test_retrieval_forward_stub.py`); the run target holds the table's hash (`tests/test_provenance.py`).
-    Specs written under the withdrawn two-fit plan, WASP-39b only, none submitted: `wasp39b_fit_a.yaml` (1.02-5.25
-    um, power law, the 10000-step config, the S/O prior x0.01-100) and `wasp39b_fit_b_{sio2,mgsio3,mg2sio4}.yaml`
-    (MIRI LRS added, the band to 826 cm^-1, the Mie cloud). The MIRI file, `data/cm24_wasp39b/MIRI_LRS_Powell2024.csv`,
+    The first spec at these settings, not submitted: `runs/survey/wasp39b_all.yaml`, WASP-39b on NIRISS SOSS, G395H
+    and MIRI LRS (the set Dubey et al. fit), 1.02-12.05 um, the band to 826 cm^-1, the power-law cloud, the
+    10000-step config and the S/O prior x0.01-100. It passes `--dry-run` (528 lanes), and
+    on a CPU it builds on the real data (180 bins, 2483 bands) and two prior draws solve cold, both certified with
+    finite spectra, the cloud adding up to 3852 and 271 ppm [M, solver `fast`, vulcan-forward `feb075d`; 766 s].
+    The MIRI file, `data/cm24_wasp39b/MIRI_LRS_Powell2024.csv`,
     is the Eureka! reduction of Powell et al. (2024, 2024Natur.626..979P; its fiducial one by "Literature (WASP-39b
     comparison set)" [I]) as the NASA Exoplanet Archive serves it (`WASP_39_b_3.11466_5352_3.tbl`): 28 bins of 0.25
     um over 5.0-12.0 um, the depth in percent converted to Rp/Rs with the error divided by twice the ratio. On a CPU
-    each of the three Mie specs builds on the real data (180 bins, 2483 bands) and two prior draws solve cold, both
+    the same data and band under each of the three Mie tables (specs of the withdrawn two-fit plan, since deleted)
+    builds (180 bins, 2483 bands) and two prior draws solve cold, both
     certified with finite spectra; the cloud adds up to 1661 (SiO2), 1596 (MgSiO3) and 1591 ppm (Mg2SiO4) in the
     cloudy draw and under 2 ppm in the other [M, retrieval `3b66f33`, vulcan-forward `feb075d`, before the amount
     prior changed; about 745 s each]. Not run: any GPU batch at this band, the RT ladder gates past 5.26 um.

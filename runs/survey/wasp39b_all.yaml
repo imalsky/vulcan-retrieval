@@ -1,8 +1,9 @@
-# WASP-39b, Fit B of the survey with SiO2_alpha: Fit A's data plus MIRI LRS (Powell et al. 2024) to 12 um,
-# with the Mie cloud in place of the power law. A test: the RT grid gates past 5.26 um have not run.
-# Every other key is wasp39b_fit_a.yaml's.
+# WASP-39b, the survey's one fit: every published JWST spectrum with the overlapping modes left out, the set
+# Dubey et al. 2026 fit (NIRISS SOSS, G395H and MIRI LRS; no NIRCam, no PRISM), 1.02-12.05 um, under the
+# power-law cloud. The published errors, offsets within 500 ppm, the S/O prior x0.01-100, the 10000-step cap.
+# The RT grid gates past 5.26 um have not run (notes "Design records", the maximalist survey).
 #
-#   python tools/submit.py runs/survey/wasp39b_fit_b_sio2.yaml [--dry-run]
+#   python tools/submit.py runs/survey/wasp39b_all.yaml [--dry-run]
 
 runtime:
   solver: ffi
@@ -31,11 +32,9 @@ config:
   obs_wl_lo: 1.02                        # um, inside the model band (1.01-12.1 um)
   prior_Tirr: [650.1, 2275.3]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1149 K
   prior_lnM_sigma: 0.1139             # the mass error of Mancini+2018 (the mass is fixed: read by the mass check only)
-  cloud_model: mie                       # one condensate's Mie extinction, uniformly mixed
-  mie_species: SiO2_alpha
-  mie_ln_sigma: 0.5                      # the log-normal width of Mullens et al. 2024
-  prior_log10X_mie: [-11.0, 0.0]         # log10 mass fraction of the condensate, the range of Dubey et al. 2026
-  prior_log10r_mie: [-3.0, 1.0]          # log10 median radius, um: the table's whole range
+  cloud_model: powerlaw                  # a uniformly mixed power-law opacity; the other survey runs: deck
+  prior_log10kappa_cloud: [-7.0, 1.0]    # cm^2/g at 3.5 um
+  prior_cloud_alpha: [0.0, 6.0]          # 0 grey, 4 Rayleigh-like
 
   seed: 20261209
 
