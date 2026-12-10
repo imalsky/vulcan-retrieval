@@ -37,8 +37,8 @@ dependencies = [
     "scipy>=1.12",
     "PyYAML>=6",        # the run specification files (run_setup.load_spec)
     # The forward-model engine (chemistry + ExoJAX RT) owns the exojax pin.
-    # Floor: the engine without the omit_core_molecules profile key, which this package no longer sends (0.35.0).
-    "vulcan-forward>=0.35.0",
+    # Floor: the engine with the aerosol continuum, which cloud_model "mie" passes (0.36.0).
+    "vulcan-forward>=0.36.0",
     # Floor: vulcan-forward's own (the loader that refuses a vulcan3 config file that omits a key).
     "vulcan3>=0.21.0",
 ]
@@ -178,7 +178,7 @@ max-complexity = 15
 extend-ignore-names = [
     "N_j", "T", "T_*", "*_T", "*_T_*", "Tirr", "Tint*", "*Tint*", "*T1bar*", "*Tirr*", "P", "M", "R", "S", "W", "G", "N", "Nm", "B", "B_jax",
     "O_*", "A", "C", "C_", "L", "L0", "Y", "Y*", "U", "U5", "Uj", "Z", "Zc", "*lnZ*", "*Kzz*", "lnR0*", "*lnR0*", "lnM*", "*lnM*",
-    "*_R", "*_log10P_deck", "*_log10P_*", "CD", "AUX", "Theta", "ACC", "LO", "HI", "D", "OBS", "RF", "P_*", "_REJECT", "_T_MIN", "_T_MAX",
+    "*_R", "*_log10P_deck", "*_log10P_*", "*_log10X_mie", "CD", "AUX", "Theta", "ACC", "LO", "HI", "D", "OBS", "RF", "P_*", "_REJECT", "_T_MIN", "_T_MAX",
 ]
 
 [tool.ruff.lint.per-file-ignores]

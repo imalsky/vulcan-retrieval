@@ -59,6 +59,19 @@ def test_data_tree_checks_flag_missing_and_pass_when_seeded(tmp_path: Path, monk
     V._check_data_tree(tmp_path, PROD)
     assert V._ERRORS == []
 
+    # a Mie cloud's condensate table, under the same root; another cloud model reads none
+    mie = SimpleNamespace(cloud_model="mie", mie_species="SiO2_alpha", mie_ln_sigma=0.5)
+    V._check_aerosol_table(SimpleNamespace(cloud_model="powerlaw"))
+    assert V._ERRORS == []
+    V._check_aerosol_table(mie)
+    assert len(V._ERRORS) == 1
+    assert "fetch_aerosol --species SiO2_alpha --ln-sigma 0.5" in V._ERRORS[0]
+    _reset()
+    (data / "aerosol").mkdir()
+    (data / "aerosol" / "SiO2_alpha.npz").write_text("")
+    V._check_aerosol_table(mie)
+    assert V._ERRORS == []
+
 
 def test_exogibbs_floor_rejects_an_old_release(monkeypatch):
     """The equilibrium cold seed needs exogibbs >= EXOGIBBS_MIN; an older one
@@ -265,6 +278,7 @@ def _record_checks(monkeypatch, calls):
 
     for name in ("python", "jax", "editable", "cross_repo_pin", "engine_features", "exojax", "exogibbs", "nautilus"):
         monkeypatch.setattr(V, f"_check_{name}", rec(name))
+    monkeypatch.setattr(V, "_check_aerosol_table", lambda cfg: calls.append(("aerosol_table", cfg.path)))
     monkeypatch.setattr(V, "_check_spec_inputs", lambda cfg: calls.append(("spec_inputs", cfg.path)))
     monkeypatch.setattr(V, "_check_data_tree", lambda root, prod: calls.append(("data_tree", root, prod)))
     monkeypatch.setattr(
@@ -297,6 +311,7 @@ def test_main_runs_the_checks_in_import_safe_order_on_the_requested_spec(tmp_pat
         "exojax",
         "spec_inputs",
         "data_tree",
+        "aerosol_table",
         "exogibbs",
         "nautilus",
     ]

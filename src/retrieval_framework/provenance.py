@@ -182,6 +182,21 @@ def science_data_identity(molecules: Iterable[str]) -> dict[str, Any]:
     }
 
 
+def _aerosol_identity(cfg: C.Config) -> dict[str, str]:
+    """Return the sha256 of the condensate table a Mie cloud reads, by species; empty for another cloud model.
+
+    The table is outside git and is rebuilt by hand, so nothing else can notice a swapped one. An absent table raises.
+    """
+    if cfg.cloud_model != "mie":
+        return {}
+    from vulcan_forward import aerosol
+
+    from retrieval_framework.forward import config as _fwd_config  # noqa: F401  # hands the engine its data root
+
+    species = str(C.need(cfg.mie_species, "mie_species"))
+    return {species: _sha256(aerosol.table_path(species))}
+
+
 def _vulcan3_root() -> Path:
     """Return the installed vulcan3 package directory, by find_spec: importing vulcan3 import-locks its network."""
     import importlib.util
@@ -634,7 +649,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
 
     return {
         # Bumped when the manifest's fields change, or the evaluators' keep/reject or start logic changes the target.
-        "manifest_version": 12,
+        "manifest_version": 13,
         "config": cfg_bound,
         "params": {
             "names": list(pipe.names),
@@ -646,6 +661,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
         "observations_sha256": h.hexdigest(),
         "n_bin": int(pipe.n_bin),
         **science_data_identity(C.need(cfg.molecules, "molecules")),
+        "aerosol_sha256": _aerosol_identity(cfg),
         "case_inputs": case_inputs(cfg.vulcan_cfg_name),
         # The source tree binds the run, not the commit: a docs-only commit must not refuse a resume, so the commit is
         # recorded but not hashed (`_canonical`). Not dirty_files: that list churns with any scratch edit, while

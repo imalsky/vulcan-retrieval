@@ -56,7 +56,8 @@ def _forward(monkeypatch, stage_diag=None, **over):
         y0=np.ones((5, 4)),
         _integ=SimpleNamespace(statics=SimpleNamespace(rtol_accept=0.05)),
     )
-    rt = SimpleNamespace(molecules=("H2O",), p_art_bar=P_GRID, wl_um=np.array([3.0, 4.0]))
+    table = SimpleNamespace(name="SiO2_alpha", log10_r_um=np.array([-2.0, 0.5]))  # narrower than the engine's range
+    rt = SimpleNamespace(molecules=("H2O",), p_art_bar=P_GRID, wl_um=np.array([3.0, 4.0]), aerosol=table)
     monkeypatch.setattr(RF.vulcan_chem, "build_chem_model", lambda *_a, **_k: chem)
     monkeypatch.setattr(RF.exojax_rt, "build_rt_model", lambda _profile: rt)
     monkeypatch.setattr(
@@ -121,8 +122,12 @@ def test_condensed_reservoirs_are_not_gas(monkeypatch):
     np.testing.assert_allclose(np.asarray(T_art), 1500.0)
 
 
+MIE = {"cloud_model": "mie", "prior_log10r_mie": (-2.0, 0.5)}
+
+
 @pytest.mark.parametrize(
-    ("over", "key"), [({"cloud_model": "deck"}, "deck"), ({}, "cloud"), ({"cloud_model": "none"}, None)]
+    ("over", "key"),
+    [({"cloud_model": "deck"}, "deck"), ({}, "cloud"), (MIE, "aerosol"), ({"cloud_model": "none"}, None)],
 )
 def test_the_rt_keywords_route_the_cloud_block_by_the_cloud_model(monkeypatch, over, key):
     """What the likelihood's RT and the leave-one-out screen both pass; "none" passes no cloud term."""
@@ -132,6 +137,18 @@ def test_the_rt_keywords_route_the_cloud_block_by_the_cloud_model(monkeypatch, o
     assert float(kw["lnM"]) == 0.3
     if key:
         assert float(jnp.ravel(kw[key])[0]) == -2.0
+
+
+def test_a_radius_prior_wider_than_the_installed_table_is_refused(monkeypatch):
+    """The RT gives NaN outside the table, so a prior that reaches there would lose draws silently.
+
+    The engine builds the table from the profile's two aerosol keys, which only the Mie cloud sends.
+    """
+    mie = case_config(**MIE).profile()
+    assert (mie["aerosol"], mie["aerosol_ln_sigma"]) == ("SiO2_alpha", 0.5)
+    assert not {"aerosol", "aerosol_ln_sigma"} & set(case_config().profile())
+    with pytest.raises(ValueError, match="leaves the installed SiO2_alpha table"):
+        _forward(monkeypatch, cloud_model="mie", prior_log10r_mie=(-3.0, 0.5))
 
 
 def test_a_freeze_in_either_stage_reaches_the_batch_diag(monkeypatch):

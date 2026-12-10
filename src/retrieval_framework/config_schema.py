@@ -16,7 +16,14 @@ from dataclasses import dataclass
 from pathlib import Path  # noqa: TC003  # run_setup resolves the Config annotations at run time
 from typing import Any, NamedTuple, TypeVar
 
-from vulcan_forward.constants import BAR_CGS, check_band, check_core_molecules
+from vulcan_forward.constants import (
+    AEROSOL_DENSITY_G_CM3,
+    AEROSOL_LOG10_R_MAX_UM,
+    AEROSOL_LOG10_R_MIN_UM,
+    BAR_CGS,
+    check_band,
+    check_core_molecules,
+)
 
 from retrieval_framework import constants
 
@@ -134,8 +141,9 @@ class Config:
     tp_deep_p_bar: float  # bar: the level T1bar is quoted at, and the report's deep temperature
 
     # ---- clouds: "powerlaw" is ExoJax's kappa(nu) = kappac0 (nu / CLOUD_NUC0)^alphac, cm^2 per gram
-    #      of atmosphere, uniformly mixed; "deck" is an opaque grey deck below a free pressure; "none" is a clear
-    #      atmosphere with no cloud term ----
+    #      of atmosphere, uniformly mixed; "deck" is an opaque grey deck below a free pressure; "mie" is the Mie
+    #      extinction of one condensate, uniformly mixed (the engine's aerosol term); "none" is a clear atmosphere
+    #      with no cloud term ----
     cloud_model: str
     prior_log10kappa_cloud: tuple[float, float] | None = None  # cm^2/g at 3.5 um
     truth_log10kappa_cloud: float | None = None
@@ -143,6 +151,12 @@ class Config:
     truth_cloud_alpha: float | None = None
     prior_log10P_deck: tuple[float, float] | None = None  # bar
     truth_log10P_deck: float | None = None
+    mie_species: str | None = None  # the condensate, a name of vulcan_forward.constants.AEROSOL_DENSITY_G_CM3
+    mie_ln_sigma: float | None = None  # width in ln r of the log-normal size distribution the table was built with
+    prior_log10X_mie: tuple[float, float] | None = None  # log10 mass mixing ratio, g condensate per g atmosphere
+    truth_log10X_mie: float | None = None
+    prior_log10r_mie: tuple[float, float] | None = None  # log10 median grain radius, um; inside the table's range
+    truth_log10r_mie: float | None = None
 
     # ---- inference toggles: the chemistry block is always inferred ----
     infer_offsets: bool  # one flat depth offset per instrument group beyond the reference
@@ -269,6 +283,9 @@ class Config:
             p["p_ref_bar"] = float(self.p_ref_bar)  # where rp_cm/gs_cgs apply
         if self.art_pbtm_bar is not None:
             p["art_pbtm_bar"] = float(self.art_pbtm_bar)
+        if self.cloud_model == "mie":
+            p["aerosol"] = str(need(self.mie_species, "mie_species"))
+            p["aerosol_ln_sigma"] = float(need(self.mie_ln_sigma, "mie_ln_sigma"))
         return p
 
 
@@ -384,6 +401,11 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
             p("log10kappa_cloud", r"$\log_{10}\kappa_{\rm cl}$", "cloud"),
             p("cloud_alpha", r"$\alpha_{\rm cl}$", "cloud"),
         ]
+    elif cfg.cloud_model == "mie":
+        out += [
+            p("log10X_mie", r"$\log_{10}X_{\rm cond}$", "cloud"),
+            p("log10r_mie", r"$\log_{10}r_{\rm med}$ ($\mu$m)", "cloud"),
+        ]
 
     # the integrated nuisances are not parameters (nuisance.make_nuisance_marginal)
     if cfg.integrate_nuisance:
@@ -477,6 +499,21 @@ def export_network(cfg: Config) -> None:
     select_network(case["network"], case["atom_list"])
 
 
+def _check_mie(cfg: Config) -> None:
+    """Refuse a Mie cloud the engine has no table for: an unknown condensate, or a radius prior outside the table."""
+    species = need(cfg.mie_species, "mie_species")
+    if species not in AEROSOL_DENSITY_G_CM3:
+        raise ValueError(f"mie_species={species!r}: expected one of {sorted(AEROSOL_DENSITY_G_CM3)}")
+    if not float(need(cfg.mie_ln_sigma, "mie_ln_sigma")) > 0.0:
+        raise ValueError(f"mie_ln_sigma must be > 0 (a width in ln r), got {cfg.mie_ln_sigma!r}")
+    lo, hi = need(cfg.prior_log10r_mie, "prior_log10r_mie")
+    if not AEROSOL_LOG10_R_MIN_UM <= lo < hi <= AEROSOL_LOG10_R_MAX_UM:
+        raise ValueError(
+            f"prior_log10r_mie=[{lo}, {hi}] must lie inside the condensate tables' range "
+            f"[{AEROSOL_LOG10_R_MIN_UM}, {AEROSOL_LOG10_R_MAX_UM}] (log10 um): a radius outside it has no opacity."
+        )
+
+
 def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     """Refuse a configuration that is inconsistent or leaves the planet unset.
 
@@ -530,8 +567,10 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             raise ValueError(f"prior_noise_inflation needs 0 < lo < hi, got {noise}")
     if cfg.tp_infer_Tint and cfg.tp_deep_param not in ("Tint", "T1bar"):
         raise ValueError(f"tp_deep_param={cfg.tp_deep_param!r}: expected 'Tint' or 'T1bar'")
-    if cfg.cloud_model not in ("powerlaw", "deck", "none"):
-        raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected 'powerlaw', 'deck' or 'none'")
+    if cfg.cloud_model not in ("powerlaw", "deck", "mie", "none"):
+        raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected 'powerlaw', 'deck', 'mie' or 'none'")
+    if cfg.cloud_model == "mie":
+        _check_mie(cfg)
     if cfg.generate_synthetic_data and not (
         math.isfinite(need(cfg.truth_noise_inflation, "truth_noise_inflation"))
         and need(cfg.truth_noise_inflation, "truth_noise_inflation") > 0.0

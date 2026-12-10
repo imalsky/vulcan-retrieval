@@ -76,6 +76,19 @@ def _refuse_c_o_bound(chem: SimpleNamespace, cfg: C.Config) -> None:
         )
 
 
+def _refuse_radius_prior_outside_table(rt: SimpleNamespace, cfg: C.Config) -> None:
+    """Refuse a Mie radius prior wider than the installed table: the RT gives NaN there and the draw would be lost."""
+    if cfg.cloud_model != "mie":
+        return
+    nodes = np.asarray(rt.aerosol.log10_r_um)
+    lo, hi = C.need(cfg.prior_log10r_mie, "prior_log10r_mie")
+    if lo < nodes[0] or hi > nodes[-1]:
+        raise ValueError(
+            f"prior_log10r_mie=[{lo}, {hi}] leaves the installed {rt.aerosol.name} table's radius range "
+            f"[{nodes[0]:g}, {nodes[-1]:g}] (log10 um): narrow the prior, or rebuild the table."
+        )
+
+
 def _with_stage1_freeze(cd1: Any, cd2: Any) -> Any:
     """Return stage 2's ``ConvDiag``, reporting a stage 1 freeze: stage 1 is not gated, so it would go unseen."""
     frozen = cd1.termination_reason == TERM_DT_MIN_FROZEN
@@ -245,6 +258,8 @@ class RetrievalForward:
             kw["deck"] = None if cloud is None else jnp.asarray(cloud)[0]
         elif str(self._cfg.cloud_model) == "powerlaw":
             kw["cloud"] = cloud
+        elif str(self._cfg.cloud_model) == "mie":
+            kw["aerosol"] = cloud
         return kw  # "none": no cloud term
 
     def aux_from_y(self, y: Array, chem_theta: Array) -> tuple[Any, ...]:
@@ -286,7 +301,8 @@ class RetrievalForward:
         lnR0 : float
             ln of the radius multiple at ``p_ref_bar``.
         cloud : jax.Array [2] or [1], optional
-            ``[log10 kappac0, alphac]``, or ``[log10 P_deck]`` with ``cloud_model="deck"``.
+            ``[log10 kappac0, alphac]``, ``[log10 P_deck]`` with ``cloud_model="deck"``, or ``[log10 X, log10 r_med]``
+            with ``cloud_model="mie"``.
         lnM : float, optional
             ln of the planet-mass multiple, RT-only.
 
@@ -357,4 +373,5 @@ def build_retrieval_forward(cfg: C.Config) -> RetrievalForward:
     _refuse_c_o_bound(chem, cfg)
 
     rt = exojax_rt.build_rt_model(profile)
+    _refuse_radius_prior_outside_table(rt, cfg)
     return RetrievalForward(cfg, tpm, extras, chem, rt)

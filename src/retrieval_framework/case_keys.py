@@ -51,6 +51,7 @@ MODE_KEYS = (
     ModeKey(("tp_gamma_fixed",), lambda c: not c.tp_infer_gamma, "tp_infer_gamma: false"),
     ModeKey(("noise_inflation_per_group",), lambda c: c.infer_noise_inflation, "infer_noise_inflation: true"),
     ModeKey(_DATA_KEYS, lambda c: bool(c.obs_dir), "a data source (obs_dir)"),
+    ModeKey(("mie_species", "mie_ln_sigma"), lambda c: c.cloud_model == "mie", "cloud_model: mie"),
 )
 
 # Two placeholder groups, so the offsets and the per-group inflations count as read whenever they are inferred.

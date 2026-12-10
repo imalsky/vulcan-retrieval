@@ -98,6 +98,10 @@ CASE = {
     "prior_log10kappa_cloud": (-7.0, 1.0),
     "prior_cloud_alpha": (0.0, 6.0),
     "prior_log10P_deck": (-6.0, 0.8),
+    "mie_species": "SiO2_alpha",
+    "mie_ln_sigma": 0.5,
+    "prior_log10X_mie": (-10.0, -2.0),
+    "prior_log10r_mie": (-3.0, 1.0),
     "prior_offset_ppm": (-800.0, 800.0),
     "prior_noise_inflation": (0.5, 3.0),
     **{
@@ -117,6 +121,8 @@ CASE = {
             "log10kappa_cloud": -6.5,
             "cloud_alpha": 1.0,
             "log10P_deck": 0.5,
+            "log10X_mie": -5.0,
+            "log10r_mie": -1.5,
             "offset_ppm": 0.0,
             "noise_inflation": 1.0,
         }.items()

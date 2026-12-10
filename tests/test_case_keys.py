@@ -35,7 +35,7 @@ def _modes():
     for gamma, deep, cloud, s_o, lnm, off, noise, integrate, synth in itertools.product(
         (True, False),
         ((False, "Tint"), (True, "Tint"), (True, "T1bar")),
-        ("powerlaw", "deck", "none"),
+        ("powerlaw", "deck", "mie", "none"),
         (True, False),
         (True, False),
         (True, False),
@@ -77,3 +77,13 @@ def test_required_and_refused_keys_follow_the_sampled_parameters_in_every_mode()
         assert unread_truths <= refused, (cfg, sorted(unread_truths - refused))
         assert not (PRIORS | TRUTHS) & required - read - {"prior_lnM_sigma"}, cfg
     assert n > 1000  # every combination ran
+
+
+def test_the_condensate_and_its_width_are_stated_with_the_mie_cloud_only():
+    """mie_species and mie_ln_sigma are no parameter's prior: the mode table requires them with the Mie cloud."""
+    keys = {"mie_species", "mie_ln_sigma"}
+    assert keys <= K.required_keys(case_config(cloud_model="mie"))
+    for cloud in ("powerlaw", "deck", "none"):
+        cfg = case_config(cloud_model=cloud)
+        assert not keys & K.required_keys(cfg)
+        assert keys <= set(K.refused_keys(cfg))

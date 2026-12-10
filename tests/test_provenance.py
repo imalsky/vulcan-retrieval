@@ -119,7 +119,7 @@ def test_target_digest_binds_each_runtime_input_and_fixed_number_alone(digest_pi
     for var in ("XLA_FLAGS", "XLA_PYTHON_CLIENT_MEM_FRACTION"):
         monkeypatch.delenv(var, raising=False)
     m = provenance.target_manifest(cfg, digest_pipe)
-    assert m["manifest_version"] == 12
+    assert m["manifest_version"] == 13
     assert m["composition_file"]["path"] == str(table.resolve())
     d0 = provenance.manifest_digest(m)
 
@@ -317,6 +317,22 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
     for name in ("W39b", "data/survey/w107b/W107b.yaml"):
         got = provenance.case_inputs(name)
         assert all(got[k] for k in ("config", "atm_file", "sflux_file")), (name, got)
+
+
+def test_target_digest_binds_the_condensate_table(digest_pipe, monkeypatch, tmp_path):
+    """The table is built by hand outside git: a rebuilt one is another target, and an absent one is refused."""
+    from vulcan_forward import aerosol
+
+    table = tmp_path / "SiO2_alpha.npz"
+    monkeypatch.setattr(aerosol, "table_path", lambda _name: table)
+    cfg = case_config(cloud_model="mie")
+    with pytest.raises(FileNotFoundError, match=r"SiO2_alpha\.npz"):
+        provenance.target_manifest(cfg, digest_pipe)
+    table.write_text("a")
+    d0 = provenance.target_digest(cfg, digest_pipe)
+    table.write_text("b")
+    assert provenance.target_digest(cfg, digest_pipe) != d0
+    assert provenance.target_manifest(case_config(), digest_pipe)["aerosol_sha256"] == {}
 
 
 @pytest.mark.parametrize("absent", ["cia", "opacity"])

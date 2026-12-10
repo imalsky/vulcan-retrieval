@@ -13,6 +13,8 @@ __pycache__/
 # data/*.npz below does NOT match files inside these subdirectories.
 data/opacity_cache/
 data/exomolop/
+# Condensate extinction tables (python -m vulcan_forward.fetch_aerosol), regenerable.
+data/aerosol/
 
 # Run outputs (posteriors, checkpoints, logs, PBS job logs) -- regenerated per run
 # ** so a nested run dir (a repo-root-relative SMC_RETRIEVAL_OUT_DIR

@@ -35,8 +35,12 @@ $$\theta = [\ln Z,\ \Delta\ln({\rm C/O}),\ \ln K_{zz},\ [s_o],\ \text{T-P},\ \ln
 $s_o$ is ln of the S/O multiple of the baseline, and brackets mark optional entries. $e^{\ln K_{zz}}$ scales the vulcan3
 config's own Kzz profile.
 The chemistry and T-P entries re-converge VULCAN (Tsai et al. 2021) and are the expensive part of every likelihood call.
-$\ln R_0$, $\ln M$ (Gaussian, RT-only) and the cloud parameters (two for `powerlaw`, one for `deck`, none for `none`)
-enter only the RT, and the instrument offsets apply after the spectrum. Planet identity enters through what the spec
+$\ln R_0$, $\ln M$ (Gaussian, RT-only) and the cloud parameters (two for `powerlaw` and for `mie`, one for `deck`,
+none for `none`) enter only the RT, and the instrument offsets apply after the spectrum. The `mie` cloud is the
+engine's aerosol term (vulcan-forward `docs/method.md`, "Aerosol"): the Mie extinction of one condensate
+(`mie_species`), uniformly mixed, with a log-normal size distribution of stated width (`mie_ln_sigma`). Its two
+parameters are the log10 mass mixing ratio and the log10 median radius in um; the radius prior stays inside the
+condensate table. Planet identity enters through what the spec
 sets: the observed spectrum, the VULCAN baseline config, gravity and radii, and the priors.
 
 ## T-P profile

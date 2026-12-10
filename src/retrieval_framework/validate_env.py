@@ -159,6 +159,23 @@ def _check_cross_repo_pin() -> None:
             _ok(f"{dist} {version} satisfies '{spec}'")
 
 
+def _check_aerosol_table(cfg: C.Config) -> None:
+    """Check that a Mie cloud's condensate table is installed; after ``_check_data_tree``, which sets the data root."""
+    if cfg.cloud_model != "mie":
+        return
+    from vulcan_forward import aerosol
+
+    species, width = C.need(cfg.mie_species, "mie_species"), C.need(cfg.mie_ln_sigma, "mie_ln_sigma")
+    table = aerosol.table_path(species)
+    if table.is_file():
+        _ok(f"condensate table present: {table}")
+    else:
+        _err(
+            f"missing condensate table {table}, which cloud_model 'mie' reads. Build it once with: python -m "
+            f"vulcan_forward.fetch_aerosol --species {species} --ln-sigma {width}"
+        )
+
+
 def _check_engine_features() -> None:
     """Check that the engine reports a column frozen at dt_min; vulcan3 0.18.0 spans commits without that guard."""
     from vulcan3 import state
@@ -334,6 +351,7 @@ def main(argv: list[str] | None = None) -> int:
         os.chdir(root / "vulcan-retrieval")  # the job's working directory
         _check_spec_inputs(cfg)
         _check_data_tree(root, tuple(C.need(cfg.molecules, "molecules")))
+        _check_aerosol_table(cfg)
         _check_exogibbs()
         _check_nautilus()
 
