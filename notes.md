@@ -1333,6 +1333,16 @@ HPC
     reviews, each asked alone, put the census last; one puts HD 189733b first and one WASP-39b. Not decided: if S/O
     stays above solar, fits of the second reduction of the same two transits (Zhang+2025, "Literature") under both
     clouds. The maintainer stopped the run inside its first batch, so the test is not done; the spec stays.
+  - The survey model after the prior review (the maintainer decided, 2026-12-10). No unocculted-spot term in any
+    headline fit, as the two population retrievals (Dubey et al. 2026; Ahrer et al. 2026, arXiv:2612.07155); WASP-107b
+    alone gets a flagged sensitivity fit with one shared spot set, because Krishnamurthy et al. 2025 detect spots on its
+    NIRISS data at 5.2 sigma and, at their spot parameters, the signal a per-group offset cannot absorb on the survey's
+    WASP-107b bins is chi-square 125 over 318 bins [M, PHOENIX grid of `stellar.py`]. H- only on a planet whose own JWST
+    paper detected it (Dubey et al.'s rule): WASP-17b. A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K
+    and -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`),
+    as every published retrieval that states a shape. log10 kappa_IR -4 to 1. A patchy-cloud fraction
+    (`infer_cloud_fraction`) only in sensitivity fits on WASP-39b, WASP-107b and WASP-17b. Kept: fixed mass, no error
+    inflation. Rebuilt and dry-run under these rules: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M].
 
 ## Physics assumptions and limitations (read before publishing a number)
 
