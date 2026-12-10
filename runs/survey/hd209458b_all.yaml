@@ -1,0 +1,89 @@
+# HD 209458b: NIRCam F322W2 and F444W of Xue et al. 2024 (Eureka!, one group as its authors fit it) and MIRI
+# LRS of Chubb et al. 2026 (leaf 3, the paper's 1-leaf spectrum; a partial transit), 2.38-11.87 um, under the
+# Mg2SiO4 Mie cloud the MIRI paper reports. The RT grid gates past 5.26 um have not run.
+#
+#   python tools/submit.py runs/survey/hd209458b_all.yaml [--dry-run]
+
+runtime:
+  solver: ffi
+  chem_rhs: grouped
+  bt_buffers: null
+  gpu_memory_fraction: 0.90
+  xla_flags: "--xla_gpu_enable_triton_gemm=false --xla_gpu_autotune_level=0 --xla_gpu_enable_command_buffer=FUSION,CUBLAS,CUSTOM_CALL,WHILE"
+
+sampler:
+  n_live: 1000                         # the most accurate setting tested on this posterior (notes "Sampler")
+  n_eff: 5000                          # the maintainer's choice; nautilus's default is 10000. A run the 46 h wall stops
+                                       # short of it writes the posterior it has (notes "Warm starts")
+  n_batch: 1584  # points per batch: 3 for each of the 528 lanes
+  warm_starts: true                    # a cold run costs 4-5 times the wall time (notes "Warm starts")
+
+config:
+  # ---- this run: planet, data and what it changes -------------------------------
+  run_label: HD209458b
+  vulcan_cfg_name: data/survey/hd209b/HD209b_survey_cap10k.yaml
+  rp_cm: 9.991694e+09                # Rp/Rs 0.12069 (median depth of the fitted bins) x R* 1.19 R_Sun
+  rstar_cm: 8.278830e+10
+  tp_gravity_cgs: 926.35                # G Mp / rp_cm^2, Mp 0.73 M_J (Stassun+2017)
+  obs_dir: data/survey/hd209b
+  obs_products: {NIRCam: [NIRCam_F322W2_F444W.csv], MIRI: [MIRI_LRS_Chubb2026.csv]}
+  combo: [NIRCam, MIRI]      # the bluest group is the offset reference
+  obs_wl_lo: 2.30                        # um: every published bin
+  prior_Tirr: [819.4, 2868.1]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1449 K
+  prior_lnM_sigma: 0.0548             # the mass error of Stassun+2017 (the mass is fixed: read by the mass check only)
+  cloud_model: mie                       # one condensate's Mie extinction, uniformly mixed
+  mie_species: Mg2SiO4_amorph_sol-gel                # amorphous forsterite, Chubb et al. 2026
+  mie_ln_sigma: 0.5                      # the log-normal width of Mullens et al. 2024
+  prior_log10X_mie: [-11.0, 0.0]         # log10 mass fraction of the condensate, the range of Dubey et al. 2026
+  prior_log10r_mie: [-3.0, 1.0]          # log10 median radius, um: the table's whole range
+
+  seed: 20261209
+
+  # ---- forward model (as the WASP-107b case) -----------------------------------------
+  # H2CO and CS: the per-planet leave-one-out screen found each over the gate on one planet (notes "Physics
+  # assumptions and limitations"); one list for all six planets.
+  molecules: [H2O, CO2, CO, CH4, SO2, HCN, C2H2, H2S, NH3, OCS, SH, SO, H2CO, CS]
+  nu_min: 826.0                        # cm^-1 (12.11 um); past the last MIRI LRS bin
+  nu_max: 9900.0                       # cm^-1 (1.01 um)
+  art_nlayer: 100                      # ExoJAX's default (notes "Design records")
+  art_pbtm_bar: 7.0                    # bar: the RT grid bottom, above the chemistry's
+  rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
+  p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
+
+  # ---- data window, the same for every planet ---------------------------------------
+  obs_wl_hi: 12.05
+  obs_max_bin_R: 500.0                 # the model's limit: a bin spans two bands of the R 1000 tables
+  generate_synthetic_data: false
+
+  # ---- T-P: Guillot profile, f = 1/4 (the planet sets prior_Tirr) --------------------
+  tp_infer_gamma: true                 # log10(gamma) is sampled
+  tp_infer_Tint: true
+  tp_deep_param: Tint
+  tp_deep_p_bar: 1.0                   # bar: the level the report quotes the deep temperature at
+  prior_Tint: [100.0, 550.0]           # K: the published ranges (notes "Design records"); out-of-window profiles are rejected
+  prior_log10kappa: [-3.5, 0.5]        # IR opacity, cm^2/g
+  prior_log10gamma: [-3.0, 0.3010299956639812]
+
+  # ---- composition and mixing --------------------------------------------------------
+  prior_lnZ: [-4.605170185988091, 4.605170185988092]    # 0.1x-1000x solar about the 10x baseline
+  baseline_metallicity_solar: 10.0
+  prior_c_o: [-3.08922261664133, 0.24]  # C/O 0.025-0.70 about the 0.549 baseline
+  prior_lnKzz: [-4.605170185988091, 9.210340371976184]  # constant Kzz 1e7-1e13 about 1e9 cm^2/s
+  infer_s_o: true
+  prior_s_o: [-4.605170185988091, 4.605170185988092]    # S/O x0.01-100 about the baseline (the census's prior)
+  prior_lnR0: [-0.2, 0.2]              # -18% to +22% in radius
+  infer_lnM: false                     # the mass is fixed at the published value
+  report_kzz_ceiling_x: null           # no Kzz-truncated block in the report
+  allow_condense_inference: false      # no retrieval with condensation has been validated
+
+  # ---- clouds and noise, stated so the campaign cannot drift -------------------------
+  infer_offsets: true                  # one depth offset per group after the bluest
+  prior_offset_ppm: [-500.0, 500.0]    # per extra group, as Dubey et al. 2026
+  infer_noise_inflation: false         # the published errors as they are, as Dubey et al. 2026
+  integrate_nuisance: true
+
+  # ---- lanes and wall ------------------------------------------------------------------
+  cold_lanes: 528                      # the lanes that run on one GH200
+  cold_refill_chunk: 8                 # lanes refilled per pass
+  smc_rt_chunk: 16                     # rows per pass through the RT; 0 is one pass
+  walltime_seconds: 165600             # 46 h governor (gpu_long)
