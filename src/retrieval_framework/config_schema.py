@@ -175,6 +175,10 @@ class Config:
     truth_log10X_mie: float | None = None
     prior_log10r_mie: tuple[float, float] | None = None  # log10 median grain radius, um; inside the table's range
     truth_log10r_mie: float | None = None
+    # Patchy cloud: depth = phi D(cloud) + (1 - phi) D(clear) (Line & Parmentier 2016); after the cloud entries
+    infer_cloud_fraction: bool
+    prior_cloud_fraction: tuple[float, float] | None = None  # inside [0, 1]
+    truth_cloud_fraction: float | None = None
     # H- bound-free continuum (John 1988) with a free number fraction, constant in height; last in the cloud block
     infer_hminus: bool
     prior_log10X_hminus: tuple[float, float] | None = None  # log10 H- number fraction; the engine refuses > 0
@@ -206,6 +210,8 @@ class Config:
     # (the bound is printed at build; retrieval_forward raises if the prior reaches it).
     prior_c_o: tuple[float, float] | None = None
     truth_c_o: float | None = None
+    # The C/O prior's shape on prior_c_o's edges: "log" is uniform in dln(C/O), "linear" uniform in C/O itself.
+    c_o_prior_shape: str
     prior_lnKzz: tuple[float, float] | None = None  # ln of the eddy-diffusion multiplier
     truth_lnKzz: float | None = None
     # Sulfur freed from the metallicity scaling: s_o = ln of the S/O multiple of
@@ -337,7 +343,7 @@ class ParamSpec:
     label : str
         Its mathtext label.
     prior_type : str
-        "uniform", "log10_uniform" or "gaussian".
+        "uniform", "log10_uniform", "exp_uniform" (e^theta uniform) or "gaussian".
     lo : float
         The lower bound; a gaussian's mean.
     hi : float
@@ -411,7 +417,7 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
     # Chemistry: always inferred, unpacked by position.
     out = [
         p("lnZ", r"$\ln Z$", "chem"),
-        p("c_o", r"$\Delta\ln(\mathrm{C/O})$", "chem"),
+        p("c_o", r"$\Delta\ln(\mathrm{C/O})$", "chem", "exp_uniform" if cfg.c_o_prior_shape == "linear" else "uniform"),
         p("lnKzz", r"$\ln K_{zz}$", "chem"),
     ]
     if cfg.infer_s_o:
@@ -444,6 +450,8 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
             p("log10r_mie", r"$\log_{10}r_{\rm med}$ ($\mu$m)", "cloud"),
         ]
 
+    if cfg.infer_cloud_fraction:
+        out.append(p("cloud_fraction", r"$\phi_{\rm cl}$", "cloud"))
     if cfg.infer_hminus:
         out.append(p("log10X_hminus", r"$\log_{10}X_{\rm H^-}$", "cloud"))
 
@@ -655,6 +663,14 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
         raise ValueError(f"tp_deep_param={cfg.tp_deep_param!r}: expected 'Tint' or 'T1bar'")
     if cfg.infer_hminus and not need(cfg.prior_log10X_hminus, "prior_log10X_hminus")[1] <= 0.0:
         raise ValueError(f"prior_log10X_hminus={cfg.prior_log10X_hminus} must stop at 0: X is a number fraction")
+    if cfg.infer_cloud_fraction:
+        if cfg.cloud_model == "none":
+            raise ValueError("infer_cloud_fraction=True needs a cloud: cloud_model is 'none'")
+        frac = need(cfg.prior_cloud_fraction, "prior_cloud_fraction")
+        if not 0.0 <= frac[0] < frac[1] <= 1.0:
+            raise ValueError(f"prior_cloud_fraction={cfg.prior_cloud_fraction} must lie inside [0, 1]")
+    if cfg.c_o_prior_shape not in ("log", "linear"):
+        raise ValueError(f"c_o_prior_shape={cfg.c_o_prior_shape!r}: expected 'log' or 'linear'")
     if cfg.cloud_model not in CLOUD_MODELS:
         raise ValueError(f"cloud_model={cfg.cloud_model!r}: expected one of {CLOUD_MODELS}")
     if has_mie(cfg):
@@ -789,7 +805,7 @@ def describe_config(cfg: Config, name: str = "") -> str:
         rule(f"parameters ({len(specs)})   [prior : truth]"),
     ]
     for s in specs:
-        pt = {"log10_uniform": "log10U", "gaussian": "N"}.get(s.prior_type, "U")
+        pt = {"log10_uniform": "log10U", "gaussian": "N", "exp_uniform": "expU"}.get(s.prior_type, "U")
         note = ""
         if s.name == "c_o":
             note = f"  [C/O {math.exp(s.lo) * c_to_o:.2g}-{math.exp(s.hi) * c_to_o:.2g}]"

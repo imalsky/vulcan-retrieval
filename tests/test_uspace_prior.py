@@ -52,6 +52,17 @@ def test_prior_samples_uniform_in_theta():
     assert abs(lg.var() - (hi - lo) ** 2 / 12.0) < 0.01
 
 
+def test_exp_uniform_prior_draws_the_exponential_uniformly():
+    """An exp_uniform dimension (the C/O prior uniform in the ratio) puts e^theta uniform on [e^lo, e^hi]."""
+    lo, hi = -3.1, 0.5
+    f, s = P.make_uspace([ParamSpec("c_o", "c_o", "exp_uniform", lo, hi, 0.0, "chem")], jnp.float64)
+    r = np.exp(np.asarray(jax.vmap(f)(s(jax.random.PRNGKey(1), 40000)))[:, 0])
+    a, b = np.exp(lo), np.exp(hi)
+    assert abs(r.mean() - 0.5 * (a + b)) < 0.01
+    assert abs(r.var() - (b - a) ** 2 / 12.0) < 0.01
+    assert np.allclose(np.asarray(f(jnp.asarray([-40.0, 40.0])[:, None]))[:, 0], [lo, hi], atol=EDGE_ATOL)
+
+
 def test_tp_window_is_inset_inside_the_opacity_range():
     """The T-P reject window sits strictly inside the k-tables' range."""
     from retrieval_framework import tp_profile as tp

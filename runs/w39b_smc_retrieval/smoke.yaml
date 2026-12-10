@@ -38,6 +38,7 @@ config:
   p_ref_bar: 1.0e-3
   infer_offsets: false                 # one synthetic group: no offsets
   stellar_contamination: false        # no unocculted stellar heterogeneity term
+  infer_cloud_fraction: false          # one cloud over the whole limb
   infer_hminus: false                  # no H- continuum
   infer_s_o: false                     # sulfur scales with lnZ
   infer_lnM: false                     # the mass is fixed
@@ -55,6 +56,7 @@ config:
   prior_lnZ: [-2.302585092994046, 2.302585092994046]
   baseline_metallicity_solar: 10.0
   prior_c_o: [-1.70, 0.24]
+  c_o_prior_shape: log                    # uniform in ln(C/O)
   prior_lnKzz: [-2.3025850929940455, 6.907755278982137]
   prior_Tirr: [700.0, 2200.0]
   prior_log10kappa: [-3.5, 0.5]

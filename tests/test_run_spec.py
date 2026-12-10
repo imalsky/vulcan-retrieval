@@ -38,6 +38,7 @@ MINIMAL = {
     "infer_offsets": True,
     "stellar_contamination": False,
     "infer_hminus": False,
+    "infer_cloud_fraction": False,
     "infer_s_o": False,
     "infer_lnM": False,
     "infer_noise_inflation": False,
@@ -68,6 +69,7 @@ MINIMAL = {
     "tp_Tint_K": 150.0,  # tp_infer_Tint is off (case_keys.MODE_KEYS)
     "prior_lnZ": [-2.3, 2.3],
     "prior_c_o": [-1.7, 0.24],
+    "c_o_prior_shape": "log",
     "prior_lnKzz": [-2.3, 6.9],
     "prior_log10kappa": [-3.5, 0.5],
     "prior_lnR0": [-0.05, 0.15],

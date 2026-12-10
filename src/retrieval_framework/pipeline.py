@@ -116,8 +116,9 @@ def make_uspace(
     """Build the map between the prior and an unconstrained u-space.
 
     z = sigmoid(u) in (0,1); "uniform" -> lo + (hi-lo) z, "log10_uniform" -> 10**(log lo + (log hi - log lo) z),
-    "gaussian" -> lo + hi Phi^-1(z) with lo the mean and hi the sigma, so u = logit(z) of a uniform z draws theta
-    exactly from its prior.
+    "exp_uniform" -> lo + ln(1 + (e^(hi-lo) - 1) z) (e^theta uniform: a C/O uniform in the ratio), "gaussian" ->
+    lo + hi Phi^-1(z) with lo the mean and hi the sigma, so u = logit(z) of a uniform z draws theta exactly from its
+    prior.
 
     Parameters
     ----------
@@ -138,7 +139,9 @@ def make_uspace(
     prior_hi = jnp.asarray([s.hi for s in specs], dtype=dtype)
     is_log10 = jnp.asarray([1.0 if s.prior_type == "log10_uniform" else 0.0 for s in specs], dtype=dtype)
     is_gauss = jnp.asarray([1.0 if s.prior_type == "gaussian" else 0.0 for s in specs], dtype=dtype)
+    is_exp = jnp.asarray([1.0 if s.prior_type == "exp_uniform" else 0.0 for s in specs], dtype=dtype)
     lo_lin, span_lin = prior_lo, prior_hi - prior_lo
+    grow_exp = jnp.expm1(jnp.where(is_exp > 0.5, span_lin, 0.0))  # masked: a wide non-exp span would overflow
     lo_log = jnp.log10(jnp.clip(prior_lo, constants.UNDERFLOW_DENOM, None))
     span_log = jnp.log10(jnp.clip(prior_hi, constants.UNDERFLOW_DENOM, None)) - lo_log
 
@@ -146,7 +149,7 @@ def make_uspace(
         """Map a u vector to theta."""
         u = jnp.asarray(u, dtype=dtype)
         z = jax.nn.sigmoid(u)
-        theta_lin = lo_lin + span_lin * z
+        theta_lin = jnp.where(is_exp > 0.5, lo_lin + jnp.log1p(grow_exp * z), lo_lin + span_lin * z)
         theta_log = 10.0 ** (lo_log + span_log * z)
         theta_gau = prior_lo + prior_hi * ndtri(z)
         return jnp.where(is_gauss > 0.5, theta_gau, jnp.where(is_log10 > 0.5, theta_log, theta_lin))

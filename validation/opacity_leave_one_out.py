@@ -97,6 +97,10 @@ def deltas_at(pipe, theta, candidates):
     """(n_cand, n_bin) |binned depth with each candidate removed - full|, or None
     when the state's chemistry does not certify cold (not a model state).
     """
+    if pipe.cfg.infer_cloud_fraction:
+        raise ValueError(
+            "a patchy-cloud case (infer_cloud_fraction) has no single RT call to strip: use its uniform twin"
+        )
     aux, lnR0, cloud, lnM, certified = _aux_for(pipe, theta)
     if not certified:
         return None

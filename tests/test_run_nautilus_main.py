@@ -574,9 +574,18 @@ def test_a_solver_error_aborts_the_run_and_is_not_taken_for_a_rejection(job):
         ("uniform", -2.0, 3.0, np.linspace(-2.0, 3.0, 20001)),
         ("log10_uniform", 0.1, 10.0, np.linspace(0.1, 10.0, 200001)),
         ("gaussian", 5.0, 2.0, np.linspace(-15.0, 25.0, 20001)),  # lo the mean, hi the sigma
+        ("exp_uniform", -3.1, 0.5, np.linspace(-3.1, 0.5, 20001)),  # a C/O uniform in the ratio
     ],
 )
 def test_the_saved_prior_density_integrates_to_one_for_every_prior_kind(kind, lo, hi, x):
     pipe = SimpleNamespace(prior_types=[kind], param_prior_lo=np.asarray([lo]), param_prior_hi=np.asarray([hi]))
     dens = np.exp(RN._log_box_prior(pipe, x[:, None]))
     assert abs(np.sum(0.5 * (dens[1:] + dens[:-1]) * np.diff(x)) - 1.0) < 1e-4
+
+
+def test_the_saved_prior_density_refuses_an_unknown_prior_kind():
+    pipe = SimpleNamespace(
+        prior_types=["triangular"], param_prior_lo=np.asarray([0.0]), param_prior_hi=np.asarray([1.0])
+    )
+    with pytest.raises(ValueError, match="triangular"):
+        RN._log_box_prior(pipe, np.zeros((3, 1)))

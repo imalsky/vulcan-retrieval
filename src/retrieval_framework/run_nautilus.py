@@ -525,8 +525,12 @@ def _log_box_prior(pipe: Pipeline, theta: np.ndarray) -> np.ndarray:
             out -= np.log(hi[k] - lo[k])
         elif kind == "log10_uniform":
             out -= np.log(theta[:, k] * np.log(10.0) * (np.log10(hi[k]) - np.log10(lo[k])))
-        else:  # gaussian: lo is the mean, hi the sigma
+        elif kind == "exp_uniform":  # e^theta uniform: density e^theta / (e^hi - e^lo)
+            out += theta[:, k] - lo[k] - np.log(np.expm1(hi[k] - lo[k]))
+        elif kind == "gaussian":  # lo is the mean, hi the sigma
             out -= 0.5 * ((theta[:, k] - lo[k]) / hi[k]) ** 2 + np.log(hi[k] * np.sqrt(2.0 * np.pi))
+        else:
+            raise ValueError(f"prior type {kind!r} of parameter {k} has no density here: add its branch")
     return out
 
 
