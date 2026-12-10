@@ -181,7 +181,13 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 - Correlated-k over the ExoMolOP tables is the only opacity path, with no key to choose it. Never re-open sampled
   line-by-line opacity or the Mie deck. Rayleigh is in every retrieval (no key: `load_spec` refuses `use_rayleigh:
-  false`); `cloud_model` is `powerlaw`, `deck` or `none` (no cloud term), and a spec states it.
+  false`); `cloud_model` is `powerlaw`, `deck`, `mie` or `none` (no cloud term), and a spec states it.
+- The `mie` cloud is the engine's aerosol table, not the retired deck: one condensate (`mie_species`), its
+  size-distribution width (`mie_ln_sigma`) and two sampled parameters. The table is built once, offline, into
+  `data/aerosol/` (untracked; the command is in notes "HPC (NAS GH200) and daw"), `validate_env` checks it and the run
+  target holds its hash. Keep `prior_log10r_mie` inside the table: `validate_config` and the build refuse a wider one.
+  A second condensate, a cloud top or a free width is the maintainer's decision (notes "Design records", the
+  maximalist survey).
 - `art_pbtm_bar`, the RT bottom, has no default: every spec states it above the case's chemistry bottom.
 - Drop an RT molecule only with a recorded `validation/opacity_leave_one_out.py --states` bound below the gate (notes
   "Physics assumptions and limitations"). The engine refuses a band that lacks H2O, CO2, CO, CH4 or NH3 and warns for

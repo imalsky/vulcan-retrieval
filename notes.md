@@ -8,9 +8,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 
 - Version 0.28.0: the v5 model options (T at a deep level in place of Tint, the window on the chemistry grid, `s_o`, a
   Gaussian `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
-  pyproject floors: vulcan-forward>=0.35.0 (no `omit_core_molecules` profile key),
-  vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet released) and vulcan-forward `2d3ae16`
-  (0.35.0, not yet released), jax 0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
+  pyproject floors: vulcan-forward>=0.36.0 (the aerosol continuum, which `cloud_model: mie` passes),
+  vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet released) and vulcan-forward `fb017bb`
+  (0.36.0, not yet released), jax 0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
   `runtime` block), one chemistry program per draw (v5: rtol 0.05 within 5000 accepted steps; v4 ran the presolve chain,
@@ -588,6 +588,9 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
 - A `qsub` from the repo root without `-o` drops its PBS log (`<name>.o<id>`) at the root, which `.gitignore` does not
   cover: the checkout reads dirty, a certificate written then records it, and a resume watcher that requires a clean
   checkout stops. Pass `-o` with a path under a gitignored directory (`scratch/`, `output/`).
+- A `cloud_model: mie` run also needs its condensate table in `data/aerosol/`: build it on the front end with
+  `python3 -m vulcan_forward.fetch_aerosol --species <the spec's mie_species> --ln-sigma <its mie_ln_sigma>` (one
+  0.2 MB download and about 100 s of CPU a species).
 - Data is not in git: seed `data/opacity_cache/` (CIA) and `data/exomolop/`. Fetch the k-tables on the front end with
   `python3 -m vulcan_forward.fetch_exomolop --molecules <the spec's molecules>` (`module load python3`,
   `VULCAN_FORWARD_DATA` and `PYTHONPATH` set to the repo data and vulcan-forward/src); scp from home ran at 140 KB/s.
@@ -1193,7 +1196,17 @@ HPC
     brings back the condensate feature at 8-12 um (quartz on WASP-17b, arXiv:2310.08637; silicates on WASP-107b,
     arXiv:2311.12515, and HD 209458b, arXiv:2606.00177), which overlaps SO2's 8.7 um band and which the power-law cloud
     cannot make (on WASP-107b the model left a +300 to +630 ppm excess at 6.5-11 um, "Design records", WASP-107b case).
-    Not decided: the planet list, the treatment of the 8-12 um feature, the host UV rule and whether the mass is fitted.
+    The 8-12 um feature (the maintainer decided): `cloud_model: mie`, the Mie extinction of one condensate from a
+    table (SiO2, MgSiO3 or Mg2SiO4; vulcan-forward notes "Aerosol"), with two free numbers, the amount and the median
+    grain radius, uniformly mixed as the power-law cloud is. It runs on the planets with MIRI data only, and each such
+    fit is checked once against a fit of the same planet cut at 8 um. The mass is fixed (`infer_lnM: false`), as in
+    the census; this overrides the two outside reviews, which both asked for a fitted mass. In the code [M, the tests
+    named]: the spec states `mie_species`, `mie_ln_sigma` and the two priors; a radius prior outside the table is
+    refused at load and at the build (`tests/test_run_nautilus.py`, `tests/test_retrieval_forward_stub.py`); the run
+    target holds the table's hash (`tests/test_provenance.py`). Not run: any fit with it; the MIRI spectra are not in
+    `data/survey/`. The width 0.5 of the installed tables is a choice with no measurement behind it, and the term
+    replaces the power-law cloud in a run: a spectrum that needs both a slope and a feature has no model here yet.
+    Not decided: the planet list and the host UV rule.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
