@@ -1292,10 +1292,23 @@ HPC
     their real data and two prior draws each solve cold, all certified with finite spectra [M, solver `fast`,
     `scratch/survey_specs/prove_build.py`]: `wasp17b_all` (144 bins, 2483 bands, the SiO2 cloud adding up to 179 ppm;
     985 s) and `toi1130b_all` (104 bins, 1650 bands; 776 s). Not run: any GPU fit, the RT ladder past 5.26 um, a CPU
-    build of the other new cases. Candidates not yet in [I, one reader's search; data records not opened]: WASP-52b
-    (G395H; spots preferred at ln B 5.7, a spotless fit also adequate), HATS-6b and TOI-5205b (PRISM, M-dwarf hosts,
-    Teq near 700 K), KELT-7b (2048 K; its BOWIE-ALIGN files are on disk); WASP-80b's 2.4-10 um spectrum is not public
-    and needs CS2 at 4.6 and 6.5 um.
+    build of the other new cases. Candidates not yet in, with what stops each, against the sample rules
+    (0.05-1.5 Jupiter masses, 700-1800 K) [I: the papers' text, quotes checked word for word; data records not opened]:
+    WASP-52b (0.46 MJ, ~1300 K, G395H, Zenodo 18734230): its paper prefers unocculted spots (ln B 5.7) and calls the
+    atmosphere-only fit reasonable, so it passes the starspot rule with a note; only the download is missing.
+    WASP-80b (0.54 MJ, 825 K): CS2 at 4.6 and 6.5 um (ln B 17.9, arXiv:2604.13168, whose 2.45-10 um spectrum is not
+    public); its public NIRCam F322W2 table (on disk) ends at 4.06 um, outside both CS2 bands, but holds no CO2 or SO2
+    band. HAT-P-14b (1624 K, NIRISS + G395H, arXiv:2504.08903): 3.44 MJ, above the mass rule. KELT-7b (1.39 MJ, its
+    BOWIE-ALIGN files on disk): 2048 K, TiO reported. HATS-6b (0.32 MJ, ~713 K, PRISM, Zenodo 21500595): M-dwarf host,
+    spot and no-spot fits both kept, CS2 a free species with no stated need, an unexplained 3 um excess. TOI-5205b
+    (1.08 MJ, 733 K, PRISM): spots dominate below 3 um; the spectra are the journal's data behind the figure. HAT-P-1b:
+    no public reduced spectrum. HATS-75b (0.49 MJ, 770 K, PRISM): no public spectrum, spots preferred. WASP-69b:
+    NIRISS to 2.82 um only. HIP 67522b: 0.045 MJ, disputed, a young host. Out on temperature: WASP-121b and LTT 9779b
+    (hot), TOI-5293Ab (~680 K). TrES-4b, in the sample, has Teq 1826 K by the survey's formula (Teff/sqrt(2 a/R*)),
+    above the 1800 K rule [M]. WASP-17b's NIRISS data start at 1.6 um (above); leaving the planet out was not adopted,
+    and starting it at 2.8 um is the cut that removes any H- tail. The ladders past 5.26 um (`resolution_ladder.py`
+    without `--jacobian` and `top_pressure_ladder.py`, on the five MIRI specs, cold nominal column, CPU) have no
+    result recorded. The Mie tables of the three condensates are built locally; on the NAS they are not yet built.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
