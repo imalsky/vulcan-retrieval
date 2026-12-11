@@ -829,8 +829,9 @@ HPC
     reason, keeps fewer draws (25-56% against 36-65%) and raises the share above 4000 K at 100 bar (16-25% against
     11-17%) [E, same script]; the gas Rosseland mean at 1-100 bar is 1e-2-0.5 cm2/g at solar (the Freedman et al.
     2014 fit), so no single floor below that is physical for every layer. Report the posterior mass with T(100 bar)
-    < 1450 K and Kzz > 1e10 beside each result.
-  - Start dependence lives in the same corner [M, `scratch/start_dependence/`, vulcan-forward `c1982c6`, 14 draws from
+    < 1450 K, at any Kzz (start dependence below), beside each result.
+  - Start dependence lives in the same corner and is accepted with it (the maintainer decided: no new rejection
+    rule) [M, `scratch/start_dependence/`, vulcan-forward `c1982c6`, 14 draws from
     the TOI-1130b, HAT-P-12b, WASP-39b and WASP-17b priors, 12 certified on both routes]: the two-stage route and a cold
     start at the draw's own composition agree to <= 0.4 ppm (R100) on every draw with T(100 bar) >= 1506 K, and differ
     by 1.7 and 9.9 ppm (NH3 and HCN 0.03 and 0.14 dex, the same from 100 bar up to 1e-4 bar; misfit-free chi 0.03
@@ -838,7 +839,7 @@ HPC
     about 7e13 s [E]: VULCAN's certificate passes it, each route keeps the split it started from, and continuing 5-100
     times past certification moves both the same way without joining them, so no choice of route fixes it. On the
     old 10 bar bottom the same mode gave up to 354 ppm on 3 of 14 draws; the 100 bar bottom shrank it to the cool
-    corner. A floor on T(100 bar) (somewhere in 1071-1506 K) would remove it, as a new rejection rule.
+    corner. A floor on T(100 bar) (somewhere in 1071-1506 K) would remove it, as a new rejection rule; not adopted.
 - TrES-4b is dropped from the survey (the maintainer decided): the fixed-mass rule needs one published mass, and the
   published masses differ by a factor 1.85 (0.498 M_J, Bonomo et al. 2017; 0.92 M_J in older solutions), which sets the
   gravity and so the scale height the retrieval reads.
