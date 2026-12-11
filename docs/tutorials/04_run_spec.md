@@ -55,8 +55,8 @@ A planet needs three inputs:
   mass and orbit, the stellar radius and UV spectrum, and a starting temperature and mixing profile.
 - **Opacity tables** for each molecule in the fit.
 
-Copy `runs/survey/survey_base.yaml` and one of the planet files beside it, and change the planet's values. `data/survey/`
-holds the inputs of those planets, and `data/cm24_wasp39b/` holds the spectra of WASP-39b. The code refuses a file
+Copy one planet's `runs/survey/<planet>_all.yaml` and change the planet's values. `data/survey/` holds the inputs of
+those planets, and `data/cm24_wasp39b/` holds the spectra of WASP-39b. The code refuses a file
 that leaves out a required value, and the error names the value.
 
 The [method page](../method_summary.md) describes the model, the likelihood and the sampler.

@@ -33,7 +33,7 @@ Name a notes section by its heading. Before proposing a solver, sampler or speed
 - Inputs live in the repo `data/` (`$VULCAN_PROJECT_ROOT` = the directory holding this repo); only the observed spectra
   (`data/cm24_wasp39b/`), the WASP-39b case's vulcan3 configs (`data/w39b_smc_retrieval/`) and the survey's inputs
   (`data/survey/<case>/`: spectra, each planet's vulcan3 config, atmosphere and UV files) are tracked. A case config
-  given as a path (`vulcan_cfg_name: data/survey/w39b/W39b.yaml`) and its file paths resolve against the working
+  given as a path (`vulcan_cfg_name: data/survey/w39b/w39b_survey.yaml`) and its file paths resolve against the working
   directory: run from the repo root.
 - A run is one YAML spec, `runs/<case>/<name>.yaml` (`wasp39_test1.yaml`, `smoke.yaml`, a survey planet's file);
   `runs/<case>/` holds nothing else. A spec is the whole run: `runtime` (the engine's environment), `sampler` (nautilus)

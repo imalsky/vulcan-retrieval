@@ -282,4 +282,4 @@ refuses a key that it does not know, and a prior that the chosen model does not 
 | Folder | What it is |
 |---|---|
 | `runs/w39b_smc_retrieval/` | the WASP-39b fit, and `smoke.yaml`, the small case of the tutorials |
-| `runs/survey/` | a sulfur survey of six planets. `survey_base.yaml` holds the shared settings, and each planet has its own files. |
+| `runs/survey/` | the sulfur survey: one whole spec per planet, `<planet>_all.yaml`. |

@@ -120,16 +120,23 @@ def _write(path: Path, doc) -> Path:
                 ("smoke", 8),
             )
         ],
-        *[
-            ("survey", n, 10)
-            for n in (
-                "wasp39b",
-                "wasp96b",
-                "wasp166b",
+        *[  # the survey: 11 parameters, and 2 more for the Mie cloud where a MIRI band is fitted
+            ("survey", f"{planet}_all", 13 if planet in ("hatp12b", "hd209458b", "wasp39b") else 11)
+            for planet in (
+                "hatp12b",
+                "hatp26b",
+                "hatp30b",
                 "hd189733b",
                 "hd209458b",
-                "hd189733b_so_wide",
-                "wasp39b_soss",
+                "kepler12b",
+                "ngts2b",
+                "toi1130b",
+                "wasp127b",
+                "wasp15b",
+                "wasp166b",
+                "wasp39b",
+                "wasp94ab",
+                "wasp96b",
             )
         ],
     ],
