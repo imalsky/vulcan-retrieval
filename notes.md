@@ -1432,7 +1432,7 @@ HPC
     retrievals (Dubey et al. 2026; Ahrer et al. 2026, arXiv:2612.07155). A planet whose own JWST paper needs a spot term
     on the data used is dropped: WASP-107b (Krishnamurthy et al. 2025, spots at 5.2 sigma on NIRISS; at their spot
     parameters the signal a per-group offset cannot absorb on the survey's WASP-107b bins is chi-square 125 over 318
-    bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). No H- continuum in any fit: the maintainer
+    bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). WASP-107b's survey spectra, configs and run files are deleted (the maintainer decided; the last commit with `data/survey/w107b/` and `runs/survey/wasp107b*.yaml` is `0ee7e38`). No H- continuum in any fit: the maintainer
     decided to remove it from both repos (vulcan-forward notes "Superseded designs"), which ends the earlier rule of H-
     only on a planet whose own JWST paper detected it (Dubey et al.'s rule). WASP-17b, the one planet that rule gave H-,
     is dropped from the survey with it (the maintainer decided), and no planet replaces it, also not as the second

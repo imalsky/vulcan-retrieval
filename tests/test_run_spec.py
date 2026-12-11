@@ -124,7 +124,6 @@ def _write(path: Path, doc) -> Path:
             ("survey", n, 10)
             for n in (
                 "wasp39b",
-                "wasp107b",
                 "wasp96b",
                 "wasp166b",
                 "hd189733b",

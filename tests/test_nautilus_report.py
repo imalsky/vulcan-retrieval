@@ -492,13 +492,13 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
     assert 0.0 < der["lnKzz_contraction"] < 1.0
     cfgj = json.loads((tmp_path / "config.json").read_text())
     (tmp_path / "config.json").write_text(
-        json.dumps({**cfgj, "vulcan_cfg_name": "data/survey/w107b/W107b.yaml", "report_kzz_ceiling_x": None})
+        json.dumps({**cfgj, "vulcan_cfg_name": "data/survey/w96b/w96b_survey.yaml", "report_kzz_ceiling_x": None})
     )
     monkeypatch.chdir(Path(__file__).resolve().parents[1])
-    d107 = NR.derived_quantities(tmp_path)
-    assert not any("x10" in k for k in d107)
+    d96 = NR.derived_quantities(tmp_path)
+    assert not any("x10" in k for k in d96)
     np.testing.assert_allclose(
-        np.subtract(d107["log10_kzz_ref_cgs"], der["log10_kzz_ref_cgs"]),
+        np.subtract(d96["log10_kzz_ref_cgs"], der["log10_kzz_ref_cgs"]),
         9.0 - np.log10(NR.kzz_at_ref("W39b")),
         rtol=0,
         atol=1e-12,
