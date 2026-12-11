@@ -384,7 +384,7 @@ class Pipeline:
         self.theta_batch = jax.jit(jax.vmap(self.theta_from_u))
         self.warm_start_ok_batch = jax.jit(self._warm_start_ok)
 
-        self.binned_ok_jit = jax.jit(self._binned_ok)
+        self.binned_ok_jit = fwd.rt.jit(self._binned_ok)
 
         self._sigma_for = make_noise_model(self.names, self.obs["group"], lambda: self.obs_sigma_jax, dtype)
         self._reject = jnp.asarray(constants.REJECT_LOGL, dtype=dtype)
@@ -392,7 +392,7 @@ class Pipeline:
         self._rt_chunk = int(cfg.smc_rt_chunk)
         self.y_baseline = jnp.asarray(fwd.y_baseline, dtype=dtype)  # (nz, ni)
 
-        self.observed_depth_from_y_jit = jax.jit(
+        self.observed_depth_from_y_jit = fwd.rt.jit(
             lambda Y, Theta: _map_chunks(jax.vmap(self._mu_from_column), (Y, Theta), self._rt_chunk)
         )
         self._solve_cold_batch = jax.jit(fwd.chem_solve_cold_diag_batch)

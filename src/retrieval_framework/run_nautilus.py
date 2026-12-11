@@ -245,8 +245,8 @@ def make_loglike(
         The chemistry queue's lane count. Given, a chunk ``constants.SLOW_CHUNK_FACTOR`` times slower per solver
         iteration than the run's best is reported in the log and counted in ``tally["slow_chunks"]``.
     cold : callable, optional
-        The jitted cold evaluator, ``jax.jit(pipe._make_batch_eval("cold"))``; built here if not given. A caller that
-        solves more rows cold later (``chunks.cold_log_l``) passes its own, so it compiles once.
+        The jitted cold evaluator, ``pipe.fwd.rt.jit(pipe._make_batch_eval("cold"))``; built here if not given. A
+        caller that solves more rows cold later (``chunks.cold_log_l``) passes its own, so it compiles once.
 
     Returns
     -------
@@ -261,9 +261,9 @@ def make_loglike(
     Y0, refs0 = P._blank_state(pipe, n_batch)
     k = int(pipe.n_chem_tp)
     logs = _ChunkLogs(tally, batch_log, rejects, nuisance, slow_lanes)
-    fns = {"cold": cold or jax.jit(pipe._make_batch_eval("cold"))}
+    fns = {"cold": cold or pipe.fwd.rt.jit(pipe._make_batch_eval("cold"))}
     if anchors is not None:
-        fns["warm"] = jax.jit(pipe._make_batch_eval("warm"))
+        fns["warm"] = pipe.fwd.rt.jit(pipe._make_batch_eval("warm"))
 
     def loglike(Z: np.ndarray) -> np.ndarray:
         """Evaluate unit-cube points in chunks of ``n_batch``."""
@@ -485,7 +485,7 @@ def _saved_loglike(
         """Return log10 Kzz at the report's reference pressure of theta rows."""
         return log10_kzz_at_report_level(C.need(cfg.vulcan_cfg_name, "vulcan_cfg_name"), th[:, names.index("lnKzz")])
 
-    cold = jax.jit(pipe._make_batch_eval("cold"))
+    cold = pipe.fwd.rt.jit(pipe._make_batch_eval("cold"))
     like = make_loglike(
         pipe,
         n_batch,
