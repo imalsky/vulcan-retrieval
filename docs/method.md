@@ -208,8 +208,9 @@ run's guard and spot-check), a warm run's `spot_check.json`, and `nautilus_certi
 `derived_quantities` gives weighted 16/50/84% quantiles of: metallicity as O/H and as total metals (C and S at their own
 knobs, with the Lodders 2020 photospheric abundances), C/O (e^c_o times the case's C_H / O_H,
 `provenance.baseline_c_to_o`), S/O, the Kzz factor and the absolute log10 Kzz at 1 mbar, the weight near the prior floor,
-how far the data narrow lnKzz (the posterior contraction $1 - \sigma^2_\mathrm{post}/\sigma^2_\mathrm{prior}$ of
-Betancourt 2018: 0 when the data add nothing, 1 when they pin it), with the spec's `report_kzz_ceiling_x` the weight above it and the posterior truncated at it, T at the deep level and
+how far lnKzz narrows (the variance contraction $1 - \sigma^2_\mathrm{post}/\sigma^2_\mathrm{prior}$ of
+Betancourt 2018: 0 when the posterior is as wide as the prior, near 1 when it is pinned, negative when it piles at
+both edges; rejected draws narrow it too), with the spec's `report_kzz_ceiling_x` the weight above it and the posterior truncated at it, T at the deep level and
 $T_{\rm int}$, and the integrated offsets and inflations. `_conditioning_map` shows where the rejected draws sit. The
 certificate's caveats name every network species with no opacity table whose mean gas VMR (condensed reservoirs left
 out, as in the RT) over 1e-5 to 1e-2 bar exceeds 1e-4 in a re-solved draw (`--spectra N`), the rule of

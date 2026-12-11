@@ -173,9 +173,10 @@ def log10_kzz_at_report_level(vulcan_cfg_name: str, lnkzz: np.ndarray) -> np.nda
 
 
 def _contraction(x: np.ndarray, w: np.ndarray, prior: list[float], kind: str) -> float:
-    """Return 1 - posterior variance / prior variance of a parameter with a uniform prior (Betancourt 2018).
+    """Return the variance contraction, 1 - posterior / prior variance, of a uniform-prior parameter (Betancourt 2018).
 
-    0: the data did not narrow the prior; 1: they pinned the value.
+    0: the posterior is as wide as the prior; near 1: the value is pinned. Negative when the posterior piles at
+    both edges. Rejected draws narrow the posterior too, without data.
     """
     if kind != "uniform":
         raise ValueError(f"posterior contraction needs a uniform prior, not {kind!r}")
