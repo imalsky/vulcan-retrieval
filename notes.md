@@ -437,8 +437,12 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - Lane layout is a roundoff-class change [M, GH200, 20 warm jobs of 200-3000 steps, one code state]: the same width
   twice is bitwise; width 1 against 33 against 528 leaves 4-5 of 20 step counts equal (median |d acc| 18-27), every
   certificate the same, and moves the depth by a median 0.009-0.012 ppm (max 2.6 ppm), the same as a pure roundoff
-  patch of the step (5/20 equal, median 16.5, 0.020 ppm, max 2.8 ppm). Any bit change reaches the convergence scale
-  (median about 2% in some cell): the evidence behind the rule that a lane-count change is a target change.
+  patch of the step (5/20 equal, median 16.5, 0.020 ppm, max 2.8 ppm). Widths 1 and 33 compile to other programs:
+  at the queue's own widths, a full warm batch (1538 rows) at 396 lanes against 528 keeps 1530 rows bitwise and every
+  certificate; ordering the batch by Kzz keeps 1487 bitwise and flips 1 certificate; the entry-table projection keeps
+  none bitwise and flips 16 one way and 18 the other [M, GH200, `scratch/speed_gh200/flip_cmp.py` in VULCAN-JAX]. Any
+  bit change reaches the convergence scale (median about 2% in some cell): the evidence behind the rule that a
+  lane-count change is a target change.
 - T-P-invalid draws take no chemistry step and no RT from baseline v4 (the maintainer's choice; manifest_version 4).
   32.4% of the box prior is out of window [M, outside review]; the saving sits in the exploration phase and the first
   batches (the shells hold far fewer [I]). Not bitwise for the kept draws: fewer jobs on the lane queue shift the shared
