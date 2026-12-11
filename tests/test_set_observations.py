@@ -16,8 +16,9 @@ from retrieval_framework import provenance
 
 
 N = 5
-# Of sample_prior_u(PRNGKey(0), 16) on the production case.
-CERTIFYING_DRAWS = [3, 7]
+# Of sample_prior_u(PRNGKey(0), 16) on the production case, two that certify cold (1, 3, 6, 8, 11 and 13
+# do).
+CERTIFYING_DRAWS = [1, 3]
 # A step floor far too long for the chemistry, at a tolerance no trial there can meet: the column freezes at dt_min.
 FLOOR_S, TIGHT_RTOL = 1.0e6, 1.0e-12
 GOOD_DEPTH = np.linspace(0.01, 0.02, N)
