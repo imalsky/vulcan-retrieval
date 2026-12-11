@@ -100,6 +100,7 @@ def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):
 
     n_chem_tp, i_r0, i_m, i_deck = 2, 2, 3, 4
     pipe = SimpleNamespace(
+        cfg=SimpleNamespace(infer_cloud_fraction=False),
         n_chem_tp=n_chem_tp,
         dtype=jnp.float64,
         lnR0_idx=i_r0,
@@ -121,6 +122,9 @@ def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):
     assert seen["wo_mols"] == ["H2O"]
     assert "cloud" not in seen
     np.testing.assert_allclose(d, [[0.5, 0.0]])
+    pipe.cfg = SimpleNamespace(infer_cloud_fraction=True)
+    with pytest.raises(ValueError, match="patchy-cloud"):
+        scripts.loo.deltas_at(pipe, np.array([0.0, 0.0, 0.01, 0.2, -3.0]), ["H2O"])
 
 
 def test_a_forward_check_comparison_keeps_what_solved_each_side(scripts, tmp_path):
