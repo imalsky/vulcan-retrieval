@@ -1424,8 +1424,12 @@ HPC
     layers from 10 bar (`art_pbtm_bar`, now the chemistry bottom `P_b`) to 1e-8 bar (`P_t`, which the engine makes the
     RT top), chemistry `nz` 100, and a ladder gate of 25 ppm for every case (`validation/_artifact.GATE_PPM`; the
     opacity leave-one-out check keeps its own 5 ppm). The ladder numbers above are on the earlier 7 bar / 1e-9 bar
-    grid. WASP-39b, HD 189733b and WASP-107b get survey copies of their configs (`*_survey_cap10k.yaml`), so the older
-    specs that share the originals keep their targets. The three Mie tables are on the NAS front
+    grid. On the current grid (10 bar to 1e-8 bar, chemistry from 100 bar, `resolution_ladder.py` without `--jacobian`,
+    daw GPU, retrieval `5b03e34`) [M]: 100 against 150 layers moves the binned depth by at most 8.94 ppm (HAT-P-26b),
+    then HAT-P-12b 6.76, WASP-127b 2.65, Kepler-12b 1.83, HD 189733b 1.26, WASP-94Ab 1.05, WASP-39b 0.96, HD 209458b
+    0.69, WASP-96b 0.53, NGTS-2b 0.52, WASP-166b 0.49, WASP-15b 0.34, HAT-P-30b 0.26, TOI-1130b 0.04 ppm: all 14 pass the
+    25 ppm gate. The maintainer accepts 100 layers with this error. The earlier campaigns' configs are deleted ("Current
+    state"). The three Mie tables are on the NAS front
     end and daw, copied from the local build (identical SHA-256); the front end's `python3` module has no numpy, so
     `fetch_aerosol` does not run there.
   - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
