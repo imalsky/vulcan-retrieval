@@ -46,10 +46,13 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 - Truth test [M] (`tests/test_truth_scores_highest.py`, slow): `generate_observations` at the smoke truth with the
   injected noise scaled to nothing (`truth_noise_inflation` 1e-30; the cloud at log10 kappa -3.0, so cloud_alpha acts),
   then the run's own cold batched log-likelihood (`run_nautilus.make_loglike`) on the truth and 8 points each stepped
-  0.3 prior widths inside the prior, all solved cold at `count_max` 2000 and certified: the truth scores highest against
-  all 8. On daw at retrieval `7432018` one of the 8 (the fourth parameter's step) exhausts the 2000-step cap under
-  vulcan3 0.19.0, at vulcan3 `d86fb9b` (the bottom-up seed without the C35 boundary rows) and under 0.20.0 (todo); the 8 points that certify took
-  4035, 3360 and 4661 steps in total. With the 120 ppm synthetic noise, chi^2 at the truth is 2.790 against 2.794-2.799 for the lnKzz step (a x16 Kzz
+  0.3 prior widths inside the prior, all solved cold at `count_max` 5000, the production cap, and certified: the truth
+  scores highest against all 8. The cap was 2000, too small for the two-stage cold solve: stage 1 is not gated and
+  needs about 3000 steps at the truth and 3900 at the log10 kappa step (row 5), so at 2000 it was cut short on 7 of 9
+  points and stage 2 finished the job, row 5 in 1817-2001 steps, at the cap. vulcan3 `501a676` (zero every finite
+  negative, a parity fix inside 0.19.0) added about 4% to stage 1 and first pushed row 5 over [M]. At 5000 every
+  count and the truth margin (0.018) equal those at 30000; the largest stage takes 3956 steps [M]. The test passes at 5000 on daw in 16.7 min, one process on 8 cores
+  [M]. With the 120 ppm synthetic noise, chi^2 at the truth is 2.790 against 2.794-2.799 for the lnKzz step (a x16 Kzz
   moves the three CO bins by chi^2 0.001-0.002) and 2.789 for cloud_alpha at the smoke cloud (-6.5): a noisy draw cannot
   rank those, so the test uses noise-free data.
 

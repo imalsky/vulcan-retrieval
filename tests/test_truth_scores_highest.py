@@ -22,8 +22,9 @@ pytestmark = pytest.mark.slow
 
 # A perturbation moves one parameter by this fraction of its prior width, toward the prior's interior.
 PERTURB_FRACTION = 0.3
-# The step cap the job-path test uses: the truth's second stage certifies within it.
-COUNT_MAX = 2000
+# The production cap. Stage 1 is not gated and needs about 3000 steps at the truth and 3900 at the hardest point, so a
+# smaller cap cuts it short and leaves stage 2 near its own cap; at 5000 no stage reaches it.
+COUNT_MAX = 5000
 # The cloud of the smoke truth (log10 kappa -6.5) is too thin for cloud_alpha to move the spectrum; at -3.0 it does.
 TRUTH_LOG10KAPPA_CLOUD = -3.0
 # Scales the injected noise far below one ulp of the depth, so the injected data equal the truth spectrum bit for bit.
