@@ -410,6 +410,16 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   1.22x faster, known-length longest-first 1.14x; capped draws hold 20-37% of a warm batch's accepted steps (64% cold);
   rungs 66/33 1.03x; n_batch 3168 1.10x per draw before its sampler cost; 792 lanes ~5% (memory unmeasured); each batch
   split over 2 / 3 GPUs (stock nautilus `pool` splits a vectorized batch) 1.68x / 2.24x wall for +19% / +34% GPU-hours.
+- Survey floors at cap 10000 (WASP-39b survey spec, one GH200, 528 lanes, trajectories of three batches; VULCAN-JAX
+  `scratch/speed_gh200/`) [M]: stock warm 0.74-0.75 s/call, cold 1.53 (compile 322 s of it). The tick costs
+  T(w) = 17.6 ms + 0.132 ms w; at width 1 the factor and solve latency are about 84% of it. The longest warm lane runs
+  18,235-19,058 lane-ticks alone, so the tail alone costs 0.22-0.23 s/call; the cold tail (two stages, 112 rows capped
+  in both) 0.44 s/call and the cold bulk at the best per-lane cost 0.77 s/call. Capped lanes take 36-44% of warm and
+  55-66% of cold lane-ticks; 82-97% of rejections fail on the step error, the rest on negative densities. So warm
+  0.15 and cold 0.5 s/call are out of reach by packing or roundoff changes; they need a faster single-lane tick, fewer
+  tail steps, or another start (todo, seed cold batches). 792 lanes and rungs down to 64/32 measured 1-3% faster, within
+  noise, with 1 certificate flip each in 1538 rows. A two-feature early-stop rule fitted on one batch stops certified
+  draws on another at every threshold (warm and cold) and saves at most 0.02 s/call warm.
 - Sampling-phase fan-out (not built and not tracked: dropped from the todo by the maintainer): after exploration the shells are fixed and each batch is an
   independent draw from one, so N jobs can draw and solve their own batches and a merge pools the per-shell counts
   (nautilus sampler.py: `add_bound` only while exploring, the estimator per shell). Replay of 10 finished NAS runs [E]:
