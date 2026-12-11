@@ -51,8 +51,8 @@ $\Delta\ln({\rm C/O})$, `linear` is uniform in C/O itself on the same edges (pri
 uniform, so $\theta = \ell + \ln(1 + (e^{h-\ell} - 1) z)$ for a uniform $z$, with density $e^\theta / (e^h - e^\ell)$).
 
 With `infer_cloud_fraction` the limb is patchy: the depth is $\phi D_{\rm cloud} + (1 - \phi) D_{\rm clear}$ (Line &
-Parmentier 2016), where $D_{\rm clear}$ drops the cloud terms and keeps Rayleigh and H-. $\phi$ (`cloud_fraction`)
-sits after the cloud's own entries and before H-, and the RT runs twice per draw.
+Parmentier 2016), where $D_{\rm clear}$ drops the cloud terms and keeps Rayleigh. $\phi$ (`cloud_fraction`)
+sits after the cloud's own entries, last in the cloud block, and the RT runs twice per draw.
 
 ## T-P profile
 
@@ -92,14 +92,6 @@ the R1000 tables; that admits the native 0.015 um NIRCam bins of Welbanks et al.
 Diagonal Gaussian with an optional noise inflation: one factor per group that multiplies the errors (Line et al. 2015 add a variance instead). `make_nuisance_marginal` integrates the offsets
 and the inflation(s) out at the same priors: the offset integral is closed form, the inflation a trapezoid in $\log_{10} b$.
 Every group but `offset_reference` has an offset; the spec names the reference.
-
-## H- continuum
-
-With `infer_hminus`, the RT adds the H- bound-free continuum of John (1988, eq. 4; threshold 1.6419 um) with a free
-number fraction $X_{\rm H^-}$, the same in every layer, sampled as `log10X_hminus` (prior `prior_log10X_hminus`, at most
-0) and placed last in the cloud block. There is no free-free term and no equilibrium electron density: the abundance is
-a free continuum, as in Louie et al. (2025). The term acts only blueward of 1.64 um; the engine computes its band means
-(vulcan-forward `docs/method.md`).
 
 ## Stellar heterogeneity
 
@@ -291,20 +283,18 @@ resolution ladder's rungs are the case's `art_nlayer` times 1, 1.5 and 2.25, rou
 | `b`, `o_g`, `K` | A noise inflation, group g's offset, the trapezoid node count in $\log_{10} b$ |
 | `U`, `Y`, `Z`, `C_`, `L`, `Theta`, `AUX`, `CD` | Batched u, columns, unit-cube points, chemistry blocks, log L, theta, profiles, `ConvDiag` |
 | `T`, `P`, `M` | Temperature, pressure, planet mass |
-| `X` | An abundance: the condensate's mass fraction (`log10X_mie`), the H- number fraction (`log10X_hminus`) |
+| `X` | An abundance: the condensate's mass fraction (`log10X_mie`) |
 
 ## References
 
 - Allard, F., Homeier, D., & Freytag, B. 2012, Phil. Trans. R. Soc. A, 370, 2765
 - Carter, A. L., May, E. M., et al. 2024, Nature Astronomy, 8, 1008
 - Guillot, T. 2010, A&A, 520, A27
-- John, T. L. 1988, A&A, 193, 189
 - Kawahara, H., et al. 2022, ApJS, 258, 31
 - Lange, J. U. 2023, MNRAS, 525, 3181, doi:10.1093/mnras/stad2441
 - Line, M. R., et al. 2015, ApJ, 807, 183, doi:10.1088/0004-637X/807/2/183
 - Lodders, K. 2020, Oxford Research Encyclopedia of Planetary Science, doi:10.1093/acrefore/9780190647926.013.145
 - Line, M. R., & Parmentier, V. 2016, ApJ, 820, 78, doi:10.3847/0004-637X/820/1/78
-- Louie, D. R., et al. 2025, arXiv:2412.03675
 - Rackham, B. V., Apai, D., & Giampapa, M. S. 2018, ApJ, 853, 122
 - Tsai, S.-M., et al. 2021, ApJ, 923, 264
 - Welbanks, L., et al. 2024, Nature, 630, 836

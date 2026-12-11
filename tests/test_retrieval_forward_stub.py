@@ -153,30 +153,20 @@ def test_the_combined_cloud_sends_the_power_law_and_the_condensate_each_its_own_
     np.testing.assert_array_equal(np.asarray(kw["cloud"]), [-2.0, 0.5])
     np.testing.assert_array_equal(np.asarray(kw["aerosol"]), [-9.0, -1.0])
     assert case_config(cloud_model="powerlaw_mie").profile()["aerosol"] == "SiO2_alpha"
-    # H- is the block's last entry, after the cloud's own; with no cloud term it is the whole block
-    hm = {"infer_hminus": True, "prior_log10X_hminus": (-14.0, -6.0)}
-    fwd, _ = _forward(monkeypatch, cloud_model="powerlaw_mie", prior_log10r_mie=(-2.0, 0.5), **hm)
-    kw = fwd.rt_kwargs(jnp.asarray([-2.0, 0.5, -9.0, -1.0, -10.0]), 0.0)
-    assert set(kw) == {"lnM", "cloud", "aerosol", "hminus"}
-    np.testing.assert_array_equal(np.asarray(kw["aerosol"]), [-9.0, -1.0])
-    assert float(kw["hminus"]) == -10.0
-    fwd, _ = _forward(monkeypatch, cloud_model="none", **hm)
-    assert set(fwd.rt_kwargs(jnp.asarray([-10.0]), 0.0)) == {"lnM", "hminus"}
 
 
-def test_a_patchy_cloud_mixes_the_cloudy_and_the_clear_depth_and_keeps_h_minus_in_both(monkeypatch):
-    """Depth = phi D(cloud) + (1 - phi) D(clear); the fraction sits between the cloud entries and H-."""
+def test_a_patchy_cloud_mixes_the_cloudy_and_the_clear_depth(monkeypatch):
+    """Depth = phi D(cloud) + (1 - phi) D(clear); the fraction is the block's last entry."""
     over = {"infer_cloud_fraction": True, "prior_cloud_fraction": (0.0, 1.0)}
-    hm = {"infer_hminus": True, "prior_log10X_hminus": (-14.0, -6.0)}
-    fwd, _ = _forward(monkeypatch, **over, **hm)
+    fwd, _ = _forward(monkeypatch, **over)
 
-    def depth_r(*_args, cloud=None, hminus=None, **_kw):
-        return jnp.full(3, 1.0 + (10.0 if cloud is not None else 0.0) + (0.0 if hminus is None else -hminus))
+    def depth_r(*_args, cloud=None, **_kw):
+        return jnp.full(3, 1.0 + (10.0 if cloud is not None else 0.0))
 
     fwd.rt = SimpleNamespace(transmission_depth_r=depth_r)
     aux = (None, None, None, None, None)
-    d = fwd.rt_depth(aux, 0.0, jnp.asarray([-2.0, 0.5, 0.3, -10.0]), 0.0)
-    np.testing.assert_allclose(np.asarray(d), 0.3 * 21.0 + 0.7 * 11.0)
+    d = fwd.rt_depth(aux, 0.0, jnp.asarray([-2.0, 0.5, 0.3]), 0.0)
+    np.testing.assert_allclose(np.asarray(d), 0.3 * 11.0 + 0.7 * 1.0)
     from retrieval_framework import config_schema as C
 
     with pytest.raises(ValueError, match="needs a cloud"):

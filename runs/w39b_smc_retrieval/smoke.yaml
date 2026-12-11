@@ -39,7 +39,6 @@ config:
   infer_offsets: false                 # one synthetic group: no offsets
   stellar_contamination: false        # no unocculted stellar heterogeneity term
   infer_cloud_fraction: false          # one cloud over the whole limb
-  infer_hminus: false                  # no H- continuum
   infer_s_o: false                     # sulfur scales with lnZ
   infer_lnM: false                     # the mass is fixed
   infer_noise_inflation: false         # the errors are used as given

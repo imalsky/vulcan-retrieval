@@ -253,13 +253,11 @@ class RetrievalForward:
         return self._chem_batch_route(C_, active, warm_y=Y, lnZ_ref=lnZ_ref, c_o_ref=c_o_ref, s_o_ref=s_o_ref)
 
     def rt_kwargs(self, cloud: Array | None, lnM: Array | float) -> dict[str, Any]:
-        """Return the RT's cloud, H- and mass keywords for this Config's cloud model; H- is the block's last entry.
+        """Return the RT's cloud and mass keywords for this Config's cloud model.
 
         The block comes without the cloud fraction, which ``rt_depth`` splits off and applies itself.
         """
         kw: dict[str, Any] = {"lnM": jnp.asarray(lnM)}
-        if self._cfg.infer_hminus and cloud is not None:
-            kw["hminus"], cloud = jnp.asarray(cloud)[-1], jnp.asarray(cloud)[:-1]
         if str(self._cfg.cloud_model) == "deck":
             kw["deck"] = None if cloud is None else jnp.asarray(cloud)[0]
         elif str(self._cfg.cloud_model) == "powerlaw":
@@ -354,16 +352,16 @@ class RetrievalForward:
         """
         vmr, vmr_h2, vmr_he, T_art, mmw_art = aux
         frac = None
-        if self._cfg.infer_cloud_fraction and cloud is not None:  # the fraction sits before H-, or last
+        if self._cfg.infer_cloud_fraction and cloud is not None:  # the fraction is the block's last entry
             cloud = jnp.asarray(cloud)
-            k = cloud.shape[0] - (2 if self._cfg.infer_hminus else 1)
-            frac, cloud = cloud[k], jnp.concatenate([cloud[:k], cloud[k + 1 :]])
+            frac, cloud = cloud[-1], cloud[:-1]
         kw = self.rt_kwargs(cloud, lnM)
         cloudy = self.rt.transmission_depth_r(vmr, vmr_h2, T_art, mmw_art, jnp.asarray(lnR0), vmr_he=vmr_he, **kw)
         if frac is None:
             return cloudy
-        clear_kw = {key: kw[key] for key in ("lnM", "hminus") if key in kw}
-        clear = self.rt.transmission_depth_r(vmr, vmr_h2, T_art, mmw_art, jnp.asarray(lnR0), vmr_he=vmr_he, **clear_kw)
+        clear = self.rt.transmission_depth_r(
+            vmr, vmr_h2, T_art, mmw_art, jnp.asarray(lnR0), vmr_he=vmr_he, lnM=kw["lnM"]
+        )
         return frac * cloudy + (1.0 - frac) * clear
 
 

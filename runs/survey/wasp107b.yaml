@@ -87,7 +87,6 @@ config:
   infer_offsets: true                  # one depth offset per group after the bluest
   stellar_contamination: false        # no unocculted stellar heterogeneity term
   infer_cloud_fraction: false          # one cloud over the whole limb
-  infer_hminus: false                  # no H- continuum
   prior_offset_ppm: [-800.0, 800.0]    # per extra detector
   infer_noise_inflation: true
   prior_noise_inflation: [1.0, 3.0]    # log10-uniform, one per detector; never below 1 (errors are not shrunk)

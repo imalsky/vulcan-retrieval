@@ -8,9 +8,10 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 
 - Version 0.28.0: the v5 model options (T at a deep level in place of Tint, the window on the chemistry grid, `s_o`, a
   Gaussian `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
-  pyproject floors: vulcan-forward>=0.37.0 (the column composition shift of the stage-2 starts; 0.36.0 brought the
-  aerosol continuum that `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef`
-  (0.21.0, not yet released) and vulcan-forward `c1982c6` (0.37.0, not yet released), jax 0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
+  pyproject floors: vulcan-forward>=0.38.0 (the engine without the H- continuum, which the maintainer decided to remove
+  from both repos; 0.37.0 brought the column composition shift of the stage-2 starts, 0.36.0 the aerosol continuum that
+  `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet
+  released) and vulcan-forward `6791faa` (0.38.0, not yet released), jax 0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
   `runtime` block), one chemistry program per draw (v5: rtol 0.05 within 5000 accepted steps; v4 ran the presolve chain,
@@ -37,7 +38,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   the forward checks refuse them and name the commit that reads them (`9e9c310`; there the refusal names the lines to
   add: the 2021 network, H,O,C,N,S, 7.0 bar). The maintainer decided against rerunning the finished runs
   on the 2025 file and against the WASP-107b prior-edge rerun (Tirr, C/O and log10 gamma edges widened).
-- Tests [M]: normal tier 303 passed in 27 s on the laptop (`-n 6`); CI runs it serially on Python 3.10-3.12, and its
+- Tests [M]: normal tier 355 passed in 47 s on daw CPU (`-n 10`); CI runs it serially on Python 3.10-3.12, and its
   stack-free unit job (`fail_under` 80) enforces the coverage floor. Full tier on daw CPU at retrieval `7432018` with
   vulcan3 0.20.0 and vulcan-forward 0.34.0: the job-path test
   (`test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes`) passed alone on 10 unshared cores in 50.4 min; the
@@ -1222,8 +1223,8 @@ HPC
     WASP-107b, WASP-166b, HAT-P-12b, HAT-P-14b and WASP-94Ab; the masses and temperatures of the three new ones are not
     yet read from their papers. Left out: HD 189733b and HD 209458b (NIRCam only, nothing below 2.4 um), WASP-52b and
     the giants of M dwarfs (starspots), KELT-7b (an ultra-hot Jupiter whose paper reports TiO, arXiv:2607.06708),
-    TOI-1130b (a mini-Neptune, arXiv:2605.02036) and WASP-17b (no reduced G395H transmission table was found; it joins
-    when one is public). Reduced spectra [I, the NASA Exoplanet Archive `spectra` table read on 2026-12-03, the files
+    TOI-1130b (a mini-Neptune, arXiv:2605.02036) and WASP-17b (no reduced G395H transmission table was found then; it
+    was later dropped from the survey, "The survey model after the prior review"). Reduced spectra [I, the NASA Exoplanet Archive `spectra` table read on 2026-12-03, the files
     not opened]: rows for both instruments of WASP-39b (Carter+2024), WASP-107b (NIRISS Krishnamurthy+2026, NIRSpec
     Sing+2024), WASP-166b (Mayo+2025), HAT-P-12b (NIRISS Heinke+2026, arXiv:2604.01219; NIRSpec Crouzet+2025,
     arXiv:2507.18722), HAT-P-14b (Liu+2025, arXiv:2504.08903) and WASP-94Ab (NIRISS Mukherjee+2026, arXiv:2505.10910;
@@ -1262,13 +1263,13 @@ HPC
     G395H alone with a grey deck, an isothermal profile and a detector offset.
     The planets [M for the wavelength ranges of the files; I for the papers' data links, read once]: WASP-107b,
     TOI-1130b, HAT-P-12b, HAT-P-26b, WASP-39b, HD 189733b, WASP-166b, WASP-96b, WASP-127b, HD 209458b, NGTS-2b,
-    WASP-94Ab, HAT-P-30b, WASP-15b, TrES-4b and WASP-17b, sixteen with a public table over 2.8-5.0 um, and
-    Kepler-12b (below); the four above
-    1500 K of the first fifteen are kept though their S/O may be a limit only. HAT-P-1b passes the rules and has no
-    public table (its paper links the MAST observations only). WASP-17b's G395H is in Zenodo 23244472 [M, the files
-    opened], the data of Ahrer et al. (2026) and Kirk et al. (2026, arXiv:2612.07154): Eureka! and Tiberius spectra
-    at R 100 and R 400 per detector for HAT-P-30b, KELT-7b, NGTS-2b, TrES-4b, WASP-15b, WASP-17b and WASP-94Ab
-    (2.80-5.18 um for WASP-17b; bin centre, full width, depth, error). Left out: WASP-80b (its public table ends at
+    WASP-94Ab, HAT-P-30b, WASP-15b and TrES-4b, fifteen with a public table over 2.8-5.0 um, and Kepler-12b (below);
+    WASP-17b was a sixteenth until the maintainer dropped it ("The survey model after the prior review"). The four
+    above 1500 K of the fifteen are kept though their S/O may be a limit only. HAT-P-1b passes the rules and has no
+    public table (its paper links the MAST observations only). Zenodo 23244472 [M, the files opened] holds the data
+    of Ahrer et al. (2026) and Kirk et al. (2026, arXiv:2612.07154): Eureka! and Tiberius spectra at R 100 and R 400
+    per detector for HAT-P-30b, KELT-7b, NGTS-2b, TrES-4b, WASP-15b, WASP-17b and WASP-94Ab (bin centre, full width,
+    depth, error). Left out: WASP-80b (its public table ends at
     4.06 um; the paper with its 2.4-10 um spectrum, arXiv:2604.13168, gives no data link and fits occulted starspots
     in its light curves [M, the paper's text]; CS2 has only room-temperature line data [I]), WASP-69b (nothing
     published at 4 um), KELT-7b (above 1800 K [I]).
@@ -1287,17 +1288,17 @@ HPC
     overlaps SO2's 8.7 um band, and under the power-law cloud the model left a +300 to +630 ppm excess at 6.5-11 um
     on WASP-107b ("Design records", WASP-107b case). The cloud rule (the maintainer decided): the power-law cloud
     for every planet, and `mie` in its place only where the planet's own MIRI paper reports a silicate feature, with
-    that paper's material: WASP-17b SiO2, HD 209458b Mg2SiO4, and WASP-107b MgSiO3, the best-ranked material with a
+    that paper's material: WASP-17b SiO2 (since dropped), HD 209458b Mg2SiO4, and WASP-107b MgSiO3, the best-ranked material with a
     table here, with its MIRI data in (Dubey et al. leave them out); WASP-39b and HAT-P-12b keep the power law.
     Four more rules (the maintainer decided, each over the alternative named). Overlap: where two instruments cover
     the same wavelengths one is fitted, the one Dubey et al. fit: G395H on WASP-39b (NIRCam and the PRISM out), NIRCam
     on WASP-107b (2.46-5.04 um, against G395H at 2.74-5.16 um); no other planet of the sample has such an overlap
-    [M, the downMissing opacity (the maintainer decided): only the
-    wavelengths where the planet's own paper needed an opacity the model lacks are left out, the planet only if they
-    are the whole spectrum: WASP-17b's NIRISS bins below 1.6 um, where Louie et al. 2025 place the H- continuum
-    ("0.4 to 1.5-1.6 um"; H- preferred at 5.1 sigma), and nothing else (neither the WASP-94Ab NIRISS paper,
-    arXiv:2505.10910, nor the Kepler-12b paper mentions H- [M, text search]). Two outside reviews note that H-
-    free-free continues past the 1.64 um edge; not measured here. Over: leaving the whole spectrum out.b paper mentions H- [M, text search]). Over: fitting it with no H-.
+    [M, the downloaded files' ranges]. Over: every instrument with its own offset. Missing opacity (the maintainer
+    decided): only the wavelengths where the planet's own paper needed an opacity the model lacks are left out, the
+    planet only if they are the whole spectrum. Its one case was WASP-17b's NIRISS bins below 1.6 um, where Louie et
+    al. 2025 place the H- continuum ("0.4 to 1.5-1.6 um"; H- preferred at 5.1 sigma), and WASP-17b has since been
+    dropped ("The survey model after the prior review"). Neither the WASP-94Ab NIRISS paper, arXiv:2505.10910, nor the
+    Kepler-12b paper mentions H- [M, text search]. Over: leaving the whole spectrum out.
     Kepler-12b is in, on the limb-averaged PRISM spectrum its paper (arXiv:2611.41912) publishes, the mean of two
     visits, at OSF T654A [M, the record's file list], with the visit difference named beside its result: its
     limb-averaged retrieval agrees with its two-limb one and disfavours a starspot term (ln B = -1.6), but a cloud
@@ -1307,7 +1308,8 @@ HPC
     WASP-17 are among the eleven stars of the v23-v24 release [M, the archive's directory]), else the composite the
     planet's own photochemistry paper used (WASP-39, HD 189733), else the MUSCLES star nearest in effective
     temperature (HD 85512, HD 149026, WASP-77A, WASP-17) [I for the assignments]; under it HD 209458, WASP-166 and
-    WASP-96 leave the solar file. Over: keeping the files in use. The sample is then seventeen planets with data.
+    WASP-96 leave the solar file. Over: keeping the files in use. The sample was then seventeen planets with data;
+    after TrES-4b, WASP-107b and WASP-17b were dropped it is fourteen.
     The band is the spec's `nu_min`/`nu_max`, not the engine's: vulcan-forward accepts 1-15 um
     (`constants.check_band`). In the code [M, the tests named]: the spec states `mie_species`, `mie_ln_sigma` and the
     two priors; a radius prior outside the table is refused at load and at the build (`tests/test_run_nautilus.py`,
@@ -1327,13 +1329,13 @@ HPC
     cloudy draw and under 2 ppm in the other [M, retrieval `3b66f33`, vulcan-forward `feb075d`, before the amount
     prior changed; about 745 s each]. Not run: any GPU batch at this band, the RT ladder gates past 5.26 um.
     The whole survey, built (the maintainer asked for it ready to go): one spec per planet, `runs/survey/<planet>_all.yaml`
-    (seventeen, WASP-39b's above among them), each passing `--dry-run` and loading its bins on the model grid [M]. The
+    (seventeen then, fourteen now, WASP-39b's above among them), each passing `--dry-run` and loading its bins on the model grid [M]. The
     inputs come from `scratch/survey_build/` (git-ignored; the planet table is `planets.py`). Its nominal atmosphere
     recipe rebuilds five of the six earlier atmosphere files byte for byte and their 1 bar radii to 1e-4 to 4e-4, not
     the 1e-6 the lost script reached [M]. Shared choices beyond the rules above (the maintainer asked for the minimum
     method, copied from population papers): one reduction per instrument, the one its paper adopts; for a planet in
-    Zenodo 23244472 its Eureka! R100 files per detector (NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b and WASP-17b's G395H,
-    WASP-94Ab's G395H), the homogeneous reduction of Ahrer et al. 2026; a single-file G395H spectrum split at 3.78 um
+    Zenodo 23244472 its Eureka! R100 files per detector (NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b, and WASP-94Ab's
+    G395H), the homogeneous reduction of Ahrer et al. 2026; a single-file G395H spectrum split at 3.78 um
     into two detector groups; data from 1.02 um (no Na or K opacity); a file whose width column is half the bin
     spacing read as half widths (WASP-107b's Welbanks et al. 2024 files) [M]. Kepler-12b's error is the square root of
     its covariance's diagonal, within 0.3% of its independent errors at the median ; the bins' correlations are small (mean off-diagonal 0.0055, none above 0.1), mostly a
@@ -1346,7 +1348,7 @@ HPC
     Guillot on evidence for every planet in their free-chemistry fits [M, the paper's text]; Guillot is kept because
     Kzz rests on the deep temperature through quenching, as both outside reviews argued. On a CPU two new cases build on
     their real data and two prior draws each solve cold, all certified with finite spectra [M, solver `fast`,
-    `scratch/survey_specs/prove_build.py`]: `wasp17b_all` (144 bins, 2483 bands, the SiO2 cloud adding up to 179 ppm;
+    `scratch/survey_specs/prove_build.py`]: `wasp17b_all`, since dropped (144 bins, 2483 bands, the SiO2 cloud adding up to 179 ppm;
     985 s) and `toi1130b_all` (104 bins, 1650 bands; 776 s). Not run: any GPU fit, the RT ladder past 5.26 um, a CPU
     build of the other new cases. Candidates not yet in, with what stops each, against the sample rules
     (0.05-1.5 Jupiter masses, 700-1800 K) [I: the papers' text, quotes checked word for word; data records not opened]:
@@ -1361,8 +1363,7 @@ HPC
     no public reduced spectrum. HATS-75b (0.49 MJ, 770 K, PRISM): no public spectrum, spots preferred. WASP-69b:
     NIRISS to 2.82 um only. HIP 67522b: 0.045 MJ, disputed, a young host. Out on temperature: WASP-121b and LTT 9779b
     (hot), TOI-5293Ab (~680 K). TrES-4b, in the sample, has Teq 1826 K by the survey's formula (Teff/sqrt(2 a/R*)),
-    above the 1800 K rule [M]. WASP-17b's NIRISS data start at 1.6 um (above); leaving the planet out was not adopted,
-    and starting it at 2.8 um is the cut that removes any H- tail. The ladders past 5.26 um (`resolution_ladder.py`
+    above the 1800 K rule [M]. The ladders past 5.26 um (`resolution_ladder.py`
     without `--jacobian` and `top_pressure_ladder.py`, the five MIRI specs, cold nominal column, laptop CPU, retrieval
     `fcf3ffd`, about 3-5 min each) [M]: `art_nlayer` 100 against 150, gate 5 ppm: WASP-39b 4.12, HD 209458b 0.74 (pass);
     WASP-17b 5.17, WASP-107b 5.59, HAT-P-12b 23.10 (fail); 150 against 225: 4.09, 0.33, 1.01, 1.70 and 16.23. Model top
@@ -1394,14 +1395,18 @@ HPC
     retrievals (Dubey et al. 2026; Ahrer et al. 2026, arXiv:2612.07155). A planet whose own JWST paper needs a spot term
     on the data used is dropped: WASP-107b (Krishnamurthy et al. 2025, spots at 5.2 sigma on NIRISS; at their spot
     parameters the signal a per-group offset cannot absorb on the survey's WASP-107b bins is chi-square 125 over 318
-    bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). H- only on a planet whose own JWST paper
-    detected it (Dubey et al.'s rule): WASP-17b. A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
+    bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). No H- continuum in any fit: the maintainer
+    decided to remove it from both repos (vulcan-forward notes "Superseded designs"), which ends the earlier rule of H-
+    only on a planet whose own JWST paper detected it (Dubey et al.'s rule). WASP-17b, the one planet that rule gave H-,
+    is dropped from the survey with it (the maintainer decided), so the sample is fourteen planets: HAT-P-12b,
+    HAT-P-26b, HAT-P-30b, HD 189733b, HD 209458b, Kepler-12b, NGTS-2b, TOI-1130b, WASP-15b, WASP-39b, WASP-94Ab,
+    WASP-96b, WASP-127b and WASP-166b (`runs/survey/*_all.yaml`). A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
     Ahrer et al. 2026; edge 0.70. Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
     planets) and Tint 300-700 K (the floor from the chemistry bottom, below; the top the hottest interiors Thorngren et
     al. 2019 predict). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
-    neighbours is dropped (two WASP-17b bins, both in the published tables [M]). Kept: fixed mass, no error inflation.
-    Rebuilt and dry-run under these rules: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M]. The ten
+    neighbours is dropped (the two bins it dropped were WASP-17b's, both in the published tables [M]). Kept: fixed mass, no error inflation.
+    Rebuilt and dry-run under these rules, before the H- removal: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M]. The ten
     planets whose in-house reduction is missing run the same model, priors and chemistry on their published spectra
     (interim specs, the builder's data keys kept from the published-data spec); WASP-80b and HAT-P-1b have none.
   - The in-house HAT-P-30b reduction checked against its published spectrum (Ahrer et al. 2026's Eureka! R100 files):
@@ -1584,6 +1589,10 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
   parameter, HD 189733b's Kzz branches, sulfur carriers and S/H against the published value, the residual bands). That
   text is last in `e11a8d8`; how the runs ran is kept in "Runs", and their files are on the NAS without their
   `anchors/`.
+- The H- continuum option (`infer_hminus`, `prior_log10X_hminus`, `truth_log10X_hminus`: a free constant H- number
+  fraction, last in the cloud block) and the WASP-17b survey case (`runs/survey/wasp17b_all.yaml`,
+  `data/survey/w17b/`), the one case that used it: removed because the maintainer decided to drop H- from both repos.
+  Last in `8ca4938`.
 
 ## Ideas not adopted
 

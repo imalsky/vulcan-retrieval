@@ -179,10 +179,6 @@ class Config:
     infer_cloud_fraction: bool
     prior_cloud_fraction: tuple[float, float] | None = None  # inside [0, 1]
     truth_cloud_fraction: float | None = None
-    # H- bound-free continuum (John 1988) with a free number fraction, constant in height; last in the cloud block
-    infer_hminus: bool
-    prior_log10X_hminus: tuple[float, float] | None = None  # log10 H- number fraction; the engine refuses > 0
-    truth_log10X_hminus: float | None = None
 
     # ---- unocculted stellar heterogeneity (stellar.py): a fraction f_het of the disk at T_het, the rest at
     #      T_phot = star_teff_k + delta_T_phot; f_het = 0 is the unspotted star ----
@@ -452,8 +448,6 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
 
     if cfg.infer_cloud_fraction:
         out.append(p("cloud_fraction", r"$\phi_{\rm cl}$", "cloud"))
-    if cfg.infer_hminus:
-        out.append(p("log10X_hminus", r"$\log_{10}X_{\rm H^-}$", "cloud"))
 
     if cfg.stellar_contamination:
         for v in need(cfg.het_visits, "het_visits"):  # one covering fraction per visit
@@ -661,8 +655,6 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             raise ValueError(f"prior_noise_inflation needs 0 < lo < hi, got {noise}")
     if cfg.tp_infer_Tint and cfg.tp_deep_param not in ("Tint", "T1bar"):
         raise ValueError(f"tp_deep_param={cfg.tp_deep_param!r}: expected 'Tint' or 'T1bar'")
-    if cfg.infer_hminus and not need(cfg.prior_log10X_hminus, "prior_log10X_hminus")[1] <= 0.0:
-        raise ValueError(f"prior_log10X_hminus={cfg.prior_log10X_hminus} must stop at 0: X is a number fraction")
     if cfg.infer_cloud_fraction:
         if cfg.cloud_model == "none":
             raise ValueError("infer_cloud_fraction=True needs a cloud: cloud_model is 'none'")
