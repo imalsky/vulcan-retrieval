@@ -26,6 +26,15 @@ from retrieval_framework import report_figures
 from retrieval_framework.nuisance import make_nuisance_marginal
 from conftest import SMOKE_CASE, case_config
 
+
+@pytest.fixture(autouse=True)
+def _float64():
+    """The report runs in float64 (vulcan3 turns it on at import); a worker that has not imported vulcan3 must too."""
+    import jax
+
+    jax.config.update("jax_enable_x64", True)
+
+
 NAMES = ["lnZ", "c_o", "lnKzz", "Tirr", "log10kappa", "log10gamma", "lnR0", "noise_inflation"]
 MEAN = np.array([0.2, -0.5, 0.0, 1000.0, -1.0, -1.0, 0.03, 1.2])
 SD = np.array([0.1, 0.1, 0.5, 50.0, 0.2, 0.2, 0.005, 0.05])
@@ -82,6 +91,7 @@ def _run_dir(out):
     np.savez(
         out / "nautilus_posterior.npz",
         param_names=np.asarray(NAMES),
+        prior_type=np.asarray(["uniform"] * len(NAMES)),
         theta=theta,
         log_w=log_w - np.log(np.exp(log_w).sum()),
     )
@@ -593,3 +603,26 @@ def test_the_reported_kzz_is_the_base_at_the_report_level_times_e_lnkzz(tmp_path
     )
     got = NR.derived_quantities(tmp_path)["log10_kzz_ref_cgs"]
     np.testing.assert_allclose(got, 9.0, rtol=1e-12, atol=0)
+
+
+def test_the_conditioning_map_bins_c_o_on_the_axis_its_prior_is_uniform_on(tmp_path):
+    """Under a C/O prior uniform in the ratio, equal unit-cube bins are equal in C/O, not in ln(C/O)."""
+    lo, hi = -3.0, 0.25
+    z = np.linspace(0.005, 0.995, 100)[:, None]
+    (tmp_path / "anchors").mkdir()
+    (tmp_path / "rejected").mkdir()
+    np.savez(tmp_path / "anchors" / "anchors_0.npz", z=z)
+    np.savez(tmp_path / "rejected" / "rejected_0.npz", z=z[:0], cls=np.zeros(0, int))
+    theta = lo + np.log1p(np.expm1(hi - lo) * z[:, 0])  # the posterior points at the anchors' own z
+    np.savez(
+        tmp_path / "nautilus_posterior.npz",
+        param_names=np.array(["c_o"]),
+        theta=theta[:, None],
+        log_w=np.zeros(z.shape[0]),
+        prior_type=np.array(["exp_uniform"]),
+    )
+    (tmp_path / "config.json").write_text(json.dumps({"prior_c_o": [lo, hi]}))
+    m = NR._conditioning_map(tmp_path)["c_o"]
+    np.testing.assert_allclose(np.diff(np.exp(m["edges"])), (np.exp(hi) - np.exp(lo)) / 10)
+    assert m["n_in_window"] == [10] * 10
+    np.testing.assert_allclose(m["posterior_weight"], [0.1] * 10)

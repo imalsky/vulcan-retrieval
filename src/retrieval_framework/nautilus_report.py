@@ -286,7 +286,13 @@ def _conditioning_map(out_dir: str | Path) -> dict[str, Any] | None:
         lo, hi = cfgj[f"prior_{name}"]
         c_ok = sum(np.histogram(z[:, j], edges_z)[0] for z in ok)
         c_bad = sum((np.histogram(z[:, j], edges_z)[0] for z in bad), np.zeros(constants.COND_BINS, int))
-        edges = lo + (hi - lo) * edges_z
+        kind = str(post["prior_type"][j])
+        if kind == "uniform":
+            edges = lo + (hi - lo) * edges_z
+        elif kind == "exp_uniform":  # the unit cube is uniform in e^theta (C/O uniform in the ratio)
+            edges = lo + np.log1p(np.expm1(hi - lo) * edges_z)
+        else:
+            raise ValueError(f"conditioning map: no z-to-theta edges for prior type {kind!r} of {name}")
         n = c_ok + c_bad
         m[name] = {
             "edges": edges.tolist(),
