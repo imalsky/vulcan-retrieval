@@ -937,8 +937,12 @@ HPC
     0.10, log10 Kzz 13 under Sing's sound-speed bound 13.5); UV the MUSCLES v22 HD 85512 SED (Welbanks's proxy).
   - Chemistry bottom 10 bar. The T window (<= 2980 K) applies on the chemistry grid, and a deep Guillot column warms as
     ~P^0.25: a 100 bar bottom would cap T(1 bar) near 940 K and reject Welbanks's profiles (1100-1300 K at 0.25-0.65
-    bar); 10 bar caps it near 1680 K. A quench below 10 bar (Kzz >~ 1e12 on cool columns) is truncated at the bottom, so
-    Kzz above that reads as one value.
+    bar); 10 bar caps it near 1680 K. A quench below 10 bar is truncated at the bottom. It is not confined to Kzz >~ 1e12:
+    a 10 against 100 bar bottom (clear sky, R100, 1-12 um; nz 100 against 111 at the same spacing) moves the spectrum
+    at Tint 300 K by 147-176 ppm at Kzz 1e9 and 309-567 ppm at 1e12 on WASP-107b and HAT-P-12b, and 25-45 ppm on
+    TOI-1130b (high gravity), with CH4, CO or NH3 shifted 0.6-1.4 dex in the photosphere; the deep column's CH4/CO
+    leaves equilibrium at 10-28, 23-66 and 66-81 bar. Under 10 ppm only at Tint 550 K on WASP-107b (2.8 ppm, the null
+    pair); at Tint 100 K neither bottom reaches equilibrium [M, `scratch/deep_bottom/summary.txt`, 34 certified pairs].
   - Not modelled: the resolution-linked bias Sing corrected CO for (-0.2 dex; needs line-resolved transits); the ~29x
     NH3 enhancement and patchy clouds of Welbanks's fit; stellar contamination differing between epochs beyond a grey
     offset per group.
