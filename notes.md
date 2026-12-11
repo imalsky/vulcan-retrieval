@@ -573,8 +573,10 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   `gpu_long` runs 2 jobs per user and 8 in all, with at most 8 nodes in a job; `gpu_normal` shows no per-user run limit
   and takes 100 nodes in a job; `gpu_devel` takes 2 queued jobs per user and 2 nodes. Every GH200 node holds one GPU and
   72 cores (804 nodes), so a job's GPUs are its nodes, and a node is charged whole whatever the request names [I, the
-  NAS guide "PBS on Cabeus"]. So one user's most is 16 GPUs: two jobs of 8 nodes. Login: sfe -> `ssh -o
-  PreferredAuthentications=keyboard-interactive cfe02` -> `ssh cghfe01`.
+  NAS guide "PBS on Cabeus"]. So one user's most is 16 GPUs: two jobs of 8 nodes. Login: SSH passthrough to
+  `cghfe02` through the sfe proxy (`ProxyCommand ssh sfe ssh-proxy %h`; the public key registered with `ssh-key-init`
+  on the sfe and in the front end's `authorized_keys`; the NAS guide "Setting Up SSH Passthrough"), one sfe passcode a
+  day; cghfe01 has at times been unreachable from the sfe.
 - A job of several runs (`submit.py <specs> --nodes N`, N 1 unless given and at most 8; the maintainer asked for it):
   each node makes one run at a time, the i-th spec on node i modulo N in the order given, and the wall is the longest
   node's sum of each governor plus the headroom. `run_nas.pbs` starts itself once per run with that run's spec, digest
