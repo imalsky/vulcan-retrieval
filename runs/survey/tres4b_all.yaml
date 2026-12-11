@@ -30,11 +30,11 @@ config:
   combo: [NRS1, NRS2]
   offset_reference: NRS1                 # the bluest group of the homogeneous Eureka! reduction
   obs_wl_lo: 1.02                        # um: the blue edge of every survey fit
-  prior_Tirr: [1017.3, 3560.5]            # [0.4, 1.4] x sqrt(2) Teq, Teq 1798 K
+  prior_Tirr: [1017.3, 3560.5]            # [0.4, 1.4] x sqrt(2) Teq (Teq 1798 K), as the earlier survey files; inside the ranges of Fu, Mukherjee and Lothringer
   prior_lnM_sigma: 0.0653             # the mass's fractional error (the mass is fixed: read by the mass check only)
   cloud_model: powerlaw
-  prior_log10kappa_cloud: [-7.0, 1.0]    # cm^2/g at 3.5 um
-  prior_cloud_alpha: [0.0, 6.0]          # 0 grey, 4 Rayleigh-like
+  prior_log10kappa_cloud: [-7.0, 1.0]    # cm^2/g at 3.5 um, as the WASP-39b case
+  prior_cloud_alpha: [0.0, 6.0]          # 0 grey, 4 Rayleigh-like; as the WASP-39b case
 
   seed: 20261209
 
@@ -61,12 +61,12 @@ config:
   tp_deep_p_bar: 1.0                   # bar: the level the report quotes the deep temperature at
   prior_Tint: [100.0, 800.0]           # K: up to the hottest interiors Thorngren et al. 2019 predict (700 K)
   prior_log10kappa: [-4.0, 1.0]          # IR opacity, cm^2/g: the top a decade above the ~1 cm^2/g the WASP-39b data prefer
-  prior_log10gamma: [-3.0, 0.3010299956639812]  # gamma <= 2, as the earlier survey files; above 1 a mild upper inversion
+  prior_log10gamma: [-3.0, 0.3010299956639812]  # gamma 0.001-2, as the earlier survey files and the WASP-39b case; above 1 a mild upper inversion
 
   # ---- composition and mixing --------------------------------------------------------
   prior_lnZ: [-4.605170185988091, 4.605170185988092]    # 0.1x-1000x solar about the 10x baseline
   baseline_metallicity_solar: 10.0
-  prior_c_o: [-3.08922261664133, 0.24]  # C/O 0.025-0.70 about the 0.549 baseline
+  prior_c_o: [-3.08922261664133, 0.24298189353387387]  # ln(C/O / 0.549): C/O 0.025-0.70 about the baseline
   c_o_prior_shape: linear                 # uniform in C/O, as Ahrer et al. 2026
   prior_lnKzz: [-4.605170185988091, 6.907755278982137]  # constant Kzz 1e7-1e12 about 1e9 cm^2/s
   infer_s_o: true
@@ -81,7 +81,7 @@ config:
   stellar_contamination: false                # no unocculted-spot term (Dubey et al. 2026; Ahrer et al. 2026)
   infer_cloud_fraction: false          # one cloud over the whole limb
   infer_hminus: false                  # no H- detection in this planet's own paper (Dubey et al. 2026's rule)
-  prior_offset_ppm: [-600.0, 600.0]    # per group but the reference
+  prior_offset_ppm: [-600.0, 600.0]    # ppm, per group but the reference: measured JWST offsets reach 282-482 ppm
   infer_noise_inflation: false         # the published errors as they are, as Dubey et al. 2026
   integrate_nuisance: true
 
