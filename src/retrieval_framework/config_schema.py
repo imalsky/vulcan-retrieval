@@ -206,7 +206,7 @@ class Config:
     # lnZ is relative to the vulcan cfg's baseline composition (its <X>_H).
     prior_lnZ: tuple[float, float] | None = None
     truth_lnZ: float | None = None
-    # dln(C/O) about the fixed-O baseline. Upper bound: the fixed-O knob's O-only compensation b_z must stay positive
+    # dln(C/O) about the fixed-O baseline. Upper bound: the fixed-O knob's column compensation b must stay positive
     # (the bound is printed at build; retrieval_forward raises if the prior reaches it).
     prior_c_o: tuple[float, float] | None = None
     truth_c_o: float | None = None

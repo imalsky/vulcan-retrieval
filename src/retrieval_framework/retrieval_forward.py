@@ -61,9 +61,9 @@ def _rtol_accept(chem: SimpleNamespace) -> float:
 def _refuse_c_o_bound(chem: SimpleNamespace, cfg: C.Config) -> None:
     """Refuse a C/O prior that reaches the fixed-O positivity bound.
 
-    b_z must stay positive, else prior-corner columns get negative O carriers that the runner's clip turns into a
-    wrong-inventory, finite-likelihood state. First order: on the baseline column; hot columns can bind slightly
-    tighter.
+    The column's compensation factor b must stay positive, else prior-corner columns get negative O carriers that the
+    runner's clip turns into a wrong-inventory, finite-likelihood state. First order: on the baseline column; hot
+    columns can bind slightly tighter.
     """
     bound = float(chem.co_bz_bound)
     hi = float(C.need(cfg.prior_c_o, "prior_c_o")[1])
