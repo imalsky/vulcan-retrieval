@@ -59,7 +59,7 @@ config:
   tp_infer_Tint: true
   tp_deep_param: Tint
   tp_deep_p_bar: 1.0                   # bar: the level the report quotes the deep temperature at
-  prior_Tint: [300.0, 700.0]           # K: the floor keeps the CH4/NH3 quench above the 100 bar chemistry bottom; the top is the hottest interiors Thorngren et al. 2019 predict (maintainer)
+  prior_Tint: [200.0, 700.0]           # K: the floor of Welbanks et al. 2024's 1D-RCPE grid; the top is the hottest interiors Thorngren et al. 2019 predict (maintainer)
   prior_log10kappa: [-4.0, 1.0]          # IR opacity, cm^2/g: the top a decade above the ~1 cm^2/g the WASP-39b data prefer
   prior_log10gamma: [-3.0, 0.3010299956639812]  # gamma 0.001-2, as the earlier survey files and the WASP-39b case; above 1 a mild upper inversion
 

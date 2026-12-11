@@ -804,7 +804,8 @@ HPC
 - The chemistry bottom (the maintainer decided): every survey case runs the chemistry from 100 bar to 1e-8 bar on
   nz 100 (the maintainer decided; it was 111, the 10 bar grid's spacing), with `count_max` 10000 (kept over 5000: at
   5000, 45-56% of the lowest-Kzz bin's in-window draws were rejected on three planets, a cut on the parameter the
-  survey measures; "Warm starts"), with Guillot Tint in [300, 700] K; the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
+  survey measures; "Warm starts"), with Guillot Tint in [200, 700] K (the maintainer decided; it was [300, 700] K;
+  the floor follows Welbanks et al. 2024, "The survey model after the prior review"); the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
   the cold corner's error below is accepted as a known limit, as retrievals with a 100 bar bottom accept it (Welbanks
   et al. 2024). The opacity window [220, 2980] K
   binds only on the ART grid, where the k-tables are read; the chemistry grid needs [220, `T_CHEM_MAX_K` = 6000 K],
@@ -813,12 +814,19 @@ HPC
   - 10 against 100 bar at Tint 100-300 K: WASP-39b 43-583 ppm, TrES-4b 4-89, TOI-1130b 11-52; at Tint 700 K <= 2 ppm.
   - 100 against 1000 bar at Tint 300 K: <= 9.7 ppm on HAT-P-12b, TOI-1130b, WASP-39b and TrES-4b, Kzz 1e9 and 1e12.
   - 100 against 1000 bar at Tint 100 K: WASP-39b 111-388 ppm, HAT-P-12b 38-170, TrES-4b 120 (NH3 at 10.5 um; the
-    CH4/CO and NH3 quench sits at 100-800 bar). Hence the Tint floor, not a deeper grid.
-  - The cold corner of that prior (Tint 300 K, log10 kappa -4, gamma 2, Tirr at its floor; T(100 bar) 590-755 K), 100
-    against 1000 bar: Kzz 1e12 WASP-39b 628 ppm (106-567 at 0.1x and 300x solar), HAT-P-12b 398 (not converged in
-    depth even at 1000 bar), TrES-4b 57; Kzz 1e9 6-14 ppm [M, `scratch/deep_bottom/round3/`]. Window-kept prior draws
-    with T(100 bar) < 1450 K: 3-5% on the hot planets, 7-22% on WASP-39b, HAT-P-12b, HD 189733b and TOI-1130b [E,
-    `scratch/bottom100/kappa_floor.py`, Guillot over the prior, no chemistry].
+    CH4/CO and NH3 quench sits at 100-800 bar). These two bracket the prior's floor, now 200 K; the error at 200 K
+    is unmeasured. The maintainer accepts that the cold corner of the 100 bar bottom is somewhat wrong, rather than
+    run a deeper grid.
+  - The cold corner of the old [300, 700] K prior (Tint 300 K, log10 kappa -4, gamma 2, Tirr at its floor; T(100 bar)
+    590-755 K), 100 against 1000 bar: Kzz 1e12 WASP-39b 628 ppm (106-567 at 0.1x and 300x solar), HAT-P-12b 398 (not
+    converged in depth even at 1000 bar), TrES-4b 57; Kzz 1e9 6-14 ppm [M, `scratch/deep_bottom/round3/`]. The corner
+    is now Tint 200 K: T(100 bar) 365-644 K over the fourteen survey specs, WASP-39b 502 K and HAT-P-12b 437 K
+    (against 662 and 591 K at 300 K) [M, `scratch/bottom100/cold_corner_tint.py`, the Guillot profile alone, which
+    gives round 3's 300 K corners to 3 K]; its 100 against 1000 bar error is unmeasured. Window-kept prior draws with
+    T(100 bar) < 1450 K on the [200, 700] K prior: 6-7% on the six hottest planets (HAT-P-30b, Kepler-12b, NGTS-2b,
+    WASP-15b, WASP-94Ab, WASP-127b), 9-24% on the other eight (WASP-39b 10%, HAT-P-12b 15%, HD 189733b 17%,
+    TOI-1130b 24%); on the old prior 3-5% and 7-22% [E, `scratch/bottom100/kappa_floor.py`, Guillot over the prior,
+    no chemistry].
   - Deep columns above 2980 K certified up to 4637 K (10 columns), except Tint 700 K with Kzz 1e9 at 4432-4637 K
     (WASP-39b, TrES-4b): stage 1 ends at the cap with the column's sulfur 4.4-6.2x its start and H2S 16-80% of the gas
     at 15-100 bar, so stage 2's start is refused (rejected draw). The same columns certify at Kzz 1e12. Cause: the stage
@@ -830,9 +838,9 @@ HPC
   cold interiors to capture the CH4 and NH3 quench.
   - The kappa prior stays log10 kappa in [-4, 1] (the maintainer decided; the upper atmosphere matters more than the
     deep column, whose Kzz is not constant anyway): Line et al. 2013 bound kappa_IR to 1e-4-10, the floor being the
-    Planck mean of an all-hydrogen atmosphere. A floor at -3 would cut the cold share to 0.1-5% but has no published
-    reason, keeps fewer draws (25-56% against 36-65%) and raises the share above 4000 K at 100 bar (16-25% against
-    11-17%) [E, same script]; the gas Rosseland mean at 1-100 bar is 1e-2-0.5 cm2/g at solar (the Freedman et al.
+    Planck mean of an all-hydrogen atmosphere. A floor at -3 would cut the cold share to 1.6-9.4% but has no published
+    reason, keeps fewer draws (31-62% against 43-69%) and raises the share above 4000 K at 100 bar (15-22% against
+    11-16%) [E, same script, on the [200, 700] K prior]; the gas Rosseland mean at 1-100 bar is 1e-2-0.5 cm2/g at solar (the Freedman et al.
     2014 fit), so no single floor below that is physical for every layer. Report the posterior mass with T(100 bar)
     < 1450 K, at any Kzz (start dependence below), beside each result.
   - Start dependence lives in the same corner and is accepted with it (the maintainer decided: no new rejection
@@ -1403,8 +1411,9 @@ HPC
     WASP-96b, WASP-127b and WASP-166b (`runs/survey/*_all.yaml`). A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
     Ahrer et al. 2026; edge 0.70. Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
-    planets) and Tint 300-700 K (the floor from the chemistry bottom, below; the top the hottest interiors Thorngren et
-    al. 2019 predict). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
+    planets) and Tint 200-700 K (the floor of the 1D-RCPE grid of Welbanks et al. 2024, Nature 630, 836,
+    arXiv:2405.11018, 200-550 K in 50 K steps; the top the hottest interiors Thorngren et al. 2019 predict; the
+    maintainer decided, the chemistry bottom's cold corner below). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
     neighbours is dropped (the two bins it dropped were WASP-17b's, both in the published tables [M]). Kept: fixed mass, no error inflation.
     Rebuilt and dry-run under these rules, before the H- removal: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M]. The ten
     planets whose in-house reduction is missing run the same model, priors and chemistry on their published spectra
