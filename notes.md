@@ -795,14 +795,27 @@ HPC
   names), moving the observed spectra out of the engine's data root (`forward/config.py` uses them as the tracked
   marker). The old `runs/<case>/data/` and `logs/` outputs are deleted (the maintainer decided) except a copy of the
   wide run's results on daw, so the legacy ignore rules stay.
-- The chemistry bottom (the maintainer decided). The opacity window [220, 2980] K binds only on the ART grid, where
-  the k-tables are read; the chemistry grid needs [220, `T_CHEM_MAX_K` = 6000 K], the top of the NASA-9 fits' upper
-  segment (the vulcan3 thermo files state no range: inferred from McBride et al. 2002). Why: a 10 bar bottom truncates
-  the quench on cool columns (the WASP-107b case record, "A quench below 10 bar"), and a deeper bottom puts the
-  Guillot column above 2980 K for warm interiors (3263-3985 K at 100 bar, Tint 550 K), columns that certified [M,
-  `scratch/deep_bottom/`]. Precedent: VULCAN's own configs run 1000 to 1e-8 bar; Konings et al. 2025 (WASP-107b,
-  VULCAN) went to 300 bar for cold interiors to capture the CH4 and NH3 quench. An outside review agreed, asking for a
-  100 against 1000 bar check at Tint 100 K and a convergence check at the hottest allowed column.
+- The chemistry bottom (the maintainer decided): every survey case runs the chemistry from 100 bar (nz 111, the 10 bar
+  grid's spacing) with Guillot Tint in [300, 700] K; the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
+  the cold corner's error below is accepted as a known limit, as retrievals with a 100 bar bottom accept it (Welbanks
+  et al. 2024). The opacity window [220, 2980] K
+  binds only on the ART grid, where the k-tables are read; the chemistry grid needs [220, `T_CHEM_MAX_K` = 6000 K],
+  the top of the NASA-9 fits' upper segment (the vulcan3 thermo files state no range: inferred from McBride et al.
+  2002). Evidence [M, `scratch/deep_bottom/`, clear sky, R100 1-12 um, lnZ 0]:
+  - 10 against 100 bar at Tint 100-300 K: WASP-39b 43-583 ppm, TrES-4b 4-89, TOI-1130b 11-52; at Tint 700 K <= 2 ppm.
+  - 100 against 1000 bar at Tint 300 K: <= 9.7 ppm on HAT-P-12b, TOI-1130b, WASP-39b and TrES-4b, Kzz 1e9 and 1e12.
+  - 100 against 1000 bar at Tint 100 K: WASP-39b 111-388 ppm, HAT-P-12b 38-170, TrES-4b 120 (NH3 at 10.5 um; the
+    CH4/CO and NH3 quench sits at 100-800 bar). Hence the Tint floor, not a deeper grid.
+  - The cold corner of that prior (Tint 300 K, log10 kappa -4, gamma 2, Tirr at its floor; T(100 bar) 590-755 K), 100
+    against 1000 bar: Kzz 1e12 WASP-39b 628 ppm (106-567 at 0.1x and 300x solar), HAT-P-12b 398 (not converged in
+    depth even at 1000 bar), TrES-4b 57; Kzz 1e9 6-14 ppm [M, `scratch/deep_bottom/round3/`]. Window-kept prior draws
+    with T(100 bar) < 1450 K: 3-5% on the hot planets, 7-22% on WASP-39b, HAT-P-12b, HD 189733b and TOI-1130b [E,
+    `scratch/bottom100/kappa_floor.py`, Guillot over the prior, no chemistry].
+  - Deep columns above 2980 K certified up to 4637 K (10 columns), except Tint 700 K with Kzz 1e9 at 4432-4637 K
+    (WASP-39b, TrES-4b): stage 1 ends at the cap with the column's sulfur 4.4-6.2x its start and H2S 16-80% of the gas
+    at 15-100 bar, so stage 2's start is refused (rejected draw). The same columns certify at Kzz 1e12.
+  Precedent: VULCAN's own configs run 1000 to 1e-8 bar; Konings et al. 2025 (WASP-107b, VULCAN) went to 300 bar for
+  cold interiors to capture the CH4 and NH3 quench.
 - Two-stage solve. With a moving T-P the hydrostatic density rebuild makes the fixed point forget the initial inventory
   (dL/dlnZ ~ 1e-20, FD agreeing). Stage 1 converges at (T(theta), Kzz(theta)) with baseline composition; stage 2 scales
   metals and C/O on that column and re-converges warm (+5% lnZ -> +5.29% CO; ~1.2-1.4x one solve). Any code that moves T
@@ -1354,9 +1367,12 @@ HPC
     detected it (Dubey et al.'s rule): WASP-17b. A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
     Ahrer et al. 2026; edge 0.70. Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
-    planets) and Tint 100-700 K (the hottest interiors Thorngren et al. 2019 predict). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
+    planets) and Tint 300-700 K (the floor from the chemistry bottom, below; the top the hottest interiors Thorngren et
+    al. 2019 predict). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
     neighbours is dropped (two WASP-17b bins, both in the published tables [M]). Kept: fixed mass, no error inflation.
-    Rebuilt and dry-run under these rules: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M].
+    Rebuilt and dry-run under these rules: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M]. The ten
+    planets whose in-house reduction is missing run the same model, priors and chemistry on their published spectra
+    (interim specs, the builder's data keys kept from the published-data spec); WASP-80b and HAT-P-1b have none.
 
 ## Physics assumptions and limitations (read before publishing a number)
 

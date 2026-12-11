@@ -1,5 +1,5 @@
 # VULCAN3 configuration (WASP-17b), the sulfur survey's chemistry baseline: the WASP-107b case's
-# chemistry settings with this planet's numbers, at the 10000-step cap, on the 10 bar to 1e-8 bar grid.
+# chemistry settings with this planet's numbers, at the 10000-step cap, on the 100 bar to 1e-8 bar grid.
 # Paths resolve against the working directory: run from the vulcan-retrieval root.
 # System: NASA Exoplanet Archive composite host (R* 1.49 R_Sun, Teff 6550 K); the most precise archive
 # a/R* (7.11, Grant et al. 2023) and mass (0.486 M_J, Sedaghati et al. 2016); a = 0.04927 AU, Teq = Teff / sqrt(2 a/R*) = 1737 K. gs = G Mp / Rp^2.
@@ -83,9 +83,9 @@ use_ion: false  # include ion chemistry
 # bulk gas of the atmosphere (H2, N2, O2, CO2); sets molecular diffusion, thermal diffusion factor and settling velocity
 atm_base: H2
 rocky: false  # true puts Rp and the surface gravity at the bottom layer; false at the 1 bar level
-nz: 100  # number of vertical layers
-# 10 bar bottom, as the WASP-107b case (the T window applies on the chemistry grid too)
-P_b: 1.0e+07
+nz: 111  # number of vertical layers: the 100-layer, 10 bar grid's spacing carried to 100 bar
+# 100 bar bottom (the maintainer decided): deep enough for the CH4 and NH3 quench at Tint >= 300 K, the prior floor
+P_b: 1.0e+08
 # 1e-8 bar: the engine puts the chemistry top at the RT top
 P_t: 1.0e-02
 use_Kzz: true  # include eddy diffusion

@@ -53,7 +53,7 @@ config:
   nu_min: 826.0                        # cm^-1 (12.11 um)
   nu_max: 9900.0                       # cm^-1 (1.01 um)
   art_nlayer: 100                      # ExoJAX's default (notes "Design records")
-  art_pbtm_bar: 10.0                   # bar: the RT grid bottom, at the chemistry bottom
+  art_pbtm_bar: 10.0                   # bar: the RT grid bottom, above the 100 bar chemistry bottom
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
   p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
 
@@ -67,7 +67,7 @@ config:
   tp_infer_Tint: true
   tp_deep_param: Tint
   tp_deep_p_bar: 1.0                   # bar: the level the report quotes the deep temperature at
-  prior_Tint: [100.0, 700.0]           # K: up to the hottest interiors Thorngren et al. 2019 predict (maintainer)
+  prior_Tint: [300.0, 700.0]           # K: the floor keeps the CH4/NH3 quench above the 100 bar chemistry bottom; the top is the hottest interiors Thorngren et al. 2019 predict (maintainer)
   prior_log10kappa: [-4.0, 1.0]          # IR opacity, cm^2/g: the top a decade above the ~1 cm^2/g the WASP-39b data prefer
   prior_log10gamma: [-3.0, 0.3010299956639812]  # gamma 0.001-2, as the earlier survey files and the WASP-39b case; above 1 a mild upper inversion
 
