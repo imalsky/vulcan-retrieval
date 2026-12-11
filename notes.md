@@ -813,7 +813,11 @@ HPC
     `scratch/bottom100/kappa_floor.py`, Guillot over the prior, no chemistry].
   - Deep columns above 2980 K certified up to 4637 K (10 columns), except Tint 700 K with Kzz 1e9 at 4432-4637 K
     (WASP-39b, TrES-4b): stage 1 ends at the cap with the column's sulfur 4.4-6.2x its start and H2S 16-80% of the gas
-    at 15-100 bar, so stage 2's start is refused (rejected draw). The same columns certify at Kzz 1e12.
+    at 15-100 bar, so stage 2's start is refused (rejected draw). The same columns certify at Kzz 1e12. Cause: the stage
+    solves at 4000-4432 K (block condition 8e17-9e19) lose a layer's sulfur balance and the repair's H2S correction,
+    larger than its cell where H2S is a minority carrier, is dropped (VULCAN-JAX notes "Stage repair and element
+    budget"). The element-budget certificate refuses these columns, so such draws are rejected and counted (the
+    maintainer decided: the deep atmosphere matters less than the top, and a fix changes the solver's decided repair).
   Precedent: VULCAN's own configs run 1000 to 1e-8 bar; Konings et al. 2025 (WASP-107b, VULCAN) went to 300 bar for
   cold interiors to capture the CH4 and NH3 quench.
   - The kappa prior stays log10 kappa in [-4, 1] (the maintainer decided; the upper atmosphere matters more than the
@@ -1383,6 +1387,15 @@ HPC
     Rebuilt and dry-run under these rules: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M]. The ten
     planets whose in-house reduction is missing run the same model, priors and chemistry on their published spectra
     (interim specs, the builder's data keys kept from the published-data spec); WASP-80b and HAT-P-1b have none.
+  - The in-house HAT-P-30b reduction checked against its published spectrum (Ahrer et al. 2026's Eureka! R100 files):
+    with a fitted error multiplier (1.29 / 1.33) the bins agree to 0.25 / 0.32 sigma, the sampler floor is 1.2-1.6
+    ppm and an injection is recovered unbiased [M]. The remaining +12 ppm on both detectors (NRS2 - NRS1 -0.06 ppm)
+    comes mostly from the white-light orbit (a/R* 6.800, i 82.71 deg against the paper's 6.819, 82.75; 1 sigma of its
+    errors): the paper's orbit with limb darkening to mu_min 0.10 leaves +1 / +6 ppm [M]. A shift common to both
+    detectors is absorbed by the free radius, so nothing changes. The two bins that moved under a jwst 1.12.2 rerun
+    (3.596 um 3.1 sigma, 4.736 um 1.0 sigma) are one hot pixel per detector that the older bad-pixel reference file
+    (CRDS pmap 1253) leaves unflagged; the current context (pmap 1535) flags it, and our bins match the published ones
+    (0.12 / 0.17 sigma) [M, `scratch/reductions/HAT-P-30b_checks/testA_offset/`, `testB_version_bins/`].
 
 ## Physics assumptions and limitations (read before publishing a number)
 
