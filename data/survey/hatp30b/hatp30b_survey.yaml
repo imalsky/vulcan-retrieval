@@ -84,7 +84,7 @@ use_ion: false  # include ion chemistry
 atm_base: H2
 rocky: false  # true puts Rp and the surface gravity at the bottom layer; false at the 1 bar level
 nz: 100  # number of vertical layers, 100 bar to 1e-8 bar (the maintainer decided)
-# 100 bar bottom (the maintainer decided): deep enough for the CH4 and NH3 quench at Tint >= 300 K, the prior floor
+# 100 bar bottom (the maintainer decided): the CH4 and NH3 quench sits above it at Tint >= 300 K; at the 200 K prior floor a cold column can quench deeper, a known limit
 P_b: 1.0e+08
 # 1e-8 bar: the engine puts the chemistry top at the RT top
 P_t: 1.0e-02

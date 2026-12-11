@@ -271,6 +271,13 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   - Dropped: direct rtol 0.05 (2.8x per batch on this hard set, 4 h faster over a full run, "Runs", v4_nopresolve_test),
     master's adaptive rtol (4.1x), master's photolysis cadence, Ros2 polish start, stage A at rtol 0.1 (1.7-2.2x).
     Flagged: nz 150 certifies 65/66 vs 48/66 at 2.36x per tick; the 2025 network changes none.
+- What a capped survey draw does at the cap [M, `scratch/early_stop/` histories: 25 capped of 261 gated solves, six
+  planets, nz 111, 10 bar bottom]: over its last 2000 accepted steps t grows by 0.05-0.4 dex (median about 0.1), dt sits
+  near 1e-4 t (2e-6 to 4e-4) and 0-77% of trials are rejected (median about 45%); 10 of the 25 also fail the actinic-flux
+  term, with aflux_change above 0.1 on 50-100% of those steps. So a capped draw is held at a small dt, not short of model
+  time. A WASP-39b survey column solved cold with the error estimate filtered through (I - gamma dt J)^-1 took 4-5x
+  larger steps and still ended on the 10000-step cap (longdy 0.43, aflux_change 0.76), against 1698 steps unfiltered
+  [M, daw CPU, VULCAN-JAX `scratch/bottleneck/`].
 - bistable_policy (3.7 GPU-h): the two low-Kzz states differ by where the photochemical front (1e-7..1e-6 bar) sits, by
   whole grid layers; they merge at 100 (35/40) and 150 (40/40) layers: a 62-layer artifact. 11% of posterior mass has >=
   2 states (none above lnKzz -0.7). Largest |dmu|/sigma median 0.35, p90 1.08, in the SO2 band at 4.0-4.1 um. Start
@@ -406,6 +413,23 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   distances and tie rule; a shortlist is kept only when every anchor left out is farther than the k-th, so the start
   choice is bit-identical (`test_the_tree_search_is_the_brute_force_search_bit_for_bit`). One 1,584-row batch, 8 keys,
   5,000 duplicated: 5.6 -> 0.12 s at 213,000 anchors, 13.8 -> 0.25 s at 500,000, the GPU idle meanwhile [M, Mac CPU].
+- The survey shape on the GH200 (WASP-39b survey spec: `ffi`, grouped RHS, 528 lanes, n_batch 1584, nz 100 from
+  100 bar, cap 10000, warm starts) [M, NAS probe jobs]: cold batch 1.53 s per call (compile about 350 s, execution
+  1.31 s), warm batch 2 0.81 s and batch 3 0.75 s of execution per call. The v5-era run (cap 5000, 10 bar bottom) took
+  0.41 s per warm call: the cap doubled, and the 100 bar bottom adds about 1.5x steps per draw (mean 1868 against 1229).
+  Tick time against carry width (ms): 1: 19.4, 8: 20.5, 33: 23.1, 66: 26.1, 132: 32.1, 264: 48.2, 528: 90.2, so a tick
+  is mostly latency until about 132 lanes and the cheapest lane-tick is 0.171 ms at 528. Batch 2: 21,923 ticks, 41% of
+  lane slots busy, 1.33 lane-ticks per accepted step; at perfect packing and the 528-lane cost it would take 0.51 s per
+  call (batch 3 0.43), and 0.39 / 0.32 / 0.26 s at caps 5000 / 3000 / 2000 [E, replay].
+- The compile cache: the evaluators embedded the 14 k-tables as constants, so the compiled program (2.89 GB on the
+  GH200, 2.76 GB on CPU) passed protobuf's 2 GB limit and was never written to the persistent cache: every run
+  recompiled. With the tables passed as an argument (vulcan-forward 0.39.0, `rt.jit`) the cache entry is 61 MB (44.5 MB
+  on CPU) and the RT is bitwise; the GH200 compile itself takes as long (318 s against 321 s) [M].
+- Lane layout is a roundoff-class change [M, GH200, 20 warm jobs of 200-3000 steps, one code state]: the same width
+  twice is bitwise; width 1 against 33 against 528 leaves 4-5 of 20 step counts equal (median |d acc| 18-27), every
+  certificate the same, and moves the depth by a median 0.009-0.012 ppm (max 2.6 ppm), the same as a pure roundoff
+  patch of the step (5/20 equal, median 16.5, 0.020 ppm, max 2.8 ppm). Any bit change reaches the convergence scale
+  (median about 2% in some cell): the evidence behind the rule that a lane-count change is a target change.
 - T-P-invalid draws take no chemistry step and no RT from baseline v4 (the maintainer's choice; manifest_version 4).
   32.4% of the box prior is out of window [M, outside review]; the saving sits in the exploration phase and the first
   batches (the shells hold far fewer [I]). Not bitwise for the kept draws: fewer jobs on the lane queue shift the shared
@@ -804,7 +828,11 @@ HPC
 - The chemistry bottom (the maintainer decided): every survey case runs the chemistry from 100 bar to 1e-8 bar on
   nz 100 (the maintainer decided; it was 111, the 10 bar grid's spacing), with `count_max` 10000 (kept over 5000: at
   5000, 45-56% of the lowest-Kzz bin's in-window draws were rejected on three planets, a cut on the parameter the
-  survey measures; "Warm starts"), with Guillot Tint in [200, 700] K (the maintainer decided; it was [300, 700] K;
+  survey measures; "Warm starts"; on the GH200 probe's warm batch 2 a cap of 5000 / 3000 / 2000 would have lost 60 /
+  161 / 277 of its 1584 draws that certify [M, replay of the per-draw counts]; the cap is a compute budget with no
+  published value: VULCAN 2 ships 1e4 in its HD 189733b and Jupiter examples, 2e4 for Earth and 3e4 in its default
+  config [M, the pinned clones], and FRECKLL's retrieval stops at 1e30 s of model time with no step limit and does not
+  say how a model that never converges is treated, Al-Refaie et al. 2024, arXiv:2209.11203 [M, the paper's text]), with Guillot Tint in [200, 700] K (the maintainer decided; it was [300, 700] K;
   the floor follows Welbanks et al. 2024, "The survey model after the prior review"); the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
   the cold corner's error below is accepted as a known limit, as retrievals with a 100 bar bottom accept it (Welbanks
   et al. 2024). The opacity window [220, 2980] K
@@ -1406,7 +1434,8 @@ HPC
     bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). No H- continuum in any fit: the maintainer
     decided to remove it from both repos (vulcan-forward notes "Superseded designs"), which ends the earlier rule of H-
     only on a planet whose own JWST paper detected it (Dubey et al.'s rule). WASP-17b, the one planet that rule gave H-,
-    is dropped from the survey with it (the maintainer decided), so the sample is fourteen planets: HAT-P-12b,
+    is dropped from the survey with it (the maintainer decided), and no planet replaces it, also not as the second
+    planet of the injection tests, which keep WASP-39b alone (the maintainer decided), so the sample is fourteen planets: HAT-P-12b,
     HAT-P-26b, HAT-P-30b, HD 189733b, HD 209458b, Kepler-12b, NGTS-2b, TOI-1130b, WASP-15b, WASP-39b, WASP-94Ab,
     WASP-96b, WASP-127b and WASP-166b (`runs/survey/*_all.yaml`). A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
@@ -1418,6 +1447,10 @@ HPC
     Rebuilt and dry-run under these rules, before the H- removal: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M]. The ten
     planets whose in-house reduction is missing run the same model, priors and chemistry on their published spectra
     (interim specs, the builder's data keys kept from the published-data spec); WASP-80b and HAT-P-1b have none.
+    After the runs, S/O is compared by spin-orbit alignment: of the sixteen planets (the fourteen plus WASP-80b and
+    HAT-P-1b) 7 are aligned, 4 misaligned and 5 unmeasured or unclear [M, `scratch/survey_decisions/obliquity/
+    obliquity.csv`], compared within the F-star hosts since cool hosts are mostly aligned; BOWIE-ALIGN (Ahrer et al.
+    2026) found no clear C/O or metallicity difference, and no published study compares S/O.
   - The in-house HAT-P-30b reduction checked against its published spectrum (Ahrer et al. 2026's Eureka! R100 files):
     with a fitted error multiplier (1.29 / 1.33) the bins agree to 0.25 / 0.32 sigma, the sampler floor is 1.2-1.6
     ppm and an injection is recovered unbiased [M]. The remaining +12 ppm on both detectors (NRS2 - NRS1 -0.06 ppm)
@@ -1613,7 +1646,8 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 
 - The deep T-P parameter drawn between its own bounds (the temperature at the chemistry bottom, uniform between the Guillot value with no internal heat and the window's ceiling, Tint derived from it), so that every draw is inside the window at depth: on the WASP-39b survey box at constant gravity 82 % of draws are inside, against 64 % for Tint uniform 100-550 K and 16 % for T at 1 bar uniform (50 % with no solution), the rest lost to the irradiation term at small gamma [E, `scratch/deep_temperature/guillot_box.py`, 2e5 draws]. The profile's gradient at 0.1-10 bar never exceeds 0.25 there, under the H2-He adiabat's 2/7, so a convective adjustment would change nothing. No published retrieval with this construction was found; ARCiS (Min+2020, arXiv:2006.12821; Kawashima & Min 2021, arXiv:2110.13443) samples Tint in the Guillot profile, as the survey does, and POSEIDON and Piette & Madhusudhan 2020 (arXiv:2007.15004) sample a temperature at 10 and 3.2 bar in other profiles [I, a literature search's reading, the pages not re-opened]. The maintainer decided: the survey keeps the four-parameter Guillot profile with Tint uniform.
 - An injection-recovery test under 10 minutes on daw (inject with `pipeline.generate_observations` on the smoke case, run `run_nautilus`, the truth inside each 95 % interval): not built, the maintainer dropped it; the smoke case's run time was never measured.
-- Abort doomed lanes early (dt < 1e4 s and reject fraction > 0.3 at step 801: 64/75 caught, 1 false positive): a new rejection rule, the maintainer's call.
+- Abort doomed lanes early (dt < 1e4 s and reject fraction > 0.3 at step 801: 64/75 caught, 1 false positive): a new rejection rule, the maintainer's call. At the 100 bar, 10000-step shape capped draws hold 34-42% of a warm batch's accepted steps and 66% of a cold batch's stage 2 (164 of 1584 cold draws capped) [M, GH200 probe replay]. Two outside reviews proposed the same shape of rule: checked from step 2000-2500 every 250-500 steps, stopping only a lane whose t and dt have stalled with longdy far above its threshold (or a certificate flag failing for 1000 steps), fitted on one batch with zero false stops and tested on others, run first in shadow mode, with a few percent of would-be stops left to run to the cap. Their ceiling [E]: 1.4-1.5x warm, about 2x cold.
+- One pressure grid for the chemistry and the RT (the RT bottom at 100 bar, not 10): the opacity window [220, 2980] K would then bind at 10-100 bar and reject 28-41% of the prior draws in the window today, on every survey planet (45-70% of draws kept now, 27-50% with one grid), ordinary draws (median Tint about 450 K) rather than corners [E, `scratch/one_grid/window.py`, Guillot at each planet's surface gravity, 2e5 prior draws]. Not adopted (the maintainer).
 - Refill across batches (a nautilus subclass plus a re-entrant queue, 300-1000 lines [E], up to 1.22x) and a multi-GPU batch split (MPI across nodes, 150-200 lines [E]): declined by the maintainer as not simple enough ("Pipeline speed", v5 queue replay).
 - AD warm-start polish (-8 to -16% wall [E]); halving the host update.
 - Gradient samplers for the 12-D v5 problem (the outside surveys' top picks, none tested): flow-assisted MCMC (flowMC) with bridge-sampling evidence, persistent sampling with scheduled MALA, gradient-guided nested sampling (its own scaling puts the crossover with region nested sampling near 32-D), parallel tempering + stepping stones.

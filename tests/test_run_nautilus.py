@@ -107,7 +107,7 @@ def _stub_pipe(seen=None, start_ok=None):
         dtype=jnp.float64,
         n_chem_tp=2,
         y_baseline=jnp.zeros((1, 1)),
-        fwd=SimpleNamespace(chem=SimpleNamespace(count_max=COUNT_MAX), chem_rtol=0.05),
+        fwd=SimpleNamespace(chem=SimpleNamespace(count_max=COUNT_MAX), chem_rtol=0.05, rt=SimpleNamespace(jit=jax.jit)),
     )
 
 

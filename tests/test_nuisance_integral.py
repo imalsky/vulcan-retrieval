@@ -210,7 +210,7 @@ def test_run_logs_and_joins_the_statistics(tmp_path):
         y_baseline=jnp.zeros((1, 1)),
         nuisance=nuis,
         obs_sigma=None,
-        fwd=SimpleNamespace(chem=SimpleNamespace(count_max=10), chem_rtol=0.05),
+        fwd=SimpleNamespace(chem=SimpleNamespace(count_max=10), chem_rtol=0.05, rt=SimpleNamespace(jit=jax.jit)),
     )
     like = make_loglike(pipe, 8, {}, nuisance=tmp_path / "nuisance")
     z = np.array([[0.2, 0.3], [0.7, 0.1], [0.4, 0.4]])

@@ -83,6 +83,7 @@ def _stub_forward(n_tp):
         chem_solve_cold_diag_batch=lambda C_, **_kw: (_column(C_), _diag(C_)),
         chem_solve_warm_diag_full_batch=lambda C_, Y, r0, *_refs, **_kw: (Y + r0[:, None, None], _diag(C_)),
         chem=SimpleNamespace(count_max=50, nz=1),
+        rt=SimpleNamespace(jit=jax.jit),
     )
 
 
