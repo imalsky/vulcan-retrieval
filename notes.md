@@ -816,6 +816,16 @@ HPC
     at 15-100 bar, so stage 2's start is refused (rejected draw). The same columns certify at Kzz 1e12.
   Precedent: VULCAN's own configs run 1000 to 1e-8 bar; Konings et al. 2025 (WASP-107b, VULCAN) went to 300 bar for
   cold interiors to capture the CH4 and NH3 quench.
+  - The kappa prior stays log10 kappa in [-4, 1] (the maintainer decided; the upper atmosphere matters more than the
+    deep column, whose Kzz is not constant anyway): Line et al. 2013 bound kappa_IR to 1e-4-10, the floor being the
+    Planck mean of an all-hydrogen atmosphere. A floor at -3 would cut the cold share to 0.1-5% but has no published
+    reason, keeps fewer draws (25-56% against 36-65%) and raises the share above 4000 K at 100 bar (16-25% against
+    11-17%) [E, same script]; the gas Rosseland mean at 1-100 bar is 1e-2-0.5 cm2/g at solar (the Freedman et al.
+    2014 fit), so no single floor below that is physical for every layer. Report the posterior mass with T(100 bar)
+    < 1450 K and Kzz > 1e10 beside each result.
+- TrES-4b is dropped from the survey (the maintainer decided): the fixed-mass rule needs one published mass, and the
+  published masses differ by a factor 1.85 (0.498 M_J, Bonomo et al. 2017; 0.92 M_J in older solutions), which sets the
+  gravity and so the scale height the retrieval reads.
 - Two-stage solve. With a moving T-P the hydrostatic density rebuild makes the fixed point forget the initial inventory
   (dL/dlnZ ~ 1e-20, FD agreeing). Stage 1 converges at (T(theta), Kzz(theta)) with baseline composition; stage 2 scales
   metals and C/O on that column and re-converges warm (+5% lnZ -> +5.29% CO; ~1.2-1.4x one solve). Any code that moves T
@@ -1547,6 +1557,12 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 
 ## Ideas not adopted
 
+- An early stop on the element-budget drift (stop a gated solve when max |budget_drift| > 10 x `element_budget_tol`):
+  0 false stops in 236 + 90 certifying solves, but it catches 7 of 25 capped rows, for 1.09-1.10x on warm chemistry
+  [E, a queue replay]; a perfect stop of every capped row would give 1.36-1.48x [E]. Post hoc and not safe by
+  mechanism (the drift is a signed sum: one certifier peaked at 0.235 and ended at 4.8e-3). No statistic read at
+  1000-9000 steps separates slow certifiers (up to 9530 steps) from capped rows [M, `scratch/early_stop/`].
+
 - The deep T-P parameter drawn between its own bounds (the temperature at the chemistry bottom, uniform between the Guillot value with no internal heat and the window's ceiling, Tint derived from it), so that every draw is inside the window at depth: on the WASP-39b survey box at constant gravity 82 % of draws are inside, against 64 % for Tint uniform 100-550 K and 16 % for T at 1 bar uniform (50 % with no solution), the rest lost to the irradiation term at small gamma [E, `scratch/deep_temperature/guillot_box.py`, 2e5 draws]. The profile's gradient at 0.1-10 bar never exceeds 0.25 there, under the H2-He adiabat's 2/7, so a convective adjustment would change nothing. No published retrieval with this construction was found; ARCiS (Min+2020, arXiv:2006.12821; Kawashima & Min 2021, arXiv:2110.13443) samples Tint in the Guillot profile, as the survey does, and POSEIDON and Piette & Madhusudhan 2020 (arXiv:2007.15004) sample a temperature at 10 and 3.2 bar in other profiles [I, a literature search's reading, the pages not re-opened]. The maintainer decided: the survey keeps the four-parameter Guillot profile with Tint uniform.
 - An injection-recovery test under 10 minutes on daw (inject with `pipeline.generate_observations` on the smoke case, run `run_nautilus`, the truth inside each 95 % interval): not built, the maintainer dropped it; the smoke case's run time was never measured.
 - Abort doomed lanes early (dt < 1e4 s and reject fraction > 0.3 at step 801: 64/75 caught, 1 false positive): a new rejection rule, the maintainer's call.
@@ -1564,6 +1580,10 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 - A Kzz-dependent or longer certifying cap in place of the x0.1 floor (the external science review): the cap measurements ("Evidence behind the rules", certifying cap; "Low-Kzz hole", lowkzz_fix and the presolve chain's hard set) cut the uncertified fraction but rescue no hard lane, the low-Kzz failures needing 19-23k steps for one ultratrace cell: numerics, not physics. The floor stays a stated prior cut, reported with the weight at it.
 
 ## Do not retry
+
+- The equilibrium fallback for an unphysical stage-2 or warm start (vulcan-forward `8065f52` reverts it): of 11 draws
+  it restarted 2 certified and 9 ran to the 10000-step cap, holding a lane where the old start ended at step 0; where
+  both routes certify, 7 of 14 draws differ by |d ln L| >= 0.1 (worst 720, deep NH3 0.6 dex) [M, `scratch/co_fix/`].
 
 One line each: what was tried, the measured reason, what stands instead. Not repeated here because "Evidence behind the
 rules" holds them: raising the cap, relaxing VULCAN's gate, `yconv_cri` 1e-3, `conv_step` 300, `dt_max` 1e17, the
