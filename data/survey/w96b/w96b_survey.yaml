@@ -83,7 +83,7 @@ use_ion: false  # include ion chemistry
 # bulk gas of the atmosphere (H2, N2, O2, CO2); sets molecular diffusion, thermal diffusion factor and settling velocity
 atm_base: H2
 rocky: false  # true puts Rp and the surface gravity at the bottom layer; false at the 1 bar level
-nz: 111  # number of vertical layers: the 100-layer, 10 bar grid's spacing carried to 100 bar
+nz: 100  # number of vertical layers, 100 bar to 1e-8 bar (the maintainer decided)
 # 100 bar bottom (the maintainer decided): deep enough for the CH4 and NH3 quench at Tint >= 300 K, the prior floor
 P_b: 1.0e+08
 # 1e-8 bar: the engine puts the chemistry top at the RT top

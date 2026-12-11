@@ -800,8 +800,10 @@ HPC
   names), moving the observed spectra out of the engine's data root (`forward/config.py` uses them as the tracked
   marker). The old `runs/<case>/data/` and `logs/` outputs are deleted (the maintainer decided) except a copy of the
   wide run's results on daw, so the legacy ignore rules stay.
-- The chemistry bottom (the maintainer decided): every survey case runs the chemistry from 100 bar (nz 111, the 10 bar
-  grid's spacing) with Guillot Tint in [300, 700] K; the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
+- The chemistry bottom (the maintainer decided): every survey case runs the chemistry from 100 bar to 1e-8 bar on
+  nz 100 (the maintainer decided; it was 111, the 10 bar grid's spacing), with `count_max` 10000 (kept over 5000: at
+  5000, 45-56% of the lowest-Kzz bin's in-window draws were rejected on three planets, a cut on the parameter the
+  survey measures; "Warm starts"), with Guillot Tint in [300, 700] K; the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
   the cold corner's error below is accepted as a known limit, as retrievals with a 100 bar bottom accept it (Welbanks
   et al. 2024). The opacity window [220, 2980] K
   binds only on the ART grid, where the k-tables are read; the chemistry grid needs [220, `T_CHEM_MAX_K` = 6000 K],
