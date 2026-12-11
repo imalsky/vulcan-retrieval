@@ -172,6 +172,17 @@ def log10_kzz_at_report_level(vulcan_cfg_name: str, lnkzz: np.ndarray) -> np.nda
     return np.log10(kzz_at_ref(vulcan_cfg_name) * np.exp(lnkzz))
 
 
+def _contraction(x: np.ndarray, w: np.ndarray, prior: list[float], kind: str) -> float:
+    """Return 1 - posterior variance / prior variance of a parameter with a uniform prior (Betancourt 2018).
+
+    0: the data did not narrow the prior; 1: they pinned the value.
+    """
+    if kind != "uniform":
+        raise ValueError(f"posterior contraction needs a uniform prior, not {kind!r}")
+    mean = np.sum(w * x)
+    return float(1.0 - np.sum(w * (x - mean) ** 2) / ((prior[1] - prior[0]) ** 2 / 12.0))
+
+
 def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
     """Return weighted 16/50/84% quantiles of the quantities the paper quotes.
 
@@ -218,6 +229,9 @@ def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
         "log10_kzz_ref_cgs": _wquant(log10_kzz_at_report_level(cfgj["vulcan_cfg_name"], col("lnKzz")), w),
         "kzz_prior_floor_factor": floor,
         **{f"kzz_weight_below_{m:g}x_floor": float(w[kzz < m * floor].sum()) for m in constants.KZZ_FLOOR_MULTIPLES},
+        "lnKzz_contraction": _contraction(
+            col("lnKzz"), w, cfgj["prior_lnKzz"], str(post["prior_type"][names.index("lnKzz")])
+        ),
     }
     if "report_kzz_ceiling_x" not in cfgj:
         log.info("config.json has no report_kzz_ceiling_x (written before the key): no truncated Kzz block")

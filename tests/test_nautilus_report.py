@@ -489,6 +489,7 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
     # (1e9) shifts the absolute Kzz by its base, and one with no ceiling has no truncated block
     assert der["truncated_kzz_le_x10"]["weight"] == pytest.approx(1.0 - der["kzz_weight_above_x10"])
     assert der["kzz_weight_below_1.5x_floor"] <= der["kzz_weight_below_2x_floor"]
+    assert 0.0 < der["lnKzz_contraction"] < 1.0
     cfgj = json.loads((tmp_path / "config.json").read_text())
     (tmp_path / "config.json").write_text(
         json.dumps({**cfgj, "vulcan_cfg_name": "data/survey/w107b/W107b.yaml", "report_kzz_ceiling_x": None})
@@ -542,7 +543,13 @@ def test_derived_quantiles_are_weighted(tmp_path, monkeypatch):
     theta = MEAN + np.zeros((300, len(NAMES)))
     theta[:100, 0], theta[100:, 0] = -1.0, 1.0
     w = np.r_[np.full(100, 0.9 / 100), np.full(200, 0.1 / 200)]
-    np.savez(tmp_path / "nautilus_posterior.npz", param_names=np.asarray(NAMES), theta=theta, log_w=np.log(w))
+    np.savez(
+        tmp_path / "nautilus_posterior.npz",
+        param_names=np.asarray(NAMES),
+        prior_type=np.asarray(["uniform"] * len(NAMES)),
+        theta=theta,
+        log_w=np.log(w),
+    )
     z_o = NR.derived_quantities(tmp_path)["metallicity_O_H_solar"]
     assert z_o == pytest.approx([10.0 * np.exp(-1.0)] * 3, rel=1e-12)
 
@@ -598,6 +605,7 @@ def test_the_reported_kzz_is_the_base_at_the_report_level_times_e_lnkzz(tmp_path
     np.savez(
         tmp_path / "nautilus_posterior.npz",
         param_names=np.asarray(NAMES),
+        prior_type=np.asarray(["uniform"] * len(NAMES)),
         theta=theta,
         log_w=np.full(40, -np.log(40.0)),
     )
@@ -626,3 +634,13 @@ def test_the_conditioning_map_bins_c_o_on_the_axis_its_prior_is_uniform_on(tmp_p
     np.testing.assert_allclose(np.diff(np.exp(m["edges"])), (np.exp(hi) - np.exp(lo)) / 10)
     assert m["n_in_window"] == [10] * 10
     np.testing.assert_allclose(m["posterior_weight"], [0.1] * 10)
+
+
+def test_kzz_contraction_is_zero_when_the_data_add_nothing_and_one_when_they_pin_it():
+    """A posterior equal to its uniform prior has contraction 0; a point posterior has 1."""
+    x = np.linspace(-4.6, 6.9, 200001)
+    w = np.full(x.size, 1.0 / x.size)
+    assert NR._contraction(x, w, [-4.6, 6.9], "uniform") == pytest.approx(0.0, abs=1e-4)
+    assert NR._contraction(np.full(10, 1.3), np.full(10, 0.1), [-4.6, 6.9], "uniform") == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="uniform prior"):
+        NR._contraction(x, w, [-4.6, 6.9], "gaussian")
