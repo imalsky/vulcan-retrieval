@@ -20,7 +20,7 @@ maintainer's; never edit it unasked), `notes.md` (the results and reasons behind
 rules below, by topic section, never a dated history; unless another section is named, the measured reason for a rule is
 in notes "Evidence behind the rules"), `todo.md` (open work: read it first; open or close items in the same pass) and
 this file (directions only). A decision is "the maintainer decided". Any other hand-written `.md` file goes in `docs/`.
-Name a notes section by its heading. Before proposing a solver, sampler or speed change, read notes "Do not retry" and
+Name a notes section by its heading. Before proposing a solver, sampler or speed change, read notes "Approaches tried" and
 "Ideas not adopted". Format: the `doc-upkeep` skill; policy: the project-root `CLAUDE.md`.
 
 ## Setup and commands
@@ -203,7 +203,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 - `logZ_box` is the zero-filled box evidence (every rejected draw has log L = -inf), so it depends on `count_max` and
   the rtol: cross-model Bayes factors only at matched solver settings, with the rejection fractions shown. No evidence
-  field "corrected" for the T-P window (notes "Do not retry").
+  field "corrected" for the T-P window (notes "Approaches tried").
 - nautilus reports no logZ error: quote logZ with the spread over >= 3 independent seeds, one spec file per seed
   (`config.seed`).
 - Condensation works in T-varying forward models through the engine (`vulcan_forward.vulcan_chem.build_chem_model`), but

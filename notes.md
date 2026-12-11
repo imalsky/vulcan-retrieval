@@ -286,7 +286,7 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   are still draining. The step control and the certificate keep VULCAN 2's floors for them (the maintainer decided;
   VULCAN-JAX notes "Decided by the maintainer, not to be re-opened"). The third caps on the actinic-flux term alone,
   with an H2S cell at layer 71 reversing on 67% of steps; under-relaxed photolysis does not change it (VULCAN-JAX notes
-  "Do not retry").
+  "Approaches tried").
 - bistable_policy (3.7 GPU-h): the two low-Kzz states differ by where the photochemical front (1e-7..1e-6 bar) sits, by
   whole grid layers; they merge at 100 (35/40) and 150 (40/40) layers: a 62-layer artifact. 11% of posterior mass has >=
   2 states (none above lnKzz -0.7). Largest |dmu|/sigma median 0.35, p90 1.08, in the SO2 band at 4.0-4.1 um. Start
@@ -691,7 +691,7 @@ Sampler and policy
   decision ("Design records", the chemistry program); the presolve chain's hard-set numbers: "Low-Kzz hole".
 - Certifying cap 5000: job 64575 (192 draws) 27.1% uncertified at 5000, 12.5% at 12000 (p50 2525, p75 5420); 40000 steps
   rescued 0/4 (failure_diag); stage B at 8000 rescues 1 of 9 prior-edge hard lanes for ~+11% chemistry; 384 warm
-  nautilus solves replayed on CPU: "Do not retry". Caps of 3e4 / 1e4 gave open-ended init tails (64073, 64163); 29%
+  nautilus solves replayed on CPU: "Approaches tried". Caps of 3e4 / 1e4 gave open-ended init tails (64073, 64163); 29%
   stayed censored at 20000.
 - Config keys enter the target digest (`provenance.TARGET_FREE_KEYS` lists the exceptions): no measurement. The manifest
   (`manifest_version` 11) binds what CLAUDE.md's run-target rule lists (not every bound solver variable moves results:
@@ -746,7 +746,7 @@ Lanes and batching
   cadences follow the loop tick the batch shares (design, no measurement).
 
 Evidence semantics and condensation
-- `logZ_box` depends on the solver settings (no measurement). No T-P-window-corrected evidence field: "Do not retry".
+- `logZ_box` depends on the solver settings (no measurement). No T-P-window-corrected evidence field: "Approaches tried".
 - Inference with condensation is refused by default: whether condensing columns certify, and how they depend on their
   start, is untested. The gates read `use_condense` alone (a `run_inference` flag they also read let
   `run_inference=False` pass them while nautilus still sampled, so it was removed). Gradients matter only to a gradient
@@ -991,7 +991,7 @@ HPC
   runs `run_nautilus.main` on the smoke case end to end. A fresh run's first chunk is its startup check
   (`startup_check`, docs/method.md "Startup check"; 0 of 30 bounds a decade's certified fraction below 10% at 95%).
   Basis: WASP-107b kept no cold draw below log10 Kzz 7 and its posterior's lower edge sat on that cut ("Runs"). It
-  refuses a region with no certificate, not a draw fraction (the 10% rule stays in "Do not retry"). Limits: the chunk
+  refuses a region with no certificate, not a draw fraction (the 10% rule stays in "Approaches tried"). Limits: the chunk
   samples the box prior (v5's first had 307 of 1584 in window), so a thin decade is "too few to judge"; it sees cold
   support only. `e2e_check`'s designed corners start from the in-window prior draw nearest the prior midpoint (the
   midpoint left the T-P window for five of the six survey planets) and log the corners still dropped.
@@ -1600,8 +1600,7 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 
 ## Superseded designs
 
-- Adaptive-tempered SMC with MALA or RWM moves (`397d8bb` is the last commit with it; its lessons are in "Do not
-  retry"): matched BlackJAX over 24 seeds (bias +0.009 +/- 0.015); dropped for nautilus (smc_mala_ab and the stand-in
+- Adaptive-tempered SMC with MALA or RWM moves (`397d8bb` is the last commit with it; its lessons are in "Approaches tried"): matched BlackJAX over 24 seeds (bias +0.009 +/- 0.015); dropped for nautilus (smc_mala_ab and the stand-in
   bake-offs, "Sampler"). Lost with it: the cold accept-count distribution above `count_max`, the fixed-step step-cost
   bench and the compile-only XLA memory probe.
 - Gradient samplers scored on CPU stand-ins, never built into the pipeline: Fisher-metric MALA-SMC (lnZ error
@@ -1670,7 +1669,7 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 - Krylov on the stage system: untested; needs matched GPU time against the pivoted Thomas solve on large-dt states (cond ~6.7e23) at equal accuracy.
 - A Kzz-dependent or longer certifying cap in place of the x0.1 floor (the external science review): the cap measurements ("Evidence behind the rules", certifying cap; "Low-Kzz hole", lowkzz_fix and the presolve chain's hard set) cut the uncertified fraction but rescue no hard lane, the low-Kzz failures needing 19-23k steps for one ultratrace cell: numerics, not physics. The floor stays a stated prior cut, reported with the weight at it.
 
-## Do not retry
+## Approaches tried
 
 - The equilibrium fallback for an unphysical stage-2 or warm start (vulcan-forward `8065f52` reverts it): of 11 draws
   it restarted 2 certified and 9 ran to the 10000-step cap, holding a lane where the old start ended at step 0; where
