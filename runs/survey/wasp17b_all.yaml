@@ -67,12 +67,12 @@ config:
   tp_infer_Tint: true
   tp_deep_param: Tint
   tp_deep_p_bar: 1.0                   # bar: the level the report quotes the deep temperature at
-  prior_Tint: [100.0, 800.0]           # K: up to the hottest interiors Thorngren et al. 2019 predict (700 K)
+  prior_Tint: [100.0, 700.0]           # K: up to the hottest interiors Thorngren et al. 2019 predict (maintainer)
   prior_log10kappa: [-4.0, 1.0]          # IR opacity, cm^2/g: the top a decade above the ~1 cm^2/g the WASP-39b data prefer
   prior_log10gamma: [-3.0, 0.3010299956639812]  # gamma 0.001-2, as the earlier survey files and the WASP-39b case; above 1 a mild upper inversion
 
   # ---- composition and mixing --------------------------------------------------------
-  prior_lnZ: [-4.605170185988091, 4.605170185988092]    # 0.1x-1000x solar about the 10x baseline
+  prior_lnZ: [-4.605170185988091, 3.4011973816621555]    # 0.1x-300x solar about the 10x baseline (maintainer)
   baseline_metallicity_solar: 10.0
   prior_c_o: [-3.08922261664133, 0.24298189353387387]  # ln(C/O / 0.549): C/O 0.025-0.70 about the baseline
   c_o_prior_shape: linear                 # uniform in C/O, as Ahrer et al. 2026

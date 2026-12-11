@@ -1341,7 +1341,8 @@ HPC
     bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). H- only on a planet whose own JWST paper
     detected it (Dubey et al.'s rule): WASP-17b. A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
-    Ahrer et al. 2026. log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
+    Ahrer et al. 2026; edge 0.70. Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
+    planets) and Tint 100-700 K (the hottest interiors Thorngren et al. 2019 predict). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
     neighbours is dropped (two WASP-17b bins, both in the published tables [M]). Kept: fixed mass, no error inflation.
     Rebuilt and dry-run under these rules: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M].
 
