@@ -279,6 +279,14 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   time. A WASP-39b survey column solved cold with the error estimate filtered through (I - gamma dt J)^-1 took 4-5x
   larger steps and still ended on the 10000-step cap (longdy 0.43, aflux_change 0.76), against 1698 steps unfiltered
   [M, daw CPU, VULCAN-JAX `scratch/bottleneck/`].
+- The capped draws on current code [M, daw CPU, VULCAN-JAX `scratch/fewer_steps/`: 12 of the early-stop rows replayed
+  at nz 100 from 100 bar]: 9 now certify; 3 cap. Two low-Kzz stage-2 solves end at longdy 1.0 and 1.8 with under 100
+  rejections: layers 80-99 (1e-7 to 1e-8 bar) are nearly pure atomic H, and trace C, O and H2O there (1e-10 to 4e-13 of
+  the gas, 0.8-300 cm^-3, above the 0.1 cm^-3 `atol`) set 40-50% of the step sizes at an error ratio of 0.16 of 0.2: they
+  are still draining. The step control and the certificate keep VULCAN 2's floors for them (the maintainer decided;
+  VULCAN-JAX notes "Decided by the maintainer, not to be re-opened"). The third caps on the actinic-flux term alone,
+  with an H2S cell at layer 71 reversing on 67% of steps; under-relaxed photolysis does not change it (VULCAN-JAX notes
+  "Do not retry").
 - bistable_policy (3.7 GPU-h): the two low-Kzz states differ by where the photochemical front (1e-7..1e-6 bar) sits, by
   whole grid layers; they merge at 100 (35/40) and 150 (40/40) layers: a 62-layer artifact. 11% of posterior mass has >=
   2 states (none above lnKzz -0.7). Largest |dmu|/sigma median 0.35, p90 1.08, in the SO2 band at 4.0-4.1 um. Start
