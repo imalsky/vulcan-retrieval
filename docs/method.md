@@ -62,8 +62,10 @@ grid and the ART grid. The chemistry side rebuilds the rates and the T- and comp
 photolysis cross sections are T-independent. The exojax side builds its own hydrostatic transit geometry from the same
 T(P) and the chemistry's mean molecular weight, interpolated with `interp_map`.
 
-The profile is never clipped: a draw with a layer outside [220, 2980] K on either grid (the engine's 200-3000 K opacity
-window inset by `T_EDGE_INSET_K`) is rejected.
+The profile is never clipped. A draw is rejected if a layer of the RT grid leaves [220, 2980] K (the engine's 200-3000 K
+opacity window inset by `T_EDGE_INSET_K`), or a layer of the chemistry grid leaves [220, `T_CHEM_MAX_K`] K. The
+chemistry reads no opacity table; its ceiling, 6000 K, is the top of the NASA-9 fits' upper segment, from which the
+reverse rates come, and a layer that hot sits deep in thermochemical equilibrium.
 
 $f = 1/4$ is the global-average irradiation convention, an analytic-shape choice and not a terminator measurement, so the
 retrieved $(T_{\rm irr}, \kappa, \gamma)$ are flexible shape parameters of the limb profile. The deep parameter, a fixed

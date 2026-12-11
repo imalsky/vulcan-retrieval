@@ -51,6 +51,7 @@ __all__ = [
     "TP_DRAW_CAP_FACTOR",
     "TP_DRAW_CAP_MIN",
     "TP_DRAW_MIN",
+    "T_CHEM_MAX_K",
     "T_EDGE_INSET_K",
     "UNDERFLOW_DENOM",
     "UNMODELED_VMR",
@@ -124,8 +125,12 @@ NUISANCE_NODES = 2049
 # Guillot f: 1/4 is the whole-planet average of the irradiation.
 GUILLOT_F = 0.25
 # K. The T-P profile is not clipped, since a clip invents an isothermal wall; the pipeline rejects a profile with a
-# layer outside the engine's valid RT window inset by this (pipeline.tp_valid).
+# layer of the ART grid outside the engine's valid RT window inset by this (pipeline.tp_valid).
 T_EDGE_INSET_K = 20.0
+# K. The chemistry grid reads no opacity table, so it reaches below the RT bottom with its own ceiling: the top of the
+# NASA-9 fits' upper segment (1000-6000 K, McBride et al. 2002, NASA/TP-2002-211556), from which the reverse rates
+# come. A deep layer above the opacity window stays in equilibrium (notes "Design records", the chemistry bottom).
+T_CHEM_MAX_K = 6000.0
 # A data source needs at least this many observed bins inside the model band.
 MIN_REAL_BINS = 4
 # The synthetic bin grid a specification with no data source runs on: resolving power, per-bin sigma (ppm), and the

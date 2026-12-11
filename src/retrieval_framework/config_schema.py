@@ -787,8 +787,8 @@ def describe_config(cfg: Config, name: str = "") -> str:
             f"   infer_gamma={'on' if cfg.tp_infer_gamma else 'off'}"
         ),
         (
-            "    drawn RAW (no clip); profiles leaving the modelable T window on the RT or the "
-            "chemistry grid are REJECTED + REDRAWN"
+            "    drawn RAW (no clip); profiles leaving the opacity window on the RT grid, or the "
+            "thermo data's range on the chemistry grid, are REJECTED + REDRAWN"
         ),
         rule("composition, Kzz, mass, clouds"),
         (

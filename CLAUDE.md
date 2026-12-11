@@ -155,7 +155,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   cold start. Stage 2's ConvDiag is the certificate; stage 1 (baseline composition) is not gated. Composition knobs act
   on a T-converged column (the two-stage solve), never on the cold equilibrium start.
 - Chemistry stays f64.
-- Never clip the T-P profile: a draw whose profile leaves the window on the ART or chemistry grid is rejected
+- Never clip the T-P profile: a draw whose profile leaves the opacity window on the ART grid, or the thermo data's
+  range (`constants.T_CHEM_MAX_K`) on the chemistry grid, is rejected
   (`pipeline.tp_valid` / `sample_prior_u`; window: `constants.T_EDGE_INSET_K` inside the opacity tables' range).
 - The elemental map is the only abundance map; do not add another. Keep `prior_c_o`'s upper edge below the b_z bound
   (`build_retrieval_forward` raises).

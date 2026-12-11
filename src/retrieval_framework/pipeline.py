@@ -303,17 +303,17 @@ class Pipeline:
         self.fwd = fwd
         self.dtype = dtype = jnp.float64  # the forward's import set x64; chemistry stays f64
 
-        # A draw whose raw T-P leaves [T_min, T_max] anywhere on the ART grid or the chemistry grid (which reaches below
-        # the RT bottom) is rejected, not bent into range: redrawn at the prior and given constants.REJECT_LOGL by every
-        # evaluator. A NaN profile (a T1bar draw with no Guillot solution) goes the same way.
+        # A draw whose raw T-P leaves [T_min, T_max] on the ART grid, or [T_min, T_CHEM_MAX_K] on the chemistry grid
+        # (below the RT bottom, no opacity table), is rejected, not bent into range: redrawn at the prior and given
+        # constants.REJECT_LOGL by every evaluator. A NaN profile (a T1bar draw with no Guillot solution) goes too.
         self.n_chem = int(fwd.n_chem)
         self._n_tp = int(fwd.n_tp)
-        self._p_check_j = jnp.asarray(
-            np.concatenate([np.asarray(fwd.p_art_bar, np.float64), np.asarray(fwd.p_chem_bar, np.float64)]), dtype=dtype
-        )
+        p_art, p_chem = np.asarray(fwd.p_art_bar, np.float64), np.asarray(fwd.p_chem_bar, np.float64)
+        self._p_check_j = jnp.asarray(np.concatenate([p_art, p_chem]), dtype=dtype)
         self._tp_eval = fwd.tp_model.eval
         self._tp_T_min = jnp.asarray(fwd.tp_model.T_min, dtype)
-        self._tp_T_max = jnp.asarray(fwd.tp_model.T_max, dtype)
+        T_hi = np.r_[np.full(p_art.size, float(fwd.tp_model.T_max)), np.full(p_chem.size, constants.T_CHEM_MAX_K)]
+        self._T_hi_j = jnp.asarray(T_hi, dtype)  # K, the ceiling of each layer of _p_check_j
 
         self.obs, self.real_bins = OBS.get_observation_grid(cfg, fwd.wl_um)  # bins inside the model band
         self.B = OBS.build_binning_matrix(fwd.wl_um, self.obs)
@@ -403,7 +403,7 @@ class Pipeline:
         self.obs_sigma: np.ndarray | None = None
 
     def tp_valid(self, theta: Array) -> Array:
-        """Say whether the drawn T-P lies inside [T_min, T_max] on the ART grid and the chemistry grid.
+        """Say whether the drawn T-P is in the window: T_min to T_max on the ART grid, to T_CHEM_MAX_K on the chemistry.
 
         Parameters
         ----------
@@ -416,7 +416,7 @@ class Pipeline:
             True inside the window; a NaN profile is outside.
         """
         T_all = self._tp_eval(jnp.asarray(theta)[self.n_chem : self.n_chem + self._n_tp], self._p_check_j)
-        return jnp.all(jnp.isfinite(T_all) & (T_all >= self._tp_T_min) & (T_all <= self._tp_T_max))
+        return jnp.all(jnp.isfinite(T_all) & (T_all >= self._tp_T_min) & (T_all <= self._T_hi_j))
 
     def sample_prior_u(self, rng_key: Array, n_particles: int) -> Array:
         """Draw u from the box prior, redrawing any particle whose T-P leaves the window.
@@ -456,7 +456,7 @@ class Pipeline:
                     f"prior T-P rejection: only {have}/{n_particles} valid draws after "
                     f"{drawn} candidates (accept frac {have / max(drawn, 1):.1%}). The "
                     "T-P prior puts most of its mass outside the modelable window "
-                    f"[{float(self._tp_T_min):.0f}, {float(self._tp_T_max):.0f}] K -- tighten "
+                    f"[{float(self._tp_T_min):.0f}, {float(self.fwd.tp_model.T_max):.0f}] K -- tighten "
                     "prior_Tirr / prior_log10gamma in the run spec so realistic W39b profiles "
                     "dominate instead of being redrawn away."
                 )

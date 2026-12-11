@@ -131,14 +131,21 @@ def _u(pipe, **theta):
     return u
 
 
-def test_tp_window_holds_on_both_grids(monkeypatch):
+def test_tp_window_opacity_on_art_grid_thermo_on_chemistry_grid(monkeypatch):
+    # the opacity window binds only on the ART grid (bottom 1 bar, T = Tirr); the chemistry grid (bottom 10 bar,
+    # T = Tirr + DT_PER_DEX) has its own ceiling, set here between the two so each side can fail alone
+    monkeypatch.setattr(constants, "T_CHEM_MAX_K", T_MAX + 0.4 * DT_PER_DEX)
     pipe = _build(monkeypatch)
-    in_art_only = pipe.theta_from_u(jnp.asarray(_u(pipe, Tirr=1950.0)))  # 2050 K only below the RT bottom
-    assert not bool(pipe.tp_valid(in_art_only))
-    assert bool(pipe.tp_valid(pipe.theta_from_u(jnp.asarray(_u(pipe, Tirr=1850.0)))))
-    # the sampled prior is the box inside the window: an off-window draw is redrawn, never kept
+
+    def valid(tirr):
+        return bool(pipe.tp_valid(pipe.theta_from_u(jnp.asarray(_u(pipe, Tirr=tirr)))))
+
+    assert valid(T_MAX - 0.7 * DT_PER_DEX)  # above the opacity window only below the RT bottom: kept
+    assert not valid(T_MAX - 0.5 * DT_PER_DEX)  # chemistry bottom above its ceiling
+    assert not valid(T_MAX + 0.2 * DT_PER_DEX)  # ART bottom above the opacity window
+    # the sampled prior is the box inside both limits: an off-window draw is redrawn, never kept
     tirr = jax.vmap(pipe.theta_from_u)(pipe.sample_prior_u(jax.random.PRNGKey(0), 32))[:, pipe.names.index("Tirr")]
-    assert float(tirr.max()) <= T_MAX - DT_PER_DEX
+    assert float(tirr.max()) <= T_MAX - 0.6 * DT_PER_DEX
 
 
 def test_cold_evaluator_gates_and_exact_log_l(monkeypatch):

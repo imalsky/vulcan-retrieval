@@ -795,6 +795,14 @@ HPC
   names), moving the observed spectra out of the engine's data root (`forward/config.py` uses them as the tracked
   marker). The old `runs/<case>/data/` and `logs/` outputs are deleted (the maintainer decided) except a copy of the
   wide run's results on daw, so the legacy ignore rules stay.
+- The chemistry bottom (the maintainer decided). The opacity window [220, 2980] K binds only on the ART grid, where
+  the k-tables are read; the chemistry grid needs [220, `T_CHEM_MAX_K` = 6000 K], the top of the NASA-9 fits' upper
+  segment (the vulcan3 thermo files state no range: inferred from McBride et al. 2002). Why: a 10 bar bottom truncates
+  the quench on cool columns (the WASP-107b case record, "A quench below 10 bar"), and a deeper bottom puts the
+  Guillot column above 2980 K for warm interiors (3263-3985 K at 100 bar, Tint 550 K), columns that certified [M,
+  `scratch/deep_bottom/`]. Precedent: VULCAN's own configs run 1000 to 1e-8 bar; Konings et al. 2025 (WASP-107b,
+  VULCAN) went to 300 bar for cold interiors to capture the CH4 and NH3 quench. An outside review agreed, asking for a
+  100 against 1000 bar check at Tint 100 K and a convergence check at the hottest allowed column.
 - Two-stage solve. With a moving T-P the hydrostatic density rebuild makes the fixed point forget the initial inventory
   (dL/dlnZ ~ 1e-20, FD agreeing). Stage 1 converges at (T(theta), Kzz(theta)) with baseline composition; stage 2 scales
   metals and C/O on that column and re-converges warm (+5% lnZ -> +5.29% CO; ~1.2-1.4x one solve). Any code that moves T

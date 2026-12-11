@@ -33,8 +33,8 @@ def test_v5_options_build_sample_and_evaluate(v5_smoke_pipe, smoke_pipe):
     assert pipe.names[pipe.n_chem_tp : pipe.n_chem_tp + 3] == ["lnR0", "lnM", "log10P_deck"]
     assert pipe.fwd.tp_model.deep_param == "T1bar"
     assert next(s for s in C.specs_from_config(cfg, groups=pipe.groups) if s.name == "lnM").prior_type == "gaussian"
-    # the window holds on the chemistry grid too: every accepted prior draw's
-    # profile is inside it down to the chemistry bottom
+    # every accepted prior draw's profile is inside the opacity window on the ART grid and inside the thermo data's
+    # range down to the chemistry bottom
     U = pipe.sample_prior_u(jax.random.PRNGKey(0), 4)
     Theta = np.asarray(jax.vmap(pipe.theta_from_u)(U))
     p_chem = np.asarray(pipe.fwd.p_chem_bar)
@@ -42,7 +42,9 @@ def test_v5_options_build_sample_and_evaluate(v5_smoke_pipe, smoke_pipe):
         T = np.asarray(pipe.fwd.tp_model.eval(th[pipe.n_chem : pipe.n_chem_tp], p_chem))
         assert np.all(np.isfinite(T))
         assert T.min() >= pipe.fwd.tp_model.T_min
-        assert T.max() <= pipe.fwd.tp_model.T_max
+        assert T.max() <= constants.T_CHEM_MAX_K
+        T_art = np.asarray(pipe.fwd.tp_model.eval(th[pipe.n_chem : pipe.n_chem_tp], np.asarray(pipe.fwd.p_art_bar)))
+        assert T_art.max() <= pipe.fwd.tp_model.T_max
     # the cold batched evaluator keeps both of these draws, which certify with every option on, with the references
     # (lnZ, c_o, s_o) of each; a padding row is the reject sentinel with references zero
     Y0, refs0 = P._blank_state(pipe, 2)
