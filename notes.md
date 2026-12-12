@@ -39,7 +39,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   the forward checks refuse them and name the commit that reads them (`9e9c310`; there the refusal names the lines to
   add: the 2021 network, H,O,C,N,S, 7.0 bar). The maintainer decided against rerunning the finished runs
   on the 2025 file and against the WASP-107b prior-edge rerun (Tirr, C/O and log10 gamma edges widened).
-- Tests [M]: normal tier 355 passed in 47 s on daw CPU (`-n 10`); CI runs it serially on Python 3.10-3.12, and its
+- Tests [M]: normal tier 361 passed in 73 s on daw CPU (`-n 6`); CI runs it serially on Python 3.10-3.12, and its
   stack-free unit job (`fail_under` 80) enforces the coverage floor. Full tier on daw CPU at retrieval `7432018` with
   vulcan3 0.20.0 and vulcan-forward 0.34.0: the job-path test
   (`test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes`) passed alone on 10 unshared cores in 50.4 min; the
@@ -190,7 +190,7 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   NRS2 29; the Carter & May product), the 2025 network at rtol 0.2 within 5000, Tint sampled, the power-law cloud of the
   earlier WASP-39b case with its priors, 528 lanes, warm starts: 11 sampled parameters. Code: retrieval `93e438c`,
   vulcan3 `9f75015`, vulcan-forward `f7aca28`.
-- Result [M, its certificate, `spot_check.json` and saved points, fetched 2026-12-03 with matching sha256]: one job,
+- Result [M, its certificate, `spot_check.json` and saved points, fetched with matching sha256]: one job,
   nautilus 17.29 h, 150,480 calls, n_eff 5355, T-P out 3.6 %, rejected 6.2 %. S/O x2.70 [1.52, 3.96] (2.5-97.5 %:
   0.54-5.40), O/H 8.16 [6.35, 10.92], C/O 0.386 [0.279, 0.505], S/H 21.6 [14.7, 29.2], log10 Kzz at 1e-3 bar 8.76 [7.98,
   9.74], Tint 180 [127, 243] K, T(1 bar) 1912 [1544, 2441] K; cloud slope 1.72 [1.35, 2.18], log10 kappa_cloud -3.19
@@ -1118,7 +1118,7 @@ HPC
     the posterior rows at a tighter rtol follows a run (the maintainer decided): the rtol 0.2 map is a stated limit;
     T1bar over the whole window; the schema-default cloud, offset
     and inflation priors are stated in the base.
-  - Rules. System: NASA Exoplanet Archive composite table (`pscomppars`, queried 2026-10-29; R*, a, Mp and its error,
+  - Rules. System: NASA Exoplanet Archive composite table (`pscomppars`, queried once; R*, a, Mp and its error,
     Teq, Teff). rp_cm = sqrt(median depth in the window) x R*; vulcan3 Rp = R(1 bar), hydrostatic below it on a nominal
     Guillot column (kappa 0.01, gamma 0.4, Tint 300 K, mu 2.4). Stellar flux (the maintainer decided: what each host's
     published photochemistry used): WASP-39 Tsai+2023's spectrum (vulcan3's packaged file, as v5); WASP-107 MUSCLES HD
@@ -1296,7 +1296,7 @@ HPC
     reachable now only with flagged planets: WASP-94Ab, WASP-15b and TrES-4b carry no flag, and every spectrum is its
     own team's reduction. HAT-P-26b (Gressier+2025, arXiv:2509.16082: SO2 at ln B 13.5 on G395H) has no public reduced
     spectrum that was found. Not opened: the contents of the records' archive files.
-  - The sulfur census (the maintainer decided, 2026-12-03): one survey that replaces the six-planet survey, its
+  - The sulfur census (the maintainer decided): one survey that replaces the six-planet survey, its
     sensitivity runs and the 10000-step campaign as the paper's data. Question: how much sulfur, relative to oxygen, hot
     giant planets carry. Why a new sample, as reasoned then: S/O was taken to be measured only where the water bands
     below 2.8 um are fitted and the cloud slope is free (on WASP-39b with NIRISS the cloud law alone moved S/O from
@@ -1309,7 +1309,7 @@ HPC
     yet read from their papers. Left out: HD 189733b and HD 209458b (NIRCam only, nothing below 2.4 um), WASP-52b and
     the giants of M dwarfs (starspots), KELT-7b (an ultra-hot Jupiter whose paper reports TiO, arXiv:2607.06708),
     TOI-1130b (a mini-Neptune, arXiv:2605.02036) and WASP-17b (no reduced G395H transmission table was found then; it
-    was later dropped from the survey, "The survey model after the prior review"). Reduced spectra [I, the NASA Exoplanet Archive `spectra` table read on 2026-12-03, the files
+    was later dropped from the survey, "The survey model after the prior review"). Reduced spectra [I, the NASA Exoplanet Archive `spectra` table, the files
     not opened]: rows for both instruments of WASP-39b (Carter+2024), WASP-107b (NIRISS Krishnamurthy+2026, NIRSpec
     Sing+2024), WASP-166b (Mayo+2025), HAT-P-12b (NIRISS Heinke+2026, arXiv:2604.01219; NIRSpec Crouzet+2025,
     arXiv:2507.18722), HAT-P-14b (Liu+2025, arXiv:2504.08903) and WASP-94Ab (NIRISS Mukherjee+2026, arXiv:2505.10910;
@@ -1320,7 +1320,7 @@ HPC
     power-law cloud (the priors of `wasp39b_soss_powerlaw.yaml`), the S/O prior x0.01-100 (x0.1-10 was pressed at both
     ends in the withdrawn grey-deck fits), the blue edge at 1.02 um and `count_max` 10000; warm starts kept; one offset
     and one error factor per instrument; at most four runs at a time. A planet's file holds its own facts only.
-    Literature [I, abstract pages opened on 2026-12-03]: no elemental S/O for a sample from retrievals with the kinetics
+    Literature [I, abstract pages opened]: no elemental S/O for a sample from retrievals with the kinetics
     solved in the fit was found; the multi-planet sulfur comparisons are an SO2 band index for 8 planets (Fu+2025,
     arXiv:2501.02081), compiled SO2 abundances for 11 (Gressier+2025, arXiv:2509.16082) and free retrievals of 20 with
     tentative C/S and O/S (Dubey+2026, arXiv:2611.26548). The sample is set by which planets have the data, not by a
@@ -1471,7 +1471,7 @@ HPC
     state"). The three Mie tables are on the NAS front
     end and daw, copied from the local build (identical SHA-256); the front end's `python3` module has no numpy, so
     `fetch_aerosol` does not run there.
-  - The HD 189733b cloud test (the maintainer decided, 2026-12-03): one planet before the census, HD 189733b. Why: both
+  - The HD 189733b cloud test (the maintainer decided): one planet before the census, HD 189733b. Why: both
     its fits used the grey deck and are withdrawn, and on WASP-39b the cloud law alone moved S/O from x0.17 to x2.70
     ("Runs", wasp39b_soss_powerlaw). Spec: `runs/survey/hd189733b_so_wide_powerlaw.yaml`, `hd189733b_so_wide.yaml` with
     the power-law cloud and the cloud priors of `wasp39b_soss_powerlaw.yaml`. The resolved settings differ from the
@@ -1482,7 +1482,7 @@ HPC
     reviews, each asked alone, put the census last; one puts HD 189733b first and one WASP-39b. Not decided: if S/O
     stays above solar, fits of the second reduction of the same two transits (Zhang+2025, "Literature") under both
     clouds. The maintainer stopped the run inside its first batch, so the test is not done; the spec stays.
-  - The survey model after the prior review (the maintainer decided, 2026-12-10). One fit per planet: no
+  - The survey model after the prior review (the maintainer decided). One fit per planet: no
     unocculted-spot term and no cloud fraction in any fit, and no second fit of either kind, as the two population
     retrievals (Dubey et al. 2026; Ahrer et al. 2026, arXiv:2612.07155). A planet whose own JWST paper needs a spot term
     on the data used is dropped: WASP-107b (Krishnamurthy et al. 2025, spots at 5.2 sigma on NIRISS; at their spot
