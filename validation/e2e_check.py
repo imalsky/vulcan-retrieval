@@ -12,6 +12,7 @@ against the data's sigma and the photosphere column of six species, so a disagre
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import io
 import json
@@ -169,6 +170,7 @@ def solve(args) -> int:
     import jax
     import jax.numpy as jnp
     from retrieval_framework import pipeline as P
+    from retrieval_framework import provenance
 
     cfg = spec.cfg
     if args.posterior:
@@ -194,7 +196,7 @@ def solve(args) -> int:
     meta = {
         "rung": args.rung,
         "spec": str(spec.path),
-        "network": str(pipe.fwd.chem.cfg.network),
+        "network": str(provenance.run_case(cfg.vulcan_cfg_name)["network"]),
         "seed": args.seed,
         "draws": args.draws,
         "posterior": str(args.posterior or ""),
@@ -234,16 +236,17 @@ def solve(args) -> int:
 
 
 def _load(paths):
-    zs = [np.load(p) for p in paths]
-    rows = np.concatenate([z["rows"] for z in zs])
-    out = {k: np.concatenate([z[k] for z in zs]) for k in ("u", "theta", "logL", "acc", "certified", "mu", "vmr")}
-    out.update(
-        rows=rows,
-        sigma=zs[0]["sigma"],
-        p_bar=zs[0]["p_bar"],
-        names=list(zs[0]["names"]),
-        meta=json.loads(str(zs[0]["meta"])),
-    )
+    with contextlib.ExitStack() as stack:
+        zs = [stack.enter_context(np.load(p)) for p in paths]
+        rows = np.concatenate([z["rows"] for z in zs])
+        out = {k: np.concatenate([z[k] for z in zs]) for k in ("u", "theta", "logL", "acc", "certified", "mu", "vmr")}
+        out.update(
+            rows=rows,
+            sigma=zs[0]["sigma"],
+            p_bar=zs[0]["p_bar"],
+            names=list(zs[0]["names"]),
+            meta=json.loads(str(zs[0]["meta"])),
+        )
     return out
 
 
@@ -272,6 +275,11 @@ def compare(args) -> int:
 
     a, b = _load([args.a]), _load(args.b)
     common, ia, ib = np.intersect1d(a["rows"], b["rows"], return_indices=True)
+    if common.size != a["rows"].size or common.size != b["rows"].size:
+        raise RuntimeError(
+            f"the two sides hold {a['rows'].size} and {b['rows'].size} rows and share {common.size}: a part file is "
+            "missing or repeated. Pass every --part of each side so both cover the same draws."
+        )
     if not np.array_equal(a["u"][ia], b["u"][ib]):
         raise RuntimeError("the two files hold different draws for the same rows")
     ok_a = a["certified"][ia] & (a["logL"][ia] > constants.REJECT_BELOW)

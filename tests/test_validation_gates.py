@@ -63,6 +63,33 @@ def test_e2e_gates_fail_a_nan_metric(scripts):
     assert over(_metrics(), none, np.array([False])) == ["no_jointly_certified_draw"]
 
 
+def test_e2e_compare_refuses_sides_that_do_not_cover_the_same_draws(scripts, tmp_path):
+    """A missing --part file must not read as a pass on the rows the other side happens to share."""
+
+    def side(name, n):
+        path = tmp_path / name
+        flat = {k: np.zeros(n) for k in ("logL", "acc")}
+        np.savez(
+            path,
+            rows=np.arange(n),
+            u=np.zeros((n, 1)),
+            theta=np.zeros((n, 1)),
+            mu=np.zeros((n, 1)),
+            vmr=np.ones((n, 1, 1)),
+            certified=np.ones(n, bool),
+            **flat,
+            sigma=np.ones(1),
+            p_bar=np.ones(1),
+            names=["x"],
+            meta=np.asarray('{"rung": "r"}'),
+        )
+        return str(path)
+
+    args = SimpleNamespace(a=side("a.npz", 10), b=[side("b.npz", 4)], worst=1, results=tmp_path)
+    with pytest.raises(RuntimeError, match="hold 10 and 4 rows and share 4: a part file is missing"):
+        scripts.e2e.compare(args)
+
+
 def test_the_cold_re_solve_runs_the_run_s_own_spec_and_vulcan3_config(scripts, tmp_path):
     """A run is set by two files, and an edit of either since the run is refused."""
     spec, case = tmp_path / "s.yaml", tmp_path / "case.yaml"
