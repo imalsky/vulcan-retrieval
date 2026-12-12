@@ -87,7 +87,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 - The refusal points are spec load, `submit.py`, `validate_env` and the run's first chunk. Keep the refusals: missing
   H2-He CIA, an unset planet identity (`rp_cm`, `rstar_cm`, `vulcan_cfg_name`; `validate_config`), a named data source
-  with too few bins in any mode, RESUME with no checkpoint.
+  with too few bins in any mode, RESUME with no checkpoint, a second run on a run directory another holds
+  (`run_setup.lock_run_dir`).
 - No spec key has a default: not in `runtime`, `sampler` or `config`. A spec states every key of `runtime` and
   `sampler`, every `config` key each case states (`case_keys.CASE_KEYS`, the `Config` fields with no `= None`) and
   the keys its mode reads (`case_keys.required_keys`: the priors and truths of the parameters

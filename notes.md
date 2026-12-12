@@ -30,21 +30,22 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   stopped after 17 min, inside its first batch, and has no result [M, `qstat`, its run.log]; its output folder (1.4 MB)
   is still on the NAS. The withdrawn runs' posterior, certificate, logs and checkpoint are kept on the NAS without their
   `anchors/`, so a report rebuilt there has no conditioning map. The maintainer's later design, the sulfur census
-  ("Design records"), is not started. The NAS trees are at vulcan3 `bc718ef`, vulcan-forward `2d3ae16` and the retrieval
-  commit after `ed19bd3`, clean, with the environment rebuilt for vulcan3 0.21.0 and `validate_env` passing on a node
-  (NAS job 137199) and no job queued [M]; the end-to-end check has not run on these commits. No next run is set.
+  ("Design records"), has started: its WASP-39b and HD 189733b runs are on the NAS, each from its own checkout, which
+  is not pulled while they run (the maintainer's report; their specs, job ids and code state are not checked from
+  daw). A chained `--resume` of them needs that checkout: the target digest changed after it (`manifest_version` 14).
+  The measurement owed on their posteriors is in todo (two steady states).
 - Network: the case's vulcan3 config names it (`network`, `atom_list`; no default), and every shipped case names the
   2025 SNCHO file (93 species). Every run up to v5 and the three WASP-107b runs solved the 2021
   `SNCHO_photo_network.txt` (89). Their config.json holds chemistry settings the run file set then, so the report and
   the forward checks refuse them and name the commit that reads them (`9e9c310`; there the refusal names the lines to
   add: the 2021 network, H,O,C,N,S, 7.0 bar). The maintainer decided against rerunning the finished runs
   on the 2025 file and against the WASP-107b prior-edge rerun (Tirr, C/O and log10 gamma edges widened).
-- Tests [M]: normal tier 361 passed in 73 s on daw CPU (`-n 6`); CI runs it serially on Python 3.10-3.12, and its
-  stack-free unit job (`fail_under` 80) enforces the coverage floor. Full tier on daw CPU at retrieval `7432018` with
-  vulcan3 0.20.0 and vulcan-forward 0.34.0: the job-path test
+- Tests [M]: normal tier 412 passed in 81 s on daw CPU (`-n 6`, retrieval `ff1c8a9`); CI runs it serially on Python
+  3.10-3.12, and its stack-free unit job (`fail_under` 80) enforces the coverage floor. The full tier last ran on daw
+  CPU at retrieval `7432018` with vulcan3 0.20.0 and vulcan-forward 0.34.0: the job-path test
   (`test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes`) passed alone on 10 unshared cores in 50.4 min; the
-  rest at `-n 8` gave 315 passed, 2 failed, 1 xfailed in 15.2 min. Both failures (todo) fail the same way with the
-  pins before (vulcan3 0.19.0, vulcan-forward 0.33.0), so the release did not cause them.
+  rest at `-n 8` gave 315 passed, 2 failed, 1 xfailed in 15.2 min, and both failures failed the same way with the pins
+  before (vulcan3 0.19.0, vulcan-forward 0.33.0). It has not run on the current pins.
 - Truth test [M] (`tests/test_truth_scores_highest.py`, slow): `generate_observations` at the smoke truth with the
   injected noise scaled to nothing (`truth_noise_inflation` 1e-30; the cloud at log10 kappa -3.0, so cloud_alpha acts),
   then the run's own cold batched log-likelihood (`run_nautilus.make_loglike`) on the truth and 8 points each stepped
@@ -833,8 +834,9 @@ HPC
   holder's host, pid and PBS job id. The kernel drops the lock when its holder exits or dies, so `--resume` of a dead
   run starts. Runs in different directories, as the nodes of a multi-node job run, do not touch each other's lock. A
   file system without flock refuses every run at that point, and one that keeps locks per node (Lustre `localflock`)
-  does not stop two nodes [I]; flock on the NAS /nobackup is not checked (todo). Pinned by `tests/test_run_spec.py` (a
-  second process, then killed) and `tests/test_run_nautilus_main.py` (refused before any write).
+  does not stop two nodes [I]; flock on the NAS /nobackup is not checked (todo, flock on the NAS /nobackup). Pinned by
+  `tests/test_run_spec.py` (a second process, then killed) and `tests/test_run_nautilus_main.py` (refused before any
+  write).
 - The maintainer decided: the target digest binds every data file the case reads, the exogibbs release and no absolute
   path (`manifest_version` 14). `provenance.case_inputs` hashes `top_BC_flux_file`, `bot_BC_flux_file` and `vul_ini`
   under vulcan3's own conditions for reading them (`use_topflux`, `use_botflux`, `atm_type` or `ini_mix` of
@@ -1454,7 +1456,7 @@ HPC
     (`constants.check_band`). In the code [M, the tests named]: the spec states `mie_species`, `mie_ln_sigma` and the
     two priors; a radius prior outside the table is refused at load and at the build (`tests/test_run_nautilus.py`,
     `tests/test_retrieval_forward_stub.py`); the run target holds the table's hash (`tests/test_provenance.py`).
-    The first spec at these settings, not submitted: `runs/survey/wasp39b_all.yaml`, WASP-39b on NIRISS SOSS, G395H
+    The first spec at these settings: `runs/survey/wasp39b_all.yaml`, WASP-39b on NIRISS SOSS, G395H
     and MIRI LRS (the set Dubey et al. fit), 1.02-12.05 um, the band to 826 cm^-1, the power-law cloud, the
     10000-step config and the S/O prior x0.01-100. It passes `--dry-run` (528 lanes), and
     on a CPU it builds on the real data (180 bins, 2483 bands) and two prior draws solve cold, both certified with
