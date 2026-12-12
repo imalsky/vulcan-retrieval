@@ -363,10 +363,12 @@ def test_the_target_digest_moves_with_the_exogibbs_release(monkeypatch):
 
 def test_the_same_trees_under_another_root_are_the_same_target(digest_pipe, tmp_path, monkeypatch):
     """A byte-identical clone under another root resumes: the manifest holds no absolute path, and each file's sha256
-    binds its content.
+    binds its content. The second root is reached through a link, as $VULCAN_PROJECT_ROOT may name one.
     """
+    (tmp_path / "b" / "deeper").mkdir(parents=True)
+    (tmp_path / "link").symlink_to(tmp_path / "b" / "deeper")
     digests = []
-    for root in (tmp_path / "a", tmp_path / "b" / "deeper"):
+    for root in (tmp_path / "a", tmp_path / "link"):
         repo = (root / "vulcan-retrieval").resolve()
         _path_case(repo)
         (root / "compose.txt").write_text("a\n")
@@ -375,7 +377,8 @@ def test_the_same_trees_under_another_root_are_the_same_target(digest_pipe, tmp_
         monkeypatch.setitem(
             sys.modules, "vulcan3.composition", SimpleNamespace(COM_FILE_PATH=str(root / "compose.txt"))
         )
-        cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml", obs_dir=repo / "data" / "obs")
+        obs_dir = root / "vulcan-retrieval" / "data" / "obs"  # through the link, as load_spec builds it
+        cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml", obs_dir=obs_dir)
         manifest = provenance.target_manifest(cfg, digest_pipe)
         assert str(tmp_path.resolve()) not in provenance._canonical(manifest)
         digests.append(provenance.manifest_digest(manifest))

@@ -668,7 +668,8 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
     from vulcan_forward import constants as engine_constants
 
     cfg_bound = {k: v for k, v in asdict(cfg).items() if k not in TARGET_FREE_KEYS}
-    cfg_bound["obs_dir"] = cfg.obs_dir and relpath(cfg.obs_dir, REPO)  # paths relative to the repo, as every path here
+    # Relative to the resolved repo root, as every path here: $VULCAN_PROJECT_ROOT may reach the data through a link.
+    cfg_bound["obs_dir"] = cfg.obs_dir and relpath(Path(cfg.obs_dir).resolve(), REPO)
 
     # The likelihood's actual inputs, not the file paths that produced them.
     h = hashlib.sha256()
