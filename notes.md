@@ -40,7 +40,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   the forward checks refuse them and name the commit that reads them (`9e9c310`; there the refusal names the lines to
   add: the 2021 network, H,O,C,N,S, 7.0 bar). The maintainer decided against rerunning the finished runs
   on the 2025 file and against the WASP-107b prior-edge rerun (Tirr, C/O and log10 gamma edges widened).
-- Tests [M]: normal tier 412 passed in 81 s on daw CPU (`-n 6`, retrieval `ff1c8a9`); CI runs it serially on Python
+- Tests [M]: normal tier 414 passed in 89 s on daw CPU (`-n 6`, retrieval `a98b789`); CI runs it serially on Python
   3.10-3.12, and its stack-free unit job (`fail_under` 80) enforces the coverage floor. The full tier last ran on daw
   CPU at retrieval `7432018` with vulcan3 0.20.0 and vulcan-forward 0.34.0: the job-path test
   (`test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes`) passed alone on 10 unshared cores in 50.4 min; the

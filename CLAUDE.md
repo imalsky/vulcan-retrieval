@@ -78,8 +78,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - No allocation, account or user path in a spec or a tracked script. Command buffers and every other XLA flag are the
   spec's `runtime.xla_flags` (off is the empty `--xla_gpu_enable_command_buffer=`, not an absent flag). Never `module
   load cuda` in a JAX process on the node. Never resume a checkpoint on changed physics or a changed target.
-- Recipes (queues, login, k-table fetch, env, profiling): notes "HPC (NAS GH200) and daw". The next run's launch
-  command: notes "Current state".
+- Recipes (queues, login, k-table fetch, env, profiling): notes "HPC (NAS GH200) and daw". The production runs and
+  the checkout they run from: notes "Current state".
 
 ## Rules
 
@@ -246,5 +246,5 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   `tools/run_nas.pbs`.
 - `docs/method.md`: the module map ("Modules"), the methods, their sources, the validation scripts' rungs and variants,
   the glossary.
-- notes: "Current state" (versions, pins, production setup, next run), "Runs", "Design records", "HPC (NAS GH200) and
+- notes: "Current state" (versions, pins, production setup and runs), "Runs", "Design records", "HPC (NAS GH200) and
   daw", "Superseded designs".
