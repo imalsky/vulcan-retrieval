@@ -331,6 +331,13 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
     with pytest.raises(SystemExit, match="PBS_GROUP"):
         main([spec, "--dry-run"])
     monkeypatch.setenv("PBS_GROUP", "g0")
+    # a shipped spec names its case relative to the repo root; submit from elsewhere still finds it
+    rel_case = str(Path(SMOKE_CASE).relative_to(Path(__file__).resolve().parents[1]))
+    rel_cfg = dict(SUBMITTABLE, walltime_seconds=165600.0, vulcan_cfg_name=rel_case)
+    rel_spec = _write(tmp_path / "r.yaml", {"config": rel_cfg})
+    monkeypatch.chdir(tmp_path)  # the call above moved to the repo
+    main([str(rel_spec), "--dry-run"])
+    capsys.readouterr()
     main([spec, "--dry-run"])
     line = capsys.readouterr().out
     assert "walltime=48:00:00" in line

@@ -154,8 +154,9 @@ def main(argv: list[str] | None = None) -> None:
         sys.exit(f"--nodes {args.nodes}: a {QUEUE} job holds 1 to {QUEUE_NODES} nodes")
     if args.nodes > len(args.spec):
         sys.exit(f"--nodes {args.nodes} for {len(args.spec)} spec(s): a node with no run is charged for nothing")
-    specs = [load_spec(path.resolve()) for path in args.spec]
-    os.chdir(REPO)  # the job's working directory: paths resolve as there
+    paths = [path.resolve() for path in args.spec]
+    os.chdir(REPO)  # the job's working directory: the spec's case-config path resolves as there
+    specs = [load_spec(path) for path in paths]
     group = _safe(os.environ.get("PBS_GROUP", ""), "PBS_GROUP")
     if not group:
         sys.exit("set PBS_GROUP to the allocation the job is charged to (qsub -W group_list)")
