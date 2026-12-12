@@ -231,7 +231,7 @@ runtime:
 sampler:
   n_live: 1000        # live points
   n_eff: 5000         # nautilus stops at this many effective posterior samples
-  n_batch: null       # points per batch; null is 3 for each chemistry lane
+  n_batch: 1584       # points per batch; the shipped specs use 3 for each chemistry lane
   warm_starts: true   # start each solve from a nearby solved atmosphere
 ```
 
@@ -239,18 +239,19 @@ sampler:
 
 | Group | Keys |
 |---|---|
-| The chemistry | `vulcan_cfg_name`, `network`, `atom_list`, `nz`, `count_max`, `dt_max`, `cfg_overrides` |
+| The chemistry | `vulcan_cfg_name` |
 | The spectrum | `molecules`, `nu_min`, `nu_max`, `art_nlayer`, `art_pbtm_bar`, `cloud_model` |
 | The planet | `rp_cm`, `rstar_cm`, `tp_gravity_cgs`, `p_ref_bar` |
 | The data | `obs_dir`, `obs_products`, `combo`, `obs_wl_lo`, `obs_wl_hi` |
 | The priors | one `prior_*` key for each fitted parameter |
 | The run | `seed`, `cold_lanes`, `walltime_seconds` |
 
-`vulcan_cfg_name` names the vulcan3 config that the chemistry starts from. `cfg_overrides` changes keys of that
-config for the fit.
+`vulcan_cfg_name` names the vulcan3 config that owns every chemistry setting: the network and its elements, the
+number of layers, the step cap and the tolerance. A run file changes none of them, and it is refused if it states one.
+To change one, copy the vulcan3 config, change the key there and name the copy as `vulcan_cfg_name`.
 
-A variant is a second file that names the first as its `base:`. It restates only the keys that it changes. Its
-`unset:` list removes keys of the base.
+A variant is a second whole file: a copy of the first with its values changed. A file takes no key from another
+(`base:` and `unset:` are refused).
 
 ### The options of a fit
 
@@ -258,7 +259,6 @@ These `config` keys choose the model. The last column gives the part of the code
 
 | Key | Options | Acts on |
 |---|---|---|
-| `network`, `atom_list` | any [vulcan3 network](#the-networks) and its elements | vulcan3, the chemistry |
 | `vulcan_cfg_name` | a [vulcan3 config](#the-vulcan3-config-file), as a name or a path | vulcan3, the chemistry |
 | `infer_s_o` | fit S/O as well as the metallicity and C/O | vulcan3, the chemistry |
 | `tp_infer_gamma` | fit the ratio of the visible opacity to the infrared opacity | the temperature profile, which vulcan3 and ExoJAX both read |

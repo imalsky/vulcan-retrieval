@@ -4,8 +4,8 @@ One file describes a fit. It holds the planet, the data, the molecules, the prio
 parts of [the file](https://github.com/imalsky/vulcan-retrieval/blob/main/runs/w39b_smc_retrieval/smoke.yaml) of the
 test case from tutorials 2 and 3 follow.
 
-The first part sets the planet, the reaction network, the number of layers, the cloud model and the molecules in the
-spectrum.
+The first part sets the planet, the vulcan3 config (which holds the reaction network and the number of layers), the
+cloud model and the molecules in the spectrum.
 
 ```{literalinclude} ../../runs/w39b_smc_retrieval/smoke.yaml
 :language: yaml

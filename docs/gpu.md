@@ -22,16 +22,18 @@ The check fails if JAX starts on the CPU.
 
 ## 2. Set the run file
 
-Make a variant of a run file. A variant names its base and restates the keys that it changes. The variant below sets
-the solver to one that runs on any GPU, and lowers the number of lanes.
+Make a variant of a run file: copy `wasp39_test1.yaml` to a new file and change the values there. A run file is
+whole, so a variant takes no key from another file (`base:` is refused). The lines below are the ones to change. They
+set the solver to one that runs on any GPU, lower the number of lanes, and set the batch width to three times the lanes.
 
 ```yaml
-base: wasp39_test1.yaml
 runtime:
   solver: fast               # the block solver; fast runs on any GPU and on a CPU
   chem_rhs: codegen
   gpu_memory_fraction: 0.90  # the share of the GPU memory that JAX takes at the start
   xla_flags: null
+sampler:
+  n_batch: 852               # 3 x cold_lanes, as in the shipped run files
 config:
   cold_lanes: 284            # the atmospheres solved side by side
 ```
@@ -43,13 +45,13 @@ config:
 | `chem_rhs` | The form of the reaction-rate code, `codegen` or `grouped`. The WASP-39b run file uses `grouped` with `ffi`, where it gives the same result and is faster. |
 | `xla_flags` | Flags for the JAX compiler. The WASP-39b run file sets flags for its own GPU, and `null` sets none. |
 | `gpu_memory_fraction` | The share of the GPU memory that JAX takes at the start. |
-| `n_batch` | In the `sampler` block. The number of points that nautilus asks for at once. At `null`, it is 3 for each lane. |
+| `n_batch` | In the `sampler` block. The number of points that nautilus asks for at once. It is a number, with no default. The shipped run files set it to 3 for each lane. |
 
 A change in the number of lanes makes a new run. Start it from the beginning, and do not resume the old one.
 
 ## 3. Run
 
-Save the variant beside its base, here as `runs/w39b_smc_retrieval/my_gpu.yaml`. Print the settings first, then run.
+Save the copy beside the original, here as `runs/w39b_smc_retrieval/my_gpu.yaml`. Print the settings first, then run.
 
 ```bash
 python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/my_gpu.yaml --dry-run

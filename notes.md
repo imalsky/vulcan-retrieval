@@ -1026,7 +1026,10 @@ HPC
   only); not yet run on the real solver.
 - Launch guards (the maintainer decided: no check or pre-run a user must know to run; errors as early as possible).
   `load_spec` refuses a value no run can use (a prior that is not two finite bounds lo < hi, a Gaussian sigma <= 0, a
-  negative seed or `obs_max_bin_R`, a memory fraction outside (0, 1]) and a run with no data source that injects none.
+  negative seed or `obs_max_bin_R`, a memory fraction outside (0, 1], a group named twice in `combo` or a product file
+  twice in one group, which would count every bin twice) and a run with no data source that injects none. A product CSV
+  with fewer than two data rows is refused by file name (`read_rprs_csv`), and the first chunk of a synthetic run refuses
+  a truth outside a uniform prior or whose T-P profile leaves the window the draws are held to (`generate_observations`).
   `submit.py` and `validate_env --spec` refuse missing inputs (`run_setup.check_inputs`) and a job whose spec or
   vulcan3 config was edited after submission (`run_setup.spec_digest`); `submit.py` and `run_nautilus` share one run-directory check
   (`run_setup.check_run_dir`; an empty `anchors/` left by a startup refusal does not block a resubmit), and `submit.py`
@@ -1604,6 +1607,10 @@ HPC
   - Rebuilding an archived run (`nautilus_report.config_from_json`) fills no key: a Config key its config.json lacks
     is refused, and so is a chemistry setting it records, naming the commit that reads it ("Current state", Network).
     It also refuses a vulcan3 config, atmosphere or stellar-flux file that differs from the run's.
+  - The report's `nautilus_spectra.npz` carries the sha256 of the posterior it was drawn from: a certificate ignores
+    a file of another posterior (a resume rewrote it), `--spectra 0` removes a `spectrum_fit.png` it cannot match, and
+    `--spectra N` stops when the data files' bins differ from `observations.npz`. The recorded `obs_dir` is absolute: a
+    run copied to another machine needs that path, and otherwise the report stops with a missing file.
   - The data loader (`observations.read_rprs_csv`) drops rows with a non-finite wavelength or sigma and repairs reversed
     bin edges, and logs the counts: published products carry padding rows.
   - The synthetic bin grid's R = 200 and 120 ppm (`constants.SYNTH_R`, `SYNTH_SIGMA_PPM`) are fixed constants of the
