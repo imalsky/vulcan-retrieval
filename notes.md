@@ -426,6 +426,14 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   no timed batch]. The remaining headroom per tick is small: perfect fusion of the XLA part caps at 1.29x, clean fused
   designs gave 1.00-1.09x, and the CUDA solve's own at 528 lanes is about 1.15x [E]. The limit is the steps a lane
   takes in sequence, not the cost of a step.
+- Seeding the cold first batch (`scratch/seed_cold/`): only batch 1 is cold, so the most any seed can save is the
+  excess of batches 1 and 2 over two warm batches, 1.2-6.2% of the first campaign's runs [M, their batch logs] and
+  about 0.7-0.9% of a 46 h survey run [E]. A library seed from an earlier run's certified columns took 974 s of chemistry
+  against 2345-2383 s cold on the probe's batch (618 certified against 613; 26 lost at the cap, 31 gained) [M]; over
+  the 587 rows certified both ways the largest bin difference is median 0.47 ppm, 90% 6.3, max 314 [M, daw RT]. A
+  staged batch (a space-filling subset cold, the rest warm from it) costs at least the all-cold batch [replayed], as
+  capped rows set the tail of both stages; a step-budgeted subset needs a per-call cap and a second program (a full-run
+  A/B under "Design records").
 - Sampling-phase fan-out (not built and not tracked: dropped from the todo by the maintainer): after exploration the shells are fixed and each batch is an
   independent draw from one, so N jobs can draw and solve their own batches and a merge pools the per-shell counts
   (nautilus sampler.py: `add_bound` only while exploring, the estimator per shell). Replay of 10 finished NAS runs [E]:
