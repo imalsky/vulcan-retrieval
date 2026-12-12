@@ -453,9 +453,9 @@ def _identity_caveats(manifest: dict, manifest_digest: str | None, digest: str, 
             "target_manifest.json does not hash to this run's target digest: the identity "
             "files in this directory belong to a different run."
         )
-    dirty = sorted(r for r, s in run_code.items() if (s or {}).get("dirty"))
+    dirty = sorted(r for r, s in run_code.items() if (s or {}).get("dirty") is not False)  # None: git could not run
     if dirty:
-        caveats.append(f"The run's {', '.join(dirty)} tree(s) had uncommitted changes.")
+        caveats.append(f"The run's {', '.join(dirty)} tree(s) had uncommitted changes, or git could not say.")
     moved = sorted(r for r, s in run_code.items() if (s or {}).get("commit") != (code_now.get(r) or {}).get("commit"))
     if moved:
         caveats.append(
@@ -696,7 +696,7 @@ def _model_spectra(
 
     from retrieval_framework import pipeline as P
 
-    post = np.load(out / "nautilus_posterior.npz")
+    post, posterior_sha256 = provenance._read_npz_hashed(out / "nautilus_posterior.npz")  # one read, as hashed
     rng = np.random.default_rng(int(C.need(cfg.seed, "seed")) + 1)
     theta = np.asarray(post["theta"], np.float64)
     idx = rng.choice(len(theta), size=int(n), p=weights(post["log_w"]))
@@ -722,7 +722,7 @@ def _model_spectra(
         theta=theta,
         model=mu,
         certified=ok,
-        posterior_sha256=np.asarray(provenance._sha256(out / "nautilus_posterior.npz")),
+        posterior_sha256=np.asarray(posterior_sha256),
         unmodeled_species=np.asarray(list(unmodeled), dtype="<U16"),
         unmodeled_vmr=np.asarray(list(unmodeled.values()), np.float64),
         unmodeled_not_performed=np.asarray(not_run),

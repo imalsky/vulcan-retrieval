@@ -388,6 +388,11 @@ def test_the_manifest_records_each_commit_and_a_matching_tree_raises_no_code_cav
     moved = nautilus_report._identity_caveats(manifest, digest, digest, _repo(commit="b" * 40))
     assert len(moved) == 1
     assert "another commit" in moved[0]
+    # a run that started where git could not run has no code identity: the certificate says so, whatever it reads now
+    blind = {**manifest, "code": {"r": None}}
+    unknown = nautilus_report._identity_caveats(blind, digest, digest, {"r": None})
+    assert len(unknown) == 1
+    assert "git could not say" in unknown[0]
 
 
 def test_a_case_file_reads_the_same_numbers_as_vulcan3_does(tmp_path, monkeypatch):
@@ -401,3 +406,17 @@ def test_a_case_file_reads_the_same_numbers_as_vulcan3_does(tmp_path, monkeypatc
     monkeypatch.chdir(tmp_path)
     (tmp_path / "W39b").mkdir()
     assert provenance.case_config("W39b")[0].name == "W39b.yaml"
+
+
+def test_the_posterior_read_gives_the_hash_of_the_bytes_it_read(tmp_path):
+    """A file rewritten after the read must not change what the stamp says the arrays came from."""
+    import numpy as np
+
+    path = tmp_path / "p.npz"
+    np.savez(path, theta=np.arange(3.0))
+    want = provenance._sha256(path)
+    post, sha = provenance._read_npz_hashed(path)
+    np.savez(path, theta=np.zeros(3))
+    assert sha == want
+    assert sha != provenance._sha256(path)
+    np.testing.assert_array_equal(post["theta"], np.arange(3.0))

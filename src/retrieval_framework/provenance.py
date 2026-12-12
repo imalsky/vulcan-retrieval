@@ -9,6 +9,7 @@ manifest beside its outputs and binds its checkpoint to the digest, so a resume 
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import platform
@@ -67,6 +68,12 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def _read_npz_hashed(path: Path) -> tuple[Any, str]:
+    """Return an npz file's arrays and the sha256 of the bytes they came from, in one read of the file."""
+    raw = path.read_bytes()
+    return np.load(io.BytesIO(raw)), hashlib.sha256(raw).hexdigest()
 
 
 def _git_raw(repo: Path, *args: str) -> str | None:

@@ -18,6 +18,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from retrieval_framework import config_schema as C, constants, observations as OBS, stellar
+from retrieval_framework.anchors import atomic_savez
 from retrieval_framework.nuisance import make_nuisance_marginal
 
 if TYPE_CHECKING:
@@ -45,7 +46,7 @@ logger = logging.getLogger("retrieval")
 
 
 def save_npz(path: Path, **arrays: Any) -> None:
-    """Save arrays to an npz file, creating its directory.
+    """Save arrays to an npz file, creating its directory; a write cut short leaves the old file, never half a new one.
 
     Parameters
     ----------
@@ -56,7 +57,7 @@ def save_npz(path: Path, **arrays: Any) -> None:
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    np.savez(path, **arrays)
+    atomic_savez(path, **arrays)
 
 
 class EvalStats(NamedTuple):

@@ -334,3 +334,21 @@ def test_the_heterogeneity_term_is_the_rackham_factor_per_visit_and_vanishes_wit
     np.testing.assert_allclose(mu(0.2, 4000.0)[in_a], mu_plain[in_a] / (1.0 - 0.2 * (1.0 - 0.8**4)), rtol=1e-12)
     np.testing.assert_array_equal(mu(0.2, 4000.0)[in_b], mu_plain[in_b])
     assert not np.isfinite(mu(0.2, 7500.0)).any()
+
+
+def test_save_npz_leaves_the_old_file_when_the_write_is_cut_short(tmp_path, monkeypatch):
+    """A run killed while it writes nautilus_posterior.npz must not leave a truncated zip for the report."""
+    path = tmp_path / "nautilus_posterior.npz"
+    P.save_npz(path, theta=np.arange(3.0))
+
+    def cut_short(target, **_arrays):
+        with target if hasattr(target, "write") else open(target, "wb") as fh:
+            fh.write(b"half")
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(np, "savez", cut_short)
+    with pytest.raises(KeyboardInterrupt):
+        P.save_npz(path, theta=np.zeros(3))
+    monkeypatch.undo()
+    with np.load(path) as z:
+        np.testing.assert_array_equal(z["theta"], np.arange(3.0))
