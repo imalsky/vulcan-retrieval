@@ -19,6 +19,8 @@ from pathlib import Path
 
 import numpy as np
 
+import retrieval_framework.forward.config  # noqa: F401  # hands the engine its data root, as every spec-driven path does
+
 # one copy of the git/hash primitives, owned by the provenance module
 from retrieval_framework.provenance import _data_identity, _repo_states, _sha256, _versions, science_data_identity
 
