@@ -734,10 +734,12 @@ Sampler and policy
   nautilus solves replayed on CPU: "Approaches tried". Caps of 3e4 / 1e4 gave open-ended init tails (64073, 64163); 29%
   stayed censored at 20000.
 - Config keys enter the target digest (`provenance.TARGET_FREE_KEYS` lists the exceptions): no measurement. The manifest
-  (`manifest_version` 11) binds what CLAUDE.md's run-target rule lists (not every bound solver variable moves results:
-  design) and the sha256 of the case's vulcan3 config and of the atm and stellar-flux files it names
-  (`provenance.case_inputs`; a path-style case, the survey's, lives outside every tree the code state binds); it
-  records each repository's `dirty` without hashing it. vulcan3's code state binds the packaged network, NASA9 folder
+  (`manifest_version` 14) binds what CLAUDE.md's run-target rule lists (not every bound solver variable moves results:
+  design) and the sha256 of the case's vulcan3 config, of the atm and stellar-flux files it names and of the
+  boundary-flux and start-column files (`top_BC_flux_file`, `bot_BC_flux_file`, `vul_ini`) when vulcan3 reads them
+  (`provenance.case_inputs`; a path-style case, the survey's, lives outside every tree the code state binds), and the
+  exogibbs release among the versions; it records each repository's `dirty` without hashing it. Every path in it is
+  relative to the repo root, so the same trees under another root are the same target. vulcan3's code state binds the packaged network, NASA9 folder
   and abundance preset. Each field, changed alone, moves the digest (`tests/test_provenance.py`).
 - Quote from the weighted points: `nautilus_posterior.npz`'s `samples` come from `sampler.posterior(equal_weight=True)`
   (`run_nautilus.main`), which draws about sum(w)/max(w) samples (256 for 90302) [M].
@@ -804,6 +806,15 @@ HPC
 
 ## Design records
 
+- The maintainer decided: the target digest binds every data file the case reads, the exogibbs release and no absolute
+  path (`manifest_version` 14). `provenance.case_inputs` hashes `top_BC_flux_file`, `bot_BC_flux_file` and `vul_ini`
+  under vulcan3's own conditions for reading them (`use_topflux`, `use_botflux`, `atm_type` or `ini_mix` of
+  `vulcan_ini` or `table`); no shipped case reads one. `_versions` records exogibbs, which makes every cold start, since
+  `validate_env` checks only its floor. The manifest's paths (`config.obs_dir` and each case, composition and
+  chemistry-input file) are relative to the repo root, and each file's sha256 binds its content. The change moved every
+  digest, so no checkpoint written before it resumes after it. Limit [I]: a file outside the repo (vulcan3's packaged
+  composition table) is recorded by its path relative to the repo root, so another install layout is another target.
+  Pinned by `tests/test_provenance.py`; all 16 shipped specs load and build a manifest with no absolute path [M].
 - The maintainer decided: the survey configs' pressure comment says 100 bar, as the grid does. The edit changed
   every survey case's config bytes and so its target digest; a run started before it resumes only from the
   checkout it started on.
@@ -1627,8 +1638,8 @@ HPC
     bin edges, and logs the counts: published products carry padding rows.
   - The synthetic bin grid's R = 200 and 120 ppm (`constants.SYNTH_R`, `SYNTH_SIGMA_PPM`) are fixed constants of the
     test grid a spec with no data source runs on, not case settings.
-  - `validate_env` lets exogibbs 0.6.0rc1 pass the 0.6.0 floor; `tools/gpu_kernel_test.pbs` installs on the shared
-    userbase with no lock.
+  - `validate_env` lets exogibbs 0.6.0rc1 pass the 0.6.0 floor for a fresh run (the target digest records the release,
+    so a resume across releases is refused); `tools/gpu_kernel_test.pbs` installs on the shared userbase with no lock.
 
 ## Literature (WASP-39b comparison set)
 

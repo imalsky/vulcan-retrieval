@@ -128,7 +128,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   checks abort on any freeze in the draws they re-solve; only a warm run's end-of-run spot-check counts a frozen row
   as not certified.
 - The run target is every Config key outside `provenance.TARGET_FREE_KEYS`, the bytes of the case's vulcan3 config,
-  atmosphere and UV files (`provenance.case_inputs`), the solver env choices (`VULCAN3_SOLVER`,
+  atmosphere and UV files and of the boundary-flux and start-column files it reads (`provenance.case_inputs`), the
+  package versions, the solver env choices (`VULCAN3_SOLVER`,
   `VULCAN3_CHEM_RHS`, `VULCAN3_BT_BUFFERS`) and the rest of the runtime block, the composition table, the network,
   its thermo data, the abundance preset and (with photochemistry on) the cross sections when they resolve outside
   vulcan3's package, the JAX backend, both packages'

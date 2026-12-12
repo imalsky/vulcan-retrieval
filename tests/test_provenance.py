@@ -17,6 +17,22 @@ from conftest import SMOKE_CASE, case_config
 
 # digest_pipe stubs this, so that a test without the data tree can build a manifest.
 SCIENCE_DATA_IDENTITY = provenance.science_data_identity
+# A path-style case at data/c/C.yaml with its own atm and stellar-flux files and the packaged chemistry inputs.
+PATH_CASE = (
+    "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: thermo/SNCHO_photo_network_2025.txt\n"
+    "fastchem_solar_abundance_file: thermo/solar_element_abundances.dat\ncross_folder: thermo/photo_cross/\n"
+    "use_photo: true\n"
+)
+
+
+def _path_case(repo: Path, extra: str = "") -> Path:
+    """Write PATH_CASE, plus ``extra`` lines, and its two data files under ``repo``; return the case folder."""
+    case = repo / "data" / "c"
+    case.mkdir(parents=True, exist_ok=True)
+    (case / "atm.txt").write_text("atm\n")
+    (case / "sflux.txt").write_text("flux\n")
+    (case / "C.yaml").write_text(PATH_CASE + extra)
+    return case
 
 
 def test_data_identity_never_reports_null_opacity_without_saying_why(tmp_path, monkeypatch):
@@ -119,8 +135,8 @@ def test_target_digest_binds_each_runtime_input_and_fixed_number_alone(digest_pi
     for var in ("XLA_FLAGS", "XLA_PYTHON_CLIENT_MEM_FRACTION"):
         monkeypatch.delenv(var, raising=False)
     m = provenance.target_manifest(cfg, digest_pipe)
-    assert m["manifest_version"] == 13
-    assert m["composition_file"]["path"] == str(table.resolve())
+    assert m["manifest_version"] == 14
+    assert m["composition_file"]["path"] == os.path.relpath(table.resolve(), provenance.REPO)
     d0 = provenance.manifest_digest(m)
 
     def digest() -> str:
@@ -297,15 +313,7 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
     """
     repo = Path(__file__).resolve().parents[1]
     monkeypatch.chdir(tmp_path)
-    case = tmp_path / "data" / "c"
-    case.mkdir(parents=True)
-    (case / "atm.txt").write_text("atm\n")
-    (case / "sflux.txt").write_text("flux\n")
-    (case / "C.yaml").write_text(
-        "atm_file: data/c/atm.txt\nsflux_file: data/c/sflux.txt\nnetwork: thermo/SNCHO_photo_network_2025.txt\n"
-        "fastchem_solar_abundance_file: thermo/solar_element_abundances.dat\ncross_folder: thermo/photo_cross/\n"
-        "use_photo: true\n"
-    )
+    case = _path_case(tmp_path)
     cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
     d0 = provenance.target_digest(cfg, digest_pipe)
     for f in ("atm.txt", "sflux.txt", "C.yaml"):
@@ -317,6 +325,61 @@ def test_target_digest_binds_a_path_style_case_and_its_files(digest_pipe, tmp_pa
     for name in ("W39b", "data/survey/w96b/w96b_survey.yaml"):
         got = provenance.case_inputs(name)
         assert all(got[k] for k in ("config", "atm_file", "sflux_file")), (name, got)
+
+
+@pytest.mark.parametrize(
+    ("key", "switch"),
+    [
+        ("top_BC_flux_file", "use_topflux: true"),
+        ("bot_BC_flux_file", "use_botflux: true"),
+        ("vul_ini", "ini_mix: vulcan_ini"),
+        ("vul_ini", "atm_type: table"),
+    ],
+)
+def test_target_digest_binds_each_data_file_the_case_reads(key, switch, digest_pipe, tmp_path, monkeypatch):
+    """A boundary-flux or start-column file is outside every code state: once the case reads it, an edit to it is
+    another target. A file the case names but does not read is not part of the target.
+    """
+    monkeypatch.chdir(tmp_path)
+    case = _path_case(tmp_path, f"{key}: data/c/extra.txt\n")
+    (case / "extra.txt").write_text("extra\n")
+    assert key not in provenance.case_inputs("data/c/C.yaml")
+    _path_case(tmp_path, f"{key}: data/c/extra.txt\n{switch}\n")
+    cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml")
+    d0 = provenance.target_digest(cfg, digest_pipe)
+    (case / "extra.txt").write_text("edited\n")
+    assert provenance.target_digest(cfg, digest_pipe) != d0, f"{key} not bound"
+
+
+def test_the_target_digest_moves_with_the_exogibbs_release(monkeypatch):
+    """The exogibbs release makes every cold start, and validate_env checks only its floor: it is part of the target."""
+    monkeypatch.setitem(sys.modules, "exojax", SimpleNamespace(__version__="2.6.0"))  # exojax must follow vulcan_chem
+    releases = {"exogibbs": "0.6.0"}
+    monkeypatch.setattr(provenance, "version", lambda dist: releases.get(dist, "1.0"))
+    before = provenance._versions()
+    releases["exogibbs"] = "0.6.0rc1"
+    assert provenance._versions() != before
+
+
+def test_the_same_trees_under_another_root_are_the_same_target(digest_pipe, tmp_path, monkeypatch):
+    """A byte-identical clone under another root resumes: the manifest holds no absolute path, and each file's sha256
+    binds its content.
+    """
+    digests = []
+    for root in (tmp_path / "a", tmp_path / "b" / "deeper"):
+        repo = (root / "vulcan-retrieval").resolve()
+        _path_case(repo)
+        (root / "compose.txt").write_text("a\n")
+        monkeypatch.setattr(provenance, "REPO", repo)
+        monkeypatch.chdir(repo)
+        monkeypatch.setitem(
+            sys.modules, "vulcan3.composition", SimpleNamespace(COM_FILE_PATH=str(root / "compose.txt"))
+        )
+        cfg = case_config(molecules=("H2O",), vulcan_cfg_name="data/c/C.yaml", obs_dir=repo / "data" / "obs")
+        manifest = provenance.target_manifest(cfg, digest_pipe)
+        assert str(tmp_path.resolve()) not in provenance._canonical(manifest)
+        digests.append(provenance.manifest_digest(manifest))
+    assert digests[0] == digests[1]
 
 
 def test_target_digest_binds_the_condensate_table(digest_pipe, monkeypatch, tmp_path):

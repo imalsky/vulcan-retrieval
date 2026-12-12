@@ -1,9 +1,9 @@
 """Run provenance: code, version and data identity, and the target manifest.
 
 The target digest is the sha256 of the canonical manifest (``target_manifest``: resolved config, ordered priors,
-observation arrays, opacity and CIA content, code commits and versions, the solver environment, the composition table,
-the JAX backend and both packages' fixed numbers). A run writes the
-manifest beside its outputs and binds its checkpoint to the digest, so a resume across a change is refused.
+observation arrays, opacity and CIA content, the case's files, code trees and versions, the solver environment, the
+composition table, the JAX backend and both packages' fixed numbers; every path relative to the repo root). A run writes
+the manifest beside its outputs and binds its checkpoint to the digest, so a resume across a change is refused.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError, version
+from os.path import relpath
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -150,7 +151,7 @@ def _versions() -> dict:
             out[mod] = __import__(mod).__version__
         except (ImportError, AttributeError):
             out[mod] = None
-    for dist in ("vulcan3", "vulcan-forward", "vulcan-retrieval"):
+    for dist in ("vulcan3", "vulcan-forward", "vulcan-retrieval", "exogibbs"):  # exogibbs makes every cold start
         try:
             out[dist] = version(dist)
         except PackageNotFoundError:
@@ -224,8 +225,8 @@ def _vulcan3_root() -> Path:
 
 
 def _file_identity(path: Path) -> dict[str, str] | None:
-    """Return a file's path and sha256, or None when absent."""
-    return {"path": str(path), "sha256": _sha256(path)} if path.is_file() else None
+    """Return a file's path, relative to the repo root as every manifest path is, and sha256; None when absent."""
+    return {"path": relpath(path, REPO), "sha256": _sha256(path)} if path.is_file() else None
 
 
 class _StrictLoader(yaml.SafeLoader):
@@ -433,10 +434,10 @@ def check_case_file(out_dir: Path, name: str) -> None:
         "sflux_file": "stellar-flux file",
     }
     for key, have in now.items():
-        want = ran["config" if key == "config copy" else key]["sha256"]
+        want = (ran.get("config" if key == "config copy" else key) or {}).get("sha256", "<none>")
         if have is None or have["sha256"] != want:
             raise RuntimeError(
-                f"{have and have['path']} is not the {labels[key]} the run in {out_dir} "
+                f"{have and have['path']} is not the {labels.get(key, key)} the run in {out_dir} "
                 f"solved with (sha256 {have and have['sha256'][:12]}, the run's {want[:12]}). The run's copy of its "
                 f"vulcan3 config is {CASE_FILE} there: restore the file the run used."
             )
@@ -527,7 +528,7 @@ def case_data_file(rel: str | Path) -> Path:
 
 
 def case_inputs(name: str | None) -> dict | None:
-    """Return the sha256 of the case's vulcan3 config and of the atm and stellar-flux files it names.
+    """Return the sha256 of the case's vulcan3 config, its atm and stellar-flux files and each data file it reads.
 
     A path-style case lives outside the trees the code state binds, so these hashes are its only identity.
 
@@ -539,15 +540,17 @@ def case_inputs(name: str | None) -> dict | None:
     Returns
     -------
     dict or None
-        ``config``, ``atm_file`` and ``sflux_file`` identities.
+        ``config``, ``atm_file`` and ``sflux_file`` identities, and those of ``top_BC_flux_file``,
+        ``bot_BC_flux_file`` and ``vul_ini`` when the case reads them.
     """
     if not name:
         return None
     path, case = case_config(name)
-    out = {"config": _file_identity(path)}
-    for key in ("atm_file", "sflux_file"):
-        out[key] = _file_identity(case_data_file(case[key]))
-    return out
+    # vulcan3's own conditions for reading each file (runtime_validation); spec load refuses a file that omits a key.
+    reads = {"top_BC_flux_file": case.get("use_topflux"), "bot_BC_flux_file": case.get("use_botflux")}
+    reads["vul_ini"] = bool({"vulcan_ini", "table"} & {case.get("atm_type"), case.get("ini_mix")})
+    keys = ["atm_file", "sflux_file", *(k for k, read in reads.items() if read)]
+    return {"config": _file_identity(path)} | {k: _file_identity(case_data_file(case[k])) for k in keys}
 
 
 def _data_identity(out_dir: Path, cfg_dict: dict) -> dict:
@@ -609,7 +612,7 @@ def _composition_file() -> dict[str, str]:
         if value is None:
             value = str(yaml.safe_load((_vulcan3_root() / "configs" / "default.yaml").read_text())["com_file"])
         path = case_data_file(value)
-    return {"path": str(path), "sha256": _sha256(path)}
+    return {"path": relpath(path, REPO), "sha256": _sha256(path)}
 
 
 def _tree_sha256(path: Path) -> str:
@@ -638,7 +641,7 @@ def _external_chemistry_inputs(cfg: C.Config) -> dict[str, dict[str, str]]:
     inputs = [("network", net), ("nasa9", net.parent / "NASA9"), ("abundance_preset", preset)]
     if case["use_photo"]:
         inputs.append(("cross_folder", case_data_file(case["cross_folder"])))
-    return {label: {"path": str(f), "sha256": _tree_sha256(f)} for label, f in inputs if not f.is_relative_to(pkg)}
+    return {k: {"path": relpath(f, REPO), "sha256": _tree_sha256(f)} for k, f in inputs if not f.is_relative_to(pkg)}
 
 
 def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
@@ -665,6 +668,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
     from vulcan_forward import constants as engine_constants
 
     cfg_bound = {k: v for k, v in asdict(cfg).items() if k not in TARGET_FREE_KEYS}
+    cfg_bound["obs_dir"] = cfg.obs_dir and relpath(cfg.obs_dir, REPO)  # paths relative to the repo, as every path here
 
     # The likelihood's actual inputs, not the file paths that produced them.
     h = hashlib.sha256()
@@ -674,7 +678,7 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
 
     return {
         # Bumped when the manifest's fields change, or the evaluators' keep/reject or start logic changes the target.
-        "manifest_version": 13,
+        "manifest_version": 14,
         "config": cfg_bound,
         "params": {
             "names": list(pipe.names),
