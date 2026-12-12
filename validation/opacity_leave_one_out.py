@@ -108,8 +108,13 @@ def deltas_at(pipe, theta, candidates):
     full, wo = pipe.fwd.rt.transmission_depth_r(
         vmr, vmr_h2, T_art, mmw_art, lnR0, vmr_he=vmr_he, wo_mols=list(candidates), **pipe.fwd.rt_kwargs(cloud, lnM)
     )
-    B = np.asarray(pipe.B, np.float64)
-    return np.abs(np.asarray(wo, np.float64) @ B.T - (B @ np.asarray(full, np.float64))[None, :])
+    import jax
+    import jax.numpy as jnp
+
+    th = jnp.asarray(theta, pipe.dtype)
+    # binned as the likelihood bins, the stellar factor included; any offsets cancel in the difference
+    binned = np.asarray(jax.vmap(lambda d: pipe._mu_from_depth(d, th))(jnp.vstack([full[None], wo])), np.float64)
+    return np.abs(binned[1:] - binned[:1])
 
 
 def _screen(pipe, states, candidates):

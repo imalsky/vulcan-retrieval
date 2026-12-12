@@ -82,7 +82,7 @@ def _mass(pipe, theta, sigma):
             aux = pipe.fwd.aux_from_y(Y[k], th[k, : pipe.n_chem_tp])
             lnR0, cloud, base_lnM = pipe.rt_args(th[k])
             d = pipe.fwd.rt_depth(aux, lnR0, cloud, base_lnM + lnM)
-            rows.append(np.asarray(pipe.B, np.float64) @ np.asarray(d, np.float64))
+            rows.append(np.asarray(pipe._mu_from_depth(d, th[k]), np.float64))  # binned as the likelihood bins
         return np.asarray(rows)
 
     base = at(0.0)

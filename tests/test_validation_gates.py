@@ -107,7 +107,8 @@ def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):
         lnM_idx=i_m,
         _cloud_lo=i_deck,
         n_cloud=1,
-        B=np.eye(2),
+        # the likelihood's binning, with a stellar factor of 2 standing in for tls_factor
+        _mu_from_depth=lambda depth, _th: 2.0 * jnp.asarray(depth),
         fwd=SimpleNamespace(
             chem_solve_cold_diag=lambda _c: (np.ones(1), SimpleNamespace(conv_normal=True)),
             aux_from_y=lambda _y, _c: ({"H2O": 1.0}, 2.0, 3.0, 4.0, 5.0),
@@ -121,10 +122,32 @@ def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):
     assert seen["lnM"] == pytest.approx(0.2)
     assert seen["wo_mols"] == ["H2O"]
     assert "cloud" not in seen
-    np.testing.assert_allclose(d, [[0.5, 0.0]])
+    np.testing.assert_allclose(d, [[1.0, 0.0]])
     pipe.cfg = SimpleNamespace(infer_cloud_fraction=True)
     with pytest.raises(ValueError, match="patchy-cloud"):
         scripts.loo.deltas_at(pipe, np.array([0.0, 0.0, 0.01, 0.2, -3.0]), ["H2O"])
+
+
+def test_the_mass_variant_bins_its_shift_as_the_likelihood_does(scripts):
+    """The lnM shift goes through the likelihood's binning, so a stellar factor scales it as it scales the model."""
+    import jax
+    import jax.numpy as jnp
+
+    jax.config.update("jax_enable_x64", True)  # the pipeline's dtype
+
+    pipe = SimpleNamespace(
+        n_chem_tp=1,
+        dtype=jnp.float64,
+        solve_cold=lambda _th: (np.zeros((1, 1)), np.array([[10.0, 20.0]]), np.array([True])),
+        rt_args=lambda _th: (0.0, None, 0.0),
+        _mu_from_depth=lambda depth, _th: 2.0 * jnp.asarray(depth),  # a stellar factor of 2
+        fwd=SimpleNamespace(
+            aux_from_y=lambda _y, _c: 0.0, rt_depth=lambda _aux, _r0, _cloud, lnM: jnp.array([1.0, 2.0]) * (1.0 + lnM)
+        ),
+    )
+    got = scripts.check._mass(pipe, np.zeros((1, 3)), 0.1)
+    np.testing.assert_allclose(got["model"], [[10.2, 20.4]])
+    np.testing.assert_allclose(got["model_minus"], [[9.8, 19.6]])
 
 
 def test_a_forward_check_comparison_keeps_what_solved_each_side(scripts, tmp_path):
