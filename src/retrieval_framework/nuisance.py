@@ -130,8 +130,10 @@ def make_nuisance_marginal(cfg: C.Config, groups: Iterable[str], group_per_bin: 
         from scipy.stats import truncnorm
 
         st = np.asarray(st, np.float64)
-        consts = _consts(np.asarray(sigma0, np.float64), np)
         out = np.empty((len(st), len(names)))
+        if not names:  # one group with offsets on and no inflation: the reference has nothing to integrate
+            return out
+        consts = _consts(np.asarray(sigma0, np.float64), np)
         for i in range(0, len(st), chunk):
             R, S = st[i : i + chunk, :G], st[i : i + chunk, G:]
             T = _terms(R, S, consts, np, log_ndtr)  # (n, G, K)

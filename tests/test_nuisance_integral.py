@@ -63,6 +63,27 @@ def test_a_single_row_chunk_draws_like_any_other():
     assert np.all(np.isfinite(one))
 
 
+def test_one_group_with_offsets_and_no_inflation_posts_an_empty_block(tmp_path):
+    """The Kepler-12b survey shape (one group, infer_offsets on, no inflation) integrates nothing: the end-of-run
+    posterior still gets its nuisance block, with no column, and ``apply`` leaves the model as it is.
+    """
+    cfg = replace(BASE, infer_noise_inflation=False, noise_inflation_per_group=False)
+    grp = np.repeat(["PRISM"], 20)
+    s0, mu = np.full(20, 1e-4), np.full(20, 0.02)
+    nm = make_nuisance_marginal(cfg, ["PRISM"], grp)
+    assert nm.names == []
+    st = np.asarray(nm.stats(jnp.asarray(mu), jnp.asarray(mu + s0), jnp.asarray(s0)))
+    (tmp_path / "nuisance").mkdir()
+    z, L = np.array([[0.1, 0.2], [0.3, 0.4]]), np.array([-1.0, -2.0])
+    np.savez(tmp_path / "nuisance" / "nuisance_00000.npz", z=z, log_l=L, stats=np.stack([st, st]))
+    pipe = SimpleNamespace(nuisance=nm, obs_sigma=s0)
+    (nu,) = nuisance_posterior(pipe, tmp_path / "nuisance", [(z, L)], np.random.default_rng(0))
+    assert nu.shape == (2, 0)
+    mu2, mult = nm.apply(mu[None], nu[:1])
+    np.testing.assert_array_equal(mu2[0], mu)
+    np.testing.assert_array_equal(mult[0], np.ones(20))
+
+
 def _brute(cfg, grp, s0, d, mu, n_t=4001, n_o=8001):
     """Log of the sampled likelihood integrated over the offset and inflation priors
     on dense trapezoid grids, from the bins (no closed form).
