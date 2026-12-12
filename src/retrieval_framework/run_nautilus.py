@@ -32,6 +32,7 @@ from retrieval_framework.run_setup import (
     check_run_dir,
     export_runtime,
     load_spec,
+    lock_run_dir,
     set_observations,
     setup_logging,
     spec_digest,
@@ -703,7 +704,7 @@ def main(argv: list[str] | None = None) -> None:
     Raises
     ------
     RuntimeError
-        If the spec or its vulcan3 config changed while the run was starting.
+        If another run holds the run directory, or the spec or its vulcan3 config changed while the run was starting.
     """
     t_start = time.time()
     args = _parse_args(argv)
@@ -724,63 +725,66 @@ def main(argv: list[str] | None = None) -> None:
     resume = bool(args.resume)
     check_run_dir(out, resume, spec.sampler.warm_starts, cfg.integrate_nuisance)
     out.mkdir(parents=True, exist_ok=True)
-    setup_logging(out / "run.log")
-    _log_settings(spec, cfg, settings)
-    _log_versions()
+    with lock_run_dir(out):  # before the run's first write, held to its end
+        setup_logging(out / "run.log")
+        _log_settings(spec, cfg, settings)
+        _log_versions()
 
-    from retrieval_framework import pipeline as P
+        from retrieval_framework import pipeline as P
 
-    t0 = time.perf_counter()
-    pipe = P.build_pipeline(cfg)
-    log.info("Built pipeline in %.1fs | n_dim=%s: %s", time.perf_counter() - t0, pipe.n_dim, pipe.names)
-    obs_save = set_observations(cfg, pipe, P)
+        t0 = time.perf_counter()
+        pipe = P.build_pipeline(cfg)
+        log.info("Built pipeline in %.1fs | n_dim=%s: %s", time.perf_counter() - t0, pipe.n_dim, pipe.names)
+        obs_save = set_observations(cfg, pipe, P)
 
-    # Before anything in the run directory is written. The start policy, the batch width and the sampler settings
-    # (nautilus restores none of them) are part of the target, so a resume cannot switch them.
-    digest_path = out / "target_digest.txt"
-    want = pipe.target_digest + settings.identity()
-    if resume:
-        _check_resume(digest_path, want, ckpt.name, pipe.target_manifest)
-    if spec_digest(spec) != files_at_load:
-        raise RuntimeError(
-            f"{spec.path} or its vulcan3 config changed while the run was starting, so the model that was built is not "
-            "the one the files now state. Start the run again."
-        )
-    write_run_identity(cfg, pipe, spec, obs_save)
-    _copy_specs(spec, out)
-    digest_path.write_text(want + "\n")
+        # Before anything in the run directory is written. The start policy, the batch width and the sampler settings
+        # (nautilus restores none of them) are part of the target, so a resume cannot switch them.
+        digest_path = out / "target_digest.txt"
+        want = pipe.target_digest + settings.identity()
+        if resume:
+            _check_resume(digest_path, want, ckpt.name, pipe.target_manifest)
+        if spec_digest(spec) != files_at_load:
+            raise RuntimeError(
+                f"{spec.path} or its vulcan3 config changed while the run was starting, so the model that was built is "
+                "not the one the files now state. Start the run again."
+            )
+        write_run_identity(cfg, pipe, spec, obs_save)
+        _copy_specs(spec, out)
+        digest_path.write_text(want + "\n")
 
-    tally = json.loads((out / TALLY_FILE).read_text()) if resume else {}
-    like, cold = _saved_loglike(pipe, cfg, out, n_batch, settings.warm, resume, tally)
-    sampler = make_sampler(like, pipe.n_dim, settings, filepath=str(ckpt), resume=resume)
-    budget = float(cfg.walltime_seconds)
-    timeout = max(budget - (time.time() - t_start), 60.0) if budget > 0 else float("inf")
-    done = _sample(sampler, settings, timeout, tally)
-    warm_record = {"warm_start_guards": warm_checks.guards(tally)} if settings.warm else {}
-    if not done:
-        log.warning("nautilus did not finish: resubmit with --resume (the checkpoint is %s).", ckpt)
-        # The posterior discards the exploration phase, and nautilus then refills its shells one at a time: until
-        # each holds points again the posterior is missing whole shells.
-        if not (sampler.explored and np.all(sampler.shell_n > 0)):
-            log.warning("It stopped before every shell was sampled again after exploration: no posterior is written.")
-            return
-        log.warning(
-            "Writing the posterior at n_eff %.0f of the %s asked for; the summary records finished: false.",
-            sampler.n_eff,
-            settings.n_eff,
-        )
+        tally = json.loads((out / TALLY_FILE).read_text()) if resume else {}
+        like, cold = _saved_loglike(pipe, cfg, out, n_batch, settings.warm, resume, tally)
+        sampler = make_sampler(like, pipe.n_dim, settings, filepath=str(ckpt), resume=resume)
+        budget = float(cfg.walltime_seconds)
+        timeout = max(budget - (time.time() - t_start), 60.0) if budget > 0 else float("inf")
+        done = _sample(sampler, settings, timeout, tally)
+        warm_record = {"warm_start_guards": warm_checks.guards(tally)} if settings.warm else {}
+        if not done:
+            log.warning("nautilus did not finish: resubmit with --resume (the checkpoint is %s).", ckpt)
+            # The posterior discards the exploration phase, and nautilus then refills its shells one at a time: until
+            # each holds points again the posterior is missing whole shells.
+            if not (sampler.explored and np.all(sampler.shell_n > 0)):
+                log.warning(
+                    "It stopped before every shell was sampled again after exploration: no posterior is written."
+                )
+                return
+            log.warning(
+                "Writing the posterior at n_eff %.0f of the %s asked for; the summary records finished: false.",
+                sampler.n_eff,
+                settings.n_eff,
+            )
 
-    _write_posterior(sampler, pipe, out, want, settings.seed)
-    if settings.warm:
-        # The job's wall is the governor plus JOB_HEADROOM_S (tools/submit.py): the check may use half of that.
-        left = budget + constants.JOB_HEADROOM_S / 2 - (time.time() - t_start) if budget > 0 else float("inf")
-        solve = partial(cold_log_l, pipe, cold, n_batch)
-        warm_record["spot_check"] = warm_checks.spot_check(out, solve, settings.seed, n_batch, left)
-    _write_summary(sampler, pipe, spec, out, settings, tally, done, warm_record)
-    log.info("wrote %s and nautilus_summary.json", out / "nautilus_posterior.npz")
-    from retrieval_framework.nautilus_report import write_certificate
+        _write_posterior(sampler, pipe, out, want, settings.seed)
+        if settings.warm:
+            # The job's wall is the governor plus JOB_HEADROOM_S (tools/submit.py): the check may use half of that.
+            left = budget + constants.JOB_HEADROOM_S / 2 - (time.time() - t_start) if budget > 0 else float("inf")
+            solve = partial(cold_log_l, pipe, cold, n_batch)
+            warm_record["spot_check"] = warm_checks.spot_check(out, solve, settings.seed, n_batch, left)
+        _write_summary(sampler, pipe, spec, out, settings, tally, done, warm_record)
+        log.info("wrote %s and nautilus_summary.json", out / "nautilus_posterior.npz")
+        from retrieval_framework.nautilus_report import write_certificate
 
-    log.info("wrote %s", write_certificate(out))
+        log.info("wrote %s", write_certificate(out))
 
 
 if __name__ == "__main__":

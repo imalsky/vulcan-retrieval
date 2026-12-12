@@ -190,6 +190,7 @@ none certified, so a prior region the solver cannot certify is refused in minute
 
 In `output/<case>/<name>_nautilus`: the run's identity, written at every start (`config.json`, `observations.npz`,
 `target_manifest.json`, `target_digest.txt`, the spec as `spec.yaml` and its vulcan3 config as `vulcan_cfg.yaml`);
+`run.lock`, which the running job holds (`fcntl.flock`) so a second run on the directory is refused;
 `run.log`;
 `nautilus_checkpoint.hdf5`, rewritten every iteration; `anchors/`, one npz of certified
 columns per batch; `rejected/`, one npz per chunk of the rejected draws (`z`, class `cls` 0 T-P out, 1 exhausted, 2 stalled,

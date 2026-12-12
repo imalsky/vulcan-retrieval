@@ -14,14 +14,17 @@ runtime block before the engine is imported and refuses a value that disagrees.
 from __future__ import annotations
 
 import argparse
+import fcntl
 import hashlib
 import json
 import logging
 import os
 import shlex
+import socket
 import sys
 import types
 import typing
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -32,12 +35,13 @@ from vulcan_forward.constants import check_core_molecules
 from retrieval_framework import case_keys, config_schema as C, constants, hardware
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterator, Mapping
     from types import ModuleType
 
     from retrieval_framework.pipeline import Pipeline
 
 __all__ = [
+    "LOCK_FILE",
     "TALLY_FILE",
     "Runtime",
     "Sampler",
@@ -47,6 +51,7 @@ __all__ = [
     "export_runtime",
     "files_digest",
     "load_spec",
+    "lock_run_dir",
     "main",
     "output_base",
     "runtime_env_updates",
@@ -59,6 +64,7 @@ __all__ = [
 log = logging.getLogger("retrieval")
 
 TALLY_FILE = "nautilus_tally.json"
+LOCK_FILE = "run.lock"  # in the run directory: held by the run that writes there
 SECTIONS = ("runtime", "sampler", "config")
 # Top-level keys a spec refuses, each with what to do instead.
 _REMOVED_SECTIONS = {
@@ -458,6 +464,53 @@ def check_run_dir(out: Path, resume: bool, warm: bool, nuisance: bool) -> None:
             "pass --resume to continue it, or copy the spec to a new file "
             "name for a fresh run."
         )
+
+
+@contextmanager
+def lock_run_dir(out: Path) -> Iterator[None]:
+    """Hold an exclusive lock on a run directory, refusing a second run that would write the same files.
+
+    ``fcntl.flock`` on ``LOCK_FILE`` in ``out``. The kernel releases the lock when its holder exits or dies, so a
+    resume of a dead run starts. The holder writes its host, pid and PBS job id into the file for a refused launch to
+    name.
+
+    Parameters
+    ----------
+    out : pathlib.Path
+        The run's output directory, which exists.
+
+    Yields
+    ------
+    None
+        While the lock is held.
+
+    Raises
+    ------
+    RuntimeError
+        If another process holds the lock.
+    OSError
+        If the file system of ``out`` does not support flock.
+    """
+    with (Path(out) / LOCK_FILE).open("a+") as fh:  # not "w": a refused launch must not erase the holder's record
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            fh.seek(0)
+            raise RuntimeError(
+                f"{out} is in use by another run ({fh.read().strip() or 'holder not recorded'}): two runs would write "
+                "the same files. Wait for that run to end or stop it, then start this one (with --resume to continue "
+                "its checkpoint)."
+            ) from None
+        except OSError as exc:
+            raise OSError(
+                exc.errno,
+                f"the file system of {out} does not support flock ({exc.strerror}), so the run cannot lock its "
+                "directory. Write the run's output on a file system that supports flock.",
+            ) from exc
+        fh.truncate(0)
+        fh.write(f"pid {os.getpid()} on {socket.gethostname()}, PBS job {os.environ.get('PBS_JOBID', 'none')}\n")
+        fh.flush()
+        yield
 
 
 def check_inputs(cfg: C.Config) -> None:

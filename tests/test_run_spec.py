@@ -634,6 +634,37 @@ def test_one_run_directory_check_for_submit_and_the_runner(tmp_path):
     R.check_run_dir(tmp_path, True, False, True)
 
 
+# A second process that holds a run directory's lock until it is killed.
+_HOLDER = """
+import sys
+from pathlib import Path
+
+from retrieval_framework.run_setup import lock_run_dir
+
+with lock_run_dir(Path(sys.argv[1])):
+    print("held", flush=True)
+    sys.stdin.read()
+"""
+
+
+def test_the_run_directory_lock_refuses_a_second_process_and_dies_with_its_holder(tmp_path):
+    """Two processes on one run directory would write the same files: the second is refused, naming the holder. A killed
+    holder leaves no lock behind, so a resume of a dead run starts.
+    """
+    with subprocess.Popen(
+        [sys.executable, "-c", _HOLDER, str(tmp_path)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+    ) as holder:
+        try:
+            assert holder.stdout.readline() == "held\n"
+            refused = pytest.raises(RuntimeError, match=rf"is in use by another run \(pid {holder.pid} on ")
+            with refused, R.lock_run_dir(tmp_path):
+                pass
+        finally:
+            holder.kill()  # SIGKILL: the holder gets no chance to release the lock itself
+    with R.lock_run_dir(tmp_path):
+        assert (tmp_path / R.LOCK_FILE).read_text().startswith(f"pid {os.getpid()} on ")
+
+
 @pytest.mark.parametrize("solver", ["fast", "ffi"])
 def test_the_lanes_that_run_are_cold_lanes_under_every_solver(tmp_path, monkeypatch, capsys, solver):
     """cold_lanes is the lane count that runs, under ffi too; the batch is the spec's n_batch; a dry run prints both."""

@@ -3,6 +3,7 @@ is checked against, and the order of that check against everything the run write
 """
 
 import json
+import os
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
@@ -473,6 +474,19 @@ def test_a_fresh_run_over_a_previous_one_is_refused(job):
     with pytest.raises(FileExistsError, match="--resume"):
         RN.main([job.spec])
     assert job.events == []
+
+
+def test_a_second_run_on_a_held_run_directory_is_refused_before_it_writes_anything(job):
+    """Two launches of one spec would write the same files: while one holds the directory the other is refused, and it
+    runs once the holder is gone.
+    """
+    job.out.mkdir(parents=True)
+    with R.lock_run_dir(job.out), pytest.raises(RuntimeError, match=f"pid {os.getpid()} on"):
+        RN.main([job.spec])
+    assert job.events == []
+    assert not (job.out / "spec.yaml").exists()
+    RN.main([job.spec])
+    assert job.events[-1] == "certificate"
 
 
 class _NuisStats(NamedTuple):

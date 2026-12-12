@@ -806,6 +806,15 @@ HPC
 
 ## Design records
 
+- The maintainer decided: a run holds an exclusive lock on its directory for its whole life. `run_nautilus.main` takes
+  a non-blocking `fcntl.flock` on `run.lock` (`run_setup.lock_run_dir`) after `check_run_dir` and before its first
+  write (`run.log`). A second launch on the same directory (two direct launches of one spec, a hand-run `run_nas.pbs`,
+  two submits inside qsub's latency, one spec given twice to a multi-node job) is refused, naming the directory and the
+  holder's host, pid and PBS job id. The kernel drops the lock when its holder exits or dies, so `--resume` of a dead
+  run starts. Runs in different directories, as the nodes of a multi-node job run, do not touch each other's lock. A
+  file system without flock refuses every run at that point, and one that keeps locks per node (Lustre `localflock`)
+  does not stop two nodes [I]; flock on the NAS /nobackup is not checked (todo). Pinned by `tests/test_run_spec.py` (a
+  second process, then killed) and `tests/test_run_nautilus_main.py` (refused before any write).
 - The maintainer decided: the target digest binds every data file the case reads, the exogibbs release and no absolute
   path (`manifest_version` 14). `provenance.case_inputs` hashes `top_BC_flux_file`, `bot_BC_flux_file` and `vul_ini`
   under vulcan3's own conditions for reading them (`use_topflux`, `use_botflux`, `atm_type` or `ini_mix` of
