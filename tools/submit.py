@@ -38,7 +38,7 @@ QUEUE, QUEUE_WALL_H = "gpu_long", 120
 QUEUE_NODES = 8  # the queue's most nodes in one job
 NODE = "ncpus=72:ngpus=1:mem=400gb:model=gh200"  # one GH200 node: one run
 # infrastructure knobs the job script reads; passed through when set in the caller's shell
-PASS_THROUGH = ("CONDA_ENV", "VULCAN_SCRATCH")
+PASS_THROUGH = ("CONDA_ENV", "VULCAN_SCRATCH", "NVCC", "NVCC_ARCH")
 ACTIVE_STATES = {"Q", "R", "H", "W", "S", "E", "B"}
 
 

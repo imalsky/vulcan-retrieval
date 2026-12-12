@@ -32,6 +32,8 @@
 # Infrastructure knobs, passed through by submit.py when set in its shell:
 #   CONDA_ENV        interpreter env (default pyt2_8_gh)
 #   VULCAN_SCRATCH   cache root (default /nobackup/$USER/.vulcan)
+#   NVCC             the node's CUDA 12 compiler for the ffi kernel (default the shared toolkit's)
+#   NVCC_ARCH        its target architecture (default sm_90)
 # Profiling is not part of this job (notes "HPC (NAS GH200) and daw", profiling).
 #
 # Live log:  tail -f <out_dir>/jobs/<jobid>.log   (the PBS .OU lands beside it at job end)
@@ -76,7 +78,7 @@ if [ "${#SPECS[@]}" -gt 1 ]; then
     else
       # a remote shell has none of this job's variables: add the knobs submit.py passes through. BatchMode: a node
       # that asks for a password fails at once.
-      for knob in CONDA_ENV VULCAN_SCRATCH; do
+      for knob in CONDA_ENV VULCAN_SCRATCH NVCC NVCC_ARCH; do
         if [ -n "${!knob:-}" ]; then vars+=("${knob}=${!knob}"); fi
       done
       printf -v remote '%q ' env "${vars[@]}" bash -l "${REPO_DIR}/tools/run_nas.pbs"

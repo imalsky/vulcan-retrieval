@@ -413,6 +413,7 @@ def test_a_job_of_several_runs_makes_them_in_turn_on_each_node_and_fails_if_any_
         "PBS_JOBID": "42.srv",
         "PBS_NODEFILE": str(nodefile),
         "VULCAN_SCRATCH": str(tmp_path / "scratch"),
+        "NVCC": "/x/nvcc",
     }
 
     def job():
@@ -432,6 +433,7 @@ def test_a_job_of_several_runs_makes_them_in_turn_on_each_node_and_fails_if_any_
         assert sent[:6] == want.split()
         assert "PBS_JOBID=42.srv" in sent
         assert f"VULCAN_SCRATCH={tmp_path}/scratch" in sent
+        assert "NVCC=/x/nvcc" in sent  # the knob run_nas.pbs tells the user to set
         assert sent[-3:] == ["bash", "-l", f"{repo.resolve()}/tools/run_nas.pbs"]
         assert f"[{name}] refused by {node}" in r.stdout
     n1 = [c[2] for c in calls if c[0] == "n1"]
