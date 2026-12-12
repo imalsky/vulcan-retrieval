@@ -573,7 +573,7 @@ def write_run_identity(cfg: C.Config, pipe: Pipeline, spec: Spec, obs_save: dict
     out: Path = cfg.out_dir  # type: ignore[assignment]  # load_spec sets it
     P.save_npz(out / "observations.npz", **obs_save)
     # The canonical manifest, not only its hash: a refused resume names the
-    # differing class only if the two manifests can be diffed. The digest that
+    # keys that differ from it (run_nautilus._check_resume). The digest that
     # binds the checkpoint is the sha256 of this manifest's canonical form
     # (provenance._canonical: compact, sorted keys), not of the indented file.
     (out / provenance.MANIFEST_FILE).write_text(

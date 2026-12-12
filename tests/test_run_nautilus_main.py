@@ -71,7 +71,7 @@ def job(tmp_path, monkeypatch):
     pipe.prior_types = ["uniform"] * 3  # on [0, 1], as the stub's theta map
     pipe.param_prior_lo, pipe.param_prior_hi = np.zeros(3), np.ones(3)
     pipe.nuisance = None
-    pipe.target_digest = DIGEST
+    pipe.target_digest, pipe.target_manifest = DIGEST, {}
     pipe.fwd.chem_rtol = 0.05
     events = []
     sampler = {}

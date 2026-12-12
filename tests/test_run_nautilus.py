@@ -590,12 +590,26 @@ def test_validate_config_refusals(over, msg, tmp_path):
 
 
 def test_resume_refuses_a_changed_target(tmp_path):
-    """A checkpoint continues only with its own target string; an absent identity file is refused too."""
+    """A checkpoint continues only with its own target string; an absent identity file is refused too. The refusal
+    names the manifest keys that differ from the run's target_manifest.json (a tuple and its JSON list are the same
+    value) and whether the sampler settings differ.
+    """
     digest = tmp_path / "target_digest.txt"
+    manifest = {
+        "manifest_version": 13,
+        "code": {},
+        "config": {"prior_Tirr": (800.0, 2600.0)},
+        "versions": {"platform": "a"},
+    }
     with pytest.raises(RuntimeError, match="absent"):
-        _check_resume(digest, "abc|warm|n_batch=8", "ckpt.hdf5")
+        _check_resume(digest, "abc|warm|n_batch=8", "ckpt.hdf5", manifest)
     digest.write_text("abc|warm|n_batch=8\n")
-    _check_resume(digest, "abc|warm|n_batch=8", "ckpt.hdf5")
+    _check_resume(digest, "abc|warm|n_batch=8", "ckpt.hdf5", manifest)
     for changed in ("xyz|warm|n_batch=8", "abc|cold|n_batch=8", "abc|warm|n_batch=16"):
         with pytest.raises(RuntimeError, match="resume refused"):
-            _check_resume(digest, changed, "ckpt.hdf5")
+            _check_resume(digest, changed, "ckpt.hdf5", manifest)
+    (tmp_path / provenance.MANIFEST_FILE).write_text(json.dumps({**manifest, "versions": {"platform": "b"}}))
+    with pytest.raises(RuntimeError, match=r"differs in versions\.platform\. Restore"):
+        _check_resume(digest, "xyz|warm|n_batch=8", "ckpt.hdf5", manifest)
+    with pytest.raises(RuntimeError, match=r"differs in versions\.platform; the start policy or sampler settings"):
+        _check_resume(digest, "xyz|cold|n_batch=8", "ckpt.hdf5", manifest)

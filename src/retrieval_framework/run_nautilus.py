@@ -437,16 +437,33 @@ def make_sampler(
     )
 
 
-def _check_resume(digest_path: Path, want: str, ckpt_name: str) -> None:
-    """Refuse a resume whose run directory holds another target's identity, or none."""
+def _differing(old: Any, new: Any, path: str = "") -> list[str]:
+    """Return the dotted keys whose values differ between two manifests."""
+    if isinstance(old, dict) and isinstance(new, dict):
+        return [d for k in sorted(set(old) | set(new)) for d in _differing(old.get(k), new.get(k), f"{path}{k}.")]
+    return [] if old == new else [path.rstrip(".")]
+
+
+def _check_resume(digest_path: Path, want: str, ckpt_name: str, manifest: dict[str, Any]) -> None:
+    """Refuse a resume whose run directory holds another target's identity, or none, naming what differs."""
     have = digest_path.read_text().strip() if digest_path.exists() else ""
-    if have != want:
-        raise RuntimeError(
-            f"nautilus resume refused: {ckpt_name} belongs to a different "
-            f"target ({have or '<absent>'} vs this run's {want}). Restore "
-            "the original target and settings or use a fresh output "
-            "directory."
-        )
+    if have == want:
+        return
+    archived = digest_path.parent / provenance.MANIFEST_FILE
+    if archived.is_file():
+        # the canonical forms: what the digest covers, with tuples as JSON lists
+        old = json.loads(provenance._canonical(json.loads(archived.read_text())))
+        what = ", ".join(_differing(old, json.loads(provenance._canonical(manifest)))) or "no manifest key"
+    else:
+        what = f"unknown: no {archived.name} to compare"
+    if have.partition("|")[2] != want.partition("|")[2]:
+        what += "; the start policy or sampler settings"
+    raise RuntimeError(
+        f"nautilus resume refused: {ckpt_name} belongs to a different "
+        f"target ({have or '<absent>'} vs this run's {want}); it differs in {what}. Restore "
+        "the original target and settings or use a fresh output "
+        "directory."
+    )
 
 
 def _starts(warm: bool) -> str:
@@ -723,7 +740,7 @@ def main(argv: list[str] | None = None) -> None:
     digest_path = out / "target_digest.txt"
     want = pipe.target_digest + settings.identity()
     if resume:
-        _check_resume(digest_path, want, ckpt.name)
+        _check_resume(digest_path, want, ckpt.name, pipe.target_manifest)
     if spec_digest(spec) != files_at_load:
         raise RuntimeError(
             f"{spec.path} or its vulcan3 config changed while the run was starting, so the model that was built is not "
