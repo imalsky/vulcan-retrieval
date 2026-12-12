@@ -191,6 +191,11 @@ def test_cold_evaluator_gates_and_exact_log_l(monkeypatch):
         assert np.array_equal(Ynew[row], Y_BASELINE), row
         assert np.array_equal(refs[row], np.zeros(3)), row
 
+    # the forward checks' cold re-solve keeps exactly the active rows the likelihood keeps, the T-P window included
+    pipe.fwd.chem_rtol = 0.05  # named by the frozen-column check, which no stub row trips
+    _, _, ok = pipe.solve_cold(np.asarray(jax.vmap(pipe.theta_from_u)(U[np.array([0, 1, 2, 4])])))
+    assert ok.tolist() == [True, False, False, False]
+
 
 def test_warm_evaluator_hands_each_row_its_own_references(monkeypatch):
     pipe = _build(monkeypatch)

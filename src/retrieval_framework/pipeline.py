@@ -492,7 +492,7 @@ class Pipeline:
         mu : numpy.ndarray [n, n_bin]
             Their binned depths, ungated.
         ok : numpy.ndarray [n]
-            The certificate: conv_normal (a solve can certify at cap + 1) and a finite depth.
+            The likelihood's gate: the T-P window, conv_normal (a solve can certify at cap + 1) and a finite depth.
         """
         theta = np.asarray(theta, np.float64)
         th = jnp.asarray(theta, self.dtype)
@@ -500,7 +500,7 @@ class Pipeline:
         _abort_if_frozen(cd.termination_reason, cd.last_delta, theta, self.fwd.chem_rtol)
         mu = np.asarray(self.observed_depth_from_y_jit(Y, th), np.float64)
         ok = (np.asarray(cd.conv_normal) > 0.5) & np.all(np.isfinite(mu), axis=1)
-        return Y, mu, ok
+        return Y, mu, ok & np.asarray(jax.vmap(self.tp_valid)(th))
 
     def _warm_start_ok(self, U: Array, Y: Array, refs: Array) -> Array:
         """Return whether each u [n, n_dim] has a physical warm start from its column of ``Y`` and row of ``refs``."""
