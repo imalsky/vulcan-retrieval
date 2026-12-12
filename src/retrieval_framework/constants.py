@@ -39,6 +39,7 @@ __all__ = [
     "SPOT_CHECK_REJECTED_ROWS",
     "SPOT_CHECK_SHIFT_SIGMA",
     "STARTUP_MIN_DRAWS",
+    "STELLAR_ATLAS_100K_TOP_K",
     "STELLAR_GRID_LOGG",
     "STELLAR_GRID_R",
     "STELLAR_GRID_TEFF_K",
@@ -178,6 +179,7 @@ STELLAR_GRID_TEFF_K = (2300, 8000)
 STELLAR_GRID_LOGG = (3.5, 5.0)
 STELLAR_GRID_WL_UM = (0.6, 14.0)
 STELLAR_GRID_R = 3000.0
+STELLAR_ATLAS_100K_TOP_K = 7000  # K: above it the atlas files are 200 K apart, and the odd hundreds are interpolated
 # The photosphere's Gaussian prior reaches about 5 sigma at sample_prior_u's z = 1e-6; the grid must hold 6 sigma, and a
 # draw beyond it is rejected as non-finite (stellar.tls_factor).
 STELLAR_PRIOR_REACH_SIGMA = 6.0
