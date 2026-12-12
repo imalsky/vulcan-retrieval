@@ -126,7 +126,8 @@ def _check_run(spec: Spec, outs: list[Path], resume: bool) -> None:
             f"{spec.path.name}: config.walltime_seconds is not set: a PBS run must checkpoint and exit before the wall"
         )
     try:
-        check_run_dir(out, resume)  # the job's own check, before queueing
+        # the job's own check, before queueing
+        check_run_dir(out, resume, spec.sampler.warm_starts, spec.cfg.integrate_nuisance)
     except OSError as e:
         sys.exit(str(e))
 

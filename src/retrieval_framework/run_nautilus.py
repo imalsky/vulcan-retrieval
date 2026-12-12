@@ -722,7 +722,7 @@ def main(argv: list[str] | None = None) -> None:
     out: Path = cfg.out_dir  # type: ignore[assignment]  # load_spec sets it
     ckpt = out / "nautilus_checkpoint.hdf5"
     resume = bool(args.resume)
-    check_run_dir(out, resume)
+    check_run_dir(out, resume, spec.sampler.warm_starts, cfg.integrate_nuisance)
     out.mkdir(parents=True, exist_ok=True)
     setup_logging(out / "run.log")
     _log_settings(spec, cfg, settings)

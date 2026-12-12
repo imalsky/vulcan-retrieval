@@ -605,17 +605,26 @@ def test_one_run_directory_check_for_submit_and_the_runner(tmp_path):
     anchors/ a run stopped at its startup check leaves does not block a resubmit.
     """
     (tmp_path / "anchors").mkdir()
-    R.check_run_dir(tmp_path, resume=False)
+    R.check_run_dir(tmp_path, False, False, False)
     with pytest.raises(FileNotFoundError, match="no checkpoint"):
-        R.check_run_dir(tmp_path, resume=True)
+        R.check_run_dir(tmp_path, True, False, False)
     (tmp_path / "anchors" / "anchors_00000.npz").write_bytes(b"")
     with pytest.raises(FileExistsError, match="--resume"):
-        R.check_run_dir(tmp_path, resume=False)
+        R.check_run_dir(tmp_path, False, False, False)
     (tmp_path / "nautilus_checkpoint.hdf5").write_bytes(b"")
     with pytest.raises(FileNotFoundError, match=r"nautilus_tally\.json is missing"):
-        R.check_run_dir(tmp_path, resume=True)
+        R.check_run_dir(tmp_path, True, False, False)
     (tmp_path / R.TALLY_FILE).write_text("{}")
-    R.check_run_dir(tmp_path, resume=True)
+    R.check_run_dir(tmp_path, True, False, False)
+    # a resume with the anchors or the nuisance statistics of the earlier jobs gone would go on without them
+    (tmp_path / "anchors" / "anchors_00000.npz").unlink()
+    with pytest.raises(FileNotFoundError, match=r"anchors holds no anchors_\*\.npz"):
+        R.check_run_dir(tmp_path, True, True, False)
+    with pytest.raises(FileNotFoundError, match=r"nuisance holds no nuisance_\*\.npz"):
+        R.check_run_dir(tmp_path, True, False, True)
+    (tmp_path / "nuisance").mkdir()
+    (tmp_path / "nuisance" / "nuisance_00000.npz").write_bytes(b"")
+    R.check_run_dir(tmp_path, True, False, True)
 
 
 @pytest.mark.parametrize("solver", ["fast", "ffi"])

@@ -412,10 +412,12 @@ def spec_digest(spec: Spec) -> str:
     return files_digest(spec.path, provenance.case_config(C.need(spec.cfg.vulcan_cfg_name, "vulcan_cfg_name"))[0])
 
 
-def check_run_dir(out: Path, resume: bool) -> None:
-    """Refuse a resume with no checkpoint or no tally, and a fresh run into a directory that holds a previous run.
+def check_run_dir(out: Path, resume: bool, warm: bool, nuisance: bool) -> None:
+    """Refuse a resume that lacks a checkpoint, tally, anchors or nuisance file, and a fresh run into a used directory.
 
-    An empty ``anchors/`` is a run stopped before its first chunk, and is not refused.
+    An empty ``anchors/`` on a fresh run is a run stopped before its first chunk, and is not refused. A resume has run
+    a chunk, so a warm one needs its anchors (else every later chunk starts cold) and an integrated nuisance its
+    statistics (else the posterior fails after the sampling is spent).
 
     Parameters
     ----------
@@ -423,11 +425,15 @@ def check_run_dir(out: Path, resume: bool) -> None:
         The run's output directory.
     resume : bool
         Whether this is a resume.
+    warm : bool
+        Whether the run is warm-started (``sampler.warm_starts``).
+    nuisance : bool
+        Whether the run integrates its nuisance parameters (``config.integrate_nuisance``).
 
     Raises
     ------
     FileNotFoundError
-        On a resume with no checkpoint or no tally.
+        On a resume with no checkpoint, no tally, no anchors of a warm run or no nuisance file of an integrated one.
     FileExistsError
         On a fresh run into a previous run's directory.
     """
@@ -440,6 +446,12 @@ def check_run_dir(out: Path, resume: bool) -> None:
             f"--resume but {tally} is missing, so the rejection and warm-start counts of the earlier jobs are lost. "
             "Restore it, or start the run again in an empty directory."
         )
+    for needed, folder, pattern in ((warm, "anchors", "anchors_*.npz"), (nuisance, "nuisance", "nuisance_*.npz")):
+        if resume and needed and not any((Path(out) / folder).glob(pattern)):
+            raise FileNotFoundError(
+                f"--resume but {Path(out) / folder} holds no {pattern}: the earlier jobs' {folder} are lost, and the "
+                "run would go on without them. Restore the folder, or start the run again in an empty directory."
+            )
     if not resume and (ckpt.exists() or any((Path(out) / "anchors").glob("anchors_*.npz"))):
         raise FileExistsError(
             f"{out} holds a previous nautilus run (checkpoint or anchors/): "
