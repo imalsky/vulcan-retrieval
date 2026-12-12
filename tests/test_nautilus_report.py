@@ -65,6 +65,7 @@ def _run_dir(out):
     shutil.copy(SMOKE_CASE, out / provenance.CASE_FILE)
     manifest = {"manifest_version": 2, "code": {}, "case_inputs": provenance.case_inputs(SMOKE_CASE)}
     manifest["aerosol_sha256"] = {"SiO2_alpha": "ab"}
+    manifest["stellar_grid_sha256"] = "cd"
     (out / provenance.MANIFEST_FILE).write_text(json.dumps(manifest))
     digest = provenance.archived_manifest_digest(out)
     (out / "target_digest.txt").write_text(f"{digest}|warm|n_batch=8\n")
@@ -525,6 +526,7 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
     }
     assert cert["starts"]["mode"] == "warm"
     assert cert["provenance"]["science_data"]["aerosol_sha256"] == {"SiO2_alpha": "ab"}  # the condensate table's hash
+    assert cert["provenance"]["science_data"]["stellar_grid_sha256"] == "cd"  # the stellar grid's hash
     assert cert["chemistry"]["rtol"] == 0.2
     # the cap and the grid are those of the run directory's own copy of its vulcan3 config
     assert (cert["chemistry"]["count_max"], cert["chemistry"]["nz"]) == (30000, 30)

@@ -46,6 +46,7 @@ __all__ = [
 log = logging.getLogger("retrieval")
 
 CERT_FILE = "nautilus_certificate.json"
+_SCIENCE_DATA_KEYS = ("opacity_sha256", "cia_sha256", "aerosol_sha256", "stellar_grid_sha256")  # target manifest keys
 
 
 def read_json(out: Path, name: str) -> Any:
@@ -499,8 +500,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
         with np.load(out / "observations.npz") as obs:
             offsets = cfg["prior_offset_ppm"] if cfg["infer_offsets"] else None
             fit = fit_quality.best_chi2(out / "nuisance", obs["sigma"], obs["group"], cfg["instrument_groups"], offsets)
-    caveats.append(fit_quality.caveat(fit))
-    caveats.append(_unmodeled_caveat(out))
+    caveats += [fit_quality.caveat(fit), _unmodeled_caveat(out)]
     caveats += _identity_caveats(manifest, manifest_digest, digest, code_now)
 
     return {
@@ -513,7 +513,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
             "run_code": run_code,
             "run_versions": manifest.get("versions"),
             "vulcan3_solver": manifest.get("vulcan3_solver"),
-            "science_data": {k: manifest.get(k) for k in ("opacity_sha256", "cia_sha256", "aerosol_sha256")},
+            "science_data": {k: manifest.get(k) for k in _SCIENCE_DATA_KEYS},
             "data": provenance._data_identity(out, cfg),
             "code_now": code_now,
             "versions_now": provenance._versions(),
