@@ -380,11 +380,18 @@ def test_a_row_frozen_in_the_spot_check_is_counted_and_the_rest_computed(tmp_pat
     assert (spot["worst_shift_sigma"], spot["warnings"]) == (0.0, [])
 
 
+def _earlier_anchors(out):
+    """The anchors of an earlier job: a warm resume refuses to go on without them."""
+    (out / "anchors").mkdir()
+    np.savez(out / "anchors" / "anchors_00000.npz", z=np.zeros((1, 2)), Y=np.zeros((1, 2, 2)), refs=np.zeros((1, 3)))
+
+
 def test_a_changed_target_is_refused_before_the_run_writes_anything(job):
     job.out.mkdir(parents=True)
     (job.out / "nautilus_checkpoint.hdf5").write_text("")
     (job.out / "target_digest.txt").write_text("another target\n")
     (job.out / RN.TALLY_FILE).write_text("{}")
+    _earlier_anchors(job.out)
     with pytest.raises(RuntimeError, match="resume refused"):
         RN.main([job.spec, "--resume"])
     assert job.events == []
@@ -424,6 +431,7 @@ def test_a_resume_continues_the_tally_and_skips_the_startup_check(job, monkeypat
     (job.out / "nautilus_checkpoint.hdf5").write_text("")
     (job.out / "target_digest.txt").write_text(IDENTITY + "\n")
     (job.out / RN.TALLY_FILE).write_text(json.dumps({"n_eval": 100}))
+    _earlier_anchors(job.out)
 
     def no_check(*_a, **_k):
         raise AssertionError("the startup check is the first chunk of a fresh run only")
