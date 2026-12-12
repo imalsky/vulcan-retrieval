@@ -506,6 +506,20 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
             R.check_inputs(cfg)
 
 
+@pytest.mark.parametrize("synthetic", [False, True])
+def test_observations_npz_keeps_a_long_group_name_whole(synthetic):
+    """A group label longer than 16 characters is saved whole: a cut one would merge NRS1 and NRS2 in the report."""
+    from types import SimpleNamespace
+
+    names = np.repeat(["NIRSpec_G395H_NRS1", "NIRSpec_G395H_NRS2"], 2)
+    obs = {"wl": np.arange(4.0), "wl_lo": np.arange(4.0), "wl_hi": np.arange(4.0) + 1, "group": names}
+    pipe = SimpleNamespace(obs=obs, n_bin=4, groups=list(dict.fromkeys(names)), names=[], param_truth=[])
+    data = {"depth": np.zeros(4), "sigma": np.ones(4), "flux_true": np.zeros(4)}
+    P = SimpleNamespace(generate_observations=lambda *_a, **_k: data, load_real_into_pipe=lambda _p: data)
+    cfg = C.Config(**{**MINIMAL, "generate_synthetic_data": synthetic})
+    assert R.set_observations(cfg, pipe, P)["group"].tolist() == names.tolist()
+
+
 @pytest.mark.parametrize(("state", "held"), [("F", None), ("R", "7.srv")])
 def test_resume_chains_only_after_a_job_pbs_still_holds(tmp_path, monkeypatch, capsys, state, held):
     """PBS keeps a finished job in its history, where a plain qstat exits with an error: the resume chain asks with -x
