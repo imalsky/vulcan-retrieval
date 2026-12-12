@@ -1614,7 +1614,7 @@ HPC
     It also refuses a vulcan3 config, atmosphere or stellar-flux file that differs from the run's.
   - The report's `nautilus_spectra.npz` carries the sha256 of the posterior it was drawn from (one read of that file): a certificate ignores
     a file of another posterior (a resume rewrote it), `--spectra 0` removes a `spectrum_fit.png` it cannot match, and
-    `--spectra N` stops when the data files' bins differ from `observations.npz`. The recorded `obs_dir` is absolute: a
+    `--spectra N` stops when the data files' bin centres, edges or groups differ from `observations.npz`. The recorded `obs_dir` is absolute: a
     run copied to another machine needs that path, and otherwise the report stops with a missing file.
   - `art_pbtm_bar` above the k-tables' pressure ceiling (100 bar) is refused only at the RT build, after the job has
     started: the ceiling is in the table's own grid, which spec load does not read.

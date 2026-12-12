@@ -119,6 +119,8 @@ def _run_dir(out):
     np.savez(
         out / "observations.npz",
         wl=wl,
+        wl_lo=wl - 0.05,
+        wl_hi=wl + 0.05,
         depth=0.02 + 1e-4 * np.sin(wl),
         sigma=np.full(20, 1e-4),
         group=np.asarray(["NIRISS"] * 8 + ["G395H"] * 12),
@@ -285,17 +287,20 @@ def test_spectra_of_another_posterior_are_neither_reported_nor_drawn(tmp_path, m
     assert not (tmp_path / "plots" / "spectrum_fit.png").exists()
 
 
-def test_a_changed_data_folder_stops_the_cold_re_solve(tmp_path, monkeypatch):
-    """The re-solve rebuilds the bins from the data files: bins that moved are not the saved fit's bins."""
+@pytest.mark.parametrize("key", ["wl", "wl_lo", "wl_hi", "group"])
+def test_a_changed_data_folder_stops_the_cold_re_solve(tmp_path, monkeypatch, key):
+    """The re-solve rebuilds the bins from the data files: bins, edges or groups that moved are not the saved fit's."""
     from retrieval_framework import pipeline as P
 
     _run_dir(tmp_path)
-    saved = np.load(tmp_path / "observations.npz")["wl"]
-    pipe = SimpleNamespace(names=NAMES, obs={"wl": saved + 0.01})  # the same count, shifted
+    with np.load(tmp_path / "observations.npz") as z:
+        obs = {k: z[k] for k in ("wl", "wl_lo", "wl_hi", "group")}
+    obs[key] = obs[key] + 0.01 if key != "group" else np.roll(obs[key], 1)  # the same count, moved
+    pipe = SimpleNamespace(names=NAMES, obs=obs)
     monkeypatch.setattr(C, "export_network", lambda _cfg: None)
     monkeypatch.setattr(hardware, "choose_solver", lambda: "fast")
     monkeypatch.setattr(P, "build_pipeline", lambda _cfg: pipe)
-    with pytest.raises(ValueError, match=r"data files' bins are not those"):
+    with pytest.raises(ValueError, match=rf"data files' bins are not those the run fitted \({key}\)"):
         NR._model_spectra(tmp_path, NR.config_from_json(tmp_path / "config.json"), 2)
 
 
@@ -323,7 +328,7 @@ def test_a_frozen_draw_stops_the_report_naming_the_row(tmp_path, monkeypatch):
 
     pipe = SimpleNamespace(
         names=NAMES,
-        obs={"wl": np.load(tmp_path / "observations.npz")["wl"]},
+        obs=dict(np.load(tmp_path / "observations.npz")),
         dtype=jnp.float64,
         n_chem_tp=6,
         nuisance=None,

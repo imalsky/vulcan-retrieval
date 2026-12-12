@@ -693,7 +693,6 @@ def _model_spectra(
     """
     out = Path(out_dir).resolve()
     C.export_network(cfg)  # before vulcan3 is imported
-
     from retrieval_framework import pipeline as P
 
     post, posterior_sha256 = provenance._read_npz_hashed(out / "nautilus_posterior.npz")  # one read, as hashed
@@ -708,8 +707,9 @@ def _model_spectra(
             f"the rebuilt pipeline's parameters {pipe.names} are not the posterior's {list(post['param_names'])}"
         )
     with np.load(out / "observations.npz") as z:  # the same files give the same bins bit for bit
-        if not np.array_equal(z["wl"], pipe.obs["wl"]):
-            raise ValueError(f"{cfg.obs_dir}: the data files' bins are not those the run fitted: restore them")
+        for key in ("wl", "wl_lo", "wl_hi", "group"):  # the edges build the binning matrix, the groups the nuisance
+            if not np.array_equal(z[key], pipe.obs[key]):
+                raise ValueError(f"{cfg.obs_dir}: data files' bins are not those the run fitted ({key}): restore them")
     t0 = time.perf_counter()
     Y, mu, ok = pipe.solve_cold(theta)
     log.info("model spectra: %s/%s draws certified cold in %.0f s", int(ok.sum()), len(ok), time.perf_counter() - t0)
