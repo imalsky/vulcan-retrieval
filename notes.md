@@ -613,8 +613,11 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
 - Nearest-certified start against cold on random rows of an early exploration batch [M, WASP-39b survey spec, daw
   CPU, `fast`, 41 of 48 held-out rows certified both ways, Gaussian log L at the spec's observations, not the run's
   nuisance-integrated one; `scratch/ml_start/`]: |dlogL| median 1.25, p90 45, max 255, above 10 in 8 rows; max-bin
-  depth difference median 0.31 ppm, max 69 (four rows at 40-70 ppm with similar step counts: another steady state or
-  a late-draining one, cause untested). Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
+  depth difference median 0.31 ppm, max 69. The four rows at 39-69 ppm are two certified states each: a restart of
+  either column recertifies in 120-2100 steps and moves its depth by 0.01-0.31 ppm. They differ in the H/H2 and H2O
+  front at 1e-6 bar (lnKzz 3.4 and 2.6, 0.8-2.8 dex) or in CH4, S and C2H6 at 1e-4 to 1e-3 bar (lnKzz -0.7 and -3.3,
+  3-8 dex); species named by network order [I]. A long continuation past the certificate, which would tell a second
+  steady state from a slow drift, is not run. Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
   like-for-like with the posterior-weighted figures above; a comparison on posterior-like rows is not done.
 
 ## HPC (NAS GH200) and daw
