@@ -501,9 +501,10 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
 
 
 @pytest.mark.parametrize(("state", "held"), [("F", None), ("R", "7.srv")])
-def test_resume_chains_only_after_a_job_pbs_still_holds(tmp_path, monkeypatch, state, held):
+def test_resume_chains_only_after_a_job_pbs_still_holds(tmp_path, monkeypatch, capsys, state, held):
     """PBS keeps a finished job in its history, where a plain qstat exits with an error: the resume chain asks with -x
-    and waits only for a job still queued or running.
+    and waits only for a job still queued or running. A fresh submit into a directory such a job writes to is refused,
+    though before its first checkpoint the directory holds nothing check_run_dir can see.
     """
     qstat = tmp_path / "bin" / "qstat"
     qstat.parent.mkdir()
@@ -517,6 +518,18 @@ def test_resume_chains_only_after_a_job_pbs_still_holds(tmp_path, monkeypatch, s
     monkeypatch.setenv("PATH", str(qstat.parent), prepend=":")
     submit = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools" / "submit.py"))
     assert submit["_last_active_job"](_write(tmp_path / "jobs.txt", "7.srv resume=0\n")) == held
+    monkeypatch.chdir(tmp_path)  # submit.py moves to the repo; restored after
+    monkeypatch.setenv("PBS_GROUP", "g0")
+    spec = _write(tmp_path / "s.yaml", {"config": dict(MINIMAL, walltime_seconds=3600.0)})
+    jobs = R.load_spec(spec).cfg.out_dir / "jobs"
+    jobs.mkdir(parents=True)
+    _write(jobs / "jobs.txt", "7.srv resume=0\n")
+    if held:
+        with pytest.raises(SystemExit, match=r"a job PBS still holds writes to .*\(job 7\.srv\)"):
+            submit["main"]([str(spec), "--dry-run"])
+    else:
+        submit["main"]([str(spec), "--dry-run"])
+        assert "qsub" in capsys.readouterr().out
 
 
 def test_one_run_directory_check_for_submit_and_the_runner(tmp_path):

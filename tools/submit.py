@@ -6,12 +6,12 @@
 One job holds ``--nodes`` GH200 nodes (1 unless given, at most ``QUEUE_NODES``), each with one GPU. A node runs one spec
 at a time: the i-th spec goes to node i modulo the node count, and a node's specs run in the order given (above: a then
 c on the first node, b on the second). Every node is charged until the job ends, so give the nodes loads of similar
-length. Every spec and its input files are checked here, so a bad file fails before anything is queued. The qsub line
-charges $PBS_GROUP and sets the walltime to the longest node's sum of each governor plus ``JOB_HEADROOM_S``; an unset
-group or governor, or a walltime past the queue's limit, is refused. The job receives, per run, the spec file, its
-digest (it refuses a spec or vulcan3 config edited after submission) and the output directory, and the resume flag for
-all. A fresh submit into a directory holding a run is refused; ``--resume`` needs each run's checkpoint and tally, and
-chains after every job still queued or running. Each submission is one line of every run's ``<out_dir>/jobs/jobs.txt``.
+length. Every spec and its input files are checked before anything is queued. The qsub line charges $PBS_GROUP and sets
+the walltime to the longest node's sum of each governor plus ``JOB_HEADROOM_S``; an unset group or governor, or a
+walltime past the queue's limit, is refused. The job receives, per run, the spec file, its digest (it refuses a spec or
+vulcan3 config edited after submission) and the output directory, and the resume flag for all. A fresh submit into a
+directory that holds a run, or that a job still queued or running writes to, is refused; ``--resume`` needs each run's
+checkpoint and tally, and chains after that job. Each submission is one line of every run's ``<out_dir>/jobs/jobs.txt``.
 """
 
 from __future__ import annotations
@@ -170,7 +170,14 @@ def main(argv: list[str] | None = None) -> None:
             print(f"node {number} (up to {hours:.0f} h): " + ", then ".join(spec.name for spec in node))
 
     attrs = [f"group_list={group}"]
-    held = [_last_active_job(out / "jobs" / "jobs.txt") for out in outs] if args.resume else []
+    held = [_last_active_job(out / "jobs" / "jobs.txt") for out in outs]
+    busy = [f"{out} (job {job})" for out, job in zip(outs, held, strict=True) if job]
+    if busy and not args.resume:
+        # before its first checkpoint a run's directory looks empty, so check_run_dir cannot see the earlier job
+        sys.exit(
+            f"a job PBS still holds writes to {', '.join(busy)}: wait for it or qdel it, or copy the spec to a new "
+            "name for a second run"
+        )
     prev = sorted({job for job in held if job})
     if prev:
         attrs.append("depend=afterany:" + ":".join(prev))
