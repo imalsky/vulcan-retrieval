@@ -31,10 +31,11 @@ What the retrieval does, with the source of each method. Results and the reasons
 
 ## Parameters
 
-$$\theta = [\ln Z,\ \Delta\ln({\rm C/O}),\ \ln K_{zz},\ [s_o],\ \text{T-P},\ \ln R_0,\ [\ln M],\ \text{cloud},\ \text{offsets},\ \text{noise}]$$
+$$\theta = [\ln Z,\ \Delta\ln({\rm C/O}),\ \ln K_{zz},\ [s_o],\ \text{T-P},\ \ln R_0,\ [\ln M],\ \text{cloud},\ [\text{star}],\ \text{offsets},\ \text{noise}]$$
 
-$s_o$ is ln of the S/O multiple of the baseline, and brackets mark optional entries. $e^{\ln K_{zz}}$ scales the vulcan3
-config's own Kzz profile.
+$s_o$ is ln of the S/O multiple of the baseline, and brackets mark optional entries. The star block (with
+`stellar_contamination`) is $f_{\rm het}$ for each visit, $T_{\rm het}$ and $\Delta T_{\rm phot}$.
+$e^{\ln K_{zz}}$ scales the vulcan3 config's own Kzz profile.
 The chemistry and T-P entries re-converge VULCAN (Tsai et al. 2021) and are the expensive part of every likelihood call.
 $\ln R_0$, $\ln M$ (Gaussian, RT-only) and the cloud parameters (two for `powerlaw` and for `mie`, four for
 `powerlaw_mie`, one for `deck`, none for `none`) enter only the RT, and the instrument offsets apply after the spectrum. The `mie` cloud is the

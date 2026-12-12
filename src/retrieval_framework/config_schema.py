@@ -4,7 +4,7 @@
 The planet and the run live in the spec, ``runs/<case>/<name>.yaml`` (``run_setup.load_spec``). The parameter vector
 is
 
-    theta = [lnZ, dln(C/O), lnKzz, [s_o], <T-P>, lnR0, [lnM], <cloud>, offset_g ..., <noise inflation>]
+    theta = [lnZ, dln(C/O), lnKzz, [s_o], <T-P>, lnR0, [lnM], <cloud>, [<star>], offset_g ..., <noise inflation>]
 
 The chemistry and T-P entries re-converge VULCAN, the expensive part of a likelihood call; the rest enter only the RT or
 apply after it. Imports no jax. docs/method.md describes the parameters.

@@ -216,11 +216,12 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 - Name the case: a setting belongs to a case's spec (the WASP-39b case, a survey planet), never to "the retrieval"; say
   where it is set.
-- Report a finished run from `nautilus_certificate.json` (a run stopped by the governor has none yet) and
-  `nautilus_report`'s figures. The certificate has no pass/fail verdict: read its caveats, a warm run's guard and
-  spot-check warnings and the fit's chi-square at the quoted errors among them. Quote the paper's quantities from its
-  `derived` block, never re-derived by hand; a T1bar run is reported against its accepted joint prior (notes "Physics
-  assumptions and limitations"). Forward checks at a run's draws: `validation/posterior_forward_check.py`.
+- Report a finished run from `nautilus_certificate.json` (a run stopped by the governor has none unless every shell
+  was refilled after exploration; the certificate then reads `finished: false`) and `nautilus_report`'s figures.
+  The certificate has no pass/fail verdict: read its caveats, a warm run's guard and spot-check warnings and the
+  fit's chi-square at the quoted errors among them. Quote the paper's quantities from its `derived` block, never
+  re-derived by hand; a T1bar run is reported against its accepted joint prior (notes "Physics assumptions and
+  limitations"). Forward checks at a run's draws: `validation/posterior_forward_check.py`.
 - Quote posterior numbers from the weighted points (`theta`, `log_w`) in `nautilus_posterior.npz`, never its
   equal-weight `samples` (`oracle.md` "Its numbers are the posterior's own"). With `integrate_nuisance` the offsets and
   inflations are the file's `nuisance` arrays, not `theta`.

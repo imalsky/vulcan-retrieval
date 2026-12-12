@@ -55,7 +55,8 @@ continuum, H2 and He Rayleigh scattering and the cloud. The spectrum is averaged
 | Vertical mixing | One factor that scales the planet's eddy-diffusion profile. |
 | Temperature | The analytic profile of an irradiated atmosphere (Guillot 2010). Its parameters are the irradiation temperature and the infrared opacity. The ratio of the visible opacity to the infrared opacity, and a deep temperature, are fitted if chosen. |
 | Radius and mass | These change the spectrum only, not the chemistry. The mass is fitted if chosen, with a Gaussian prior on its logarithm. |
-| Cloud | A power-law opacity, a grey deck, or none. |
+| Cloud | A power-law opacity, a grey deck, a Mie condensate cloud, the power law with the Mie cloud, or none. A patchy cloud fraction is fitted if chosen. |
+| Star | If chosen: the covering fraction of heterogeneities for each visit, their temperature and the photosphere's temperature offset. |
 | Instruments | An offset between instruments, and a noise factor for each. |
 
 ## Rejected draws
