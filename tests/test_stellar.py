@@ -31,6 +31,8 @@ def test_band_means_are_the_flux_averaged_over_each_band_at_the_hosts_gravity():
         ({"star_logg_cgs": 5.5}, "star_logg_cgs"),
         ({"star_teff_k": None}, "star_teff_k"),
         ({"het_visits": (("SYNTH",), ("X",))}, "every fitted group"),
+        ({"het_visits": ((), ("SYNTH",))}, "an empty visit"),
+        ({"prior_delta_T_phot": -100.0}, "prior_delta_T_phot=-100.0: a Gaussian prior's sigma"),
     ],
 )
 def test_a_heterogeneity_prior_outside_the_grid_is_refused(over, match):

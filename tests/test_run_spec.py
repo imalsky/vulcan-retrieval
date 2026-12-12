@@ -94,6 +94,10 @@ TRUTHS = {
 }
 
 
+# MINIMAL as a run submit.py takes: with no data source it injects the truths it states.
+SUBMITTABLE = dict(MINIMAL, generate_synthetic_data=True, truth_noise_inflation=1.0, truth_offset_ppm=0.0, **TRUTHS)
+
+
 def _but(block, *keys):
     return {k: v for k, v in block.items() if k not in keys}
 
@@ -253,6 +257,35 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         ({"config": dict(MINIMAL, noise_inflation_per_group=True)}, "noise_inflation_per_group: it is read only"),
         ({"config": dict(MINIMAL, truth_lnZ=0.5)}, "only with generate_synthetic_data"),
         ({"config": dict(MINIMAL, obs_wl_lo=2.0)}, "only with a data source"),
+        # a value no run can use, refused at load and not at the job's start
+        ({"config": dict(MINIMAL, prior_Tirr=[2600.0, 800.0])}, r"prior_Tirr=\(2600.0, 800.0\): .* lo < hi"),
+        ({"config": dict(MINIMAL, prior_Tirr=[800.0])}, "`prior_Tirr` must hold 2 values"),
+        ({"config": dict(MINIMAL, prior_Tirr=[800.0, 2600.0, 3000.0])}, "`prior_Tirr` must hold 2 values"),
+        ({"config": dict(MINIMAL, prior_lnM_sigma=-0.1)}, "prior_lnM_sigma=-0.1: a Gaussian prior's sigma"),
+        ({"config": dict(MINIMAL, seed=-1)}, "seed=-1 must be >= 0"),
+        ({"config": dict(MINIMAL, art_nlayer=0)}, "art_nlayer=0 >= 1"),
+        ({"runtime": dict(RUNTIME, gpu_memory_fraction=5.0), "config": MINIMAL}, r"gpu_memory_fraction 5.0 .*\(0, 1\]"),
+        (
+            {"config": dict(_drop("prior_log10gamma"), tp_infer_gamma=False, tp_gamma_fixed=-1.0)},
+            "tp_gamma_fixed=-1.0 must be > 0",
+        ),
+        ({"config": dict(MINIMAL, obs_dir="")}, "`obs_dir` is empty"),
+        ({"config": dict(MINIMAL, obs_dir="data/x", obs_products={"G": [1]})}, r"`obs_products\['G'\]\[0\]` must be"),
+        (
+            {
+                "config": dict(
+                    MINIMAL,
+                    obs_dir="data/x",
+                    obs_products={"G": ["a.csv"]},
+                    combo=["G"],
+                    offset_reference="G",
+                    obs_wl_lo=1.0,
+                    obs_wl_hi=5.0,
+                    obs_max_bin_R=-1.0,
+                )
+            },
+            "obs_max_bin_R=-1.0 must be >= 0",
+        ),
     ],
 )
 def test_malformed_spec_is_refused_by_name(tmp_path, doc, match):
@@ -281,7 +314,7 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
     """
     monkeypatch.chdir(tmp_path)  # submit.py moves to the repo; restored after
     main = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools" / "submit.py"))["main"]
-    spec = str(_write(tmp_path / "s.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
+    spec = str(_write(tmp_path / "s.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
     monkeypatch.delenv("PBS_GROUP", raising=False)
     with pytest.raises(SystemExit, match="PBS_GROUP"):
         main([spec, "--dry-run"])
@@ -298,9 +331,9 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
     with pytest.raises(SystemExit, match="changed after it was submitted"):
         R.main([spec, "--digest", digest])
     with pytest.raises(SystemExit, match="past gpu_long"):  # 120 h + 2 h > the 120 h queue
-        main([str(_write(tmp_path / "u.yaml", {"config": dict(MINIMAL, walltime_seconds=432000.0)})), "--dry-run"])
+        main([str(_write(tmp_path / "u.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=432000.0)})), "--dry-run"])
     with pytest.raises(SystemExit, match="walltime_seconds"):
-        main([str(_write(tmp_path / "t.yaml", {"config": MINIMAL})), "--dry-run"])
+        main([str(_write(tmp_path / "t.yaml", {"config": SUBMITTABLE})), "--dry-run"])
 
 
 def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, capsys):
@@ -311,9 +344,9 @@ def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, 
     monkeypatch.chdir(tmp_path)  # submit.py moves to the repo; restored after
     monkeypatch.setenv("PBS_GROUP", "g0")
     main = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools" / "submit.py"))["main"]
-    long = str(_write(tmp_path / "long.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
-    short = str(_write(tmp_path / "short.yaml", {"config": dict(MINIMAL, walltime_seconds=3600.0)}))
-    brief = str(_write(tmp_path / "brief.yaml", {"config": dict(MINIMAL, walltime_seconds=3600.0)}))
+    long = str(_write(tmp_path / "long.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
+    short = str(_write(tmp_path / "short.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=3600.0)}))
+    brief = str(_write(tmp_path / "brief.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=3600.0)}))
     main([short, long, "--dry-run"])  # one node: 3 h, then 48 h
     line = capsys.readouterr().out
     assert "node 1 (up to 51 h): short, then long" in line
@@ -336,8 +369,8 @@ def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, 
         main([long, "--nodes", "2", "--dry-run"])
     with pytest.raises(SystemExit, match="output directory of two specs"):
         main([long, short, long, "--nodes", "3", "--dry-run"])
-    another = str(_write(tmp_path / "another.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
-    third = str(_write(tmp_path / "third.yaml", {"config": dict(MINIMAL, walltime_seconds=165600.0)}))
+    another = str(_write(tmp_path / "another.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
+    third = str(_write(tmp_path / "third.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
     with pytest.raises(SystemExit, match=r"walltime 144:00:00 .* past gpu_long's 120 h: use more nodes \(--nodes"):
         main([long, another, third, "--dry-run"])
 
@@ -468,6 +501,7 @@ def test_the_vulcan3_config_is_the_only_source_of_a_chemistry_setting(tmp_path):
         ("obs", "obs.csv"),
         ("window", "bins of"),
         ("window_synthetic", "bins of"),  # a named source is fitted or refused, in a synthetic run too
+        ("nothing_to_fit", "nothing to fit"),  # no data source and no injection
     ],
 )
 def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_path, monkeypatch):
@@ -498,6 +532,8 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
         (case / {"atm": "atm.txt", "obs": "obs.csv"}[broken]).unlink()
     elif broken in ("window", "window_synthetic"):
         over.update(obs_wl_lo=4.0, obs_wl_hi=5.0, generate_synthetic_data=broken == "window_synthetic")
+    elif broken == "nothing_to_fit":
+        over = {"vulcan_cfg_name": "data/c/C.yaml"}
     cfg = C.Config(**{**MINIMAL, **over})
     if msg is None:
         R.check_inputs(cfg)
@@ -540,7 +576,7 @@ def test_resume_chains_only_after_a_job_pbs_still_holds(tmp_path, monkeypatch, c
     assert submit["_last_active_job"](_write(tmp_path / "jobs.txt", "7.srv resume=0\n")) == held
     monkeypatch.chdir(tmp_path)  # submit.py moves to the repo; restored after
     monkeypatch.setenv("PBS_GROUP", "g0")
-    spec = _write(tmp_path / "s.yaml", {"config": dict(MINIMAL, walltime_seconds=3600.0)})
+    spec = _write(tmp_path / "s.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=3600.0)})
     jobs = R.load_spec(spec).cfg.out_dir / "jobs"
     jobs.mkdir(parents=True)
     _write(jobs / "jobs.txt", "7.srv resume=0\n")

@@ -13,7 +13,7 @@ apply after it. Imports no jax. docs/method.md describes the parameters.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from pathlib import Path  # noqa: TC003  # run_setup resolves the Config annotations at run time
 from typing import Any, NamedTuple, TypeVar
 
@@ -489,6 +489,15 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
     return out
 
 
+def _check_prior(key: str, prior: Any, gaussian: bool) -> None:
+    """Refuse a uniform prior that is not two finite bounds lo < hi, or a Gaussian sigma that is not finite and > 0."""
+    if gaussian:
+        if not (math.isfinite(float(prior)) and float(prior) > 0.0):
+            raise ValueError(f"{key}={prior!r}: a Gaussian prior's sigma must be finite and > 0")
+    elif len(prior) != 2 or not (math.isfinite(prior[0]) and math.isfinite(prior[1]) and prior[0] < prior[1]):
+        raise ValueError(f"{key}={prior!r}: a prior is two finite bounds [lo, hi] with lo < hi")
+
+
 def specs_from_config(cfg: Config, groups: list[str] | None = None) -> list[ParamSpec]:
     """Build the ordered active parameter list with its priors.
 
@@ -514,12 +523,8 @@ def specs_from_config(cfg: Config, groups: list[str] | None = None) -> list[Para
         prior = getattr(cfg, par.prior_key)
         if prior is None:
             raise ValueError(f"{par.prior_key} is unset: the {par.name} parameter needs its prior")
+        _check_prior(par.prior_key, prior, par.prior_type == "gaussian")
         lo, hi = (0.0, prior) if par.prior_type == "gaussian" else prior
-        if par.prior_type == "gaussian":
-            if not (hi > 0.0):
-                raise ValueError(f"gaussian prior for {par.name} needs sigma > 0, got {hi}")
-        elif not (lo < hi):
-            raise ValueError(f"prior bounds for {par.name}: lo={lo} !< hi={hi}")
         if par.prior_type == "log10_uniform" and (lo <= 0 or hi <= 0):
             raise ValueError(f"log10_uniform prior needs positive bounds for {par.name}")
         truth = getattr(cfg, par.truth_key)
@@ -594,6 +599,8 @@ def _check_stellar(cfg: Config) -> None:
     g_lo, g_hi = constants.STELLAR_GRID_LOGG
     if not g_lo <= float(need(cfg.star_logg_cgs, "star_logg_cgs")) <= g_hi:
         raise ValueError(f"star_logg_cgs={cfg.star_logg_cgs} is outside the stellar grid's [{g_lo}, {g_hi}]")
+    if not all(need(cfg.het_visits, "het_visits")):
+        raise ValueError(f"het_visits={cfg.het_visits} holds an empty visit: each visit names its groups")
     visits = [g for v in need(cfg.het_visits, "het_visits") for g in v]
     fitted = list(need(cfg.combo, "combo")) if cfg.obs_dir else ["SYNTH"]
     if sorted(visits) != sorted(fitted):
@@ -618,6 +625,15 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     unset = sorted(k for k in case_keys.required_keys(cfg) if getattr(cfg, k) in (None, "", (), {}))
     if unset:
         raise ValueError(f"{unset} unset: this spec reads each, so it states a value for it; none has a default")
+    for f in fields(cfg):  # every stated prior, read by this mode or by a forward check (prior_lnM_sigma)
+        if f.name.startswith("prior_") and getattr(cfg, f.name) is not None:
+            _check_prior(f.name, getattr(cfg, f.name), isinstance(getattr(cfg, f.name), (int, float)))
+    if int(cfg.seed) < 0 or int(cfg.art_nlayer) < 1:
+        raise ValueError(f"seed={cfg.seed} must be >= 0 and art_nlayer={cfg.art_nlayer} >= 1")
+    if not cfg.tp_infer_gamma and not float(need(cfg.tp_gamma_fixed, "tp_gamma_fixed")) > 0.0:
+        raise ValueError(f"tp_gamma_fixed={cfg.tp_gamma_fixed} must be > 0: gamma is a ratio of opacities")
+    if cfg.obs_dir and not float(need(cfg.obs_max_bin_R, "obs_max_bin_R")) >= 0.0:
+        raise ValueError(f"obs_max_bin_R={cfg.obs_max_bin_R} must be >= 0 (0 turns the cut off)")
     if cfg.infer_offsets and cfg.obs_dir and cfg.offset_reference not in need(cfg.combo, "combo"):
         raise ValueError(f"offset_reference={cfg.offset_reference!r} is not a combo group {cfg.combo}")
     if int(cfg.cold_refill_chunk) < 1:
@@ -640,19 +656,12 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             "through vulcan_forward.vulcan_chem.build_chem_model, or set "
             "allow_condense_inference=True after validating it on your case."
         )
-    if cfg.integrate_nuisance:
-        if not (cfg.infer_offsets or cfg.infer_noise_inflation):
-            raise ValueError(
-                "integrate_nuisance=True needs infer_offsets or infer_noise_inflation: there is nothing to integrate"
-            )
-        off, noise = cfg.prior_offset_ppm, cfg.prior_noise_inflation
-        if cfg.infer_offsets and not need(off, "prior_offset_ppm")[0] < need(off, "prior_offset_ppm")[1]:
-            raise ValueError(f"prior_offset_ppm needs lo < hi, got {off}")
-        if (
-            cfg.infer_noise_inflation
-            and not 0 < need(noise, "prior_noise_inflation")[0] < need(noise, "prior_noise_inflation")[1]
-        ):
-            raise ValueError(f"prior_noise_inflation needs 0 < lo < hi, got {noise}")
+    if cfg.integrate_nuisance and not (cfg.infer_offsets or cfg.infer_noise_inflation):
+        raise ValueError(
+            "integrate_nuisance=True needs infer_offsets or infer_noise_inflation: there is nothing to integrate"
+        )
+    if cfg.infer_noise_inflation and not 0 < need(cfg.prior_noise_inflation, "prior_noise_inflation")[0]:
+        raise ValueError(f"prior_noise_inflation needs 0 < lo < hi (log10-uniform), got {cfg.prior_noise_inflation}")
     if cfg.tp_infer_Tint and cfg.tp_deep_param not in ("Tint", "T1bar"):
         raise ValueError(f"tp_deep_param={cfg.tp_deep_param!r}: expected 'Tint' or 'T1bar'")
     if cfg.infer_cloud_fraction:
@@ -680,8 +689,6 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
         raise ValueError(
             f"report_kzz_ceiling_x must be > 0 (a multiple of the base Kzz), got {cfg.report_kzz_ceiling_x}"
         )
-    if cfg.infer_lnM and not (float(need(cfg.prior_lnM_sigma, "prior_lnM_sigma")) > 0.0):
-        raise ValueError(f"prior_lnM_sigma must be > 0 with infer_lnM, got {cfg.prior_lnM_sigma!r}")
     if cfg.rt_integration not in ("simpson", "trapezoid"):
         raise ValueError(f"rt_integration={cfg.rt_integration!r}: expected 'simpson' or 'trapezoid'")
     positive = {

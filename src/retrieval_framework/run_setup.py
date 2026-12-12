@@ -214,8 +214,14 @@ def _check(where: str, key: str, value: Any, hint: Any) -> None:  # noqa: C901  
             raise TypeError(f"{where}: `{key}` must be a {origin.__name__}, got {value!r}")
         if origin is tuple and args:
             elem = args[0] if (len(args) == 2 and args[1] is Ellipsis) else None
+            if elem is None and len(value) != len(args):
+                raise TypeError(f"{where}: `{key}` must hold {len(args)} values, got {value!r}")
             for i, x in enumerate(value):
-                _check(where, f"{key}[{i}]", x, elem if elem is not None else args[i] if i < len(args) else args[-1])
+                _check(where, f"{key}[{i}]", x, elem if elem is not None else args[i])
+        if origin is dict and args:
+            for k, x in value.items():
+                _check(where, f"{key} key {k!r}", k, args[0])
+                _check(where, f"{key}[{k!r}]", x, args[1])
         return
     if hint is bool:
         if not isinstance(value, bool):
@@ -251,6 +257,18 @@ def _build(cls: Any, mapping: dict[str, Any], where: str) -> Any:
     for k, v in mapping.items():
         _check(where, k, v, hints[k])
     return cls(**mapping)
+
+
+def _check_runtime(rt: Runtime, where: str) -> None:
+    """Refuse a runtime value the engine has no meaning for."""
+    if rt.solver not in ("fast", "ffi", "reference"):
+        raise ValueError(f"{where}: solver {rt.solver!r} is not fast, ffi or reference")
+    if rt.chem_rhs not in ("codegen", "grouped"):
+        raise ValueError(f"{where}: chem_rhs {rt.chem_rhs!r} is not codegen or grouped")
+    if rt.bt_buffers not in (None, 1, 2):
+        raise ValueError(f"{where}: bt_buffers {rt.bt_buffers!r} is not 1, 2 or null")
+    if rt.gpu_memory_fraction is not None and not 0.0 < rt.gpu_memory_fraction <= 1.0:
+        raise ValueError(f"{where}: gpu_memory_fraction {rt.gpu_memory_fraction!r} is not in (0, 1]")
 
 
 def output_base(run_dir: Path) -> Path:
@@ -297,12 +315,7 @@ def load_spec(path: str | Path) -> Spec:
 
     runtime = _build(Runtime, sections["runtime"], f"{path.name} runtime")
     sampler = _build(Sampler, sections["sampler"], f"{path.name} sampler")
-    if runtime.solver not in ("fast", "ffi", "reference"):
-        raise ValueError(f"{path.name} runtime: solver {runtime.solver!r} is not fast, ffi or reference")
-    if runtime.chem_rhs not in ("codegen", "grouped"):
-        raise ValueError(f"{path.name} runtime: chem_rhs {runtime.chem_rhs!r} is not codegen or grouped")
-    if runtime.bt_buffers not in (None, 1, 2):
-        raise ValueError(f"{path.name} runtime: bt_buffers {runtime.bt_buffers!r} is not 1, 2 or null")
+    _check_runtime(runtime, f"{path.name} runtime")
     if sampler.n_live < 2 or sampler.n_eff < 1 or sampler.n_batch < 1:
         raise ValueError(f"{path.name} sampler: n_live, n_eff and n_batch must be positive")
 
@@ -324,6 +337,8 @@ def load_spec(path: str | Path) -> Spec:
     for k, v in cfgd.items():
         _check(where, k, v, hints[k])
     if cfgd["obs_dir"] is not None:
+        if not str(cfgd["obs_dir"]).strip():
+            raise ValueError(f"{where}: `obs_dir` is empty: name the data folder, or null for the synthetic grid")
         od = Path(cfgd["obs_dir"])
         if not od.is_absolute():
             from retrieval_framework.forward import config as fwd_config  # the repo root (no jax)
@@ -431,9 +446,9 @@ def check_run_dir(out: Path, resume: bool) -> None:
 def check_inputs(cfg: C.Config) -> None:
     """Refuse a config whose input files would only fail minutes into a job.
 
-    Checks the network, the case's vulcan3 config and its atm and stellar-flux files, and every product of ``combo``. A
-    named data source also needs ``constants.MIN_REAL_BINS`` bins in the fit window and one in every group, in a
-    synthetic run too. Imports no jax.
+    Refuses a run with no data source that injects none. Checks the network, the case's vulcan3 config and its atm and
+    stellar-flux files, and every product of ``combo``. A named data source also needs ``constants.MIN_REAL_BINS`` bins
+    in the fit window and one in every group, in a synthetic run too. Imports no jax.
 
     Parameters
     ----------
@@ -445,7 +460,7 @@ def check_inputs(cfg: C.Config) -> None:
     FileNotFoundError
         If an input file is missing.
     ValueError
-        If a named data source has too few bins.
+        If a named data source has too few bins, or the run has no data source and injects none.
     """
     from retrieval_framework import observations as OBS, provenance
 
@@ -455,6 +470,11 @@ def check_inputs(cfg: C.Config) -> None:
         if not f.is_file():
             raise FileNotFoundError(f"{path}: its {key} {f} does not exist")
     if not cfg.obs_dir:
+        if not cfg.generate_synthetic_data:
+            raise ValueError(
+                "obs_dir is null and generate_synthetic_data is false: nothing to fit. Name a data source, or set "
+                "generate_synthetic_data: true for a synthetic run on the synthetic grid"
+            )
         return
     obs = OBS.load_real_observations(cfg)
     empty = [g for g in C.need(cfg.combo, "combo") if g not in obs["groups"]]
