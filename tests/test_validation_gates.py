@@ -217,7 +217,9 @@ def test_the_ladder_writes_its_artifact_beside_the_case_on_rungs_from_its_layers
 
 
 def test_the_elemental_audit_records_a_refused_start_as_a_fail_row(scripts, tmp_path, monkeypatch):
-    """The engine refuses a start whose repair factor is not > 0: the audit records that draw and fails, not crash."""
+    """The engine refuses a start whose repair factor is not > 0: the audit records that draw and fails, not crash. A
+    case with a sampled per-group inflation reads its chemistry priors like any other.
+    """
     import elemental_audit
     import jax
     import vulcan_forward
@@ -240,7 +242,8 @@ def test_the_elemental_audit_records_a_refused_start_as_a_fail_row(scripts, tmp_
     stub = SimpleNamespace(build_chem_model=lambda *_a, **_k: SimpleNamespace(audit_init=audit_init))
     monkeypatch.setitem(sys.modules, "vulcan_forward.vulcan_chem", stub)
     monkeypatch.setattr(vulcan_forward, "vulcan_chem", stub, raising=False)
-    monkeypatch.setattr(scripts.artifact, "spec_case", lambda _p: (case_config(), tmp_path))
+    cfg = case_config(infer_noise_inflation=True, noise_inflation_per_group=True)
+    monkeypatch.setattr(scripts.artifact, "spec_case", lambda _p: (cfg, tmp_path))
     monkeypatch.setattr(scripts.artifact, "collect_provenance", lambda _rc, _d: {})
     monkeypatch.setattr(C, "export_network", lambda _cfg: None)
     monkeypatch.setattr(sys, "argv", ["elemental_audit.py", "--spec", "x.yaml", "--n", "8"])

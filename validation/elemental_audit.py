@@ -52,7 +52,7 @@ def main() -> int:
     ap.add_argument("--spec", required=True, help="the run specification whose case to audit")
     args = ap.parse_args()
 
-    from retrieval_framework import config_schema as C
+    from retrieval_framework import config_schema as C, observations as OBS
 
     cfg, results = _artifact.spec_case(args.spec)
     C.export_network(cfg)  # before vulcan3 is imported
@@ -62,7 +62,9 @@ def main() -> int:
     # draw uses the VULCAN baseline T-P (the last theta slot, a 0 K shift), not the case's Guillot T-P.
     profile = cfg.profile()
     chem = vulcan_chem.build_chem_model(profile, chem_extras=C.chem_extras(cfg))
-    chem_specs = [s for s in C.specs_from_config(cfg) if s.kind == "chem"]
+    # the groups as the run has them: a per-group inflation names its parameters by them
+    groups = list(OBS.load_real_observations(cfg)["groups"]) if cfg.obs_dir else ["SYNTH"]
+    chem_specs = [s for s in C.specs_from_config(cfg, groups=groups) if s.kind == "chem"]
     names = [s.name for s in chem_specs]
 
     rng = np.random.default_rng(args.seed)
