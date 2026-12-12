@@ -388,3 +388,16 @@ def test_the_manifest_records_each_commit_and_a_matching_tree_raises_no_code_cav
     moved = nautilus_report._identity_caveats(manifest, digest, digest, _repo(commit="b" * 40))
     assert len(moved) == 1
     assert "another commit" in moved[0]
+
+
+def test_a_case_file_reads_the_same_numbers_as_vulcan3_does(tmp_path, monkeypatch):
+    """vulcan3 reads 1e-2 and 1.0e5 as floats, stock YAML as strings; a folder named like a config does not hide it."""
+    from vulcan3 import config as vulcan3_config
+
+    assert provenance._FLOAT_RE.pattern == vulcan3_config._FLOAT_RE.pattern
+    case = tmp_path / "case.yaml"
+    case.write_text("rtol: 1e-2\ndt_max: 1e5\nyconv_cri: 1.0e-2\nnz: 100\n")
+    assert provenance.load_yaml(case) == {"rtol": 0.01, "dt_max": 1.0e5, "yconv_cri": 0.01, "nz": 100}
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "W39b").mkdir()
+    assert provenance.case_config("W39b")[0].name == "W39b.yaml"

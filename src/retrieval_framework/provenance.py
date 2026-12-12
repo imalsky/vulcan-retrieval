@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError, version
@@ -238,6 +239,18 @@ def _no_duplicates(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any,
 
 _StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_duplicates)
 
+# vulcan3's config loader reads 1e-2 and 1.0e5 (no dot, or no exponent sign) as floats where stock PyYAML reads strings:
+# the same file must give the same numbers here (copied from vulcan3.config, which cannot be imported before jax).
+_FLOAT_RE = re.compile(
+    r"""^(?:[-+]?(?:[0-9][0-9_]*)\.[0-9_]*(?:[eE][-+]?[0-9]+)?
+        |[-+]?\.[0-9][0-9_]+(?:[eE][-+]?[0-9]+)?
+        |[-+]?[0-9][0-9_]*[eE][-+]?[0-9]+
+        |[-+]?\.(?:inf|Inf|INF)
+        |\.(?:nan|NaN|NAN))$""",
+    re.VERBOSE,
+)
+_StrictLoader.add_implicit_resolver("tag:yaml.org,2002:float", _FLOAT_RE, list("-+0123456789."))
+
 
 def load_yaml(path: Path) -> Any:
     """Parse a YAML file, refusing a key stated twice.
@@ -288,7 +301,7 @@ def case_config(name: str) -> tuple[Path, dict]:
     """
     pkg = _vulcan3_root()
     p = Path(name)
-    if not (p.suffix in (".yaml", ".yml") or p.exists()):
+    if not (p.suffix in (".yaml", ".yml") or p.is_file()):
         p = Path("configs") / f"{name}.yaml"
         if not p.is_file():
             p = pkg / "configs" / f"{name}.yaml"
