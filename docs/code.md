@@ -19,13 +19,14 @@ A run writes a `.vul` file, which the plotting scripts of VULCAN 2.0 can read.
 
 ### The vulcan3 config file
 
-One YAML file sets a vulcan3 run. The file needs only the keys that differ from
-[`default.yaml`](https://github.com/imalsky/VULCAN3/blob/main/src/vulcan3/configs/default.yaml). That file lists
-every key, most with a comment, so it is the full reference. vulcan3 refuses a key that it does not know.
+One YAML file sets a vulcan3 run. The file states every key of
+[`default.yaml`](https://github.com/imalsky/VULCAN3/blob/main/src/vulcan3/configs/default.yaml). No key has a default
+value. That file lists every key, most with a comment, so it is the full reference. vulcan3 refuses a file that omits
+a key, and a key that it does not know.
 
 The package ships example configs for HD 189733b (`HD189`), HD 209458b (`HD209`), WASP-39b (`W39b`), Jupiter, Earth
-and K2-18b. Copy the one nearest to your planet and change it. The tables below describe the settings you are most
-likely to change.
+and K2-18b. Copy the one nearest to your planet and change its values. The tables below describe the settings you
+are most likely to change.
 
 **Network and input files.** vulcan3 looks for a path in your working folder first, then in the package.
 
@@ -89,7 +90,7 @@ likely to change.
 | `use_fix_sp_bot` | mixing ratios to hold fixed at the bottom, for example `{H2O: 0.01}` |
 | `diff_esc` | the species that escape from the top at the diffusion limit |
 
-**Solver.** The defaults suit most runs.
+**Solver.** The values in the shipped configs suit most runs.
 
 | Key | What it sets |
 |---|---|
@@ -101,9 +102,9 @@ likely to change.
 | `ini_update_photo_frq`, `final_update_photo_frq` | the number of steps between updates of the actinic flux, early and late in a run |
 | `save_evolution` | save the abundances during the run, not only at the end |
 
-The file below is the WASP-39b config that ships with vulcan3, with a comment on each key. It leaves out `He_H`,
-`const_mix` and `vul_ini`, because a start from equilibrium does not read them. It adds nine keys at their default
-values, to show them. Save it as `W39b_commented.yaml` to use it.
+The excerpt below is from the WASP-39b config that ships with vulcan3, with a comment on each key. It shows the keys
+you are most likely to change and leaves out the rest, so vulcan3 refuses it as it stands. For a complete file, copy
+`W39b.yaml` from the package.
 
 ```yaml
 # WASP-39b on the 2025 sulfur network.
@@ -162,7 +163,7 @@ os.environ["VULCAN3_ATOM_LIST"] = "H,O,C,N,S"
 
 import vulcan3
 
-cfg = vulcan3.load_config("W39b_commented.yaml")
+cfg = vulcan3.load_config("W39b")
 rs = vulcan3.RunState.with_pre_loop_setup(cfg)  # the atmosphere, the rates and the starting abundances
 ```
 
