@@ -610,6 +610,12 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   and 45 of them take the same number of steps: a cold solve of one row is not the same number in two batches, so
   a 200-row shift carries that scatter. Not measured: the same cap twice, which would separate the cap from the
   batch.
+- Nearest-certified start against cold on random rows of an early exploration batch [M, WASP-39b survey spec, daw
+  CPU, `fast`, 41 of 48 held-out rows certified both ways, Gaussian log L at the spec's observations, not the run's
+  nuisance-integrated one; `scratch/ml_start/`]: |dlogL| median 1.25, p90 45, max 255, above 10 in 8 rows; max-bin
+  depth difference median 0.31 ppm, max 69 (four rows at 40-70 ppm with similar step counts: another steady state or
+  a late-draining one, cause untested). Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
+  like-for-like with the posterior-weighted figures above; a comparison on posterior-like rows is not done.
 
 ## HPC (NAS GH200) and daw
 
@@ -1692,6 +1698,16 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 
 ## Approaches tried
 
+- A learned start (PCA 64 + an MLP from the 8 chemistry and T-P parameters, trained on 3459 certified WASP-39b survey
+  columns) [M, the set of the nearest-start comparison in "Warm starts"]: the guess is 0.17 dex off in the photosphere
+  against 0.42 for the nearest column and stage 2 needs 990 steps against 1240, but the answer moves with the guess:
+  |dlogL| against cold median 17 (max 736) against 1.25 (255) for the nearest column, depth up to 137 ppm, and a
+  restart from its column moves the depth a median 1.5 ppm against 0.13. The certificate stops at the guess's error.
+- A first-order Taylor start from the nearest column's certified sensitivities (`converged_y_jvp`, 8 stacked
+  directions, log-space extrapolation) [M, 20 of the same rows]: the tangent certifies for a median 374 steps, but
+  trace cells extrapolate by e^1e5 or more, so `warm_start_ok` refuses 17 of 20 starts; limited to cells above atol it
+  certifies 11 of 16 at 1192 steps (cold stage 2 on those rows: 809) with |dlogL| median 8.6. A clipped variant is
+  untested.
 - The equilibrium fallback for an unphysical stage-2 or warm start (vulcan-forward `8065f52` reverts it): of 11 draws
   it restarted 2 certified and 9 ran to the 10000-step cap, holding a lane where the old start ended at step 0; where
   both routes certify, 7 of 14 draws differ by |d ln L| >= 0.1 (worst 720, deep NH3 0.6 dex) [M, `scratch/co_fix/`].
