@@ -402,7 +402,13 @@ def test_a_case_file_reads_the_same_numbers_as_vulcan3_does(tmp_path, monkeypatc
     assert provenance._FLOAT_RE.pattern == vulcan3_config._FLOAT_RE.pattern
     case = tmp_path / "case.yaml"
     case.write_text("rtol: 1e-2\ndt_max: 1e5\nyconv_cri: 1.0e-2\nnz: 100\n")
-    assert provenance.load_yaml(case) == {"rtol": 0.01, "dt_max": 1.0e5, "yconv_cri": 0.01, "nz": 100}
+    assert provenance.load_yaml(case, provenance._CaseLoader) == {
+        "rtol": 0.01,
+        "dt_max": 1.0e5,
+        "yconv_cri": 0.01,
+        "nz": 100,
+    }
+    assert provenance.load_yaml(case)["rtol"] == "1e-2"  # a spec's number written so is still refused as text
     monkeypatch.chdir(tmp_path)
     (tmp_path / "W39b").mkdir()
     assert provenance.case_config("W39b")[0].name == "W39b.yaml"

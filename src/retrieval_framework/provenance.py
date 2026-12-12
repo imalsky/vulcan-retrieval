@@ -71,8 +71,7 @@ def _sha256(path: Path) -> str:
 
 
 def _read_npz_hashed(path: Path) -> tuple[Any, str]:
-    """Return an npz file's arrays and the sha256 of the bytes they came from, in one read of the file."""
-    raw = path.read_bytes()
+    raw = path.read_bytes()  # one read: the hash names the bytes the arrays came from
     return np.load(io.BytesIO(raw)), hashlib.sha256(raw).hexdigest()
 
 
@@ -246,8 +245,11 @@ def _no_duplicates(loader: yaml.SafeLoader, node: yaml.MappingNode) -> dict[Any,
 
 _StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _no_duplicates)
 
-# vulcan3's config loader reads 1e-2 and 1.0e5 (no dot, or no exponent sign) as floats where stock PyYAML reads strings:
-# the same file must give the same numbers here (copied from vulcan3.config, which cannot be imported before jax).
+
+class _CaseLoader(_StrictLoader):
+    """A vulcan3 case file's loader: 1e-2 and 1.0e5 are floats, as in vulcan3.config (not importable before jax)."""
+
+
 _FLOAT_RE = re.compile(
     r"""^(?:[-+]?(?:[0-9][0-9_]*)\.[0-9_]*(?:[eE][-+]?[0-9]+)?
         |[-+]?\.[0-9][0-9_]+(?:[eE][-+]?[0-9]+)?
@@ -256,16 +258,18 @@ _FLOAT_RE = re.compile(
         |\.(?:nan|NaN|NAN))$""",
     re.VERBOSE,
 )
-_StrictLoader.add_implicit_resolver("tag:yaml.org,2002:float", _FLOAT_RE, list("-+0123456789."))
+_CaseLoader.add_implicit_resolver("tag:yaml.org,2002:float", _FLOAT_RE, list("-+0123456789."))
 
 
-def load_yaml(path: Path) -> Any:
+def load_yaml(path: Path, loader: type[yaml.SafeLoader] = _StrictLoader) -> Any:
     """Parse a YAML file, refusing a key stated twice.
 
     Parameters
     ----------
     path : pathlib.Path
         The file.
+    loader : type, optional
+        ``_StrictLoader`` for a spec; ``_CaseLoader`` for a vulcan3 config.
 
     Returns
     -------
@@ -278,7 +282,7 @@ def load_yaml(path: Path) -> Any:
         If a mapping states a key twice.
     """
     try:
-        return yaml.load(path.read_text(), Loader=_StrictLoader)
+        return yaml.load(path.read_text(), Loader=loader)
     except ValueError as exc:
         raise ValueError(f"{path}: {exc}") from exc
 
@@ -314,7 +318,7 @@ def case_config(name: str) -> tuple[Path, dict]:
             p = pkg / "configs" / f"{name}.yaml"
     if not p.is_file():
         raise FileNotFoundError(f"vulcan3 config {name!r} not found (resolved to {p})")
-    settings = load_yaml(p)
+    settings = load_yaml(p, _CaseLoader)
     if not isinstance(settings, dict):
         raise ValueError(f"vulcan3 config {p} did not parse to a mapping")  # noqa: TRY004 (a bad file, not a bad argument)
     return p.resolve(), settings
@@ -382,7 +386,7 @@ def run_case(name: str) -> dict:
     """
     path, case = case_config(name)
     # vulcan3 refuses the same file when it loads it, at the model build: here the refusal is at spec load.
-    omitted = sorted(set(load_yaml(_vulcan3_root() / "configs" / "default.yaml")) - set(case))
+    omitted = sorted(set(load_yaml(_vulcan3_root() / "configs" / "default.yaml", _CaseLoader)) - set(case))
     if omitted:
         raise ValueError(
             f"{path} omits vulcan3 config key(s) {omitted}: a vulcan3 config states every key of vulcan3's "
