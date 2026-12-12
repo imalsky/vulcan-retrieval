@@ -16,7 +16,7 @@ network: thermo/SNCHO_photo_network_2025.txt  # path to the chemical network fil
 use_lowT_limit_rates: false
 cross_folder: thermo/photo_cross/  # path to the photolysis cross sections
 com_file: thermo/all_compose.txt  # file of basic chemistry properties
-# P 10 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
+# P 100 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
 atm_file: data/survey/hatp26b/atm_hatp26b_survey.txt
 # MUSCLES HAT-P-26, the host's own spectrum, scaled to sigma Teff^4 of the host with a blackbody tail
 sflux_file: data/survey/hatp26b/sflux_hatp26b_survey.txt

@@ -804,6 +804,9 @@ HPC
 
 ## Design records
 
+- The maintainer decided: the survey configs' pressure comment says 100 bar, as the grid does. The edit changed
+  every survey case's config bytes and so its target digest; a run started before it resumes only from the
+  checkout it started on.
 - The maintainer decided: a setting is assigned in one place, and its absence is refused. A run file is whole (no
   `base:`, no `unset:`). No `Config`, `Runtime` or `Sampler` field has a default. A chemistry setting lives only in the
   vulcan3 config the spec names: a spec holds no `cfg_overrides`, `nz`, `count_min`, `count_max`, `dt_max`, `use_photo`,

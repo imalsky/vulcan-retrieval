@@ -16,7 +16,7 @@ network: thermo/SNCHO_photo_network_2025.txt  # path to the chemical network fil
 use_lowT_limit_rates: false
 cross_folder: thermo/photo_cross/  # path to the photolysis cross sections
 com_file: thermo/all_compose.txt  # file of basic chemistry properties
-# P 10 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
+# P 100 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
 atm_file: data/survey/w166b/atm_w166b_survey.txt
 # MUSCLES HD 149026, the MUSCLES star nearest the host's Teff (6084 K), scaled to sigma Teff^4 of the host with a blackbody tail
 sflux_file: data/survey/w166b/sflux_w166b_survey.txt
