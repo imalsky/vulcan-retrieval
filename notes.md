@@ -420,6 +420,12 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   tail steps, or another start (todo, seed cold batches). 792 lanes and rungs down to 64/32 measured 1-3% faster, within
   noise, with 1 certificate flip each in 1538 rows. A two-feature early-stop rule fitted on one batch stops certified
   draws on another at every threshold (warm and cold) and saves at most 0.02 s/call warm.
+- The tick on current VULCAN-JAX (same spec and GPU, 528 lanes) [M, VULCAN-JAX notes "Efficiency program"]: 90.2 ms
+  at the floors' code, 69.6 ms with the projection, the Pallas column, the reciprocal divides and the in-place gate
+  (1.30x). Per call that gives about warm 0.60 and cold 1.25 s (1.07 with the compile cached) [E, from the tick ratio,
+  no timed batch]. The remaining headroom per tick is small: perfect fusion of the XLA part caps at 1.29x, clean fused
+  designs gave 1.00-1.09x, and the CUDA solve's own at 528 lanes is about 1.15x [E]. The limit is the steps a lane
+  takes in sequence, not the cost of a step.
 - Sampling-phase fan-out (not built and not tracked: dropped from the todo by the maintainer): after exploration the shells are fixed and each batch is an
   independent draw from one, so N jobs can draw and solve their own batches and a merge pools the per-shell counts
   (nautilus sampler.py: `add_bound` only while exploring, the estimator per shell). Replay of 10 finished NAS runs [E]:
@@ -619,7 +625,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   3-8 dex); species named by network order [I]. They are two steady states, not a slow drift [M, daw CPU,
   `scratch/two_state/`]: each column continued at its own theta for 8,000-10,000 more accepted steps (7-25x its model
   time, to 1e8-4e10 s) recertifies and moves at most 0.02 dex in any cell above 1e-8 of the gas, and the largest gap
-  between the pair stays 4.66, 2.80, 0.80 and 8.38 dex. Which state a draw gets depends on its start. Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
+  between the pair stays 4.66, 2.80, 0.80 and 8.38 dex; the depth gap stays 38.8, 54.0, 69.4 and 54.1 ppm (each column's
+  depth moves 0.01-0.19 ppm). Which state a draw gets depends on its start (todo, two steady states). Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
   like-for-like with the posterior-weighted figures above; a comparison on posterior-like rows is not done.
 
 ## HPC (NAS GH200) and daw
