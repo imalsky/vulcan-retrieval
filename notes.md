@@ -1438,7 +1438,10 @@ HPC
     daw GPU, retrieval `5b03e34`) [M]: 100 against 150 layers moves the binned depth by at most 8.94 ppm (HAT-P-26b),
     then HAT-P-12b 6.76, WASP-127b 2.65, Kepler-12b 1.83, HD 189733b 1.26, WASP-94Ab 1.05, WASP-39b 0.96, HD 209458b
     0.69, WASP-96b 0.53, NGTS-2b 0.52, WASP-166b 0.49, WASP-15b 0.34, HAT-P-30b 0.26, TOI-1130b 0.04 ppm: all 14 pass the
-    25 ppm gate. The maintainer accepts 100 layers with this error. The earlier campaigns' configs are deleted ("Current
+    25 ppm gate. The maintainer accepts 100 layers with this error. The model top one decade higher (1e-8 against 1e-9 bar,
+    `top_pressure_ladder.py`, same grid, daw GPU) [M]: WASP-39b 19.44, HAT-P-12b 18.44, WASP-127b 11.14, HAT-P-26b 10.75,
+    Kepler-12b 4.64, WASP-166b 1.62, HD 189733b 1.47, WASP-94Ab 1.41, HD 209458b 0.97, WASP-15b 0.72, NGTS-2b 0.66,
+    HAT-P-30b 0.39, WASP-96b 0.22, TOI-1130b 0.10 ppm: all 14 pass the 25 ppm gate. The earlier campaigns' configs are deleted ("Current
     state"). The three Mie tables are on the NAS front
     end and daw, copied from the local build (identical SHA-256); the front end's `python3` module has no numpy, so
     `fetch_aerosol` does not run there.
