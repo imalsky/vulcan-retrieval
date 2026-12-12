@@ -843,8 +843,9 @@ HPC
   `vulcan_ini` or `table`); no shipped case reads one. `_versions` records exogibbs, which makes every cold start, since
   `validate_env` checks only its floor. The manifest's paths (`config.obs_dir` and each case, composition and
   chemistry-input file) are relative to the repo root, and each file's sha256 binds its content. The change moved every
-  digest, so no checkpoint written before it resumes after it. Limit [I]: a file outside the repo (vulcan3's packaged
-  composition table) is recorded by its path relative to the repo root, so another install layout is another target.
+  digest, so no checkpoint written before it resumes after it. vulcan3's packaged composition table is named inside
+  the package (`vulcan3/...`), so the vulcan3 clone's folder name is no part of the target; a case that reads a file it
+  does not name is refused by key.
   Pinned by `tests/test_provenance.py`; all 16 shipped specs load and build a manifest with no absolute path [M].
 - The maintainer decided: the survey configs' pressure comment says 100 bar, as the grid does. The edit changed
   every survey case's config bytes and so its target digest; a run started before it resumes only from the

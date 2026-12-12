@@ -528,9 +528,7 @@ def case_data_file(rel: str | Path) -> Path:
 
 
 def case_inputs(name: str | None) -> dict | None:
-    """Return the sha256 of the case's vulcan3 config, its atm and stellar-flux files and each data file it reads.
-
-    A path-style case lives outside the trees the code state binds, so these hashes are its only identity.
+    """Return the sha256 of the case's vulcan3 config and each data file it reads: a path-style case's only identity.
 
     Parameters
     ----------
@@ -540,16 +538,22 @@ def case_inputs(name: str | None) -> dict | None:
     Returns
     -------
     dict or None
-        ``config``, ``atm_file`` and ``sflux_file`` identities, and those of ``top_BC_flux_file``,
-        ``bot_BC_flux_file`` and ``vul_ini`` when the case reads them.
+        The ``config`` identity and those of ``atm_file``, ``sflux_file`` and each data file the case reads.
+
+    Raises
+    ------
+    KeyError
+        The case reads a file (``top_BC_flux_file``, ``bot_BC_flux_file``, ``vul_ini``) it does not name.
     """
     if not name:
         return None
     path, case = case_config(name)
-    # vulcan3's own conditions for reading each file (runtime_validation); spec load refuses a file that omits a key.
+    # vulcan3's own conditions for reading each file (runtime_validation).
     reads = {"top_BC_flux_file": case.get("use_topflux"), "bot_BC_flux_file": case.get("use_botflux")}
     reads["vul_ini"] = bool({"vulcan_ini", "table"} & {case.get("atm_type"), case.get("ini_mix")})
     keys = ["atm_file", "sflux_file", *(k for k, read in reads.items() if read)]
+    if missing := [k for k in keys if k not in case]:
+        raise KeyError(f"{path} reads {missing} but does not name them: add each key to it")
     return {"config": _file_identity(path)} | {k: _file_identity(case_data_file(case[k])) for k in keys}
 
 
@@ -600,10 +604,7 @@ TARGET_FREE_KEYS = frozenset({"out_dir", "run_label", "walltime_seconds", "smc_r
 
 
 def _composition_file() -> dict[str, str]:
-    """Return the composition table vulcan3 freezes at its first import.
-
-    The solver's loaded table once vulcan3 is imported, else ``VULCAN3_COM_FILE`` or its default.
-    """
+    """Return the table vulcan3 freezes at first import: the loaded one, else ``VULCAN3_COM_FILE`` or its default."""
     loaded = sys.modules.get("vulcan3.composition")
     if loaded is not None:
         path = Path(loaded.COM_FILE_PATH).resolve()
@@ -612,7 +613,9 @@ def _composition_file() -> dict[str, str]:
         if value is None:
             value = str(yaml.safe_load((_vulcan3_root() / "configs" / "default.yaml").read_text())["com_file"])
         path = case_data_file(value)
-    return {"path": relpath(path, REPO), "sha256": _sha256(path)}
+    pkg = _vulcan3_root()  # a packaged table is named inside the package, so the clone's folder name is no target
+    rel = f"vulcan3/{path.relative_to(pkg)}" if path.is_relative_to(pkg) else relpath(path, REPO)
+    return {"path": rel, "sha256": _sha256(path)}
 
 
 def _tree_sha256(path: Path) -> str:

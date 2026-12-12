@@ -385,6 +385,29 @@ def test_the_same_trees_under_another_root_are_the_same_target(digest_pipe, tmp_
     assert digests[0] == digests[1]
 
 
+def test_a_case_that_reads_a_file_it_does_not_name_is_refused_by_key(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    _path_case(tmp_path, "use_topflux: true\n")
+    with pytest.raises(KeyError, match=r"reads \[.top_BC_flux_file.\] but does not name"):
+        provenance.case_inputs("data/c/C.yaml")
+
+
+def test_the_vulcan3_clone_folder_name_is_not_part_of_the_target(tmp_path, monkeypatch):
+    """The vulcan3 checkout may be named VULCAN3 or VULCAN-JAX: its packaged composition table is named inside the
+    package, so both names give one manifest entry.
+    """
+    entries = []
+    for clone in ("VULCAN3", "VULCAN-JAX"):
+        pkg = tmp_path / clone / "src" / "vulcan3"
+        (pkg / "thermo").mkdir(parents=True)
+        (pkg / "thermo" / "all_compose.txt").write_text("a\n")
+        monkeypatch.setattr(provenance, "_vulcan3_root", lambda pkg=pkg: pkg)
+        table = str(pkg / "thermo" / "all_compose.txt")
+        monkeypatch.setitem(sys.modules, "vulcan3.composition", SimpleNamespace(COM_FILE_PATH=table))
+        entries.append(provenance._composition_file())
+    assert entries[0] == entries[1] == {"path": "vulcan3/thermo/all_compose.txt", "sha256": entries[0]["sha256"]}
+
+
 def test_target_digest_binds_the_condensate_table(digest_pipe, monkeypatch, tmp_path):
     """The table is built by hand outside git: a rebuilt one is another target, and an absent one is refused."""
     from vulcan_forward import aerosol
