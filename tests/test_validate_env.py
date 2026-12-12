@@ -300,9 +300,11 @@ def _record_checks(monkeypatch, calls):
     monkeypatch.setattr(V, "_check_spec_inputs", lambda cfg: calls.append(("spec_inputs", cfg.path)))
     monkeypatch.setattr(V, "_check_data_tree", lambda root, prod: calls.append(("data_tree", root, prod)))
     monkeypatch.setattr(
-        run_setup, "load_spec", lambda p: SimpleNamespace(cfg=SimpleNamespace(path=p, molecules=("H2O", "CO")))
+        run_setup,
+        "load_spec",
+        lambda p: SimpleNamespace(cfg=SimpleNamespace(path=p, molecules=("H2O", "CO"), loaded_in=Path.cwd())),
     )
-    monkeypatch.setattr(config_schema, "export_network", lambda cfg: calls.append(("network", cfg.path)))
+    monkeypatch.setattr(config_schema, "export_network", lambda cfg: calls.append(("network", cfg.path, cfg.loaded_in)))
 
 
 def test_main_runs_the_checks_in_import_safe_order_on_the_requested_spec(tmp_path, monkeypatch):
@@ -338,7 +340,8 @@ def test_main_runs_the_checks_in_import_safe_order_on_the_requested_spec(tmp_pat
     assert calls[3] == ("editable", "vulcan3", "vulcan3", tmp_path / "VULCAN3", "vulcan3")
     assert ("spec_inputs", spec.resolve()) in calls
     assert ("data_tree", tmp_path.resolve(), ("H2O", "CO")) in calls
-    # the checks run from the job's working directory
+    # the spec loads, and the checks run, from the job's working directory: its case path is relative to it
+    assert ("network", spec.resolve(), (tmp_path / "vulcan-retrieval").resolve()) in calls
     assert Path.cwd() == (tmp_path / "vulcan-retrieval").resolve()
 
 
@@ -393,9 +396,10 @@ def test_main_reaches_the_engine_check_in_a_fresh_interpreter(tmp_path):
     main must select the spec's network before a check imports vulcan3, or the engine refuses to import after it.
     """
     pytest.importorskip("vulcan_forward.vulcan_chem")
-    for d in ("vulcan-retrieval", "VULCAN-JAX"):
-        (tmp_path / d).mkdir()
-    spec = Path(__file__).resolve().parents[1] / "runs" / "w39b_smc_retrieval" / "smoke.yaml"
+    repo = Path(__file__).resolve().parents[1]
+    (tmp_path / "VULCAN-JAX").mkdir()
+    (tmp_path / "vulcan-retrieval").symlink_to(repo)  # main runs from here: the spec's case path is relative to it
+    spec = repo / "runs" / "w39b_smc_retrieval" / "smoke.yaml"
     env = {k: v for k, v in os.environ.items() if not k.startswith("VULCAN3_")}
     done = subprocess.run(
         [sys.executable, "-m", "retrieval_framework.validate_env", str(tmp_path), "--spec", str(spec)],

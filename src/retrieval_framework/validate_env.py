@@ -350,6 +350,8 @@ def main(argv: list[str] | None = None) -> int:
         from retrieval_framework.config_schema import export_network
         from retrieval_framework.run_setup import load_spec
 
+        # The job's working directory, before the spec loads: its vulcan3 config path is relative to it.
+        os.chdir(root / "vulcan-retrieval")
         cfg = load_spec(spec).cfg
         # vulcan3 freezes its network at its first import, which the checks below make: without the spec's network
         # it freezes on its own default, and the engine's select_network then refuses the spec's.
@@ -361,7 +363,6 @@ def main(argv: list[str] | None = None) -> int:
         _check_cross_repo_pin()
         _check_engine_features()
         _check_exojax()
-        os.chdir(root / "vulcan-retrieval")  # the job's working directory
         _check_spec_inputs(cfg)
         _check_data_tree(root, tuple(C.need(cfg.molecules, "molecules")))
         _check_aerosol_table(cfg)
