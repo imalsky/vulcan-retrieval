@@ -406,6 +406,15 @@ def _model_caveats(
     return caveats
 
 
+def _spectra_current(out: Path) -> bool:
+    """Say whether ``nautilus_spectra.npz`` was drawn from the posterior file now in ``out``."""
+    path = out / "nautilus_spectra.npz"
+    if not path.is_file():
+        return False
+    with np.load(path) as z:  # a file with no hash is from before it was written
+        return str(z.get("posterior_sha256")) == provenance._sha256(out / "nautilus_posterior.npz")
+
+
 def _unmodeled_caveat(out: Path) -> str:
     """Return the caveat on network species with no opacity table, from the draws the report re-solved."""
     path = out / "nautilus_spectra.npz"
@@ -415,8 +424,8 @@ def _unmodeled_caveat(out: Path) -> str:
             "--spectra N re-solves N)."
         )
     with np.load(path) as z:
-        if "unmodeled_species" not in z.files:
-            return f"Species with no opacity table were not checked: {path.name} was written before the check."
+        if "unmodeled_species" not in z.files or not _spectra_current(out):
+            return f"Species with no opacity table were not checked: {path.name} is not from this run's posterior."
         n_ok, n = int(np.sum(z["certified"])), len(z["certified"])
         not_run = str(z["unmodeled_not_performed"]) if "unmodeled_not_performed" in z.files else ""
         found = dict(zip(z["unmodeled_species"].tolist(), z["unmodeled_vmr"].tolist(), strict=True))
@@ -698,6 +707,9 @@ def _model_spectra(
         raise ValueError(
             f"the rebuilt pipeline's parameters {pipe.names} are not the posterior's {list(post['param_names'])}"
         )
+    with np.load(out / "observations.npz") as z:  # the same files give the same bins bit for bit
+        if not np.array_equal(z["wl"], pipe.obs["wl"]):
+            raise ValueError(f"{cfg.obs_dir}: the data files' bins are not those the run fitted: restore them")
     t0 = time.perf_counter()
     Y, mu, ok = pipe.solve_cold(theta)
     log.info("model spectra: %s/%s draws certified cold in %.0f s", int(ok.sum()), len(ok), time.perf_counter() - t0)
@@ -710,6 +722,7 @@ def _model_spectra(
         theta=theta,
         model=mu,
         certified=ok,
+        posterior_sha256=np.asarray(provenance._sha256(out / "nautilus_posterior.npz")),
         unmodeled_species=np.asarray(list(unmodeled), dtype="<U16"),
         unmodeled_vmr=np.asarray(list(unmodeled.values()), np.float64),
         unmodeled_not_performed=np.asarray(not_run),
@@ -776,6 +789,8 @@ def main(argv: list[str] | None = None) -> None:
     # the forward build comes first: the certificate's version record imports
     # exojax, which must not precede vulcan_chem
     spectra = _model_spectra(out, cfg, args.spectra) if args.spectra > 0 else None
+    if spectra is None and not _spectra_current(out):  # the figure belongs to an earlier posterior
+        (out / "plots" / "spectrum_fit.png").unlink(missing_ok=True)
     log.info("wrote %s", write_certificate(out))
     for p in plot(out, spectra):
         log.info("wrote %s", p)

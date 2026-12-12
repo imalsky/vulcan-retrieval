@@ -248,17 +248,55 @@ def test_an_abundant_species_with_no_opacity_table_is_reported(tmp_path):
     assert NR._unmodeled_absorbers(SimpleNamespace(fwd=fwd), y[:0])[1] == "no re-solved draw certified"
     _run_dir(tmp_path)
     assert "not checked" in NR._unmodeled_caveat(tmp_path)
-    spectra = {"certified": np.array([True, True]), "unmodeled_species": np.asarray(list(got))}
+    sha = np.asarray(provenance._sha256(tmp_path / "nautilus_posterior.npz"))
+    spectra = {"certified": np.array([True, True]), "unmodeled_species": np.asarray(list(got)), "posterior_sha256": sha}
     np.savez(tmp_path / "nautilus_spectra.npz", **spectra, unmodeled_vmr=np.asarray(list(got.values())))
     assert "CS2 at mean VMR up to" in NR._unmodeled_caveat(tmp_path)
     np.savez(
         tmp_path / "nautilus_spectra.npz",
+        posterior_sha256=sha,
         certified=np.array([False, False]),
         unmodeled_species=np.asarray([], dtype="<U16"),
         unmodeled_vmr=np.asarray([]),
         unmodeled_not_performed=np.asarray("no re-solved draw certified"),
     )
     assert "not performed (no re-solved draw certified" in NR._unmodeled_caveat(tmp_path)
+
+
+def test_spectra_of_another_posterior_are_neither_reported_nor_drawn(tmp_path, monkeypatch):
+    """A resume rewrites the posterior: the saved re-solve then says nothing about it, and its figure goes."""
+    pytest.importorskip("corner")
+    _run_dir(tmp_path)
+    monkeypatch.setattr(provenance, "_versions", lambda: {"jax": "0.6.2"})
+    np.savez(
+        tmp_path / "nautilus_spectra.npz",
+        certified=np.array([True, True]),
+        unmodeled_species=np.asarray(["CS2"]),
+        unmodeled_vmr=np.asarray([3e-4]),
+        posterior_sha256=np.asarray(provenance._sha256(tmp_path / "nautilus_posterior.npz")),
+    )
+    assert "CS2 at mean VMR up to" in NR._unmodeled_caveat(tmp_path)
+    with (tmp_path / "nautilus_posterior.npz").open("ab") as fh:
+        fh.write(b"\0")  # any change to the file: the posterior is another one
+    assert "is not from this run's posterior" in NR._unmodeled_caveat(tmp_path)
+    (tmp_path / "plots").mkdir()
+    (tmp_path / "plots" / "spectrum_fit.png").write_bytes(b"old")
+    NR.main([str(tmp_path), "--spectra", "0"])
+    assert not (tmp_path / "plots" / "spectrum_fit.png").exists()
+
+
+def test_a_changed_data_folder_stops_the_cold_re_solve(tmp_path, monkeypatch):
+    """The re-solve rebuilds the bins from the data files: bins that moved are not the saved fit's bins."""
+    from retrieval_framework import pipeline as P
+
+    _run_dir(tmp_path)
+    saved = np.load(tmp_path / "observations.npz")["wl"]
+    pipe = SimpleNamespace(names=NAMES, obs={"wl": saved + 0.01})  # the same count, shifted
+    monkeypatch.setattr(C, "export_network", lambda _cfg: None)
+    monkeypatch.setattr(hardware, "choose_solver", lambda: "fast")
+    monkeypatch.setattr(P, "build_pipeline", lambda _cfg: pipe)
+    with pytest.raises(ValueError, match=r"data files' bins are not those"):
+        NR._model_spectra(tmp_path, NR.config_from_json(tmp_path / "config.json"), 2)
 
 
 def test_a_frozen_draw_stops_the_report_naming_the_row(tmp_path, monkeypatch):
@@ -285,6 +323,7 @@ def test_a_frozen_draw_stops_the_report_naming_the_row(tmp_path, monkeypatch):
 
     pipe = SimpleNamespace(
         names=NAMES,
+        obs={"wl": np.load(tmp_path / "observations.npz")["wl"]},
         dtype=jnp.float64,
         n_chem_tp=6,
         nuisance=None,
