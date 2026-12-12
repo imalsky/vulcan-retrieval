@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from retrieval_framework import config_schema as C
+from retrieval_framework import constants
 from retrieval_framework import stellar
 from conftest import case_config
 
@@ -63,3 +64,34 @@ def test_a_temperature_outside_the_grid_gives_nan_under_jit():
     assert np.isnan(np.asarray(eps(7500.0, 5000.0))).all()
     assert np.isnan(np.asarray(eps(4000.0, 2500.0))).all()
     np.testing.assert_allclose(np.asarray(eps(4000.0, 5000.0)), 1.0 / (1.0 - 0.2 * (1.0 - 0.8**4)), rtol=1e-12)
+
+
+def _write_atlas(folder, temperatures):
+    """A fake atlas: each file's flux is its temperature, flat in wavelength and gravity."""
+    from astropy.io import fits
+
+    (folder / "phoenixm00").mkdir(parents=True)
+    wl_angstrom = np.linspace(8000.0, 13000.0, 50)
+    for t in temperatures:
+        cols = [fits.Column(name="WAVELENGTH", format="D", array=wl_angstrom)]
+        cols += [fits.Column(name=f"g{g}", format="D", array=np.full(50, float(t))) for g in ("35", "40", "45", "50")]
+        fits.HDUList([fits.PrimaryHDU(), fits.BinTableHDU.from_columns(cols)]).writeto(
+            folder / "phoenixm00" / f"phoenixm00_{t}.fits"
+        )
+
+
+def test_the_grid_build_interpolates_only_the_hundreds_the_atlas_skips(tmp_path, monkeypatch):
+    """Above 7000 K the atlas holds every 200 K, so 7100 and 7300 are interpolated; a lost file below it is an error."""
+    pytest.importorskip("astropy")
+    monkeypatch.setattr(constants, "STELLAR_GRID_TEFF_K", (6900, 7300))
+    monkeypatch.setattr(constants, "STELLAR_GRID_WL_UM", (1.0, 1.1))
+    monkeypatch.setattr(constants, "STELLAR_GRID_R", 30.0)
+    _write_atlas(tmp_path / "whole", [6900, 7000, 7200, 7400])
+    stellar.build_grid(tmp_path / "whole", tmp_path / "grid.npz")
+    with np.load(tmp_path / "grid.npz") as grid:
+        flux = grid["flux"][:, 0, 0]
+    np.testing.assert_allclose(flux, [6900, 7000, np.sqrt(7000 * 7200), 7200, np.sqrt(7200 * 7400)], rtol=1e-9)
+    monkeypatch.setattr(constants, "STELLAR_GRID_TEFF_K", (6800, 7000))
+    _write_atlas(tmp_path / "lost", [6800, 7000])  # 6900 K is missing, with both neighbours present
+    with pytest.raises(FileNotFoundError, match="phoenixm00_6900"):
+        stellar.build_grid(tmp_path / "lost", tmp_path / "lost.npz")

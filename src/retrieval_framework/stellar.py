@@ -23,6 +23,7 @@ from retrieval_framework import constants
 __all__ = ["StellarGrid", "band_log_flux", "build_grid", "grid_path", "load_grid", "tls_factor"]
 
 GRID_NAME = "phoenix_bt_settl_m00.npz"
+ATLAS_100K_STEP_TOP_K = 7000  # K: above it the atlas files are 200 K apart and the odd hundreds are interpolated
 
 
 @dataclass(frozen=True)
@@ -178,10 +179,10 @@ def build_grid(cdbs_dir: Path, out: Path) -> None:
 
     flux = np.empty((teff.size, logg.size, centres.size))
     for i, t in enumerate(teff.astype(int)):
-        if (cdbs_dir / "phoenixm00" / f"phoenixm00_{t}.fits").is_file():
-            flux[i] = binned(t)
-        else:  # above 7000 K the atlas steps by 200 K: the log-mean of the two neighbours
+        if t > ATLAS_100K_STEP_TOP_K and (t - ATLAS_100K_STEP_TOP_K) % 200:  # the log-mean of the two neighbours
             flux[i] = np.sqrt(binned(t - 100) * binned(t + 100))
+        else:  # a file the atlas must hold: a missing one raises
+            flux[i] = binned(t)
     out.parent.mkdir(parents=True, exist_ok=True)
     np.savez(out, teff_k=teff, logg=logg, wl_um=centres, flux=flux)
 
