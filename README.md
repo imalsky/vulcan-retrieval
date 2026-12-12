@@ -7,7 +7,7 @@ transfer through the shared
 
 The sampler is nested sampling with nautilus (`run_nautilus`, which the NAS
 job script runs). The repository contains a WASP-39 b case (the production
-run specification and a small synthetic one), a six-planet sulfur survey
+run specification and a small synthetic one), a fourteen-planet sulfur survey
 (`runs/survey/`), validation scripts, and a run report (`nautilus_report`)
 that writes a certificate and figures.
 
@@ -17,8 +17,8 @@ the posterior in a publication.
 ## Install
 
 Use Python 3.10 to 3.12. The retrieval runs from checkouts of the three
-repositories side by side, installed in editable mode (the `VULCAN-JAX`
-directory name is required):
+repositories side by side, installed in editable mode (the vulcan3 checkout
+may be named `VULCAN3` or `VULCAN-JAX`; the NAS scripts need `VULCAN-JAX`):
 
 ```bash
 mkdir vulcan && cd vulcan
@@ -86,8 +86,9 @@ The padding rows of a short chunk are masked: they take no chemistry step and
 no RT. The RT runs only on the rows whose likelihood can be kept. Each program
 compiles at its first batch.
 
-Each draw's chemistry is one solve at the specification's `rtol` (in
-`cfg_overrides`) within `count_max` accepted steps. A draw is kept only if
+Each draw's chemistry is one solve at the `rtol` and within the `count_max`
+accepted steps of the vulcan3 config the specification names
+(`vulcan_cfg_name`). A draw is kept only if
 VULCAN's own convergence test certifies that solve; an uncertified draw is
 rejected, never extended. The WASP-39 b run uses rtol 0.05 within 5000 steps,
 with photolysis every step: on the low-Kzz draws, the default photolysis cadence
