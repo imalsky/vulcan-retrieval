@@ -293,7 +293,17 @@ def _record_checks(monkeypatch, calls):
     def rec(name):
         return lambda *a: calls.append((name, *a))
 
-    for name in ("python", "jax", "editable", "cross_repo_pin", "engine_features", "exojax", "exogibbs", "nautilus"):
+    for name in (
+        "python",
+        "jax",
+        "editable",
+        "cross_repo_pin",
+        "engine_features",
+        "geometry",
+        "exojax",
+        "exogibbs",
+        "nautilus",
+    ):
         monkeypatch.setattr(V, f"_check_{name}", rec(name))
     monkeypatch.setattr(V, "_check_aerosol_table", lambda cfg: calls.append(("aerosol_table", cfg.path)))
     monkeypatch.setattr(V, "_check_stellar_grid", lambda cfg: calls.append(("stellar_grid", cfg.path)))
@@ -328,6 +338,7 @@ def test_main_runs_the_checks_in_import_safe_order_on_the_requested_spec(tmp_pat
         "editable",
         "cross_repo_pin",
         "engine_features",
+        "geometry",
         "exojax",
         "spec_inputs",
         "data_tree",
@@ -410,3 +421,21 @@ def test_main_reaches_the_engine_check_in_a_fresh_interpreter(tmp_path):
     )
     assert "Traceback" not in done.stderr, done.stderr[-2000:]
     assert "report a column frozen at dt_min" in done.stdout
+
+
+@pytest.mark.parametrize(
+    ("key", "factor", "n_errors"),
+    [("rstar_cm", 1.0, 0), ("rstar_cm", 1.3, 1), ("tp_gravity_cgs", 1.3, 1)],
+)
+def test_geometry_check_refuses_a_planet_or_star_the_case_does_not_describe(key, factor, n_errors):
+    """The engine refuses the same spec at the chemistry build, after the job has queued."""
+    import dataclasses
+
+    from conftest import RUN_DIR
+    from retrieval_framework import run_setup
+
+    cfg = run_setup.load_spec(RUN_DIR / "smoke.yaml").cfg
+    _reset()
+    V._check_geometry(dataclasses.replace(cfg, **{key: getattr(cfg, key) * factor}))
+    assert len(V._ERRORS) == n_errors, V._ERRORS
+    _reset()

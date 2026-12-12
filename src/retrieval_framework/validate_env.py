@@ -17,6 +17,7 @@ import os
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 from retrieval_framework import config_schema as C
 
@@ -203,6 +204,29 @@ def _check_engine_features() -> None:
         _ok("vulcan3 and vulcan-forward report a column frozen at dt_min")
 
 
+def _check_geometry(cfg: C.Config) -> None:
+    """Refuse a spec whose planet or star disagrees with its vulcan3 config, as the engine does at the build.
+
+    Uses the engine's own comparisons, so the preflight and the build cannot differ; vulcan3 is imported here, which
+    the spec load must not do.
+    """
+    from vulcan_forward.vulcan_chem import _check_one_planet, _check_one_star
+
+    from retrieval_framework import provenance
+
+    case = provenance.run_case(C.need(cfg.vulcan_cfg_name, "vulcan_cfg_name"))
+    chem = SimpleNamespace(Mp=case["Mp"], r_star=case["r_star"])
+    profile = {"rp_cm": cfg.rp_cm, "gs_cgs": cfg.tp_gravity_cgs, "rstar_cm": cfg.rstar_cm}
+    try:
+        _check_one_planet(chem, profile)
+        if case["use_photo"]:  # nothing else reads the star
+            _check_one_star(chem, profile)
+    except ValueError as e:
+        _err(f"{cfg.vulcan_cfg_name}: {e}")
+    else:
+        _ok("the spec's planet and star match its vulcan3 config")
+
+
 def _check_exojax() -> None:
     """Check the exojax pin."""
     try:
@@ -362,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
         _check_editable("retrieval_framework", "vulcan-retrieval", root / "vulcan-retrieval", "retrieval_framework")
         _check_cross_repo_pin()
         _check_engine_features()
+        _check_geometry(cfg)
         _check_exojax()
         _check_spec_inputs(cfg)
         _check_data_tree(root, tuple(C.need(cfg.molecules, "molecules")))
