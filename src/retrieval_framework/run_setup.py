@@ -467,6 +467,16 @@ def check_inputs(cfg: C.Config) -> None:
         )
 
 
+def _same_number(var: str, have: str, want: str) -> bool:
+    """Say whether the memory fraction is the spec's number spelled another way (0.90 for 0.9)."""
+    if var != "XLA_PYTHON_CLIENT_MEM_FRACTION":
+        return False
+    try:
+        return float(have) == float(want)
+    except ValueError:
+        return False
+
+
 def runtime_env_updates(rt: Runtime, environ: Mapping[str, str]) -> dict[str, str | None]:
     """Return the runtime block as environment values, checked against ``environ``.
 
@@ -494,7 +504,7 @@ def runtime_env_updates(rt: Runtime, environ: Mapping[str, str]) -> dict[str, st
                 f"{var}={have!r} is set in the environment but the spec's "
                 "runtime block leaves it unset: unset it, or set it in the spec"
             )
-        if want is not None and have is not None and have != want:
+        if want is not None and have is not None and have != want and not _same_number(var, have, want):
             raise RuntimeError(
                 f"{var}={have!r} in the environment disagrees with the spec's "
                 f"runtime block ({want!r}): unset it, the spec decides"

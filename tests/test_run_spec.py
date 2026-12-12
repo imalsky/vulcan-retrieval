@@ -267,6 +267,12 @@ def test_runtime_env_refuses_a_contradicting_environment():
         R.runtime_env_updates(rt, {"VULCAN3_SOLVER": "fast"})
     with pytest.raises(RuntimeError, match="leaves it unset"):
         R.runtime_env_updates(rt, {"XLA_FLAGS": "--x"})
+    # the memory fraction is a number: the same one spelled another way agrees, another one does not
+    frac = R.Runtime(**{**RUNTIME, "gpu_memory_fraction": 0.9})
+    assert R.runtime_env_updates(frac, {"XLA_PYTHON_CLIENT_MEM_FRACTION": "0.90"}) == frac.env()
+    for other in ("0.8", "ninety"):
+        with pytest.raises(RuntimeError, match="disagrees"):
+            R.runtime_env_updates(frac, {"XLA_PYTHON_CLIENT_MEM_FRACTION": other})
 
 
 def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypatch, capsys):
