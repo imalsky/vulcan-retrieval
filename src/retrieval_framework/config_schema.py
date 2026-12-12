@@ -22,6 +22,7 @@ from vulcan_forward.constants import (
     AEROSOL_LN_SIGMA_MAX,
     AEROSOL_LOG10_R_MAX_UM,
     AEROSOL_LOG10_R_MIN_UM,
+    ART_NLAYER_MIN,
     BAR_CGS,
     check_band,
     check_core_molecules,
@@ -657,8 +658,8 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             _check_prior(f.name, getattr(cfg, f.name), isinstance(getattr(cfg, f.name), (int, float)))
     if int(cfg.seed) < 0:
         raise ValueError(f"seed={cfg.seed} must be >= 0: numpy and nautilus take no negative seed")
-    if int(cfg.art_nlayer) < 1:
-        raise ValueError(f"art_nlayer={cfg.art_nlayer} must be >= 1: the RT needs a layer")
+    if int(cfg.art_nlayer) < ART_NLAYER_MIN:
+        raise ValueError(f"art_nlayer={cfg.art_nlayer} must be >= {ART_NLAYER_MIN}: the RT needs that many layers")
     if not cfg.tp_infer_gamma and not float(need(cfg.tp_gamma_fixed, "tp_gamma_fixed")) > 0.0:
         raise ValueError(f"tp_gamma_fixed={cfg.tp_gamma_fixed} must be > 0: gamma is a ratio of opacities")
     if cfg.obs_dir and not float(need(cfg.obs_max_bin_R, "obs_max_bin_R")) >= 0.0:
@@ -691,6 +692,11 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
             "of condensing columns are untested). Run a condensation forward model "
             "through vulcan_forward.vulcan_chem.build_chem_model, or set "
             "allow_condense_inference=True after validating it on your case."
+        )
+    if cfg.infer_s_o and "S" not in case["atom_list"]:
+        raise ValueError(
+            f"infer_s_o=True but the case's atom_list {list(case['atom_list'])} has no S: the entry would change "
+            "nothing. Set infer_s_o: false or name a sulfur case."
         )
     if cfg.integrate_nuisance and not (cfg.infer_offsets or cfg.infer_noise_inflation):
         raise ValueError(
@@ -738,6 +744,18 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     bad = {k: v for k, v in positive.items() if not (math.isfinite(float(need(v, k))) and float(need(v, k)) > 0.0)}
     if bad:
         raise ValueError(f"{bad} must be finite and positive: a radius, a gravity or a pressure cannot be otherwise")
+    # The RT grid runs from the case's model top to art_pbtm_bar, and p_ref_bar must lie on it.
+    top_bar = float(case["P_t"]) / BAR_CGS
+    if not top_bar < float(cfg.art_pbtm_bar):
+        raise ValueError(
+            f"art_pbtm_bar={cfg.art_pbtm_bar} bar must lie below the case's model top P_t={top_bar:g} bar: the RT "
+            "bottom is deeper than its top"
+        )
+    if not top_bar <= float(cfg.p_ref_bar) <= float(cfg.art_pbtm_bar):
+        raise ValueError(
+            f"p_ref_bar={cfg.p_ref_bar} bar must lie on the RT grid [{top_bar:g}, {cfg.art_pbtm_bar}] bar: it is the "
+            "pressure at which rp_cm and tp_gravity_cgs are defined"
+        )
     # The engine's own refusals, raised here so a spec fails at load and not after the opacity build; the core
     # absorbers the band wants and the case lacks are logged by run_setup.load_spec.
     check_band(float(need(cfg.nu_min, "nu_min")), float(need(cfg.nu_max, "nu_max")))

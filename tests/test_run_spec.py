@@ -263,7 +263,11 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         ({"config": dict(MINIMAL, prior_Tirr=[800.0, 2600.0, 3000.0])}, "`prior_Tirr` must hold 2 values"),
         ({"config": dict(MINIMAL, prior_lnM_sigma=-0.1)}, "prior_lnM_sigma=-0.1: a Gaussian prior's sigma"),
         ({"config": dict(MINIMAL, seed=-1)}, "seed=-1 must be >= 0"),
-        ({"config": dict(MINIMAL, art_nlayer=0)}, "art_nlayer=0 must be >= 1"),
+        ({"config": dict(MINIMAL, art_nlayer=1)}, "art_nlayer=1 must be >= 2"),
+        # the RT grid the engine builds: its bottom below the model top, and p_ref_bar on it
+        ({"config": dict(MINIMAL, art_pbtm_bar=1e-12)}, "art_pbtm_bar=1e-12 bar must lie below the case's model top"),
+        ({"config": dict(MINIMAL, p_ref_bar=1e-12)}, "p_ref_bar=1e-12 bar must lie on the RT grid"),
+        ({"config": dict(MINIMAL, p_ref_bar=70.0)}, "p_ref_bar=70.0 bar must lie on the RT grid"),
         ({"config": MINIMAL}, "nothing to fit"),  # no data source and no injection
         ({"runtime": dict(RUNTIME, gpu_memory_fraction=5.0), "config": MINIMAL}, r"gpu_memory_fraction 5.0 .*\(0, 1\]"),
         (
@@ -292,6 +296,13 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
 def test_malformed_spec_is_refused_by_name(tmp_path, doc, match):
     with pytest.raises((ValueError, TypeError), match=match):
         R.load_spec(_write(tmp_path / "bad.yaml", doc))
+
+
+def test_infer_s_o_is_refused_on_a_case_without_sulfur(tmp_path):
+    case = provenance.write_case_variant(SMOKE_CASE, tmp_path / "ncho.yaml", atom_list=["H", "O", "C", "N"])
+    doc = {"config": dict(MINIMAL, infer_s_o=True, prior_s_o=[-2.0, 2.0], vulcan_cfg_name=str(case))}
+    with pytest.raises(ValueError, match=r"infer_s_o=True but the case's atom_list .* has no S"):
+        R.load_spec(_write(tmp_path / "s.yaml", doc))
 
 
 def test_runtime_env_refuses_a_contradicting_environment():
