@@ -686,3 +686,36 @@ def test_dry_run_prints_the_resolved_settings_and_touches_nothing(capsys, monkey
     for s in specs:
         assert f"    {s.name:<17s} " in out, s.name
     assert spec.cfg.out_dir.exists() == existed
+
+
+def test_run_log_drops_jax_tracing_lines_and_the_outer_jit_warning(tmp_path):
+    """The run log keeps compile times, cache hits and every other warning, but not JAX's per-function tracing lines
+    or vulcan3's outer-jit warning (the batches check termination_reason themselves).
+    """
+    import logging
+
+    from vulcan3.outer_loop import _TRACED_CHECK
+
+    root = logging.getLogger()
+    saved = (root.handlers[:], root.level)
+    try:
+        R.setup_logging(tmp_path / "run.log", mode="w")
+        logging.getLogger("jax._src.pjit").warning("Finished tracing + transforming f for pjit in 0.1 sec")
+        logging.getLogger("jax._src.interpreters.pxla").warning("Compiling f with global shapes and types [x].")
+        logging.getLogger("jax._src.interpreters.pxla").warning("Finished XLA compilation of jit(f) in 3.0 sec")
+        logging.getLogger("jax._src.compiler").warning("Persistent compilation cache hit for 'jit_f' with key 'k'")
+        logging.getLogger("vulcan3.outer_loop").warning(_TRACED_CHECK)
+        logging.getLogger("vulcan3.outer_loop").warning("2 trials were force-accepted")
+        logging.getLogger("retrieval_framework").info("startup: kept")
+        for handler in logging.getLogger().handlers:
+            handler.flush()
+        text = (tmp_path / "run.log").read_text()
+    finally:
+        for handler in root.handlers:
+            handler.close()
+        root.handlers[:], root.level = saved
+    assert "Finished tracing" not in text
+    assert "global shapes" not in text
+    assert "outer jit" not in text
+    for kept in ("Finished XLA compilation", "cache hit", "force-accepted", "startup: kept"):
+        assert kept in text

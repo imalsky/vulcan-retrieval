@@ -567,8 +567,25 @@ def export_runtime(rt: Runtime) -> None:
             os.environ[var] = want
 
 
+# JAX_LOG_COMPILES (run_nas.pbs) logs every traced function at WARNING; the run log keeps the compile times and the
+# persistent-cache hits it is set for, not these thousands of tracing lines.
+_JAX_TRACE_LINES = ("Finished tracing + transforming", "Finished jaxpr to MLIR module conversion", "Compiling ")
+# vulcan3 warns at each trace under an outer jit that it cannot raise on a frozen column; every chemistry batch here
+# checks termination_reason itself (pipeline._abort_if_frozen, the run's per-chunk check), so the warning is noise.
+_VULCAN3_TRACED_CHECK = "A runner is traced under an outer jit or vmap, so it cannot raise DtMinFrozenError."
+
+
+def _keep_record(record: logging.LogRecord) -> bool:
+    msg = record.getMessage()
+    if record.name.startswith("jax"):
+        return not msg.startswith(_JAX_TRACE_LINES)
+    return not (record.name.startswith("vulcan3") and msg.startswith(_VULCAN3_TRACED_CHECK))
+
+
 def setup_logging(log_file: Path | None = None, mode: str = "a") -> None:
     """Log at INFO to stderr, and to ``log_file`` when given.
+
+    JAX's per-function tracing lines and vulcan3's outer-jit warning are left out (`_keep_record`).
 
     Parameters
     ----------
@@ -580,6 +597,8 @@ def setup_logging(log_file: Path | None = None, mode: str = "a") -> None:
     handlers: list[logging.Handler] = [logging.StreamHandler()]
     if log_file is not None:
         handlers.append(logging.FileHandler(log_file, mode=mode))
+    for handler in handlers:
+        handler.addFilter(_keep_record)
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s", handlers=handlers, force=True
     )
