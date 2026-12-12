@@ -593,15 +593,7 @@ def _data_identity(out_dir: Path, cfg_dict: dict) -> dict:
 # Keys a chained job may differ in: the walltime governor is per job, the RT chunk size is a batch split, numerically
 # identical at any width, and the label and the Kzz ceiling are read only by the report, not by the likelihood.
 # Everything else is bound.
-TARGET_FREE_KEYS = frozenset(
-    {
-        "out_dir",
-        "run_label",
-        "walltime_seconds",
-        "smc_rt_chunk",
-        "report_kzz_ceiling_x",
-    }
-)
+TARGET_FREE_KEYS = frozenset({"out_dir", "run_label", "walltime_seconds", "smc_rt_chunk", "report_kzz_ceiling_x"})
 
 
 def _composition_file() -> dict[str, str]:
