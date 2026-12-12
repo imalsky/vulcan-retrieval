@@ -25,7 +25,11 @@ WARN_P = 0.01
 
 
 def best_chi2(
-    folder: Path, sigma0: ArrayLike, group_per_bin: ArrayLike, offset_ppm: tuple[float, float] | None
+    folder: Path,
+    sigma0: ArrayLike,
+    group_per_bin: ArrayLike,
+    groups: list[str],
+    offset_ppm: tuple[float, float] | None,
 ) -> dict[str, Any]:
     """Return the smallest chi-square at the quoted errors among a run's logged evaluations.
 
@@ -42,7 +46,10 @@ def best_chi2(
     sigma0 : array-like [n_bin]
         The quoted errors, transit depth.
     group_per_bin : array-like [n_bin]
-        Each bin's group, in the fit's order; the first group is the reference and has no offset.
+        Each bin's group.
+    groups : list of str
+        The groups in the fit's order, the order of the logged statistics (config.json's ``instrument_groups``); the
+        first is the reference and has no offset.
     offset_ppm : tuple of float, optional
         The edges of the offset prior, ppm; None for a run that fitted no offsets.
 
@@ -55,10 +62,12 @@ def best_chi2(
     Raises
     ------
     RuntimeError
-        If the folder holds no statistics, or they do not match the groups or are not finite.
+        If the folder holds no statistics, or they do not match the groups or are not finite, or ``groups`` are not
+        the bins' groups.
     """
     group = np.asarray(group_per_bin).astype(str)
-    groups = list(dict.fromkeys(group.tolist()))
+    if sorted(groups) != sorted(set(group.tolist())):
+        raise RuntimeError(f"the fit's groups {groups} are not the groups of the bins {sorted(set(group.tolist()))}")
     s0 = np.asarray(sigma0, np.float64)
     n = np.array([np.count_nonzero(group == g) for g in groups])
     W = np.array([np.sum(1.0 / s0[group == g] ** 2) for g in groups])

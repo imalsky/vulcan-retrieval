@@ -212,7 +212,8 @@ jwst-transit-authority's `certify.unmodeled_absorbers`; when no re-solved draw c
 they say the check was not performed and why.
 
 `fit_quality.best_chi2` states how well the model fits at the quoted errors, for a run with integrated nuisances. Each
-certified evaluation logged $R_g$ and $S_g$; with the group weight $W_g = \sum 1/\sigma_0^2$, no inflation and the
+certified evaluation logged $R_g$ and $S_g$ in the fit's group order (config.json's `instrument_groups`, the offset
+reference first); with the group weight $W_g = \sum 1/\sigma_0^2$, no inflation and the
 offset $o_g$ at its best value inside its prior, $\chi^2_g = S_g - 2 o_g R_g + o_g^2 W_g$. The certificate's
 `fit_quality` block gives the evaluation with the smallest $\sum_g \chi^2_g$: each group's $\chi^2$, bin count,
 probability and offset, and the same over every bin. The bin count is the degrees of freedom: no fitted parameter is
