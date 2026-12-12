@@ -417,7 +417,7 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   in both) 0.44 s/call and the cold bulk at the best per-lane cost 0.77 s/call. Capped lanes take 36-44% of warm and
   55-66% of cold lane-ticks; 82-97% of rejections fail on the step error, the rest on negative densities. So warm
   0.15 and cold 0.5 s/call are out of reach by packing or roundoff changes; they need a faster single-lane tick, fewer
-  tail steps, or another start (todo, seed cold batches). 792 lanes and rungs down to 64/32 measured 1-3% faster, within
+  tail steps, or another start (seeding the cold batch is declined: "Design records"). 792 lanes and rungs down to 64/32 measured 1-3% faster, within
   noise, with 1 certificate flip each in 1538 rows. A two-feature early-stop rule fitted on one batch stops certified
   draws on another at every threshold (warm and cold) and saves at most 0.02 s/call warm.
 - The tick on current VULCAN-JAX (same spec and GPU, 528 lanes) [M, VULCAN-JAX notes "Efficiency program"]: 90.2 ms
@@ -806,6 +806,26 @@ HPC
 
 ## Design records
 
+- The maintainer decided: capped draws get neither an early-stop rule nor a lower cap. A lower cap would drop
+  posterior draws: at batches 2-4 of the GH200 probe checkpoint, 45-55% of the draws that certify after step 2000,
+  3000 or 5000 score above the next bound's threshold (nautilus's `shell_log_l_min`), some near the batch's best (log L
+  834-920) [M]. A stop rule saves little and is not safe: the best two-feature rule fitted on warm batch 2 (N
+  500-5000) stops no certified draw there but 1-4 on batch 3 at every N, and saves at most 0.020 s/call (0.009 on
+  batch 3), since the other capped lanes still run to the cap [M]. Evidence: "Pipeline speed" (the survey floors),
+  "Ideas not adopted" (abort doomed lanes), "Low-Kzz hole".
+- The maintainer decided: a cold batch is not seeded from the certified columns of another batch, because the
+  likelihood would then depend on the evaluation order across batches. The gain is at most about 1% of a survey run,
+  since only batch 1 is cold ("Pipeline speed", the seeding line). The GH200 bench of the budgeted and baseline-column
+  arms (NAS job 139765) ran out of memory in its RT step before any result and is not rerun.
+- The maintainer decided: the target digest keeps the kernel release. `provenance._versions` records
+  `platform.platform()` (kernel release and glibc), so a chained `--resume` on a node with another kernel, or after a
+  reboot that changes it, is refused (`run_nautilus._check_resume`; `tests/test_run_nautilus.py`). The kernel release
+  does not move the likelihood; the CPU architecture can ("Approaches tried", the platform-dependent jvp). Whether the
+  NAS nodes differ in kernel between chained jobs is not measured.
+- The maintainer decided: a run whose code state git cannot give (git missing, an unsafe directory, a timeout) is not
+  refused; its certificate carries a caveat for the unknown state. `provenance._repo_states` records that repository
+  as None and the target digest then binds no code for it, so two chained jobs that both lack git resume against each
+  other across a solver change. A refusal would stop a production run at its start on a node with a broken git.
 - The maintainer decided: a run holds an exclusive lock on its directory for its whole life. `run_nautilus.main` takes
   a non-blocking `fcntl.flock` on `run.lock` (`run_setup.lock_run_dir`) after `check_run_dir` and before its first
   write (`run.log`). A second launch on the same directory (two direct launches of one spec, a hand-run `run_nas.pbs`,
@@ -1642,7 +1662,7 @@ HPC
   - `art_pbtm_bar` above the k-tables' pressure ceiling (100 bar) is refused only at the RT build, after the job has
     started: the ceiling is in the table's own grid, which spec load does not read.
   - A run that started where git could not run records no code state (`code` entries null, a dirty flag of None); its
-    certificate says so in a caveat. The run itself is not refused (a decision is open in `todo.md`).
+    certificate says so in a caveat. The run itself is not refused (the maintainer decided: "Design records").
   - The data loader (`observations.read_rprs_csv`) drops rows with a non-finite wavelength or sigma and repairs reversed
     bin edges, and logs the counts: published products carry padding rows.
   - The synthetic bin grid's R = 200 and 120 ppm (`constants.SYNTH_R`, `SYNTH_SIGMA_PPM`) are fixed constants of the
@@ -1744,7 +1764,7 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
 
 - The deep T-P parameter drawn between its own bounds (the temperature at the chemistry bottom, uniform between the Guillot value with no internal heat and the window's ceiling, Tint derived from it), so that every draw is inside the window at depth: on the WASP-39b survey box at constant gravity 82 % of draws are inside, against 64 % for Tint uniform 100-550 K and 16 % for T at 1 bar uniform (50 % with no solution), the rest lost to the irradiation term at small gamma [E, `scratch/deep_temperature/guillot_box.py`, 2e5 draws]. The profile's gradient at 0.1-10 bar never exceeds 0.25 there, under the H2-He adiabat's 2/7, so a convective adjustment would change nothing. No published retrieval with this construction was found; ARCiS (Min+2020, arXiv:2006.12821; Kawashima & Min 2021, arXiv:2110.13443) samples Tint in the Guillot profile, as the survey does, and POSEIDON and Piette & Madhusudhan 2020 (arXiv:2007.15004) sample a temperature at 10 and 3.2 bar in other profiles [I, a literature search's reading, the pages not re-opened]. The maintainer decided: the survey keeps the four-parameter Guillot profile with Tint uniform.
 - An injection-recovery test under 10 minutes on daw (inject with `pipeline.generate_observations` on the smoke case, run `run_nautilus`, the truth inside each 95 % interval): not built, the maintainer dropped it; the smoke case's run time was never measured.
-- Abort doomed lanes early (dt < 1e4 s and reject fraction > 0.3 at step 801: 64/75 caught, 1 false positive): a new rejection rule, the maintainer's call. At the 100 bar, 10000-step shape capped draws hold 34-42% of a warm batch's accepted steps and 66% of a cold batch's stage 2 (164 of 1584 cold draws capped) [M, GH200 probe replay]. Two outside reviews proposed the same shape of rule: checked from step 2000-2500 every 250-500 steps, stopping only a lane whose t and dt have stalled with longdy far above its threshold (or a certificate flag failing for 1000 steps), fitted on one batch with zero false stops and tested on others, run first in shadow mode, with a few percent of would-be stops left to run to the cap. Their ceiling [E]: 1.4-1.5x warm, about 2x cold.
+- Abort doomed lanes early (dt < 1e4 s and reject fraction > 0.3 at step 801: 64/75 caught, 1 false positive): a new rejection rule, declined by the maintainer ("Design records", capped draws). At the 100 bar, 10000-step shape capped draws hold 34-42% of a warm batch's accepted steps and 66% of a cold batch's stage 2 (164 of 1584 cold draws capped) [M, GH200 probe replay]. Two outside reviews proposed the same shape of rule: checked from step 2000-2500 every 250-500 steps, stopping only a lane whose t and dt have stalled with longdy far above its threshold (or a certificate flag failing for 1000 steps), fitted on one batch with zero false stops and tested on others, run first in shadow mode, with a few percent of would-be stops left to run to the cap. Their ceiling [E]: 1.4-1.5x warm, about 2x cold.
 - One pressure grid for the chemistry and the RT (the RT bottom at 100 bar, not 10): the opacity window [220, 2980] K would then bind at 10-100 bar and reject 28-41% of the prior draws in the window today, on every survey planet (45-70% of draws kept now, 27-50% with one grid), ordinary draws (median Tint about 450 K) rather than corners [E, `scratch/one_grid/window.py`, Guillot at each planet's surface gravity, 2e5 prior draws]. Not adopted (the maintainer).
 - Refill across batches (a nautilus subclass plus a re-entrant queue, 300-1000 lines [E], up to 1.22x) and a multi-GPU batch split (MPI across nodes, 150-200 lines [E]): declined by the maintainer as not simple enough ("Pipeline speed", v5 queue replay).
 - AD warm-start polish (-8 to -16% wall [E]); halving the host update.
