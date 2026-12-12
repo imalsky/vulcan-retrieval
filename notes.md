@@ -1030,9 +1030,14 @@ HPC
   twice in one group, which would count every bin twice) and a run with no data source that injects none. A product CSV
   with fewer than two data rows is refused by file name (`read_rprs_csv`), and the first chunk of a synthetic run refuses
   a truth outside a uniform prior or whose T-P profile leaves the window the draws are held to (`generate_observations`).
+  `load_spec` also mirrors three engine refusals that used to fail at the build: `art_nlayer` below the engine's
+  minimum, `infer_s_o` on a case whose `atom_list` has no S, and a `p_ref_bar` off the RT grid (the case's model top to
+  `art_pbtm_bar`). `validate_env` loads the spec from the repo root, as the job runs it, and refuses a planet or star
+  the case file does not describe (the engine's own comparison of `Mp`, `r_star`, `gs_cgs`, `rp_cm`, `rstar_cm`).
   `submit.py` and `validate_env --spec` refuse missing inputs (`run_setup.check_inputs`) and a job whose spec or
   vulcan3 config was edited after submission (`run_setup.spec_digest`); `submit.py` and `run_nautilus` share one run-directory check
-  (`run_setup.check_run_dir`; an empty `anchors/` left by a startup refusal does not block a resubmit), and `submit.py`
+  (`run_setup.check_run_dir`; an empty `anchors/` left by a startup refusal does not block a fresh resubmit, but a resume
+  of a warm run with no `anchors_*.npz`, or of an integrated-nuisance run with no `nuisance_*.npz`, is refused), and `submit.py`
   refuses a fresh submit into a directory a job PBS still holds writes to, which that check cannot see before the
   job's first checkpoint; the full tier
   runs `run_nautilus.main` on the smoke case end to end. A fresh run's first chunk is its startup check
@@ -1607,10 +1612,14 @@ HPC
   - Rebuilding an archived run (`nautilus_report.config_from_json`) fills no key: a Config key its config.json lacks
     is refused, and so is a chemistry setting it records, naming the commit that reads it ("Current state", Network).
     It also refuses a vulcan3 config, atmosphere or stellar-flux file that differs from the run's.
-  - The report's `nautilus_spectra.npz` carries the sha256 of the posterior it was drawn from: a certificate ignores
+  - The report's `nautilus_spectra.npz` carries the sha256 of the posterior it was drawn from (one read of that file): a certificate ignores
     a file of another posterior (a resume rewrote it), `--spectra 0` removes a `spectrum_fit.png` it cannot match, and
     `--spectra N` stops when the data files' bins differ from `observations.npz`. The recorded `obs_dir` is absolute: a
     run copied to another machine needs that path, and otherwise the report stops with a missing file.
+  - `art_pbtm_bar` above the k-tables' pressure ceiling (100 bar) is refused only at the RT build, after the job has
+    started: the ceiling is in the table's own grid, which spec load does not read.
+  - A run that started where git could not run records no code state (`code` entries null, a dirty flag of None); its
+    certificate says so in a caveat. The run itself is not refused (a decision is open in `todo.md`).
   - The data loader (`observations.read_rprs_csv`) drops rows with a non-finite wavelength or sigma and repairs reversed
     bin edges, and logs the counts: published products carry padding rows.
   - The synthetic bin grid's R = 200 and 120 ppm (`constants.SYNTH_R`, `SYNTH_SIGMA_PPM`) are fixed constants of the
