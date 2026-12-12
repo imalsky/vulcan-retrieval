@@ -35,6 +35,7 @@ __all__ = [
     "ParamSpec",
     "Parameter",
     "active_parameters",
+    "check_truths",
     "chem_extras",
     "describe_config",
     "export_network",
@@ -542,6 +543,32 @@ def specs_from_config(cfg: Config, groups: list[str] | None = None) -> list[Para
     return specs
 
 
+def check_truths(specs: list[ParamSpec], *, tp_ok: bool) -> None:
+    """Refuse a synthetic truth that the sampler cannot visit.
+
+    Parameters
+    ----------
+    specs : list of ParamSpec
+        The parameters, with their ``truth_*`` values.
+    tp_ok : bool
+        Whether the truth's T-P profile lies inside the window draws are held to.
+
+    Raises
+    ------
+    ValueError
+        Naming the truth and its prior, or the T-P window, and the fix.
+    """
+    outside = [
+        f"{s.name} truth {s.truth:g} not in its prior [{s.lo:g}, {s.hi:g}]"
+        for s in specs
+        if s.prior_type != "gaussian" and not s.lo <= s.truth <= s.hi
+    ]
+    if outside:
+        raise ValueError(f"{outside}: the sampler cannot reach that truth; move truth_* inside its prior_*")
+    if not tp_ok:
+        raise ValueError("the truth T-P profile leaves the opacity window: move the truth_* T-P values inside it")
+
+
 def export_network(cfg: Config) -> None:
     """Hand the case's network and its elements to the engine, which freezes both at vulcan3's first import.
 
@@ -636,6 +663,13 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
         raise ValueError(f"tp_gamma_fixed={cfg.tp_gamma_fixed} must be > 0: gamma is a ratio of opacities")
     if cfg.obs_dir and not float(need(cfg.obs_max_bin_R, "obs_max_bin_R")) >= 0.0:
         raise ValueError(f"obs_max_bin_R={cfg.obs_max_bin_R} must be >= 0 (0 turns the cut off)")
+    if cfg.obs_dir:  # a name read twice puts every bin of it in the likelihood twice
+        combo = list(need(cfg.combo, "combo"))
+        if len(set(combo)) != len(combo):
+            raise ValueError(f"combo={combo} names a group twice: name each fitted group once")
+        for group, files in dict(need(cfg.obs_products, "obs_products")).items():
+            if len(set(files)) != len(files):
+                raise ValueError(f"obs_products[{group!r}]={list(files)} names a file twice: name each file once")
     if cfg.infer_offsets and cfg.obs_dir and cfg.offset_reference not in need(cfg.combo, "combo"):
         raise ValueError(f"offset_reference={cfg.offset_reference!r} is not a combo group {cfg.combo}")
     if int(cfg.cold_refill_chunk) < 1:

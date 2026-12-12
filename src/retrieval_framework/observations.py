@@ -70,8 +70,17 @@ def read_rprs_csv(path: Path) -> tuple[np.ndarray, ...]:
     -------
     tuple of numpy.ndarray
         ``(wl, wl_lo, wl_hi, depth, sigma)``: um, and fractional (Rp/Rs)^2.
+
+    Raises
+    ------
+    ValueError
+        Naming the file, if it has fewer than two data rows or seven columns.
     """
     a = np.genfromtxt(path, delimiter=",", skip_header=1)
+    if a.ndim != 2 or a.shape[1] < 7:  # one data row reads as 1-D, a header-only file as empty
+        raise ValueError(
+            f"{path}: expected a header and at least two rows of 7 columns, got an array of shape {a.shape}"
+        )
     wl, wlo, whi, rprs, el, eh = a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5], a[:, 6]
     sig_rprs = 0.5 * (np.abs(el) + np.abs(eh))
     depth = rprs**2

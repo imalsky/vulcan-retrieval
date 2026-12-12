@@ -239,6 +239,20 @@ def test_synthetic_truth_must_certify(monkeypatch, truth_lnZ, refused):
         assert np.all(np.isfinite(pipe.obs_depth))
 
 
+@pytest.mark.parametrize(
+    ("over", "msg"),
+    [
+        ({"truth_lnZ": 1.5, "truth_Tirr": 1500.0}, r"lnZ truth 1\.5 not in its prior"),  # the sampler never visits it
+        ({"truth_lnZ": 0.0, "truth_Tirr": 2400.0}, "leaves the opacity window"),  # inside the prior, above T_MAX
+    ],
+)
+def test_a_truth_the_sampler_cannot_reach_is_refused_at_injection(monkeypatch, over, msg):
+    pipe = _build(monkeypatch, **over)
+    with pytest.raises(ValueError, match=msg):
+        P.generate_observations(pipe, seed=1)
+    assert pipe.obs_depth is None
+
+
 def test_a_data_bin_outside_the_model_band_is_refused(monkeypatch):
     """Every bin of the data window is fitted or the run stops: the band cut drops none."""
     from pathlib import Path

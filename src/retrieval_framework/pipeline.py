@@ -631,9 +631,8 @@ class Pipeline:
         """
         if self.obs_depth is not None:
             raise RuntimeError(
-                "set_observations was already called on this pipeline. Observations "
-                "are trace-time constants baked into the compiled likelihood, so "
-                "swapping them in-process would silently keep the old data. Build a "
+                "set_observations was already called on this pipeline. Observations are trace-time constants baked "
+                "into the compiled likelihood, so swapping them in-process would silently keep the old data. Build a "
                 "fresh pipeline (build_pipeline) for a different dataset."
             )
         depth, sigma = validate_observations(depth, sigma, self.n_bin)
@@ -715,11 +714,9 @@ def validate_observations(depth: Any, sigma: ArrayLike, n_bin: int) -> tuple[np.
         )
     if not np.all(np.isfinite(sigma)) or np.any(sigma <= 0.0):
         raise ValueError(
-            "observed sigmas must all be finite and strictly "
-            f"positive; got {int((~np.isfinite(sigma)).sum())} "
-            f"non-finite and {int((sigma <= 0.0).sum())} "
-            "non-positive bin(s) -- the Gaussian likelihood "
-            "divides by sigma and logs it"
+            "observed sigmas must all be finite and strictly positive; got "
+            f"{int((~np.isfinite(sigma)).sum())} non-finite and {int((sigma <= 0.0).sum())} non-positive bin(s) -- "
+            "the Gaussian likelihood divides by sigma and logs it"
         )
     return depth, sigma
 
@@ -750,7 +747,8 @@ def generate_observations(pipe: Pipeline, seed: int) -> dict[str, np.ndarray]:
     The noise is scaled by ``truth_noise_inflation``; the returned and injected sigma is the per-bin sigma itself, so
     the inflation is what the retrieval should recover.
 
-    An uncertified truth column would inject a spectrum no certified draw can reproduce, so it is refused.
+    A truth the sampler cannot reach (``config_schema.check_truths`` raises ValueError), or an uncertified truth
+    column, injects a spectrum no draw can reproduce, so both are refused.
 
     Parameters
     ----------
@@ -769,6 +767,7 @@ def generate_observations(pipe: Pipeline, seed: int) -> dict[str, np.ndarray]:
     RuntimeError
         If the truth chemistry does not certify or the truth forward is non-finite.
     """
+    C.check_truths(C.specs_from_config(pipe.cfg, groups=pipe.groups), tp_ok=bool(pipe.tp_valid(pipe.theta_truth)))
     sigma = np.asarray(pipe.obs["sigma"], np.float64)
     mu, ok = pipe.binned_ok_jit(pipe.theta_truth)
     mu_true = np.asarray(mu, np.float64)

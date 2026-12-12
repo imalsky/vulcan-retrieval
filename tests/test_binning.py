@@ -161,6 +161,16 @@ def test_bins_narrower_than_the_resolving_cap_are_dropped(monkeypatch):
     )
 
 
+@pytest.mark.filterwarnings("ignore:genfromtxt")  # numpy's own warning on the header-only file
+@pytest.mark.parametrize("rows", ["", "0,3.0,2.99,3.01,0.1,1e-4,1e-4\n"])
+def test_a_product_with_fewer_than_two_rows_names_its_file(tmp_path, rows):
+    """Genfromtxt returns one row as a 1-D array and a header-only file as empty: the refusal names the file."""
+    f = tmp_path / "p.csv"
+    f.write_text("i,wl,lo,hi,rprs,el,eh\n" + rows)
+    with pytest.raises(ValueError, match=f"{f}: expected a header and at least two rows"):
+        OBS.read_rprs_csv(f)
+
+
 def test_a_product_file_says_what_it_lost(tmp_path, caplog):
     """Padding rows are dropped and swapped edges repaired, by count and file name; a clean file says nothing."""
     f = tmp_path / "p.csv"

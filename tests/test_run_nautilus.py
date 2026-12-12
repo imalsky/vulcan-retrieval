@@ -551,6 +551,20 @@ VALID = {
         ({"truth_noise_inflation": -2.0, "generate_synthetic_data": True}, "truth_noise_inflation"),
         ({"truth_noise_inflation": float("nan"), "generate_synthetic_data": True}, "truth_noise_inflation"),
         ({"obs_dir": Path("data")}, "obs_products"),  # a data source names both
+        # a name read twice would put every bin of it in the likelihood twice
+        (
+            {"obs_dir": Path("data"), "obs_products": {"A": ("a.csv",)}, "combo": ("A", "A"), "offset_reference": "A"},
+            "combo=.*names a group twice",
+        ),
+        (
+            {
+                "obs_dir": Path("data"),
+                "obs_products": {"A": ("a.csv", "a.csv")},
+                "combo": ("A",),
+                "offset_reference": "A",
+            },
+            r"obs_products\['A'\].*names a file twice",
+        ),
         ({"report_kzz_ceiling_x": 0.0}, "report_kzz_ceiling_x"),
         ({"cloud_model": "none"}, None),  # a clear atmosphere
         ({"vulcan_cfg_name": None}, r"\['vulcan_cfg_name'\] unset"),  # no default planet
