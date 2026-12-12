@@ -1025,9 +1025,13 @@ HPC
   counts (`n_warm`, `warm_certified`), by its cold verdict. Pinned by `tests/test_run_nautilus.py` (a stub, the routing
   only); not yet run on the real solver.
 - Launch guards (the maintainer decided: no check or pre-run a user must know to run; errors as early as possible).
-  `submit.py` and `validate_env --spec` refuse missing inputs (`run_setup.check_inputs`) and a job whose spec or
+  `load_spec` refuses a value no run can use (a prior that is not two finite bounds lo < hi, a Gaussian sigma <= 0, a
+  negative seed or `obs_max_bin_R`, a memory fraction outside (0, 1]). `submit.py` and `validate_env --spec` refuse
+  missing inputs and a run with no data source that injects none (`run_setup.check_inputs`), and a job whose spec or
   vulcan3 config was edited after submission (`run_setup.spec_digest`); `submit.py` and `run_nautilus` share one run-directory check
-  (`run_setup.check_run_dir`; an empty `anchors/` left by a startup refusal does not block a resubmit); the full tier
+  (`run_setup.check_run_dir`; an empty `anchors/` left by a startup refusal does not block a resubmit), and `submit.py`
+  refuses a fresh submit into a directory a job PBS still holds writes to, which that check cannot see before the
+  job's first checkpoint; the full tier
   runs `run_nautilus.main` on the smoke case end to end. A fresh run's first chunk is its startup check
   (`startup_check`, docs/method.md "Startup check"; 0 of 30 bounds a decade's certified fraction below 10% at 95%).
   Basis: WASP-107b kept no cold draw below log10 Kzz 7 and its posterior's lower edge sat on that cut ("Runs"). It
