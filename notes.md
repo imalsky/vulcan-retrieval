@@ -616,8 +616,10 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   depth difference median 0.31 ppm, max 69. The four rows at 39-69 ppm are two certified states each: a restart of
   either column recertifies in 120-2100 steps and moves its depth by 0.01-0.31 ppm. They differ in the H/H2 and H2O
   front at 1e-6 bar (lnKzz 3.4 and 2.6, 0.8-2.8 dex) or in CH4, S and C2H6 at 1e-4 to 1e-3 bar (lnKzz -0.7 and -3.3,
-  3-8 dex); species named by network order [I]. A long continuation past the certificate, which would tell a second
-  steady state from a slow drift, is not run. Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
+  3-8 dex); species named by network order [I]. They are two steady states, not a slow drift [M, daw CPU,
+  `scratch/two_state/`]: each column continued at its own theta for 8,000-10,000 more accepted steps (7-25x its model
+  time, to 1e8-4e10 s) recertifies and moves at most 0.02 dex in any cell above 1e-8 of the gas, and the largest gap
+  between the pair stays 4.66, 2.80, 0.80 and 8.38 dex. Which state a draw gets depends on its start. Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
   like-for-like with the posterior-weighted figures above; a comparison on posterior-like rows is not done.
 
 ## HPC (NAS GH200) and daw
