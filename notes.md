@@ -834,7 +834,8 @@ HPC
   holder's host, pid and PBS job id. The kernel drops the lock when its holder exits or dies, so `--resume` of a dead
   run starts. Runs in different directories, as the nodes of a multi-node job run, do not touch each other's lock. A
   file system without flock refuses every run at that point, and one that keeps locks per node (Lustre `localflock`)
-  does not stop two nodes [I]; flock on the NAS /nobackup is not checked (todo, flock on the NAS /nobackup). Pinned by
+  does not stop two nodes [I]. The NAS run tree's Lustre is mounted `flock` (cluster-wide), and a non-blocking
+  flock works there on the front end and on a GH200 compute node [M]. Pinned by
   `tests/test_run_spec.py` (a second process, then killed) and `tests/test_run_nautilus_main.py` (refused before any
   write).
 - The maintainer decided: the target digest binds every data file the case reads, the exogibbs release and no absolute
