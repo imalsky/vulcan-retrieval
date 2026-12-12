@@ -1026,8 +1026,8 @@ HPC
   only); not yet run on the real solver.
 - Launch guards (the maintainer decided: no check or pre-run a user must know to run; errors as early as possible).
   `load_spec` refuses a value no run can use (a prior that is not two finite bounds lo < hi, a Gaussian sigma <= 0, a
-  negative seed or `obs_max_bin_R`, a memory fraction outside (0, 1]). `submit.py` and `validate_env --spec` refuse
-  missing inputs and a run with no data source that injects none (`run_setup.check_inputs`), and a job whose spec or
+  negative seed or `obs_max_bin_R`, a memory fraction outside (0, 1]) and a run with no data source that injects none.
+  `submit.py` and `validate_env --spec` refuse missing inputs (`run_setup.check_inputs`) and a job whose spec or
   vulcan3 config was edited after submission (`run_setup.spec_digest`); `submit.py` and `run_nautilus` share one run-directory check
   (`run_setup.check_run_dir`; an empty `anchors/` left by a startup refusal does not block a resubmit), and `submit.py`
   refuses a fresh submit into a directory a job PBS still holds writes to, which that check cannot see before the

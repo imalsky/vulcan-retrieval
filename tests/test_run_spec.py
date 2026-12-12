@@ -94,7 +94,7 @@ TRUTHS = {
 }
 
 
-# MINIMAL as a run submit.py takes: with no data source it injects the truths it states.
+# MINIMAL as a whole run: with no data source it injects the truths it states.
 SUBMITTABLE = dict(MINIMAL, generate_synthetic_data=True, truth_noise_inflation=1.0, truth_offset_ppm=0.0, **TRUTHS)
 
 
@@ -155,7 +155,7 @@ def test_shipped_spec_loads_to_its_parameter_count(case, name, n_dim):
 
 
 def test_a_spec_takes_no_key_from_another_file(tmp_path):
-    _write(tmp_path / "whole.yaml", {"config": MINIMAL})
+    _write(tmp_path / "whole.yaml", {"config": SUBMITTABLE})
     assert R.load_spec(tmp_path / "whole.yaml").name == "whole"
     with pytest.raises(ValueError, match="`base:` was removed, a spec is one whole file"):
         R.load_spec(_write(tmp_path / "v.yaml", {"base": "whole.yaml", "config": {"seed": 2}}))
@@ -263,7 +263,8 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         ({"config": dict(MINIMAL, prior_Tirr=[800.0, 2600.0, 3000.0])}, "`prior_Tirr` must hold 2 values"),
         ({"config": dict(MINIMAL, prior_lnM_sigma=-0.1)}, "prior_lnM_sigma=-0.1: a Gaussian prior's sigma"),
         ({"config": dict(MINIMAL, seed=-1)}, "seed=-1 must be >= 0"),
-        ({"config": dict(MINIMAL, art_nlayer=0)}, "art_nlayer=0 >= 1"),
+        ({"config": dict(MINIMAL, art_nlayer=0)}, "art_nlayer=0 must be >= 1"),
+        ({"config": MINIMAL}, "nothing to fit"),  # no data source and no injection
         ({"runtime": dict(RUNTIME, gpu_memory_fraction=5.0), "config": MINIMAL}, r"gpu_memory_fraction 5.0 .*\(0, 1\]"),
         (
             {"config": dict(_drop("prior_log10gamma"), tp_infer_gamma=False, tp_gamma_fixed=-1.0)},
@@ -501,7 +502,6 @@ def test_the_vulcan3_config_is_the_only_source_of_a_chemistry_setting(tmp_path):
         ("obs", "obs.csv"),
         ("window", "bins of"),
         ("window_synthetic", "bins of"),  # a named source is fitted or refused, in a synthetic run too
-        ("nothing_to_fit", "nothing to fit"),  # no data source and no injection
     ],
 )
 def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_path, monkeypatch):
@@ -532,8 +532,6 @@ def test_check_inputs_refuses_a_missing_input_before_any_build(broken, msg, tmp_
         (case / {"atm": "atm.txt", "obs": "obs.csv"}[broken]).unlink()
     elif broken in ("window", "window_synthetic"):
         over.update(obs_wl_lo=4.0, obs_wl_hi=5.0, generate_synthetic_data=broken == "window_synthetic")
-    elif broken == "nothing_to_fit":
-        over = {"vulcan_cfg_name": "data/c/C.yaml"}
     cfg = C.Config(**{**MINIMAL, **over})
     if msg is None:
         R.check_inputs(cfg)
@@ -612,7 +610,7 @@ def test_the_lanes_that_run_are_cold_lanes_under_every_solver(tmp_path, monkeypa
     """cold_lanes is the lane count that runs, under ffi too; the batch is the spec's n_batch; a dry run prints both."""
     from retrieval_framework.run_nautilus import lanes_and_batch, main
 
-    doc = {"runtime": dict(RUNTIME, solver=solver), "sampler": dict(SAMPLER, n_batch=10), "config": MINIMAL}
+    doc = {"runtime": dict(RUNTIME, solver=solver), "sampler": dict(SAMPLER, n_batch=10), "config": SUBMITTABLE}
     spec = R.load_spec(_write(tmp_path / "lanes.yaml", doc))
     assert lanes_and_batch(spec) == (MINIMAL["cold_lanes"], 10)
     monkeypatch.chdir(Path(__file__).resolve().parents[1])

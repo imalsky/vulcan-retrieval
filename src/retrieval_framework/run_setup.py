@@ -354,6 +354,11 @@ def load_spec(path: str | Path) -> Spec:
             f"{where}: {dead} would change nothing: " + "; ".join(f"{k}: {refused[k]}" for k in dead) + ". Drop them."
         )
     C.validate_config(cfg)
+    if cfg.obs_dir is None and not cfg.generate_synthetic_data:
+        raise ValueError(
+            f"{where}: obs_dir is null and generate_synthetic_data is false: nothing to fit. Name a data source, or "
+            "set generate_synthetic_data: true for a synthetic run on the synthetic grid"
+        )
     unlisted = check_core_molecules(
         list(C.need(cfg.molecules, "molecules")),
         float(C.need(cfg.nu_min, "nu_min")),
@@ -446,9 +451,9 @@ def check_run_dir(out: Path, resume: bool) -> None:
 def check_inputs(cfg: C.Config) -> None:
     """Refuse a config whose input files would only fail minutes into a job.
 
-    Refuses a run with no data source that injects none. Checks the network, the case's vulcan3 config and its atm and
-    stellar-flux files, and every product of ``combo``. A named data source also needs ``constants.MIN_REAL_BINS`` bins
-    in the fit window and one in every group, in a synthetic run too. Imports no jax.
+    Checks the network, the case's vulcan3 config and its atm and stellar-flux files, and every product of ``combo``. A
+    named data source also needs ``constants.MIN_REAL_BINS`` bins in the fit window and one in every group, in a
+    synthetic run too. Imports no jax.
 
     Parameters
     ----------
@@ -460,7 +465,7 @@ def check_inputs(cfg: C.Config) -> None:
     FileNotFoundError
         If an input file is missing.
     ValueError
-        If a named data source has too few bins, or the run has no data source and injects none.
+        If a named data source has too few bins.
     """
     from retrieval_framework import observations as OBS, provenance
 
@@ -470,11 +475,6 @@ def check_inputs(cfg: C.Config) -> None:
         if not f.is_file():
             raise FileNotFoundError(f"{path}: its {key} {f} does not exist")
     if not cfg.obs_dir:
-        if not cfg.generate_synthetic_data:
-            raise ValueError(
-                "obs_dir is null and generate_synthetic_data is false: nothing to fit. Name a data source, or set "
-                "generate_synthetic_data: true for a synthetic run on the synthetic grid"
-            )
         return
     obs = OBS.load_real_observations(cfg)
     empty = [g for g in C.need(cfg.combo, "combo") if g not in obs["groups"]]

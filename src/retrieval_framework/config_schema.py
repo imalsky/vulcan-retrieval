@@ -628,8 +628,10 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     for f in fields(cfg):  # every stated prior, read by this mode or by a forward check (prior_lnM_sigma)
         if f.name.startswith("prior_") and getattr(cfg, f.name) is not None:
             _check_prior(f.name, getattr(cfg, f.name), isinstance(getattr(cfg, f.name), (int, float)))
-    if int(cfg.seed) < 0 or int(cfg.art_nlayer) < 1:
-        raise ValueError(f"seed={cfg.seed} must be >= 0 and art_nlayer={cfg.art_nlayer} >= 1")
+    if int(cfg.seed) < 0:
+        raise ValueError(f"seed={cfg.seed} must be >= 0: numpy and nautilus take no negative seed")
+    if int(cfg.art_nlayer) < 1:
+        raise ValueError(f"art_nlayer={cfg.art_nlayer} must be >= 1: the RT needs a layer")
     if not cfg.tp_infer_gamma and not float(need(cfg.tp_gamma_fixed, "tp_gamma_fixed")) > 0.0:
         raise ValueError(f"tp_gamma_fixed={cfg.tp_gamma_fixed} must be > 0: gamma is a ratio of opacities")
     if cfg.obs_dir and not float(need(cfg.obs_max_bin_R, "obs_max_bin_R")) >= 0.0:
