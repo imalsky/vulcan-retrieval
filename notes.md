@@ -226,6 +226,20 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - Not done: the report job (species with no opacity table are unchecked), the forward checks, the accepted joint prior,
   and the mirror (v5's archived target with the deck).
 
+### Survey: hd189733b_all (job 140338)
+- `runs/survey/hd189733b_all.yaml`: NIRCam F322W2 (83 bins) and F444W (56), the power-law cloud, 11 sampled
+  parameters, the F444W offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval
+  `eee64ab`, vulcan3 `a146609`, vulcan-forward `0d401b0`. One node of a two-node job beside `wasp39b_all`.
+- Result [M, its certificate]: nautilus 14.44 h, 66 batches, 104,544 calls, n_eff 6398, logZ_box 1220.898, T-P out
+  4.2 %, in-window rejected 3.2 % (stalled 4 rows, none non-finite). Posterior (16/50/84 %, `derived`): S/O x8.63
+  [5.49, 12.88] solar, O/H 3.99 [3.25, 5.64] x solar, total metals 4.07 [3.17, 5.66], C/O 0.321 [0.235, 0.415], log10
+  Kzz at 1 mbar 9.73 [8.37, 11.60], T(1 bar) 1849 [1654, 2124] K, Tint 453 [287, 614] K, F444W offset -12 [-21, -4]
+  ppm. Best fit at the quoted errors: chi-square 132.1 for 139 bins (p 0.65; F322W2 77.7 / 83, F444W 54.5 / 56). Lowest
+  Kzz bin: 29.8 % rejected, 0.019 of the weight.
+- Spot-check [M]: 197 of 200 posterior rows certify cold (1.5 % of the weight not), |dlog L| median 0.0023 and max
+  0.169, worst shift -0.009 sigma (c_o q84); of 100 rejected rows 37 certify cold, 9 above the posterior's 1 % point.
+- Not done: the report job (species with no opacity table are unchecked) and the forward checks.
+
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
   each one job with no resume and its report job done: the six planets at retrieval `77382c1` (jobs 127918, 127919,
