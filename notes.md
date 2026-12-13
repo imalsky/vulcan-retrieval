@@ -248,8 +248,12 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   --from-posterior`, 5 of 7 states certified; `output/survey/validation/opacity_leave_one_out_hd189733b_all.json`),
   the largest binned change: H2S 175 ppm (5.7 sigma at 3.78 um, 90 of 139 bins over the gate), SO2 52 ppm (2.0
   sigma at 4.01 um, 16 bins), OCS 35 ppm (0.7 sigma, 25 bins), SO 4.5, SH 3.5, CS 0 ppm. The sulfur signal is H2S.
-- The host UV file is a MUSCLES proxy, not the rule's Moses et al. 2011 composite ("Design records", the survey
-  sample). Its effect on S/O is not measured.
+- The host UV file is a MUSCLES proxy (HAT-P-26, nearest in Teff), not the Moses et al. 2011 composite of the
+  earlier rule ("Design records", the survey sample). Its effect [M, `scratch/paper_tests/uv_sensitivity/`, 48
+  weighted posterior rows re-solved cold on daw CPU with vulcan3's Moses+2011 file at r_star 0.75, against the run's
+  log L]: 47 certify; log L moves by median -0.02 (-1.48 to +1.04); reweighted, s_o moves -0.03 sigma, lnZ 0.00,
+  lnKzz +0.14, Tirr -0.07 (n_eff 35.6 of 47); the binned depth by at most 0.36 sigma (8 rows also solved with the
+  proxy, whose log L matches the run's within 0.03). A reweight sees only the run's posterior region.
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
@@ -1486,9 +1490,11 @@ HPC
     WASP-17 are among the eleven stars of the v23-v24 release [M, the archive's directory]), else the composite the
     planet's own photochemistry paper used (WASP-39, HD 189733), else the MUSCLES star nearest in effective
     temperature (HD 85512, HD 149026, WASP-77A, WASP-17) [I for the assignments]; under it HD 209458, WASP-166 and
-    WASP-96 leave the solar file. Over: keeping the files in use. The files in use break this rule for the two
-    hosts with a published composite [M, the case configs' comments and the files]: HD 189733 reads MUSCLES
-    HAT-P-26 and WASP-39 reads MUSCLES TOI-193, each the MUSCLES star nearest in Teff. Against vulcan3's packaged
+    WASP-96 leave the solar file. Over: keeping the files in use. The case files follow a later rule instead [M, the case
+    configs' comments and the files]: the host's own MUSCLES spectrum, else the MUSCLES star nearest in Teff, so
+    HD 189733 reads MUSCLES HAT-P-26 and WASP-39 reads MUSCLES TOI-193. Which rule stands is open for the maintainer.
+    Likewise the cloud: the specs give every planet the power law and add one Mie condensate (`powerlaw_mie`) on the
+    three with MIRI data, WASP-39b and HAT-P-12b (MgSiO3) and HD 209458b (Mg2SiO4), not the rule above. Against vulcan3's packaged
     files (Moses+2011 at r_star 0.805, Tsai+2023 at 0.932), at each case's own stellar radius, the band-integrated
     surface flux is, for HD 189733, 0.18x at 10-121 nm, 0.15x at Lyman alpha, 0.26x at 122-200 nm, 0.63x at
     200-300 nm and 1.27x at 300-400 nm; for WASP-39, 2.4x, 0.65x, 0.65x, 0.69x and 0.72x. The sample was then seventeen planets with data;
