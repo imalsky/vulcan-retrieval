@@ -248,7 +248,8 @@ draws from a finished run's weighted posterior, keeping each row's run log L.
 `compare` reports, over the draws both sides certify, the worst bin shift and the total displacement
 $D = \sqrt{\sum (\delta\mu/\sigma)^2}$, $|\delta\log_{10}{\rm VMR}|$ of the six species at $10^{-5}$ to 1 bar, $|\delta\log L|$ on the
 draws within 50 nats of the best, and every certificate mismatch. Gates, provisional: worst bin 0.1 sigma, $D$ 0.5, 95th
-percentile 0.03 dex and worst 0.1 dex, $|\delta\log L|$ 0.5, no certificate mismatch. An exceedance is a disagreement to explain,
+percentile 0.03 dex and worst 0.1 dex, $|\delta\log L|$ 0.5, no certificate mismatch among the draws within 50 nats of the best
+(judged on the side that certifies the draw; every mismatch is still listed). An exceedance is a disagreement to explain,
 not a verdict by itself.
 
 ### posterior_forward_check variants

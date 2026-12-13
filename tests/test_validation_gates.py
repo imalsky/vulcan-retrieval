@@ -59,7 +59,7 @@ def test_e2e_gates_fail_a_nan_metric(scripts):
     assert over(_metrics(), none, both) == []
     assert over(_metrics(max_bin_sigma=np.nan), none, both) == ["max_bin_sigma"]
     assert over(_metrics(dlogL_good_fit_max=1.0), none, both) == ["dlogL"]
-    assert over(_metrics(), np.array([3]), both) == ["certificate_mismatch"]
+    assert over(_metrics(), np.array([3]), both) == ["certificate_mismatch_good_fit"]
     assert over(_metrics(), none, np.array([False])) == ["no_jointly_certified_draw"]
 
 
@@ -88,6 +88,39 @@ def test_e2e_compare_refuses_sides_that_do_not_cover_the_same_draws(scripts, tmp
     args = SimpleNamespace(a=side("a.npz", 10), b=[side("b.npz", 4)], worst=1, results=tmp_path)
     with pytest.raises(RuntimeError, match="hold 10 and 4 rows and share 4: a part file is missing"):
         scripts.e2e.compare(args)
+
+
+def test_e2e_compare_fails_a_certificate_mismatch_only_among_the_good_fits(scripts, tmp_path):
+    """A poor fit that flips at the step cap is the noise floor; a good fit that flips is a disagreement."""
+    log_l = np.array([1000.0, 990.0, 500.0, 400.0])
+
+    def side(name, certified):
+        path = tmp_path / name
+        n = log_l.size
+        np.savez(
+            path,
+            rows=np.arange(n),
+            u=np.zeros((n, 1)),
+            theta=np.zeros((n, 1)),
+            logL=np.where(certified, log_l, -1e30),
+            acc=np.zeros(n),
+            certified=np.asarray(certified),
+            mu=np.zeros((n, 1)),
+            vmr=np.ones((n, 1, 1)),
+            sigma=np.ones(1),
+            p_bar=np.ones(1),
+            names=["x"],
+            meta=np.asarray('{"rung": "r"}'),
+        )
+        return str(path)
+
+    a = side("a.npz", [True, True, True, True])
+
+    def run(certified_b):
+        return scripts.e2e.compare(SimpleNamespace(a=a, b=[side("b.npz", certified_b)], worst=1, results=tmp_path))
+
+    assert run([True, True, False, True]) == 0  # 500 nats below the best
+    assert run([True, False, True, True]) == 1  # 10 nats below the best
 
 
 def test_the_cold_re_solve_runs_the_run_s_own_spec_and_vulcan3_config(scripts, tmp_path):

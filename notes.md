@@ -40,7 +40,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   the forward checks refuse them and name the commit that reads them (`9e9c310`; there the refusal names the lines to
   add: the 2021 network, H,O,C,N,S, 7.0 bar). The maintainer decided against rerunning the finished runs
   on the 2025 file and against the WASP-107b prior-edge rerun (Tirr, C/O and log10 gamma edges widened).
-- Tests [M]: normal tier 414 passed in 89 s on daw CPU (`-n 6`, retrieval `a98b789`); CI runs it serially on Python
+- Tests [M]: normal tier 415 passed in 60 s on daw CPU (`-n 8`, the commit of the e2e mismatch gate); CI runs it serially on Python
   3.10-3.12, and its stack-free unit job (`fail_under` 80) enforces the coverage floor. The full tier last ran on daw
   CPU at retrieval `7432018` with vulcan3 0.20.0 and vulcan-forward 0.34.0: the job-path test
   (`test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes`) passed alone on 10 unshared cores in 50.4 min; the
@@ -1038,7 +1038,9 @@ HPC
   rung. The noise floor: 940 on both, 8 flips, worst bin 0.062 sigma, D 0.254, p95 1.5e-5 dex, worst 0.0074 dex,
   good-fit |dlogL| <= 2.0e-4. ffi vs fast: 944 on both, 3 flips, worst bin 0.057 sigma, D 0.227, p95 1.3e-5 dex, worst
   0.0086 dex, good-fit |dlogL| <= 2.2e-4. Only the flip gate is exceeded, and every flip is at the cap: one side
-  certifies in 4363-4998 accepted steps, the other exits at count_max 5000, at least 630 nats below the best. The W39b
+  certifies in 4363-4998 accepted steps, the other exits at count_max 5000, at least 630 nats below the best. Since
+  the noise floor itself flips such draws, the maintainer decided that a mismatch fails the check only within 50 nats
+  of the best (the good fits of the |dlogL| gate); both comparisons pass under it. The W39b
   and HD189 configs through the CLI under ffi + grouped against the CPU port (daw, vulcan3 `3c8cf6e`, which differs
   from `a146609` in input checks and a log line only): W39b 1.4e-7 dex, HD189 2.2e-7 dex.
 - Cold certification of in-window v5 prior draws at count_max 5000 [M], measured before vulcan3 `e32dc86` and not

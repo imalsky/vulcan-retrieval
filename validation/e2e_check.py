@@ -250,8 +250,8 @@ def _load(paths):
     return out
 
 
-def _over_the_gates(m, mism, both):
-    """The names of the gates a comparison's metrics ``m`` break."""
+def _over_the_gates(m, mism_good, both):
+    """The names of the gates a comparison's metrics ``m`` break; ``mism_good`` are the good-fit mismatch rows."""
     fails = [
         k
         for k, v in (
@@ -263,8 +263,8 @@ def _over_the_gates(m, mism, both):
         )
         if not v <= GATES[k]  # a NaN metric fails
     ]
-    if mism.size:
-        fails.append("certificate_mismatch")
+    if mism_good.size:
+        fails.append("certificate_mismatch_good_fit")
     if not both.any():
         fails.append("no_jointly_certified_draw")
     return fails
@@ -286,6 +286,11 @@ def compare(args) -> int:
     ok_b = b["certified"][ib] & (b["logL"][ib] > constants.REJECT_BELOW)
     both = ok_a & ok_b
     mism = common[ok_a != ok_b]
+    # A draw at the count_max edge flips on roundoff alone (production vs shuffled, notes "Design records"), so a
+    # mismatch fails only among the good fits, judged on the side that certifies it.
+    La_all, Lb_all = a["logL"][ia], b["logL"][ib]
+    best = max(La_all[ok_a].max(initial=-np.inf), Lb_all[ok_b].max(initial=-np.inf))
+    mism_good = mism[np.where(ok_a, La_all, Lb_all)[ok_a != ok_b] >= best - GOOD_FIT_NATS]
     dmu = (a["mu"][ia] - b["mu"][ib])[both] / a["sigma"][None, :]
     max_bin, D = np.max(np.abs(dmu), axis=1), np.sqrt(np.sum(dmu**2, axis=1))
     band = (a["p_bar"] >= P_PHOT_BAR[0]) & (a["p_bar"] <= P_PHOT_BAR[1])
@@ -302,6 +307,7 @@ def compare(args) -> int:
         "certified_a": int(ok_a.sum()),
         "certified_b": int(ok_b.sum()),
         "certificate_mismatch_rows": mism.tolist(),
+        "certificate_mismatch_good_fit_rows": mism_good.tolist(),
         "max_bin_sigma": float(max_bin.max(initial=0.0)),
         "D_sigma_max": float(D.max(initial=0.0)),
         "D_sigma_median": float(np.median(D)) if D.size else 0.0,
@@ -312,7 +318,7 @@ def compare(args) -> int:
         "good_fit_rows": int(good.sum()),
         "dlogL_all_median": float(np.median(dL)) if dL.size else 0.0,
     }
-    fails = _over_the_gates(m, mism, both)
+    fails = _over_the_gates(m, mism_good, both)
     # the worst draws, with the parameters a disagreement usually tracks
     names, rows_both = a["names"], common[both]
     worst = np.argsort(-D)[: args.worst]
@@ -333,7 +339,8 @@ def compare(args) -> int:
     status = "FAIL" if fails else "PASS"
     summary = (
         f"{ra} vs {rb}: {int(both.sum())} draws certified on both, "
-        f"{mism.size} certificate mismatches; worst bin {m['max_bin_sigma']:.3g} sigma, "
+        f"{mism.size} certificate mismatches ({mism_good.size} within {GOOD_FIT_NATS:g} nats of the best); "
+        f"worst bin {m['max_bin_sigma']:.3g} sigma, "
         f"D max {m['D_sigma_max']:.3g}; dex p95 {m['dex_p95']:.3g} max {m['dex_max']:.3g}; "
         f"|dlogL| good-fit max {m['dlogL_good_fit_max']:.3g}"
         + (f"; over the gate: {', '.join(fails)}" if fails else "")
