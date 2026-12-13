@@ -1033,7 +1033,14 @@ HPC
   Both exceed the bin, D, dex-worst and flip gates. The flipped draws are poor fits (median 2000-2500 nats below the
   best; 2 of the noise floor's and none of ffi-vs-fast's within 50 nats, where 25-26 draws certify on both). Why the
   flips rose from v5's 4 and 3 is not separated (rtol 0.2 vs 0.05, newer engine code). The maintainer decided to launch
-  on this and rely on the after-run re-solve and warm-vs-cold check.
+  on this and rely on the after-run re-solve and warm-vs-cold check. Rerun on `wasp39_test1.yaml` at vulcan-retrieval
+  `eee64ab`, vulcan3 `a146609` (NAS job 140339, 1584 in-window prior draws, cold) [M]: 946 certify on the production
+  rung. The noise floor: 940 on both, 8 flips, worst bin 0.062 sigma, D 0.254, p95 1.5e-5 dex, worst 0.0074 dex,
+  good-fit |dlogL| <= 2.0e-4. ffi vs fast: 944 on both, 3 flips, worst bin 0.057 sigma, D 0.227, p95 1.3e-5 dex, worst
+  0.0086 dex, good-fit |dlogL| <= 2.2e-4. Only the flip gate is exceeded, and every flip is at the cap: one side
+  certifies in 4363-4998 accepted steps, the other exits at count_max 5000, at least 630 nats below the best. The W39b
+  and HD189 configs through the CLI under ffi + grouped against the CPU port (daw, vulcan3 `3c8cf6e`, which differs
+  from `a146609` in input checks and a log line only): W39b 1.4e-7 dex, HD189 2.2e-7 dex.
 - Cold certification of in-window v5 prior draws at count_max 5000 [M], measured before vulcan3 `e32dc86` and not
   remeasured since: 57% (885-908 of 1584); every failure is a cap exit, worst where the column is cool and metal-rich
   and weakly mixed (lowest T1bar quintile 21%, highest lnZ quintile 24%, lowest lnKzz quintile 36%, against 81-86% at
