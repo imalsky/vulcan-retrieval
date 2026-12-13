@@ -238,7 +238,18 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   Kzz bin: 29.8 % rejected, 0.019 of the weight.
 - Spot-check [M]: 197 of 200 posterior rows certify cold (1.5 % of the weight not), |dlog L| median 0.0023 and max
   0.169, worst shift -0.009 sigma (c_o q84); of 100 rejected rows 37 certify cold, 9 above the posterior's 1 % point.
-- Not done: the report job (species with no opacity table are unchecked) and the forward checks.
+- Sulfur [M, the weighted posterior]: S/H 35.2 [23.4, 55.4] x solar (10 exp(lnZ + s_o)). It tracks the irradiation
+  temperature: weighted correlation 0.80 between s_o and Tirr, 0.67 between ln S/H and Tirr. Fu+2024 report S/H 10.48
+  (+3.25/-2.4) x solar from a grid with H2S scaled independently ("Literature (WASP-39b comparison set)"): about 3x
+  lower, from another model, so not a like-for-like test.
+- Report and checks [M, `nautilus_report --spectra 20` on daw CPU from the run's data commit; the certificate's
+  caveats]: 20 of 20 posterior draws certify cold; no species without an opacity table reaches a mean VMR of 1e-4 at
+  1e-5-1e-2 bar. Leaving one sulfur absorber out of the RT (`validation/opacity_leave_one_out.py --states 3
+  --from-posterior`, 5 of 7 states certified; `output/survey/validation/opacity_leave_one_out_hd189733b_all.json`),
+  the largest binned change: H2S 175 ppm (5.7 sigma at 3.78 um, 90 of 139 bins over the gate), SO2 52 ppm (2.0
+  sigma at 4.01 um, 16 bins), OCS 35 ppm (0.7 sigma, 25 bins), SO 4.5, SH 3.5, CS 0 ppm. The sulfur signal is H2S.
+- The host UV file is a MUSCLES proxy, not the rule's Moses et al. 2011 composite ("Design records", the survey
+  sample). Its effect on S/O is not measured.
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
@@ -1475,7 +1486,12 @@ HPC
     WASP-17 are among the eleven stars of the v23-v24 release [M, the archive's directory]), else the composite the
     planet's own photochemistry paper used (WASP-39, HD 189733), else the MUSCLES star nearest in effective
     temperature (HD 85512, HD 149026, WASP-77A, WASP-17) [I for the assignments]; under it HD 209458, WASP-166 and
-    WASP-96 leave the solar file. Over: keeping the files in use. The sample was then seventeen planets with data;
+    WASP-96 leave the solar file. Over: keeping the files in use. The files in use break this rule for the two
+    hosts with a published composite [M, the case configs' comments and the files]: HD 189733 reads MUSCLES
+    HAT-P-26 and WASP-39 reads MUSCLES TOI-193, each the MUSCLES star nearest in Teff. Against vulcan3's packaged
+    files (Moses+2011 at r_star 0.805, Tsai+2023 at 0.932), at each case's own stellar radius, the band-integrated
+    surface flux is, for HD 189733, 0.18x at 10-121 nm, 0.15x at Lyman alpha, 0.26x at 122-200 nm, 0.63x at
+    200-300 nm and 1.27x at 300-400 nm; for WASP-39, 2.4x, 0.65x, 0.65x, 0.69x and 0.72x. The sample was then seventeen planets with data;
     after TrES-4b, WASP-107b and WASP-17b were dropped it is fourteen.
     The band is the spec's `nu_min`/`nu_max`, not the engine's: vulcan-forward accepts 1-15 um
     (`constants.check_band`). In the code [M, the tests named]: the spec states `mie_species`, `mie_ln_sigma` and the
