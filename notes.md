@@ -370,7 +370,12 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     also overstates n_eff (reported 5274, true ~1509 in one replay). So 93269's logZ may be ~0.02 low.
 - Live points in the field [M, a text search of 73 saved JWST papers, 42 of which state a count; MultiNest,
   dynesty or UltraNest]: 1000 in 27 papers, 2000 in 12, 500 in 8, 400 and 5000 in 6 each, 4000 and 2500 in 2
-  each. None states an effective sample size, so `n_eff` has no published value to copy.
+  each. None states an effective sample size. What their runs give [M, row counts of the 142 MultiNest
+  `post_equal_weights` files in the BOWIE-ALIGN Zenodo records 14779026, 15430203, 17092001 and 23244472; eight
+  planets, one collaboration]: free chemistry (13-18 columns) 5608-17157 equal-weight samples, median 7364;
+  equilibrium chemistry (7-8 columns) 2671-7202, median 3526, 11 of 68 under 3000; BeAR 5681-7474. Sampler
+  defaults [M, the installed code]: nautilus `n_eff` 10000, dynesty's dynamic sampler max(10000, ndim^2). So
+  `n_eff` 5000 is inside the published range, 3000 at its low edge, and 1000 below every published run found.
 - Why nautilus (stand-in bake-offs on daw CPU, 11-D, exact truths, 5-8 seeds): nautilus |lnZ error| <= 0.03 and
   posterior bias <= 0.01 sd on every stand-in; the production MALA-SMC failed the funnel (|lnZ error| 2.02) and was off
   +0.31..+0.85 on the spectrum stand-ins; pocoMC missed the funnel's width; NUTS found one mode of the bimodal and gives
