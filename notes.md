@@ -298,12 +298,25 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     against 14.7 for their Tiberius one, and leave the drop past 10 um unexplained. The offset refitted on
     6-10 um alone is -336 ppm, on all bins -266: part of the offset absorbs the tilt.
   - Tint: the fit sits at log10 kappa -0.38 and log10 gamma -2.16, so T(10 bar) is 2475 [2233, 2762] K from
-    irradiation alone and the T-P window (2980 K at 10 bar) caps Tint at 259-326 K per draw; with the chemistry
-    frozen, Tint 204 -> 260 K moves the depth by at most 6.3 ppm, so Tint acts through the 1-100 bar chemistry
-    [I]. The earlier fit with a 100 K floor had Tint 180 [127, 243] K: the 200 K floor cuts that posterior.
-  - Rejections in the posterior core follow T(100 bar): 2-3 % below 3700 K, 16-20 % at 3700-4400 K (HD 189733b
-    1-5 % in the same bins), and not the Tint floor. Which spot-check rows fail cold is not measured: the
-    check saves no per-row result.
+    irradiation alone and the T-P window (2980 K at 10 bar) caps Tint at 259-326 K per draw. Tint/cap is 0.68 / 0.75 /
+    0.85 (16/50/84 %): the posterior sits on the 200 K prior floor, not on the cap. Best log L by Tint bin, all else
+    free: 1380.28 (200-210 K), 1380.43 (210-225), 1380.02 (225-250), 1378.39 (250-275), 1376.76 (275-300), 1374.45
+    (300-350), <= 1371.2 above 350 K; by T(100 bar) it peaks at 3700-4000 K and is 1371.55 at 2000-2600 K
+    [M, `scratch/survey_implications/profile_tint.py`]. With the chemistry frozen, Tint 204 -> 260 K moves the depth
+    by at most 6.3 ppm, so Tint acts through the 1-100 bar chemistry [I]. Tint here is a deep-temperature parameter,
+    not interior heat. The earlier fit with a 100 K floor had Tint 180 [127, 243] K: the 200 K floor cuts that
+    posterior.
+  - S/O by Tint bin is flat near the floor: 2.00 [1.20, 2.84] at 200-205 K (weight 0.185), 2.02 at 205-215 (0.311),
+    2.01 at 215-230 (0.273), 1.85 at 230-260 (0.179), 1.38 at 260 K and above (0.052) [M, same script]. A lower floor
+    would probably move S/O little [I].
+  - Rejections in the posterior core follow T(100 bar) and Kzz together, and not the Tint floor or T(1 bar) (0.088-
+    0.109 in every T(1 bar) bin). Rejected share by T(100 bar), for lnKzz in [-4.6, -1) / [-1, 2) / [2, 6.9): below
+    3400 K 0.019 / 0.014 / 0.027; 3400-3700 K 0.038 / 0.030 / 0.024; 3700-4000 K 0.218 / 0.172 / 0.025; 4000-4400 K
+    0.664 / 0.469 / 0.050 [M, same script]. This is the known limit of hot deep columns at low Kzz ("Design
+    records", the chemistry bottom). 0.483 of the posterior weight and 47 % of the 200 spot-check rows sit at
+    T(100 bar) >= 3700 K with lnKzz < 2; S/O there is 2.06 [1.25, 2.84] against 1.84 [0.98, 2.75] elsewhere
+    [M, `scratch/survey_implications/spot_rows.py`]. That this zone holds the rows that fail cold is plausible and
+    not measured: the check saves no per-row result.
 - Not done: the last batches to n_eff 5000, the report job (species with no opacity table are unchecked), the forward
   checks.
 
