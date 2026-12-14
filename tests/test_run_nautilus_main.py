@@ -55,9 +55,10 @@ class _Sampler:
         return self.done
 
     def posterior(self, equal_weight=False):
+        """As nautilus's: a rejected row has no weight."""
         if equal_weight:
             return self.z[:4], None, self.log_l[:4]
-        return self.z, np.linspace(-3.0, 0.0, len(self.z)), self.log_l
+        return self.z, np.where(np.isfinite(self.log_l), np.linspace(-3.0, 0.0, len(self.z)), -np.inf), self.log_l
 
 
 @pytest.fixture
@@ -151,7 +152,7 @@ def test_a_finished_run_writes_its_posterior_summary_and_identity(job):
     # the stub's prior is uniform on [0, 1]: theta is z back, through the pipeline's own map
     np.testing.assert_allclose(post["theta"], s.z, rtol=1e-12, atol=0)
     np.testing.assert_allclose(post["samples"], s.z[:4], rtol=1e-12, atol=0)
-    np.testing.assert_array_equal(post["log_w"], np.linspace(-3.0, 0.0, len(s.z)))
+    np.testing.assert_array_equal(post["log_w"], s.posterior()[1])
     np.testing.assert_array_equal(post["log_l"], s.log_l)
     assert float(post["logZ_box"]) == LOG_Z
     assert int(post["n_like"]) == len(s.z)
@@ -191,22 +192,18 @@ def _tilt_cold(pipe, tilt):
 
 
 @pytest.mark.parametrize("tilt", [0.0, 20.0])
-def test_a_finished_warm_run_spot_checks_its_rows_cold(job, monkeypatch, caplog, tilt):
+def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
     """At the end of a warm run, posterior rows drawn by weight and the warm rows rejected at the step cap are solved by
     the run's own cold evaluator: a cold likelihood equal to the warm one moves nothing, one that rises with p0 moves
-    the posterior's quantiles past the limit, and that is a warning in the log, the file and the summary, never a stop.
+    the posterior's quantiles past the limit, and that ends the run with an error once every file is written.
     """
     _tilt_cold(job.pipe, tilt)
-    stub = _Sampler.posterior
-
-    def posterior(self, equal_weight=False):
-        """As nautilus's: a rejected row has no weight."""
-        z, log_w, log_l = stub(self, equal_weight)
-        return z, None if log_w is None else np.where(np.isfinite(log_l), log_w, -np.inf), log_l
-
-    monkeypatch.setattr(_Sampler, "posterior", posterior)
     with caplog.at_level("INFO", logger="retrieval"):
-        RN.main([job.spec])
+        if tilt == 0.0:
+            RN.main([job.spec])
+        else:
+            with pytest.raises(warm_checks.ColdCheckError, match="not reportable") as err:
+                RN.main([job.spec])
     assert job.events[-1] == "certificate"
     spot = json.loads((job.out / "spot_check.json").read_text())
     summary = json.loads((job.out / "nautilus_summary.json").read_text())
@@ -234,6 +231,7 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, monkeypatch, caplog,
         assert abs(spot["worst_shift_sigma"]) > constants.SPOT_CHECK_SHIFT_SIGMA
         assert len(spot["warnings"]) == 1
         assert f"spot-check: {spot['warnings'][0]}" in caplog.text
+        assert spot["warnings"][0] in str(err.value)
 
 
 @pytest.mark.parametrize("why", ["no time", "failure"])

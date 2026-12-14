@@ -151,8 +151,11 @@ then depend on the evaluation order at the convergence tolerance. Anchors are wr
 nautilus checkpoints the batch, so a job killed in between resumes by redrawing that batch, and the tally counts it twice.
 The set is never pruned: `8 nz ni` bytes per certified column (74 KB at `nz` 100 and 93 species), on disk and in memory.
 
-A warm run checks itself, and needs no check after it. Both checks only warn: they change no likelihood, stop no run
-and stop no report. The certificate's `starts` block carries both, and the warm caveat states each warning.
+A warm run checks itself, and needs no check after it. Neither check changes a likelihood. The guard only warns. A
+spot-check that passes a limit ends the run with an error (`warm_checks.ColdCheckError`, a non-zero exit) once the
+posterior, the summary, `spot_check.json` and the certificate are written; `nautilus_report` on such a run writes its
+certificate and figures and then ends with the same error. Such a run is not reportable. The certificate's `starts`
+block carries both checks, and the warm caveat states each warning.
 
 - A guard on the tally, at the run's end: the share of in-window warm rows with no physical start among the anchors
   tried, above `WARM_NONE_WARN_FRAC`. With no in-window warm row it says so. There is no guard comparing warm with cold
@@ -164,10 +167,10 @@ and stop no report. The certificate's `starts` block carries both, and the warm 
   cold evaluator, in padded batches of `n_batch`, as a cold batch is. Every posterior row certified warm; only the rows
   that also certify cold are compared. Over them the check gives $|L_{\rm cold} - L_{\rm run}|$ and the largest shift of
   a 16th, 50th or 84th percentile, in posterior sigma, between the rows reweighted by $\exp(L_{\rm cold} - L_{\rm run})$
-  and the same rows unweighted, through the same quantile rule. A shift above `SPOT_CHECK_SHIFT_SIGMA` is a warning. The
+  and the same rows unweighted, through the same quantile rule. A shift above `SPOT_CHECK_SHIFT_SIGMA` fails the check. The
   posterior rows that do not certify cold are counted apart, with their share of the posterior weight, estimated from
   the draws (each row drawn by weight, with replacement, carries an equal share): left in the comparison at weight 0,
-  they would shift the quantiles by their absence alone. A share above `SPOT_CHECK_LOST_WARN_FRAC` is a warning, since
+  they would shift the quantiles by their absence alone. A share above `SPOT_CHECK_LOST_WARN_FRAC` fails the check, since
   the shift then rests on few rows. The rejected rows give how many certify cold and how many land above the posterior's
   1% log-L point, with no limit. A column frozen at `dt_min` in this cold solve does not stop the check, as it stops a
   run's chunk: it is a row that does not certify, and the frozen rows are counted. The check runs only if the run's

@@ -23,6 +23,7 @@ from retrieval_framework import hardware
 from retrieval_framework import nautilus_report as NR
 from retrieval_framework import provenance
 from retrieval_framework import report_figures
+from retrieval_framework import warm_checks
 from retrieval_framework.nuisance import make_nuisance_marginal
 from conftest import SMOKE_CASE, case_config
 
@@ -501,6 +502,19 @@ def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_pat
     assert fit["groups"][groups[1]]["p_value"] > fit["warn_p"] > fit["groups"][groups[0]]["p_value"]
     (line,) = [c for c in cert["caveats"] if c.startswith("Fit at the quoted errors")]
     assert f"Warning: the chi-square of {reference}, all bins has a probability under 0.01" in line
+
+
+def test_the_report_of_a_run_whose_spot_check_failed_ends_with_an_error_after_its_files(tmp_path, monkeypatch):
+    pytest.importorskip("corner")
+    _run_dir(tmp_path)
+    monkeypatch.setattr(provenance, "_versions", lambda: {"jax": "0.6.2"})
+    summ = json.loads((tmp_path / "nautilus_summary.json").read_text())
+    (tmp_path / "nautilus_summary.json").write_text(json.dumps({**summ, "spot_check": SPOT}))
+    with pytest.raises(warm_checks.ColdCheckError, match="not reportable") as err:
+        NR.main([str(tmp_path), "--spectra", "0"])
+    assert SPOT_WARNING in str(err.value)
+    assert (tmp_path / NR.CERT_FILE).exists()
+    assert (tmp_path / "plots" / "corner.png").exists()
 
 
 def test_certificate_and_figures(tmp_path, monkeypatch):

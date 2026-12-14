@@ -786,14 +786,14 @@ def main(argv: list[str] | None = None) -> None:
     setup_logging()
     out = Path(args.out_dir).resolve()
     cfg = config_from_json(out / "config.json")  # refuses an archived config.json before any figure
-    # the forward build comes first: the certificate's version record imports
-    # exojax, which must not precede vulcan_chem
+    # the forward build comes first: the certificate's version record imports exojax, which must not precede vulcan_chem
     spectra = _model_spectra(out, cfg, args.spectra) if args.spectra > 0 else None
     if spectra is None and not _spectra_current(out):  # the figure belongs to an earlier posterior
         (out / "plots" / "spectrum_fit.png").unlink(missing_ok=True)
     log.info("wrote %s", write_certificate(out))
     for p in plot(out, spectra):
         log.info("wrote %s", p)
+    warm_checks.raise_if_failed(json.loads((out / "nautilus_summary.json").read_text()).get("spot_check"), out)
 
 
 if __name__ == "__main__":

@@ -62,7 +62,8 @@ spec YAML -> load_spec -> Spec(cfg: Config, sampler: Sampler, runtime: Runtime)
 9. **Sampler.** `run_nautilus.make_sampler` builds the stock `nautilus.Sampler` with the identity prior on the unit
    cube. It runs until `n_eff` or the walltime governor, and checkpoints every iteration.
 10. **End of run.** The posterior and summary are written. A warm run's spot-check solves rows again with
-    `chunks.cold_log_l`. `nautilus_report.write_certificate` writes the certificate.
+    `chunks.cold_log_l`. `nautilus_report.write_certificate` writes the certificate. A spot-check that passed a limit
+    then ends the run with `warm_checks.ColdCheckError`.
 11. **Report.** `python -m retrieval_framework.nautilus_report` is a separate command. It rebuilds the `Config` from
     `config.json` (`nautilus_report.config_from_json`), re-solves `--spectra N` posterior draws cold
     (`Pipeline.solve_cold`), writes the certificate again and draws the figures (`report_figures.plot`).

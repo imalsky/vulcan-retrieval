@@ -317,8 +317,8 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     T(100 bar) >= 3700 K with lnKzz < 2; S/O there is 2.06 [1.25, 2.84] against 1.84 [0.98, 2.75] elsewhere
     [M, `scratch/survey_implications/spot_rows.py`]. That this zone holds the rows that fail cold is plausible and
     not measured: the check saves no per-row result.
-- Not done: the last batches to n_eff 5000, the report job (species with no opacity table are unchecked), the forward
-  checks.
+- The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
+  done: the report job (species with no opacity table are unchecked) and the forward checks.
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
@@ -690,15 +690,19 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   whose start is physical. The maintainer replaced the post-run warm-against-cold check (`e2e_check.py warmcold`, which
   a report needed before it would run) with checks inside every warm run, so that no user has to run a check after it: a
   guard on the tally (warm rows with no physical start) and a cold spot-check at the run's end of 200 posterior rows and
-  up to 100 warm rows rejected at the step cap (`warm_checks`; `docs/method.md` "Warm starts"). Both only warn, and the
-  report carries them; the cold re-solve's 30000-step cap and its effective-sample-size gate went with the check. The
+  up to 100 warm rows rejected at the step cap (`warm_checks`; `docs/method.md` "Warm starts"). The guard only warns.
+  A spot-check that passes a limit ends the run, and its report, with an error once their files are written (the
+  maintainer decided: a failed check is a loud stop, then an investigation, never a flag in a report). Both survey
+  runs made before this rule would have stopped on it: `hd189733b_all` (lnR0 16th percentile -0.116 sigma against
+  0.1) and `wasp39b_all` (both limits). A skipped or crashed check is still only recorded. The report carries both
+  checks; the cold re-solve's 30000-step cap and its effective-sample-size gate went with the check. The
   maintainer then dropped a second guard, warm step-cap rejections against cold: a warm run's cold rows are its first
   batches, drawn from the whole prior, and its warm rows sit near the posterior, so it compared prior with posterior
   [I]; the spot-check's cold solve of rejected warm rows asks the same on matched draws. The spot-check's shift is taken
   over the posterior rows certified cold alone, with the same weights on both sides, and the rows that do not certify
   cold are counted apart with their weight share: at weight 0 they re-created the lost-row shift above ("What the 0.1
   sigma gate measured"). The maintainer decided a 15 % limit on that share (`SPOT_CHECK_LOST_WARN_FRAC`): past it the
-  shift rests on few rows, and the check warns. The first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the
+  shift rests on few rows, and the check fails. The first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the
   posterior rows, and 15 % is about 3 sigma of the 200-draw binomial noise above the worst [E]. A column frozen at
   `dt_min` in the spot-check counts as a row that does not certify, and is counted, instead of failing the check. The
   WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
