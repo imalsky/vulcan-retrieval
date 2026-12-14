@@ -275,7 +275,17 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   does not (limit 15 %); over the 154, |dlog L| median 0.020 and max 21.3, and the cold reweight moves s_o q16 by
   -0.45 sigma (limit 0.1). Of 100 rejected rows 41 certify cold, 30 above the posterior's 1 % point. The
   HD 189733b run beside it passed the same check (197 of 200, worst shift -0.009 sigma).
-- Not done: the resume to n_eff 5000, the report job (species with no opacity table are unchecked), the forward
+- Resume (job 140605, same spec and code) [M, its checkpoint read on daw without calling the likelihood,
+  `scratch/w39_run_check/after_stop/ckpt_neff.py`]: stopped by the maintainer after 3.4 h and 12 more batches, at
+  296,208 calls and n_eff 4453 of 5000; it wrote no posterior, so the files of the first stop stand and the
+  checkpoint holds the rest. Between n_eff 3538 and 4453 no 16th, 50th or 84th percentile of the 13 parameters
+  moves by more than 0.031 sigma (s_o, 16th) [M, `post_shift.py` there].
+- Where the calls went [M, the two checkpoints]: exploration took 202,916 calls in 56 shells (73 % of the first
+  job's calls, about 34 h) and sampling then cost 21.0 calls per effective sample; `hd189733b_all` explored in
+  90,540 calls and 33 shells (87 % of its calls) and then sampled at 2.2. So the sample target sets little of
+  the cost: n_eff 3000 against 5000 is 265,800 against 307,700 calls here (44 h against 51 h at this run's 0.60 s
+  per call) and 97,100 against 101,500 for HD 189733b. Reaching 5000 from the stop needs about 7 more batches.
+- Not done: the last batches to n_eff 5000, the report job (species with no opacity table are unchecked), the forward
   checks.
 
 ### Survey: the grey-deck fits (withdrawn)
