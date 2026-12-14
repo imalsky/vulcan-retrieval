@@ -246,5 +246,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   `tools/run_nas.pbs`.
 - `docs/method.md`: the module map ("Modules"), the methods, their sources, the validation scripts' rungs and variants,
   the glossary.
+- `docs/architecture.md` (the data flow of a run, the refusal points, process state, the output layout), `docs/api.md`
+  (the commands and the Python entry points), `docs/settings.md` (every spec key and environment variable).
 - notes: "Current state" (versions, pins, production setup and runs), "Runs", "Design records", "HPC (NAS GH200) and
   daw", "Superseded designs".

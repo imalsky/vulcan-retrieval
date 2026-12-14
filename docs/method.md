@@ -138,7 +138,7 @@ SM resident, so the GH200 specs state 528. `--dry-run` prints the lanes and the 
 
 ### Warm starts
 
-Off by default (`sampler.warm_starts: false`).
+Every spec states `sampler.warm_starts`; no key has a default. With `false` every solve starts cold.
 
 With `warm_starts: true` every certified column becomes an anchor keyed by its unit-cube chemistry and T-P coordinates, and each later solve continues
 from the nearest anchor that gives it a physical start; batches before the first certified column run cold. A guess built

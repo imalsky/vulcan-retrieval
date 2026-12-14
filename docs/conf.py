@@ -19,8 +19,9 @@ version = __version__
 extensions = ["myst_nb"]
 myst_enable_extensions = ["dollarmath", "amsmath", "colon_fence"]
 myst_heading_anchors = 3
-# method.md is the technical reference of the code; the site shows method_summary.md, which links to it.
-exclude_patterns = ["_build", "method.md", "_fragments"]
+# The technical reference pages (method, architecture, API, settings) are read on GitHub; the site shows
+# method_summary.md, which links to method.md.
+exclude_patterns = ["_build", "method.md", "architecture.md", "api.md", "settings.md", "_fragments"]
 templates_path = ["_templates"]
 
 # A tutorial runs once per change of its source; the cache sits beside the build. A cell that raises fails the build.
