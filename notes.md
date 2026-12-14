@@ -249,11 +249,13 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   the largest binned change: H2S 175 ppm (5.7 sigma at 3.78 um, 90 of 139 bins over the gate), SO2 52 ppm (2.0
   sigma at 4.01 um, 16 bins), OCS 35 ppm (0.7 sigma, 25 bins), SO 4.5, SH 3.5, CS 0 ppm. The sulfur signal is H2S.
 - The host UV file is a MUSCLES proxy (HAT-P-26, nearest in Teff), not the Moses et al. 2011 composite of the
-  earlier rule ("Design records", the survey sample). Its effect [M, `scratch/paper_tests/uv_sensitivity/`, 48
-  weighted posterior rows re-solved cold on daw CPU with vulcan3's Moses+2011 file at r_star 0.75, against the run's
-  log L]: 47 certify; log L moves by median -0.02 (-1.48 to +1.04); reweighted, s_o moves -0.03 sigma, lnZ 0.00,
-  lnKzz +0.14, Tirr -0.07 (n_eff 35.6 of 47); the binned depth by at most 0.36 sigma (8 rows also solved with the
-  proxy, whose log L matches the run's within 0.03). A reweight sees only the run's posterior region.
+  earlier rule ("Design records", the survey sample). Its effect [M, `scratch/paper_tests/uv_sensitivity/`
+  (`reweight200.py`), 200 weighted posterior rows (seed-0 draw, 196 unique) re-solved cold on daw CPU with vulcan3's
+  Moses+2011 file at r_star 0.75, against the run's log L]: 197 certify; log L moves by median -0.03 (-3.49 to
+  +2.29); reweighted (n_eff 112 of 197), s_o moves -0.01 sigma, lnZ -0.06, c_o -0.02, lnKzz +0.12, Tirr +0.03, Tint
+  +0.08, the cloud parameters -0.07; the binned depth by at most 0.36 sigma (8 rows also solved with the proxy, whose
+  log L matches the run's within 0.03). The first 48 rows alone gave s_o -0.03, lnKzz +0.16, Tirr -0.07 (n_eff 35.6
+  of 47). A reweight sees only the run's posterior region.
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
