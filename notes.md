@@ -30,9 +30,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   stopped after 17 min, inside its first batch, and has no result [M, `qstat`, its run.log]; its output folder (1.4 MB)
   is still on the NAS. The withdrawn runs' posterior, certificate, logs and checkpoint are kept on the NAS without their
   `anchors/`, so a report rebuilt there has no conditioning map. The maintainer's later design, the sulfur census
-  ("Design records"), has started: its WASP-39b and HD 189733b runs are on the NAS, each from its own checkout, which
-  is not pulled while they run (the maintainer's report; their specs, job ids and code state are not checked from
-  daw). A chained `--resume` of them needs that checkout: the target digest changed after it (`manifest_version` 14).
+  ("Design records"), has started: its HD 189733b run finished and its WASP-39b run stopped at the wall budget, unfinished ("Runs", job
+  140338), both from one NAS checkout that is behind main. A `--resume` of the WASP-39b run needs that checkout as
+  it is: the target digest changed after it (`manifest_version` 14).
   The measurement owed on their posteriors is in todo (two steady states).
 - Network: the case's vulcan3 config names it (`network`, `atom_list`; no default), and every shipped case names the
   2025 SNCHO file (93 species). Every run up to v5 and the three WASP-107b runs solved the 2021
@@ -256,6 +256,27 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   +0.08, the cloud parameters -0.07; the binned depth by at most 0.36 sigma (8 rows also solved with the proxy, whose
   log L matches the run's within 0.03). The first 48 rows alone gave s_o -0.03, lnKzz +0.16, Tirr -0.07 (n_eff 35.6
   of 47). A reweight sees only the run's posterior region.
+
+### Survey: wasp39b_all (job 140338)
+- `runs/survey/wasp39b_all.yaml`: NIRISS SOSS (93 bins), G395H NRS1 (30) and NRS2 (29), MIRI LRS (28), the
+  power-law and Mie clouds together (`powerlaw_mie`, MgSiO3), the three offsets integrated out, no noise inflation,
+  warm starts, seed 20261209, 528 lanes. Code: retrieval `eee64ab`, vulcan3 `a146609`, vulcan-forward `0d401b0`, all
+  clean. The other node of the job that ran `hd189733b_all`.
+- Result [M, its certificate, `finished: false`]: stopped by the 46 h governor at n_eff 3538 of the 5000 asked,
+  277,200 calls in 45.99 h, logZ_box 1346.446; the job ended with exit status 0 after 46.36 h. T-P out 2.6 %,
+  in-window rejected 7.1 % (stalled 31 rows, none non-finite); warm solves certified 90.7 %, cold 41.4 %. Lowest Kzz
+  bin: 31.0 % rejected, 0.009 of the weight. Posterior at that point (16/50/84 %, `derived`): S/O x1.95 [1.13, 2.81]
+  solar, O/H 7.23 [5.98, 9.34] x solar, total metals 6.44 [5.38, 8.20], C/O 0.333 [0.251, 0.430], log10 Kzz at
+  1 mbar 8.86 [8.08, 9.86], T(1 bar) 2081 [1734, 2495] K, Tint 215 [204, 237] K (92 % of the weight in the prior's
+  lowest tenth, 200-250 K), offsets NRS1 +118 [97, 138], NRS2 +83 [45, 121], MIRI -261 [-303, -219] ppm.
+- Fit at the quoted errors [M, the certificate]: chi-square 237.4 for 180 bins (p 0.0027): NIRISS 132.3 / 93
+  (p 0.0047, the certificate's warning), NRS1 23.4 / 30, NRS2 35.4 / 29, MIRI 46.3 / 28 (p 0.016).
+- Spot-check [M, both of its warnings raised]: 154 of 200 posterior rows certify cold, so about 23 % of the weight
+  does not (limit 15 %); over the 154, |dlog L| median 0.020 and max 21.3, and the cold reweight moves s_o q16 by
+  -0.45 sigma (limit 0.1). Of 100 rejected rows 41 certify cold, 30 above the posterior's 1 % point. The
+  HD 189733b run beside it passed the same check (197 of 200, worst shift -0.009 sigma).
+- Not done: the resume to n_eff 5000, the report job (species with no opacity table are unchecked), the forward
+  checks.
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
