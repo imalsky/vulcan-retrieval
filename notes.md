@@ -280,11 +280,30 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   296,208 calls and n_eff 4453 of 5000; it wrote no posterior, so the files of the first stop stand and the
   checkpoint holds the rest. Between n_eff 3538 and 4453 no 16th, 50th or 84th percentile of the 13 parameters
   moves by more than 0.031 sigma (s_o, 16th) [M, `post_shift.py` there].
-- Where the calls went [M, the two checkpoints]: exploration took 202,916 calls in 56 shells (73 % of the first
-  job's calls, about 34 h) and sampling then cost 21.0 calls per effective sample; `hd189733b_all` explored in
-  90,540 calls and 33 shells (87 % of its calls) and then sampled at 2.2. So the sample target sets little of
-  the cost: n_eff 3000 against 5000 is 265,800 against 307,700 calls here (44 h against 51 h at this run's 0.60 s
-  per call) and 97,100 against 101,500 for HD 189733b. Reaching 5000 from the stop needs about 7 more batches.
+- Where the calls went [M, the two checkpoints: points stored before and after each shell's `shell_end_exp`]:
+  exploration took 117,216 calls in 56 shells (42 % of the first job's calls, about 19 h); sampling then cost
+  45.2 calls per effective sample to the first stop (159,984 calls for 3538) and 20.8 over the resume (19,008
+  for 915). `hd189733b_all` explored in 52,272 calls and 33 shells (half its calls) and then sampled at 8.2. So
+  WASP-39b costs 2.2x in exploration and about 5x per sample. `shell_n_sample_exp` (202,916 and 90,540) counts
+  points drawn from the bounds, not likelihood calls. n_eff 3000 was passed near 253,000 calls (42 h) [I,
+  linear between the logged points]; 5000 needs 11,000-25,000 calls past the stop (7-16 batches) [E, at the two
+  measured rates].
+- The four certificate flags [M by an independent analysis on daw unless marked, `scratch/w39_run_check/`
+  (`analysis/`, `fit_residuals.png`); posterior row 153028, cold log L 1376.336 against the run's 1376.333]:
+  - NIRISS 135.9 / 93 is scatter with no slope, plus two bins at 1.083 um (+3.6 sigma; Carter, May et al. 2024,
+    arXiv:2407.13893, report an excess there, possibly He I) and 1.990 um (-3.7 sigma); without the three worst
+    bins 102.5 / 90.
+  - MIRI 47.1 / 28 is a shape mismatch: +90 to +295 ppm at 5.1-6.1 um and negative in all 8 bins past 10 um.
+    Powell et al. 2024, arXiv:2407.07965, fit the same Eureka! MIRI spectrum at chi-square 45.4 for 28 bins
+    against 14.7 for their Tiberius one, and leave the drop past 10 um unexplained. The offset refitted on
+    6-10 um alone is -336 ppm, on all bins -266: part of the offset absorbs the tilt.
+  - Tint: the fit sits at log10 kappa -0.38 and log10 gamma -2.16, so T(10 bar) is 2475 [2233, 2762] K from
+    irradiation alone and the T-P window (2980 K at 10 bar) caps Tint at 259-326 K per draw; with the chemistry
+    frozen, Tint 204 -> 260 K moves the depth by at most 6.3 ppm, so Tint acts through the 1-100 bar chemistry
+    [I]. The earlier fit with a 100 K floor had Tint 180 [127, 243] K: the 200 K floor cuts that posterior.
+  - Rejections in the posterior core follow T(100 bar): 2-3 % below 3700 K, 16-20 % at 3700-4400 K (HD 189733b
+    1-5 % in the same bins), and not the Tint floor. Which spot-check rows fail cold is not measured: the
+    check saves no per-row result.
 - Not done: the last batches to n_eff 5000, the report job (species with no opacity table are unchecked), the forward
   checks.
 
