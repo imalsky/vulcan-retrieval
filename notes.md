@@ -368,6 +368,9 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   - SiLU vs ReLU: same calls (-0.6 +/- 1.2%), logZ, marginals and mode weights.
   - Spreading biases logZ ~0.02 low (SE 0.003): optimistic adaptive-allocation bias (Shin, Ramdas & Rinaldo 2019); it
     also overstates n_eff (reported 5274, true ~1509 in one replay). So 93269's logZ may be ~0.02 low.
+- Live points in the field [M, a text search of 73 saved JWST papers, 42 of which state a count; MultiNest,
+  dynesty or UltraNest]: 1000 in 27 papers, 2000 in 12, 500 in 8, 400 and 5000 in 6 each, 4000 and 2500 in 2
+  each. None states an effective sample size, so `n_eff` has no published value to copy.
 - Why nautilus (stand-in bake-offs on daw CPU, 11-D, exact truths, 5-8 seeds): nautilus |lnZ error| <= 0.03 and
   posterior bias <= 0.01 sd on every stand-in; the production MALA-SMC failed the funnel (|lnZ error| 2.02) and was off
   +0.31..+0.85 on the spectrum stand-ins; pocoMC missed the funnel's width; NUTS found one mode of the bimodal and gives
@@ -979,7 +982,11 @@ HPC
   survey measures; "Warm starts"; on the GH200 probe's warm batch 2 a cap of 5000 / 3000 / 2000 would have lost 60 /
   161 / 277 of its 1584 draws that certify [M, replay of the per-draw counts]; the cap is a compute budget with no
   published value: VULCAN 2 ships 1e4 in its HD 189733b and Jupiter examples, 2e4 for Earth and 3e4 in its default
-  config [M, the pinned clones], and FRECKLL's retrieval stops at 1e30 s of model time with no step limit and does not
+  config [M, the pinned clones]; eight public VULCAN configurations on GitHub have 1e4 (two, one of them a
+  WASP-39b model), 2e4 (two), 3e4 and 1e5 (two), none below 1e4 [M, a code search of `vulcan_cfg.py` files]; a
+  WASP-39b model in VULCAN takes 4475 steps to steady state, Wogan et al. 2025, arXiv:2509.25578 [M, the paper's
+  text]; on `wasp39b_all` 7.1% of the 285,120 warm draws ran to the cap, 2.1% ended between 5001 and 9999 steps, and
+  a 5000 cap would cut 21% of the steps [M, its `batches.jsonl`]; and FRECKLL's retrieval stops at 1e30 s of model time with no step limit and does not
   say how a model that never converges is treated, Al-Refaie et al. 2024, arXiv:2209.11203 [M, the paper's text]), with Guillot Tint in [200, 700] K (the maintainer decided; it was [300, 700] K;
   the floor follows Welbanks et al. 2024, "The survey model after the prior review"); the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
   the cold corner's error below is accepted as a known limit, as retrievals with a 100 bar bottom accept it (Welbanks
