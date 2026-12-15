@@ -324,14 +324,20 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     in the zone, 5/107 outside); none has Tint above 250 K. At 175 / 150 / 125 / 100 K, 193 / 191 / 190 / 188 certify,
     43-44 of the 48 among them, and the rows' median T(100 bar) falls from 3787 K to 3119 / 2777 / 2469 / 2238 K.
     Same row against its own cold solve at the run's Tint: median log L change -0.06 / -0.08 / -0.14 / -0.17, with a
-    tail (5th percentile about -12 to -17; nothing is refitted). The failed check's shift, s_o 16th percentile -0.54
-    (in the 200 rows' sd; 67 effective rows of 152), comes from rows whose cold log L is several units under the
-    warm one (5th percentile -8.4, mean -0.97, median -0.004): the lost rows alone move it by -0.02. The same
+    tail (5th percentile about -12 to -17; nothing is refitted). Of the 152 cold-certified rows, 110 reproduce the run's log L within 0.1,
+    17 sit more than 1 below it (12 more than 3 below; 8 of 50 in the hot low-Kzz zone, 9 of 102 outside), and one
+    sits 2.63 above; this matches the 11% of posterior mass with two states ("Low-Kzz hole", bistable_policy). The
+    failed check's shift, s_o 16th percentile -0.54 (in the 200 rows' sd; 67 effective rows of 152), rests on that
+    one row: after the weighting it carries 9% of the weight (log L 1373.45 warm, 1376.08 cold; s_o -0.12, c_o
+    -1.06), and without it the s_o shift is 0.00 and every shift of s_o, lnZ, c_o, lnKzz and Tint is <= 0.09. The
+    rows that fit worse cold lose weight and move s_o by <= 0.10; the lost rows alone by -0.02. A bootstrap over the
+    152 rows gives the s_o 16th-percentile shift an sd of 0.22 (c_o 0.39): the check's own sampling error is above
+    its 0.1 limit on this run [M, `scratch/cold_rows/shift_noise.py`]. The same
     weighting at the lower Tint values gives -0.21 / -0.14 / -0.02 / -0.02, which mixes the Tint change with the
     warm-cold difference [I]. The best cold log L of the 200 rows is 1379.19 at the run's Tint and 1379.27 / 1379.36 /
     1379.35 / 1379.44 at 175 / 150 / 125 / 100 K with nothing refitted, a lower bound on the profile: the fit is flat
-    down to 100 K [M]. Open, and a gate on the final runs: why some certified cold solves sit several units of log L
-    under the warm ones. A 100 K floor does not remove it, so a final run can still end on the spot-check error.
+    down to 100 K [M]. Open, a decision for the maintainer before the final runs: at 200 rows one two-state
+    row can fail the check, a 100 K floor does not change that, and the check now ends a run with an error.
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
