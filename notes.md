@@ -718,7 +718,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   files are written. A run the governor stopped is resumed anyway and its resume makes the check, so a check it had
   no time for is only recorded; a finished run's resume only makes the check, with the whole wall budget. Both
   survey runs made before this rule would have stopped on it: `hd189733b_all` (lnR0 16th percentile -0.116 sigma
-  against 0.1) and `wasp39b_all` (both limits). The rows went from 200 to a full batch because at 200 rows one
+  against 0.1) and `wasp39b_all` (both limits). The maintainer decided to keep the 0.1 sigma limit after
+  seeing the `hd189733b_all` value. The rows went from 200 to a full batch because at 200 rows one
   two-state row failed `wasp39b_all` ("Runs"): with a full batch the shift is a measurement, and a run that still
   fails it has a real warm-against-cold bias. No run has been through the full-batch check. Each solved row is
   saved (`spot_check_rows.npz`), so a failed check can be traced without a second job. The check's cost is
