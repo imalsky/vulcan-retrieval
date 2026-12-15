@@ -315,8 +315,20 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     0.664 / 0.469 / 0.050 [M, same script]. This is the known limit of hot deep columns at low Kzz ("Design
     records", the chemistry bottom). 0.483 of the posterior weight and 47 % of the 200 spot-check rows sit at
     T(100 bar) >= 3700 K with lnKzz < 2; S/O there is 2.06 [1.25, 2.84] against 1.84 [0.98, 2.75] elsewhere
-    [M, `scratch/survey_implications/spot_rows.py`]. That this zone holds the rows that fail cold is plausible and
-    not measured: the check saves no per-row result.
+    [M, `scratch/survey_implications/spot_rows.py`]. The cold-rows batch confirms that this zone holds the rows that fail cold
+    (next item).
+  - The 200 spot-check rows solved cold again in one batch with per-row results saved, and the same rows with Tint
+    moved to 175, 150, 125 and 100 K (the run's code state; cold batch 2301 s) [M, `scratch/cold_rows/analyse.py`,
+    `lost_zone.py`]. At the run's Tint 152 certify (the run's check: 154). All 48 lost rows end at the step cap
+    (10001 steps; kept rows' median 1492) and have lnKzz < 2; 43 of the 48 sit at T(100 bar) >= 3700 K (43/93 lost
+    in the zone, 5/107 outside); none has Tint above 250 K. At 175 / 150 / 125 / 100 K, 193 / 191 / 190 / 188 certify,
+    43-44 of the 48 among them, and the rows' median T(100 bar) falls from 3787 K to 3119 / 2777 / 2469 / 2238 K.
+    Same row against its own cold solve at the run's Tint: median log L change -0.06 / -0.08 / -0.14 / -0.17, with a
+    tail (5th percentile about -12 to -17; nothing is refitted). The failed check's shift, s_o 16th percentile -0.54
+    (in the 200 rows' sd; 67 effective rows of 152), comes from rows whose cold log L is several units under the
+    warm one (5th percentile -8.4, mean -0.97, median -0.004): the lost rows alone move it by -0.02. The same
+    weighting at the lower Tint values gives -0.21 / -0.14 / -0.02 / -0.02, which mixes the Tint change with the
+    warm-cold difference [I]. Open: why some certified cold solves sit several units of log L under the warm ones.
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
@@ -1041,8 +1053,8 @@ HPC
   WASP-39b model in VULCAN takes 4475 steps to steady state, Wogan et al. 2025, arXiv:2509.25578 [M, the paper's
   text]; on `wasp39b_all` 7.1% of the 285,120 warm draws ran to the cap, 2.1% ended between 5001 and 9999 steps, and
   a 5000 cap would cut 21% of the steps [M, its `batches.jsonl`]; and FRECKLL's retrieval stops at 1e30 s of model time with no step limit and does not
-  say how a model that never converges is treated, Al-Refaie et al. 2024, arXiv:2209.11203 [M, the paper's text]), with Guillot Tint in [200, 700] K (the maintainer decided; it was [300, 700] K;
-  the floor follows Welbanks et al. 2024, "The survey model after the prior review"); the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
+  say how a model that never converges is treated, Al-Refaie et al. 2024, arXiv:2209.11203 [M, the paper's text]), with Guillot Tint in [100, 700] K for the final specs (decided on the two tests under "The Tint floor" below; the fourteen interim specs ran
+  with [200, 700] K, the grid floor of Welbanks et al. 2024, "The survey model after the prior review", and before that [300, 700] K); the RT grid stays at 10 bar. 1000 bar was rejected as too deep;
   the cold corner's error below is accepted as a known limit, as retrievals with a 100 bar bottom accept it (Welbanks
   et al. 2024). The opacity window [220, 2980] K
   binds only on the ART grid, where the k-tables are read; the chemistry grid needs [220, `T_CHEM_MAX_K` = 6000 K],
@@ -1051,15 +1063,27 @@ HPC
   - 10 against 100 bar at Tint 100-300 K: WASP-39b 43-583 ppm, TrES-4b 4-89, TOI-1130b 11-52; at Tint 700 K <= 2 ppm.
   - 100 against 1000 bar at Tint 300 K: <= 9.7 ppm on HAT-P-12b, TOI-1130b, WASP-39b and TrES-4b, Kzz 1e9 and 1e12.
   - 100 against 1000 bar at Tint 100 K: WASP-39b 111-388 ppm, HAT-P-12b 38-170, TrES-4b 120 (NH3 at 10.5 um; the
-    CH4/CO and NH3 quench sits at 100-800 bar). These two bracket the prior's floor, now 200 K; the error at 200 K
-    is unmeasured. The maintainer accepts that the cold corner of the 100 bar bottom is somewhat wrong, rather than
+    CH4/CO and NH3 quench sits at 100-800 bar). The error between them is measured under "The Tint floor" below. The maintainer accepts that the cold corner of the 100 bar bottom is somewhat wrong, rather than
     run a deeper grid.
+  - The Tint floor [M, `scratch/tint_floor/summary.txt`, today's survey inputs, R100, max |difference| with the band
+    median removed]: 100 against 1000 bar for a cold deep column (log10 kappa -2, log10 gamma -0.5; T(100 bar) 994 /
+    1152 / 1403 / 2013 K on WASP-39b and 843 / 1005 / 1246 / 1807 K on HAT-P-12b at Tint 100 / 150 / 200 / 300 K).
+    Kzz 1e12, WASP-39b then HAT-P-12b: 2.8-5.2 um 74 and 91 ppm at 100 K, 110 and 61 at 150 K, 83 and 146 at 200 K,
+    <= 6 at 300 K; 1.0-2.8 um 138 and 111 at 100 K, 29 and 36 at 150 K, 37 and 10 at 200 K; 3.9-4.2 um <= 29 at every
+    Tint; 5-12 um 121 and 94 at 100 K, <= 33 above. Kzz 1e9: HAT-P-12b <= 26 ppm at 100 K and <= 11 above; WASP-39b
+    16-50 ppm at 150-300 K, of which the 300 K pair has equal deep abundances (0.01 dex) and so is two certified
+    states of one column ("Warm starts"), the noise floor of this comparison; its 100 K pair did not certify at
+    100 bar. The hot deep column `wasp39b_all` prefers (log10 kappa -0.38, log10 gamma -2.16), at Tint 100 K and Kzz
+    1e9: <= 0.4 ppm (T(100 bar) 2219 K). So the 200 K floor did not protect the 2.8-5.2 um band, and a 100 K floor
+    costs about 100 ppm more only at 1.0-2.8 um and 5-12 um, for a cold deep column with strong mixing. The floor is
+    100 K because `wasp39b_all` is flat in likelihood below 250 K and its cold solves certify below 200 K ("Runs").
+    Each result still reports its posterior weight at T(100 bar) below 1450 K.
   - The cold corner of the old [300, 700] K prior (Tint 300 K, log10 kappa -4, gamma 2, Tirr at its floor; T(100 bar)
     590-755 K), 100 against 1000 bar: Kzz 1e12 WASP-39b 628 ppm (106-567 at 0.1x and 300x solar), HAT-P-12b 398 (not
     converged in depth even at 1000 bar), TrES-4b 57; Kzz 1e9 6-14 ppm [M, `scratch/deep_bottom/round3/`]. The corner
     is now Tint 200 K: T(100 bar) 365-644 K over the fourteen survey specs, WASP-39b 502 K and HAT-P-12b 437 K
     (against 662 and 591 K at 300 K) [M, `scratch/bottom100/cold_corner_tint.py`, the Guillot profile alone, which
-    gives round 3's 300 K corners to 3 K]; its 100 against 1000 bar error is unmeasured. Window-kept prior draws with
+    gives round 3's 300 K corners to 3 K]; its 100 against 1000 bar error is under "The Tint floor" below. Window-kept prior draws with
     T(100 bar) < 1450 K on the [200, 700] K prior: 6-7% on the six hottest planets (HAT-P-30b, Kepler-12b, NGTS-2b,
     WASP-15b, WASP-94Ab, WASP-127b), 9-24% on the other eight (WASP-39b 10%, HAT-P-12b 15%, HD 189733b 17%,
     TOI-1130b 24%); on the old prior 3-5% and 7-22% [E, `scratch/bottom100/kappa_floor.py`, Guillot over the prior,
