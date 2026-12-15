@@ -306,6 +306,13 @@ def test_the_shift_compares_matched_rows_reweighted_and_counts_a_row_lost_cold(t
     assert 0 < lost == spot["posterior_not_certified_cold"]
     assert spot["posterior_not_certified_cold_weight_frac"] == pytest.approx(lost / constants.SPOT_CHECK_POSTERIOR_ROWS)
     assert spot["frozen_rows"] == 0
+    # every solved row is saved: the draw, the run's log L of each row and its cold one (-inf on C)
+    with np.load(tmp_path / warm_checks.SPOT_ROWS_FILE) as rows:
+        np.testing.assert_array_equal(rows["posterior_index"], drawn)
+        np.testing.assert_array_equal(rows["log_l_run"], np.array([log_l[0], log_l[1] - 50.0, log_l[0]])[drawn])
+        np.testing.assert_array_equal(np.isneginf(rows["log_l_cold"]), drawn == 2)
+        assert not rows["frozen"].any()
+        assert (rows["rejected_z"].shape, rows["rejected_log_l_cold"].shape) == ((0, 3), (0,))
 
 
 def test_no_posterior_row_certified_cold_is_a_warning_with_no_shift(tmp_path):

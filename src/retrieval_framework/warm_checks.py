@@ -21,11 +21,12 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-__all__ = ["SPOT_CHECK_FILE", "WarmCheckError", "caveat", "guards", "raise_if_failed", "spot_check"]
+__all__ = ["SPOT_CHECK_FILE", "SPOT_ROWS_FILE", "WarmCheckError", "caveat", "guards", "raise_if_failed", "spot_check"]
 
 log = logging.getLogger("retrieval")
 
 SPOT_CHECK_FILE = "spot_check.json"
+SPOT_ROWS_FILE = "spot_check_rows.npz"  # each row the spot-check solved, so a failed check can be traced to its rows
 
 
 class WarmCheckError(RuntimeError):
@@ -152,6 +153,15 @@ def _spot_check(
         }
     L, frozen = cold_log_l(np.concatenate([1.0 / (1.0 + np.exp(-u[idx])), capped]))
     l_cold, l_run, l_capped = L[: len(idx)], log_l[idx], L[len(idx) :]
+    np.savez(
+        out / SPOT_ROWS_FILE,
+        posterior_index=idx,
+        log_l_run=l_run,
+        log_l_cold=l_cold,
+        frozen=frozen[: len(idx)],
+        rejected_z=capped,
+        rejected_log_l_cold=l_capped,
+    )
     # Every posterior row certified warm. The shift compares only the rows that also certified cold, with the same
     # weights on both sides: a row lost cold would shift the quantiles by its absence alone (notes "Warm starts"), so
     # it is counted apart.
@@ -214,6 +224,9 @@ def spot_check(
     seconds_left: float,
 ) -> dict[str, Any]:
     """Solve a sample of a finished warm run's rows cold, and write what it finds to ``spot_check.json`` in ``out``.
+
+    Each solved row goes to ``spot_check_rows.npz``: the posterior rows' indices in ``nautilus_posterior.npz``, their
+    run and cold log L and whether they froze, and the rejected rows' unit-cube points and cold log L.
 
     Up to ``constants.SPOT_CHECK_REJECTED_ROWS`` rows drawn uniformly from the warm rows the run rejected at the step
     cap, and posterior rows drawn by weight to fill the rest of one batch (at least

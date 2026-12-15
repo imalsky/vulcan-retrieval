@@ -122,6 +122,7 @@ file holds is in [method.md](method.md), section "Output files".
 | `nuisance/nuisance_*.npz` | `run_nautilus.make_loglike` | Every chunk, with `integrate_nuisance` |
 | `nautilus_posterior.npz`, `nautilus_summary.json` | `run_nautilus` | A finished run, or one stopped after every shell was refilled |
 | `spot_check.json` (`warm_checks.SPOT_CHECK_FILE`) | `warm_checks.spot_check` | The end of a warm run |
+| `spot_check_rows.npz` (`warm_checks.SPOT_ROWS_FILE`) | `warm_checks.spot_check` | The end of a warm run, when the spot-check solved its rows |
 | `nautilus_certificate.json` (`nautilus_report.CERT_FILE`) | `nautilus_report.write_certificate` | The end of a run, and every report |
 | `nautilus_spectra.npz` | `nautilus_report` | A report with `--spectra` above 0 |
 | `plots/corner.png`, `plots/tp_posterior.png`, `plots/spectrum_fit.png` | `report_figures.plot` | Every report; the spectrum only with spectra |

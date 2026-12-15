@@ -202,7 +202,7 @@ columns per batch; `rejected/`, one npz per chunk of the rejected draws (`z`, cl
 3 non-finite, `acc`, `warm`); with integrated nuisances `nuisance/`, one npz per chunk of the certified rows (`z`, `log_l`,
 `stats`); `batches.jsonl`, each chunk's wall time, start mode and accepted steps; `nautilus_tally.json`, the rejection and
 warm-start counts summed over jobs. A finished run adds `nautilus_posterior.npz` (the weighted points, the equal-weight samples and the stated prior: each parameter's kind and bounds and the prior's log density at each point, which a population model reweights by), `nautilus_summary.json` (with a warm
-run's guard and spot-check), a warm run's `spot_check.json`, and `nautilus_certificate.json`. The run stops at `cfg.walltime_seconds` and exits 0 unfinished, unless it wrote a posterior and a warm run's check did not pass; a check it had no time for is recorded as skipped, and the resume makes it. Resubmit with `--resume`.
+run's guard and spot-check), a warm run's `spot_check.json` and `spot_check_rows.npz` (each row the check solved: its index in the posterior, its run and cold log L), and `nautilus_certificate.json`. The run stops at `cfg.walltime_seconds` and exits 0 unfinished, unless it wrote a posterior and a warm run's check did not pass; a check it had no time for is recorded as skipped, and the resume makes it. Resubmit with `--resume`.
 
 ## Report
 
