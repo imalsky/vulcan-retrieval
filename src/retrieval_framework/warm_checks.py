@@ -1,8 +1,8 @@
 """A warm-started run's own checks: the guard on its tally and the spot-check at its end, and the caveat they give.
 
-Neither changes the likelihood. The guard only warns. A spot-check that passes a limit ends the run and its report
-with an error, once their files are written. docs/method.md "Warm starts" states them; notes.md "Warm starts" holds the
-measurements behind their limits.
+Neither changes the likelihood. A guard past its limit, or a spot-check that crashed, passed a limit or was skipped by
+a finished run, ends the run and its report with an error, once their files are written. docs/method.md "Warm starts"
+states them; notes.md "Warm starts" holds the measurements behind their limits.
 """
 
 from __future__ import annotations
@@ -21,38 +21,52 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-__all__ = ["SPOT_CHECK_FILE", "ColdCheckError", "caveat", "guards", "raise_if_failed", "spot_check"]
+__all__ = ["SPOT_CHECK_FILE", "WarmCheckError", "caveat", "guards", "raise_if_failed", "spot_check"]
 
 log = logging.getLogger("retrieval")
 
 SPOT_CHECK_FILE = "spot_check.json"
 
 
-class ColdCheckError(RuntimeError):
-    """A warm run's cold spot-check passed a limit, so the run is not reportable."""
+class WarmCheckError(RuntimeError):
+    """A warm run's guard or its cold spot-check did not pass, so the run is not reportable."""
 
 
-def raise_if_failed(spot: dict | None, out: Path) -> None:
-    """Raise if the spot-check ran and passed a limit; call it once the run's or the report's files are written.
+def raise_if_failed(summ: dict, out: Path) -> None:
+    """Raise unless a warm run's checks passed; call it once the run's or the report's files are written.
 
     Parameters
     ----------
-    spot : dict or None
-        The spot-check's record (``spot_check``'s result, or the summary's ``spot_check``).
+    summ : dict
+        The run's summary (``nautilus_summary.json``): its ``warm_start_guards`` and ``spot_check``, where a check
+        with no record is not judged, and ``finished``. A run the governor stopped is resumed anyway, and its resume
+        makes the check again, so a check it had no time for is not an error.
     out : pathlib.Path
         The run's output directory, named in the error.
 
     Raises
     ------
-    ColdCheckError
-        If the check's status is "done" and it holds a warning.
+    WarmCheckError
+        If the guard holds a warning, or the spot-check crashed, holds a warning, or was skipped by a finished run.
     """
-    if spot is not None and spot["status"] == "done" and spot["warnings"]:
-        raise ColdCheckError(
-            f"{out}: the cold spot-check failed, so this run is not reportable. "
-            + " ".join(spot["warnings"])
-            + f" The posterior, the summary, the certificate and {SPOT_CHECK_FILE} are written: find why the warm and "
-            "cold solves differ before any resume. Never raise a limit to pass a run."
+    found = list((summ.get("warm_start_guards") or {}).get("warnings", []))
+    spot = summ.get("spot_check")
+    if spot is not None and spot["status"] == "skipped":
+        if summ["finished"]:
+            found.append(
+                f"The spot-check was skipped: {spot['reason']}. Resume the run: a finished run's resume only "
+                "makes the check again, with the whole wall budget."
+            )
+    elif spot is not None and spot["status"] == "failed":
+        found.append(f"The spot-check crashed: {spot['error']}.")
+    elif spot is not None:
+        found += spot["warnings"]
+    if found:
+        raise WarmCheckError(
+            f"{out}: the warm-start checks did not pass, so this run is not reportable. "
+            + " ".join(found)
+            + " Its files are written. Where a limit was passed, find why the warm and cold solves differ before any "
+            "resume. Never raise a limit to pass a run."
         )
 
 
@@ -206,7 +220,8 @@ def spot_check(
     posterior weight.
     The rejected rows give how many certify cold and how many land above the posterior's 1 % log-L point. A row frozen
     at dt_min does not certify, and is counted. It runs only when the run's first cold batch time, per ``n_batch``
-    rows, fits in ``seconds_left``. It never raises: ``raise_if_failed`` turns a passed limit into the run's error.
+    rows, fits in ``seconds_left``. It never raises: ``raise_if_failed`` turns a check that did not pass into the run's
+    error.
 
     Parameters
     ----------
@@ -231,8 +246,8 @@ def spot_check(
     t0 = time.perf_counter()
     try:
         rec = _spot_check(out, cold_log_l, seed, n_batch, seconds_left)
-    except Exception as e:  # a check that could not run is recorded, and the run goes on
-        log.exception("spot-check failed; the run is unaffected")
+    except Exception as e:  # recorded, so the run's files are written before raise_if_failed ends it
+        log.exception("spot-check crashed")
         rec = {"status": "failed", "error": f"{type(e).__name__}: {e}"}
     if rec["status"] == "done":
         rec["seconds"] = round(time.perf_counter() - t0, 1)
@@ -252,7 +267,7 @@ def _spot_line(spot: dict | None) -> str:
     if spot["status"] == "skipped":
         return f"The end-of-run spot-check was skipped: {spot['reason']}."
     if spot["status"] == "failed":
-        return f"The end-of-run spot-check failed: {spot['error']}."
+        return f"The end-of-run spot-check crashed: {spot['error']}."
 
     def num(x: float | None) -> str:
         return "n/a" if x is None else f"{x:.3g}"

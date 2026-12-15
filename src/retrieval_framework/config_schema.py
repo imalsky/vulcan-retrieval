@@ -284,8 +284,8 @@ class Config:
     report_kzz_ceiling_x: float | None
 
     # ---- walltime governor ----
-    # Soft wall-clock budget, s (0: none); run_nautilus stops at it with its checkpoint written and
-    # exits 0, and --resume continues.
+    # Soft wall-clock budget, s (0: none); run_nautilus stops at it with its checkpoint written, and --resume
+    # continues. It exits 0 there, unless a warm run's check did not pass (warm_checks).
     walltime_seconds: float
 
     def profile(self) -> dict[str, Any]:

@@ -202,7 +202,7 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
         if tilt == 0.0:
             RN.main([job.spec])
         else:
-            with pytest.raises(warm_checks.ColdCheckError, match="not reportable") as err:
+            with pytest.raises(warm_checks.WarmCheckError, match="not reportable") as err:
                 RN.main([job.spec])
     assert job.events[-1] == "certificate"
     spot = json.loads((job.out / "spot_check.json").read_text())
@@ -235,7 +235,7 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
 
 
 @pytest.mark.parametrize("why", ["no time", "failure"])
-def test_a_spot_check_with_no_time_or_a_failure_is_recorded_and_the_run_goes_on(job, monkeypatch, why):
+def test_a_spot_check_with_no_time_or_a_failure_is_recorded_and_ends_the_run_after_its_files(job, monkeypatch, why):
     if why == "no time":
         monkeypatch.setattr(constants, "JOB_HEADROOM_S", 0)  # the governor is the whole budget, and it is spent
         write_smoke_variant(
@@ -249,7 +249,8 @@ def test_a_spot_check_with_no_time_or_a_failure_is_recorded_and_the_run_goes_on(
             raise ValueError("a broken posterior file")
 
         monkeypatch.setattr(warm_checks, "_spot_check", broken)
-    RN.main([job.spec])
+    with pytest.raises(warm_checks.WarmCheckError, match="skipped" if why == "no time" else "crashed"):
+        RN.main([job.spec])
     assert job.events[-1] == "certificate"
     spot = json.loads((job.out / "nautilus_summary.json").read_text())["spot_check"]
     assert spot == json.loads((job.out / "spot_check.json").read_text())

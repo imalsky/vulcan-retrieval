@@ -118,9 +118,9 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - A spec states `sampler.warm_starts`. With `true` each solve continues from the nearest certified column
   whose start is physical (the engine's `warm_start_ok`; never the nearest alone), so the likelihood depends on the
   evaluation order. Every warm run checks itself: a guard on its tally and a cold spot-check of its rows at its end
-  (`warm_checks`; `docs/method.md` "Warm starts"; notes "Warm starts"). The guard only warns. A spot-check that passes
-  a limit ends the run, and its report, with an error once their files are written (the maintainer decided): such a run
-  is not reportable. No check runs after the run. Never raise their limits to pass a run.
+  (`warm_checks`; `docs/method.md` "Warm starts"; notes "Warm starts"). A guard past its limit, or a spot-check
+  that crashed, passed a limit or was skipped by a finished run, ends the run, and its report, with an error once their
+  files are written (the maintainer decided): such a run is not reportable. No check runs after the run. Never raise their limits to pass a run.
 - The chemistry policy is the case's vulcan3 config's: one program per draw, at its `rtol` within its `count_max`
   accepted steps, and only its VULCAN certificate keeps a draw. A second program (a presolve chain) needs a full-run A/B
   first (notes "Design records"); the cold re-solve of a frozen warm start is not one (the maintainer decided).

@@ -793,7 +793,7 @@ def main(argv: list[str] | None = None) -> None:
     log.info("wrote %s", write_certificate(out))
     for p in plot(out, spectra):
         log.info("wrote %s", p)
-    warm_checks.raise_if_failed(json.loads((out / "nautilus_summary.json").read_text()).get("spot_check"), out)
+    warm_checks.raise_if_failed(json.loads((out / "nautilus_summary.json").read_text()), out)
 
 
 if __name__ == "__main__":

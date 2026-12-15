@@ -504,15 +504,34 @@ def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_pat
     assert f"Warning: the chi-square of {reference}, all bins has a probability under 0.01" in line
 
 
-def test_the_report_of_a_run_whose_spot_check_failed_ends_with_an_error_after_its_files(tmp_path, monkeypatch):
+SKIPPED = {"status": "skipped", "reason": "it needs about 900 s"}
+
+
+@pytest.mark.parametrize(
+    ("record", "says"),
+    [
+        ({"spot_check": SPOT}, SPOT_WARNING),
+        ({"warm_start_guards": {"warnings": [GUARD_WARNING], "skipped": []}}, GUARD_WARNING),
+        ({"spot_check": SKIPPED}, "skipped: it needs about 900 s"),
+        ({"spot_check": SKIPPED, "finished": False}, None),
+    ],
+)
+def test_the_report_of_a_run_whose_checks_did_not_pass_ends_with_an_error_after_its_files(
+    tmp_path, monkeypatch, record, says
+):
+    """A check with no time is an error for a finished run only: an unfinished run is resumed, and checked then."""
     pytest.importorskip("corner")
     _run_dir(tmp_path)
     monkeypatch.setattr(provenance, "_versions", lambda: {"jax": "0.6.2"})
     summ = json.loads((tmp_path / "nautilus_summary.json").read_text())
-    (tmp_path / "nautilus_summary.json").write_text(json.dumps({**summ, "spot_check": SPOT}))
-    with pytest.raises(warm_checks.ColdCheckError, match="not reportable") as err:
+    assert summ["finished"]
+    (tmp_path / "nautilus_summary.json").write_text(json.dumps({**summ, **record}))
+    if says is None:
         NR.main([str(tmp_path), "--spectra", "0"])
-    assert SPOT_WARNING in str(err.value)
+    else:
+        with pytest.raises(warm_checks.WarmCheckError, match="not reportable") as err:
+            NR.main([str(tmp_path), "--spectra", "0"])
+        assert says in str(err.value)
     assert (tmp_path / NR.CERT_FILE).exists()
     assert (tmp_path / "plots" / "corner.png").exists()
 

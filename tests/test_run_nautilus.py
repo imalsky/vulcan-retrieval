@@ -225,9 +225,10 @@ def test_a_warm_start_takes_the_nearest_anchor_whose_start_is_physical(tmp_path)
 
 
 def test_the_warm_start_guard_counts_warm_rows_and_warns_only_past_its_limit(tmp_path, caplog):
-    """The tally counts the in-window warm rows; the no-start guard warns (never stops) only past its limit, and is
-    named as skipped when it cannot be computed. A cold step-cap count, which a run's first chunks draw from the whole
-    prior rather than near the posterior, is neither tallied nor guarded, and an older tally that holds one is read.
+    """The tally counts the in-window warm rows; the no-start guard warns only past its limit, where it ends the run
+    (``raise_if_failed``), and is named as skipped when it cannot be computed. A cold step-cap count, which a run's
+    first chunks draw from the whole prior rather than near the posterior, is neither tallied nor guarded, and an
+    older tally that holds one is read.
     """
     rng = np.random.default_rng(3)
     tally = {}
@@ -248,6 +249,20 @@ def test_the_warm_start_guard_counts_warm_rows_and_warns_only_past_its_limit(tmp
     assert [w.split()[0] for w in loud["warnings"]] == ["0.60%"]
     assert len(caplog.records) == 1
     assert warm_checks.guards({})["skipped"] == ["no-start guard: no in-window warm row"]
+    crashed = {"status": "failed", "error": "ValueError: x"}
+    no_time = {"status": "skipped", "reason": "it needs about 900 s"}
+    warm_checks.raise_if_failed({"warm_start_guards": quiet, "finished": True}, tmp_path)
+    for finished in (True, False):
+        with pytest.raises(warm_checks.WarmCheckError, match=r"0\.60% of the in-window warm rows"):
+            warm_checks.raise_if_failed({"warm_start_guards": loud, "finished": finished}, tmp_path)
+        with pytest.raises(warm_checks.WarmCheckError, match="crashed: ValueError: x"):
+            warm_checks.raise_if_failed(
+                {"warm_start_guards": quiet, "spot_check": crashed, "finished": finished}, tmp_path
+            )
+    # a check with no time is an error only for a finished run: a run the governor stopped is resumed anyway
+    warm_checks.raise_if_failed({"warm_start_guards": quiet, "spot_check": no_time, "finished": False}, tmp_path)
+    with pytest.raises(warm_checks.WarmCheckError, match="skipped: it needs about 900 s"):
+        warm_checks.raise_if_failed({"warm_start_guards": quiet, "spot_check": no_time, "finished": True}, tmp_path)
 
 
 @pytest.mark.parametrize("n_anchors", [1, 7, 8, 9, 40])

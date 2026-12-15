@@ -6,9 +6,9 @@ Every likelihood call goes through the pipeline's batched chemistry and RT on th
 T-P draw outside the window, and a solve that does not certify (count_max exhausted or stalled) get log L = -inf, so
 the evidence is a zero-filled box evidence, ``logZ_box``, which depends on the solver settings. Every solve starts
 cold by default. With the experimental ``sampler.warm_starts`` each solve continues from its nearest certified
-column, so the posterior and evidence are approximate. The run warns from its own guard, and an end-of-run cold
-spot-check that passes a limit ends it with an error (``warm_checks``). docs/method.md describes the output files, the
-sampler settings, the startup check and the lanes.
+column, so the posterior and evidence are approximate. A warm run's guard on its tally and its end-of-run cold
+spot-check end it with an error when either does not pass (``warm_checks``). docs/method.md describes the output
+files, the sampler settings, the startup check and the lanes.
 """
 
 from __future__ import annotations
@@ -699,8 +699,8 @@ def main(argv: list[str] | None = None) -> None:
     Parameters
     ----------
     argv : list of str, optional
-        The arguments; default ``sys.argv``. A warm run whose cold spot-check passed a limit ends with
-        ``warm_checks.ColdCheckError``, once its files are written.
+        The arguments; default ``sys.argv``. A warm run whose guard or cold spot-check did not pass ends with
+        ``warm_checks.WarmCheckError``, once its files are written.
 
     Raises
     ------
@@ -786,7 +786,7 @@ def main(argv: list[str] | None = None) -> None:
         from retrieval_framework.nautilus_report import write_certificate
 
         log.info("wrote %s", write_certificate(out))
-        warm_checks.raise_if_failed(warm_record.get("spot_check"), out)
+        warm_checks.raise_if_failed({**warm_record, "finished": done}, out)
 
 
 if __name__ == "__main__":
