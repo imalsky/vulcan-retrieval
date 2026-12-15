@@ -84,8 +84,8 @@ case.
 These apply to a finished run, not to the test suite. They need the run's own output and may need
 its hardware.
 
-- **Warm starts did not bias it.** Its warm-start guards and its cold spot-check did not warn, or
-  the report states each warning. Evidence claims use cold starts and the spread over at least
+- **Warm starts did not bias it.** Its warm-start guard did not warn, and its cold spot-check ran
+  and passed. Evidence claims use cold starts and the spread over at least
   three seeds.
 - **Its absorbers were screened.** Every species the case left out has a recorded bound, for this
   planet, below the leave-one-out gate (`validation/opacity_leave_one_out.py`).
