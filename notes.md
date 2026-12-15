@@ -328,7 +328,10 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     (in the 200 rows' sd; 67 effective rows of 152), comes from rows whose cold log L is several units under the
     warm one (5th percentile -8.4, mean -0.97, median -0.004): the lost rows alone move it by -0.02. The same
     weighting at the lower Tint values gives -0.21 / -0.14 / -0.02 / -0.02, which mixes the Tint change with the
-    warm-cold difference [I]. Open: why some certified cold solves sit several units of log L under the warm ones.
+    warm-cold difference [I]. The best cold log L of the 200 rows is 1379.19 at the run's Tint and 1379.27 / 1379.36 /
+    1379.35 / 1379.44 at 175 / 150 / 125 / 100 K with nothing refitted, a lower bound on the profile: the fit is flat
+    down to 100 K [M]. Open, and a gate on the final runs: why some certified cold solves sit several units of log L
+    under the warm ones. A 100 K floor does not remove it, so a final run can still end on the spot-check error.
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
@@ -1077,13 +1080,15 @@ HPC
     1e9: <= 0.4 ppm (T(100 bar) 2219 K). So the 200 K floor did not protect the 2.8-5.2 um band, and a 100 K floor
     costs about 100 ppm more only at 1.0-2.8 um and 5-12 um, for a cold deep column with strong mixing. The floor is
     100 K because `wasp39b_all` is flat in likelihood below 250 K and its cold solves certify below 200 K ("Runs").
+    The prior's own corner (log10 kappa -4) is colder and costs more: 398-628 ppm at the old 300 K corner, next item.
     Each result still reports its posterior weight at T(100 bar) below 1450 K.
   - The cold corner of the old [300, 700] K prior (Tint 300 K, log10 kappa -4, gamma 2, Tirr at its floor; T(100 bar)
     590-755 K), 100 against 1000 bar: Kzz 1e12 WASP-39b 628 ppm (106-567 at 0.1x and 300x solar), HAT-P-12b 398 (not
     converged in depth even at 1000 bar), TrES-4b 57; Kzz 1e9 6-14 ppm [M, `scratch/deep_bottom/round3/`]. The corner
     is now Tint 200 K: T(100 bar) 365-644 K over the fourteen survey specs, WASP-39b 502 K and HAT-P-12b 437 K
     (against 662 and 591 K at 300 K) [M, `scratch/bottom100/cold_corner_tint.py`, the Guillot profile alone, which
-    gives round 3's 300 K corners to 3 K]; its 100 against 1000 bar error is under "The Tint floor" below. Window-kept prior draws with
+    gives round 3's 300 K corners to 3 K]; its 100 against 1000 bar error is unmeasured, and with the 100 K floor the corner is colder still. "The Tint
+    floor" above tests a warmer column (log10 kappa -2), not this corner. Window-kept prior draws with
     T(100 bar) < 1450 K on the [200, 700] K prior: 6-7% on the six hottest planets (HAT-P-30b, Kepler-12b, NGTS-2b,
     WASP-15b, WASP-94Ab, WASP-127b), 9-24% on the other eight (WASP-39b 10%, HAT-P-12b 15%, HD 189733b 17%,
     TOI-1130b 24%); on the old prior 3-5% and 7-22% [E, `scratch/bottom100/kappa_floor.py`, Guillot over the prior,
