@@ -163,9 +163,10 @@ block carries both checks, and the warm caveat states each warning.
   step-cap rejections: a warm run's cold rows are its first batches, before any anchor, drawn from the whole prior,
   while its warm rows sit near the posterior, so such a guard would compare prior with posterior. The spot-check's
   cold solve of rejected warm rows measures that question on the same draws.
-- A spot-check once the posterior is written. `SPOT_CHECK_POSTERIOR_ROWS` posterior rows drawn by weight and up to
-  `SPOT_CHECK_REJECTED_ROWS` warm rows rejected at the step cap (`rejected/`, class 1) are solved cold by the run's own
-  cold evaluator, in padded batches of `n_batch`, as a cold batch is. Every posterior row certified warm; only the rows
+- A spot-check once the posterior is written. Up to `SPOT_CHECK_REJECTED_ROWS` warm rows rejected at the step cap
+  (`rejected/`, class 1), and posterior rows drawn by weight to fill the rest of one batch of `n_batch` (never fewer
+  than `SPOT_CHECK_POSTERIOR_ROWS`), are solved cold by the run's own cold evaluator, in padded batches of `n_batch`,
+  as a cold batch is. Every posterior row certified warm; only the rows
   that also certify cold are compared. Over them the check gives $|L_{\rm cold} - L_{\rm run}|$ and the largest shift of
   a 16th, 50th or 84th percentile, in posterior sigma, between the rows reweighted by $\exp(L_{\rm cold} - L_{\rm run})$
   and the same rows unweighted, through the same quantile rule. A shift above `SPOT_CHECK_SHIFT_SIGMA` fails the check. The

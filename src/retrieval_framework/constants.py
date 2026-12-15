@@ -104,8 +104,11 @@ ANCHOR_SHORTLIST_FACTOR = 4
 # A warm run warns when more than this share of its in-window warm rows had no physical start among the anchors tried:
 # 7 of 17,424 warm rows (0.04 %) in the GPU test of the start choice (notes "Warm starts").
 WARM_NONE_WARN_FRAC = 0.005
-# The end-of-run spot-check of a warm run: posterior rows drawn by weight and rows rejected at the step cap, solved
-# cold. 300 rows fit one batch of a GH200 run (1584), so the check costs about one cold batch.
+# The end-of-run spot-check of a warm run: rows rejected at the step cap, and posterior rows drawn by weight to fill
+# the rest of one batch, solved cold (1484 posterior rows on a GH200 run's 1584). Its cost is estimated as the run's
+# first cold batch; posterior rows cost more per row than prior draws, and the other half of JOB_HEADROOM_S covers
+# that (notes "Warm starts"). The posterior rows are never fewer than this: at 200 rows one two-state row moved the
+# worst shift by 0.5 sigma, and its bootstrap error was 0.22 sigma against the 0.1 limit (notes "Runs", wasp39b_all).
 SPOT_CHECK_POSTERIOR_ROWS = 200
 SPOT_CHECK_REJECTED_ROWS = 100
 # The spot-check warns when reweighting by the cold likelihood moves a 16th, 50th or 84th percentile by more than this
@@ -114,7 +117,7 @@ SPOT_CHECK_SHIFT_SIGMA = 0.1
 # The spot-check warns when more than this estimated share of its posterior rows does not certify cold, since its shift
 # is then measured on few rows: the first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the posterior rows
 # (notes "Warm starts", "What the 0.1 sigma gate measured"), and 15 % is about 3 sigma of the 200-draw binomial noise
-# above the worst.
+# above the worst (200 draws are the fewest the check makes).
 SPOT_CHECK_LOST_WARN_FRAC = 0.15
 # s. A PBS job's wall ends this long after the run's governor (tools/submit.py), for the posterior, the summary and
 # the spot-check, which runs only if its estimated end is within half of this.

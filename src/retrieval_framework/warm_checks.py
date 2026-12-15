@@ -134,9 +134,12 @@ def _spot_check(
         u, log_l, theta = (np.asarray(post[k], np.float64) for k in ("u", "log_l", "theta"))
         w, names = weights(post["log_w"]), [str(n) for n in post["param_names"]]
     rng = np.random.default_rng(seed + 3)  # seed + 1 and + 2 draw the report's spectra and the nuisance posterior
-    idx = rng.choice(len(w), size=constants.SPOT_CHECK_POSTERIOR_ROWS, p=w)
     capped = _rejected_at_cap(out / "rejected", u.shape[1])
-    capped = capped[rng.choice(len(capped), size=min(constants.SPOT_CHECK_REJECTED_ROWS, len(capped)), replace=False)]
+    n_capped = min(constants.SPOT_CHECK_REJECTED_ROWS, len(capped))
+    # The posterior rows fill the rest of one cold batch: the batch costs the same, and the shift's sampling error
+    # falls with the rows (notes "Warm starts").
+    idx = rng.choice(len(w), size=max(constants.SPOT_CHECK_POSTERIOR_ROWS, n_batch - n_capped), p=w)
+    capped = capped[rng.choice(len(capped), size=n_capped, replace=False)]
     first_cold = _first_cold_batch_seconds(out / "batches.jsonl")
     if first_cold is None:
         return {"status": "skipped", "reason": "batches.jsonl holds no cold batch to estimate its cost from"}
@@ -212,9 +215,10 @@ def spot_check(
 ) -> dict[str, Any]:
     """Solve a sample of a finished warm run's rows cold, and write what it finds to ``spot_check.json`` in ``out``.
 
-    ``constants.SPOT_CHECK_POSTERIOR_ROWS`` posterior rows drawn by weight, and up to
-    ``constants.SPOT_CHECK_REJECTED_ROWS`` drawn uniformly from the warm rows the run rejected at the step cap, are
-    solved together through ``cold_log_l``. Over the posterior rows that certify cold, they give |L_cold - L_run| and
+    Up to ``constants.SPOT_CHECK_REJECTED_ROWS`` rows drawn uniformly from the warm rows the run rejected at the step
+    cap, and posterior rows drawn by weight to fill the rest of one batch (at least
+    ``constants.SPOT_CHECK_POSTERIOR_ROWS``), are solved together through ``cold_log_l``. Over the posterior rows that
+    certify cold, they give |L_cold - L_run| and
     the largest shift of a 16th, 50th or 84th percentile, in posterior sigma, when those rows are reweighted by
     exp(L_cold - L_run); the rows that do not certify cold are counted apart, with their estimated share of the
     posterior weight.

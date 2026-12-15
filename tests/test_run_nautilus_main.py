@@ -354,6 +354,21 @@ def _flag_frozen(fn, where):
     return ev
 
 
+def test_the_spot_check_fills_one_batch_with_posterior_rows(tmp_path):
+    """A batch wider than the fewest rows is filled: the rows rejected at the cap first, the rest posterior rows."""
+    wide = constants.SPOT_CHECK_POSTERIOR_ROWS + constants.SPOT_CHECK_REJECTED_ROWS + 50
+    _spot_run(tmp_path, SPOT_Z, np.zeros(len(SPOT_Z)), capped=np.full((3, 3), 0.5))
+    solved = []
+
+    def cold(z):
+        solved.append(len(z))
+        return np.zeros(len(z)), np.zeros(len(z), bool)
+
+    spot = warm_checks.spot_check(tmp_path, cold, 0, wide, np.inf)
+    assert (spot["posterior_rows"], spot["rejected_rows"]) == (wide - 3, 3)
+    assert solved == [wide]
+
+
 def test_a_row_frozen_in_the_spot_check_is_counted_and_the_rest_computed(tmp_path):
     """A column frozen at dt_min in the spot-check's cold solve is a row that does not certify, by its freeze alone
     (the stub certifies it otherwise), and is counted: the check still finishes, where a run's own chunk would stop.
