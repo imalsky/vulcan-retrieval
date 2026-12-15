@@ -336,8 +336,8 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     weighting at the lower Tint values gives -0.21 / -0.14 / -0.02 / -0.02, which mixes the Tint change with the
     warm-cold difference [I]. The best cold log L of the 200 rows is 1379.19 at the run's Tint and 1379.27 / 1379.36 /
     1379.35 / 1379.44 at 175 / 150 / 125 / 100 K with nothing refitted, a lower bound on the profile: the fit is flat
-    down to 100 K [M]. Open, a decision for the maintainer before the final runs: at 200 rows one two-state
-    row can fail the check, a 100 K floor does not change that, and the check now ends a run with an error.
+    down to 100 K [M]. The check now solves a full batch of rows ("Warm starts"); not known: whether a
+    final run passes it.
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
@@ -710,12 +710,22 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   false`), which at the first campaign's rates is WASP-39b near n_eff 3,700. A warm solve starts from the nearest anchor
   whose start is physical. The maintainer replaced the post-run warm-against-cold check (`e2e_check.py warmcold`, which
   a report needed before it would run) with checks inside every warm run, so that no user has to run a check after it: a
-  guard on the tally (warm rows with no physical start) and a cold spot-check at the run's end of 200 posterior rows and
-  up to 100 warm rows rejected at the step cap (`warm_checks`; `docs/method.md` "Warm starts"). The guard only warns.
-  A spot-check that passes a limit ends the run, and its report, with an error once their files are written (the
-  maintainer decided: a failed check is a loud stop, then an investigation, never a flag in a report). Both survey
-  runs made before this rule would have stopped on it: `hd189733b_all` (lnR0 16th percentile -0.116 sigma against
-  0.1) and `wasp39b_all` (both limits). A skipped or crashed check is still only recorded. The report carries both
+  guard on the tally (warm rows with no physical start) and a cold spot-check at the run's end of up to 100 warm rows
+  rejected at the step cap and posterior rows that fill the rest of one batch (1484 at `n_batch` 1584; never fewer
+  than 200) (`warm_checks`; `docs/method.md` "Warm starts"). The maintainer decided that a check that does not pass
+  is a loud stop, then an investigation, never a flag in a report: a guard past its limit, or a spot-check that
+  crashed, passed a limit or was skipped by a finished run, ends the run, and its report, with an error once their
+  files are written. A run the governor stopped is resumed anyway and its resume makes the check, so a check it had
+  no time for is only recorded; a finished run's resume only makes the check, with the whole wall budget. Both
+  survey runs made before this rule would have stopped on it: `hd189733b_all` (lnR0 16th percentile -0.116 sigma
+  against 0.1) and `wasp39b_all` (both limits). The rows went from 200 to a full batch because at 200 rows one
+  two-state row failed `wasp39b_all` ("Runs"): with a full batch the shift is a measurement, and a run that still
+  fails it has a real warm-against-cold bias. No run has been through the full-batch check. Each solved row is
+  saved (`spot_check_rows.npz`), so a failed check can be traced without a second job. The check's cost is
+  estimated as the run's first cold batch (2035 s on `wasp39b_all`): its 300 rows took 1183 s, 1000 posterior rows
+  on the same 528 lanes took 2301 s [M], so a full batch is about 2850 s [E] and can pass the estimate, inside the
+  other half of `JOB_HEADROOM_S`. `nautilus_report` on a run made before these rules ends with the same error if
+  its summary holds a warning, a guard since dropped included. The report carries both
   checks; the cold re-solve's 30000-step cap and its effective-sample-size gate went with the check. The
   maintainer then dropped a second guard, warm step-cap rejections against cold: a warm run's cold rows are its first
   batches, drawn from the whole prior, and its warm rows sit near the posterior, so it compared prior with posterior
