@@ -418,7 +418,7 @@ def test_a_warm_run_is_reported_with_its_own_guards_and_spot_check(tmp_path, mon
     (warm,) = [c for c in cert["caveats"] if c.startswith("Warm starts")]
     assert "evaluation order" in warm
     assert "logZ_box is approximate" in warm
-    assert "The draws rejected at the step cap are not solved cold per run" in warm
+    assert f"the spot-check solves up to {constants.SPOT_CHECK_REJECTED_ROWS} cold" in warm
     for text in says:
         assert text in warm
 

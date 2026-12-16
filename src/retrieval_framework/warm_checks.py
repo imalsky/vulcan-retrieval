@@ -141,6 +141,14 @@ def _spot_check(
     # falls with the rows (notes "Warm starts").
     idx = rng.choice(len(w), size=max(constants.SPOT_CHECK_POSTERIOR_ROWS, n_batch - n_capped), p=w)
     capped = capped[rng.choice(len(capped), size=n_capped, replace=False)]
+    # NaN passes every limit below, so a drawn row must hold numbers.
+    bad = np.unique(idx[np.logical_not(np.isfinite(log_l[idx]) & np.isfinite(theta[idx]).all(axis=1))])
+    if bad.size:
+        raise ValueError(
+            f"nautilus_posterior.npz: the log L or a parameter is not finite in {bad.size} of the posterior rows "
+            f"drawn (first index {bad[0]}), so no shift can be judged. Resume the run: its resume writes the posterior "
+            "file again from the sampler's checkpoint."
+        )
     first_cold = _first_cold_batch_seconds(out / "batches.jsonl")
     if first_cold is None:
         return {"status": "skipped", "reason": "batches.jsonl holds no cold batch to estimate its cost from"}
@@ -354,7 +362,8 @@ def caveat(summ: dict) -> str:
     how = (
         "Warm starts: each solve continued from the nearest certified column whose start is physical, so the "
         "likelihood and which draws were rejected depend on the evaluation order; logZ_box is approximate, and an "
-        "evidence claim needs a cold run (warm_starts: false in the spec). The draws rejected at the step cap are "
-        'not solved cold per run; their measured effect on earlier runs is in notes.md "Warm starts".'
+        "evidence claim needs a cold run (warm_starts: false in the spec). Of the draws rejected at the step cap, "
+        f"the spot-check solves up to {constants.SPOT_CHECK_REJECTED_ROWS} cold; their measured effect on earlier runs "
+        'is in notes.md "Warm starts".'
     )
     return " ".join([how, *found, _spot_line(summ.get("spot_check"))])

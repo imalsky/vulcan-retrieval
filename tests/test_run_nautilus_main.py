@@ -347,17 +347,49 @@ def test_the_judged_shift_is_of_the_chemistry_mean_in_posterior_sigma_and_a_perc
 
 
 def test_a_comparison_carried_by_a_few_rows_fails_the_spot_check(tmp_path):
-    """One row in twenty scores far higher cold: the others barely count, and the check says so."""
+    """One row in twenty scores far higher cold: the others barely count. The row sits near the middle of lnZ, so
+    the mean stays inside its limit and this guard alone fails the check.
+    """
     z = np.full((20, 3), 0.5)
     z[:, 0] = np.linspace(0.3, 0.7, 20)
     _spot_run(tmp_path, z, np.zeros(len(z)))
 
     def cold(Z):
-        return np.where(np.isclose(Z[:, 0], z[7, 0]), 12.0, 0.0), np.zeros(len(Z), bool)
+        return np.where(np.isclose(Z[:, 0], z[10, 0]), 12.0, 0.0), np.zeros(len(Z), bool)
 
     spot = warm_checks.spot_check(tmp_path, cold, 0, N_BATCH, np.inf)
     assert spot["reweight_ess_frac"] < constants.SPOT_CHECK_MIN_ESS_FRAC
-    assert any("a few rows carry the comparison" in msg for msg in spot["warnings"])
+    assert abs(spot["worst_mean_shift_sigma"]) < constants.SPOT_CHECK_SHIFT_SIGMA
+    (warning,) = spot["warnings"]
+    assert "a few rows carry the comparison" in warning
+    with pytest.raises(warm_checks.WarmCheckError, match="a few rows carry the comparison"):
+        warm_checks.raise_if_failed({"spot_check": spot, "finished": True}, tmp_path)
+
+
+def test_a_mean_that_falls_past_the_limit_fails_the_spot_check(tmp_path):
+    """A cold log L that falls with lnZ moves its mean down past the limit: the limit is on the size of the shift."""
+    z = np.array(
+        [[0.30, 0.5, 0.5], [0.42, 0.5, 0.4], [0.50, 0.5, 0.6], [0.55, 0.5, 0.5], [0.62, 0.5, 0.5], [0.80, 0.5, 0.5]]
+    )
+    _spot_run(tmp_path, z, np.zeros(len(z)), log_w=np.log([0.17, 0.23, 0.20, 0.10, 0.25, 0.05]))
+    spot = warm_checks.spot_check(tmp_path, lambda Z: (-1.5 * Z[:, 0], np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
+    assert spot["worst_mean_shift_sigma"] < -constants.SPOT_CHECK_SHIFT_SIGMA
+    assert spot["reweight_ess_frac"] > 0.9
+    (warning,) = spot["warnings"]
+    assert "move the mean of lnZ" in warning
+    with pytest.raises(warm_checks.WarmCheckError, match="move the mean of lnZ"):
+        warm_checks.raise_if_failed({"spot_check": spot, "finished": True}, tmp_path)
+
+
+def test_a_posterior_row_with_no_saved_likelihood_fails_the_spot_check(tmp_path):
+    """A NaN in a drawn row's saved log L would turn every judged number into NaN, and NaN passes every limit."""
+    z = np.array([[0.4, 0.5, 0.5], [0.6, 0.5, 0.5]])
+    _spot_run(tmp_path, z, np.array([np.nan, 0.0]))
+    spot = warm_checks.spot_check(tmp_path, lambda Z: (np.zeros(len(Z)), np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
+    assert spot["status"] == "failed"
+    assert "not finite" in spot["error"]
+    with pytest.raises(warm_checks.WarmCheckError, match="crashed"):
+        warm_checks.raise_if_failed({"spot_check": spot, "finished": True}, tmp_path)
 
 
 def test_a_posterior_with_no_chemistry_parameter_fails_the_spot_check(tmp_path):
