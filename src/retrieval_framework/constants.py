@@ -12,6 +12,7 @@ __all__ = [
     "ANCHOR_SHORTLIST_FACTOR",
     "ANCHOR_SHORTLIST_MARGIN",
     "BASELINE_METALLICITY_RTOL",
+    "COLD_BOTTOM_T_K",
     "COND_BINS",
     "COND_PARAMS",
     "DISCARD_EXPLORATION",
@@ -148,6 +149,9 @@ LSF_R_SAFETY = 2.0
 # Kzz weights near the prior floor are taken at these multiples of the specification's prior_lnKzz lower edge (x0.15
 # and x0.2 on a x0.1 floor).
 KZZ_FLOOR_MULTIPLES = (1.5, 2.0)
+# K: a column colder than this at the chemistry bottom carries that bottom's error against a deeper one (tens of ppm
+# and more; notes "Design records", the chemistry bottom), so the report gives the posterior weight below it.
+COLD_BOTTOM_T_K = 1450.0
 # A specification's baseline_metallicity_solar may differ from its case file's O_H over the Lodders O by this relative
 # amount: the case files round <X>_H to three significant figures (at most 0.5 %), and a wrong case is off by factors.
 BASELINE_METALLICITY_RTOL = 0.01

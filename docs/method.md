@@ -212,7 +212,8 @@ knobs, with the Lodders 2020 photospheric abundances), C/O (e^c_o times the case
 how far lnKzz narrows (the variance contraction $1 - \sigma^2_\mathrm{post}/\sigma^2_\mathrm{prior}$ of
 Betancourt 2018: 0 when the posterior is as wide as the prior, near 1 when it is pinned, negative when it piles at
 both edges; rejected draws narrow it too), with the spec's `report_kzz_ceiling_x` the weight above it and the posterior truncated at it, T at the deep level and
-$T_{\rm int}$, and the integrated offsets and inflations. `_conditioning_map` shows where the rejected draws sit. The
+$T_{\rm int}$, the posterior weight colder than `constants.COLD_BOTTOM_T_K` at the chemistry bottom (the
+case's `P_b`), and the integrated offsets and inflations. `_conditioning_map` shows where the rejected draws sit. The
 certificate's caveats name every network species with no opacity table whose mean gas VMR (condensed reservoirs left
 out, as in the RT) over 1e-5 to 1e-2 bar exceeds 1e-4 in a re-solved draw (`--spectra N`), the rule of
 jwst-transit-authority's `certify.unmodeled_absorbers`; when no re-solved draw certified, or no layer lies in that band,

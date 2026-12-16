@@ -249,14 +249,14 @@ def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
             "kzz_factor": _wquant(kzz[keep], wt),
         }
     if "Tirr" in names:
-        p_deep = np.array([float(cfgj["tp_deep_p_bar"])])
-        # the profile at the deep level, and the Tint behind it
-        T_deep = np.asarray([tp_curve(t, names, cfgj, p_deep)[0] for t in theta])
+        p_b = float(provenance.case_config(cfgj["vulcan_cfg_name"])[1]["P_b"]) / BAR_CGS
+        p = np.array([float(cfgj["tp_deep_p_bar"]), p_b])  # the report's deep level, the chemistry bottom
+        T = np.asarray([tp_curve(t, names, cfgj, p) for t in theta])
         Tint = np.asarray([_tp_params(t, names, cfgj)[3] for t in theta])
-        d.update(T_deep_p_bar=float(p_deep[0]), T_deep_K=_wquant(T_deep, w), Tint_K=_wquant(Tint, w))
+        d.update(T_deep_p_bar=float(p[0]), T_deep_K=_wquant(T[:, 0], w), Tint_K=_wquant(Tint, w), T_bottom_p_bar=p_b)
+        d[f"weight_T_bottom_below_{constants.COLD_BOTTOM_T_K:g}K"] = float(w[T[:, 1] < constants.COLD_BOTTOM_T_K].sum())
     if "nuisance" in post.files:
-        # integrated offsets (ppm) and inflations: one conditional draw per row,
-        # NaN on a rejected (zero-weight) row
+        # integrated offsets (ppm) and inflations: one conditional draw per row, NaN on a rejected (zero-weight) row
         nu = np.asarray(post["nuisance"], np.float64)
         ok = np.isfinite(nu).all(axis=1)
         d["nuisance"] = {str(n): _wquant(nu[ok, j], w[ok] / w[ok].sum()) for j, n in enumerate(post["nuisance_names"])}

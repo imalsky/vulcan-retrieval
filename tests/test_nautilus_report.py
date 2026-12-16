@@ -592,6 +592,13 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
     )
     assert der["T_deep_p_bar"] == 1.0
     assert len(der["T_deep_K"]) == 3 == len(der["Tint_K"])
+    # the chemistry bottom of the packaged W39b case (P_b 7.6 bar), and the weight of the rows colder than 1450 K there
+    post = np.load(tmp_path / "nautilus_posterior.npz")
+    names, w = [str(s) for s in post["param_names"]], NR.weights(post["log_w"])
+    T_bottom = np.asarray([NR.tp_curve(t, names, cfgj, np.array([7.6]))[0] for t in post["theta"]])
+    assert der["T_bottom_p_bar"] == pytest.approx(7.6)
+    assert der["weight_T_bottom_below_1450K"] == pytest.approx(w[T_bottom < 1450.0].sum(), abs=1e-12)
+    assert 0.0 < der["weight_T_bottom_below_1450K"] < 1.0  # the limit cuts through this posterior, so the test can fail
     cond = cert["conditioning"]
     assert cond["rejected_of_in_window"] == pytest.approx(10 / 100)
     kzz = cond["lnKzz"]
