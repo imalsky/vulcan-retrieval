@@ -263,11 +263,13 @@ def test_a_spot_check_with_no_time_or_a_failure_is_recorded_and_ends_the_run_aft
         assert spot == {"status": "failed", "error": "ValueError: a broken posterior file"}
 
 
+TILT = -0.8  # nats per unit lnZ: a cold-against-warm difference of under one nat across the stub's rows
+
 # Posterior rows that certify on the stub's cold solve (T-P window, p1 >= 0.35, p0 <= 0.6), with theta = z.
 SPOT_Z = np.array([[0.45, 0.5, 0.5], [0.5, 0.45, 0.4], [0.55, 0.55, 0.6], [0.5, 0.6, 0.5]])
 
 
-def _spot_run(out, z, log_l, capped=None, names=("lnZ", "p1", "p2")):
+def _spot_run(out, z, log_l, capped=None, names=("lnZ", "p1", "p2"), log_w=None):
     """Write the files the spot-check reads: equal-weight posterior rows at ``z``, one cold batch, and ``capped`` as
     warm rows rejected at the step cap.
     """
@@ -276,7 +278,7 @@ def _spot_run(out, z, log_l, capped=None, names=("lnZ", "p1", "p2")):
         u=np.log(z) - np.log1p(-z),
         log_l=log_l,
         theta=z,
-        log_w=np.zeros(len(z)),
+        log_w=np.zeros(len(z)) if log_w is None else log_w,
         param_names=np.array(names),
     )
     (out / "batches.jsonl").write_text(json.dumps({"t": 1.0, "mode": "cold", "acc": []}) + "\n")
@@ -320,6 +322,42 @@ def test_the_shift_compares_matched_rows_reweighted_and_counts_a_row_lost_cold(t
         np.testing.assert_array_equal(np.isneginf(rows["log_l_cold"]), drawn == 2)
         assert not rows["frozen"].any()
         assert (rows["rejected_z"].shape, rows["rejected_log_l_cold"].shape) == ((0, 3), (0,))
+
+
+def test_the_judged_shift_is_of_the_chemistry_mean_in_posterior_sigma_and_a_percentile_alone_does_not_fail(tmp_path):
+    """Six rows of unequal posterior weight, and a cold log L that falls with lnZ by under one nat across them. The
+    judged shift is of lnZ's reweighted mean over the drawn rows, in the weighted posterior sigma, and is negative; a
+    percentile of six weighted points jumps further, past the limit, and is only recorded.
+    """
+    z = np.array(
+        [[0.30, 0.5, 0.5], [0.42, 0.5, 0.4], [0.50, 0.5, 0.6], [0.55, 0.5, 0.5], [0.62, 0.5, 0.5], [0.80, 0.5, 0.5]]
+    )
+    w = np.array([0.17, 0.23, 0.20, 0.10, 0.25, 0.05])  # the 16th percentile sits between the first two rows
+    _spot_run(tmp_path, z, np.zeros(len(z)), log_w=np.log(w))
+    spot = warm_checks.spot_check(tmp_path, lambda Z: (TILT * Z[:, 0], np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
+    drawn = z[np.random.default_rng(0 + 3).choice(len(z), size=constants.SPOT_CHECK_POSTERIOR_ROWS, p=w), 0]
+    rew = np.exp(TILT * drawn)
+    sd = np.sqrt(w @ (z[:, 0] - w @ z[:, 0]) ** 2)
+    want = (rew @ drawn / rew.sum() - drawn.mean()) / sd
+    assert (spot["worst_mean"], spot["warnings"]) == ("lnZ", [])
+    assert spot["worst_mean_shift_sigma"] == pytest.approx(want, rel=1e-9)
+    assert -constants.SPOT_CHECK_SHIFT_SIGMA < want < -0.05
+    assert abs(spot["worst_shift_sigma"]) > constants.SPOT_CHECK_SHIFT_SIGMA
+    assert spot["reweight_ess_frac"] == pytest.approx(rew.sum() ** 2 / (rew**2).sum() / len(rew), rel=1e-9)
+
+
+def test_a_comparison_carried_by_a_few_rows_fails_the_spot_check(tmp_path):
+    """One row in twenty scores far higher cold: the others barely count, and the check says so."""
+    z = np.full((20, 3), 0.5)
+    z[:, 0] = np.linspace(0.3, 0.7, 20)
+    _spot_run(tmp_path, z, np.zeros(len(z)))
+
+    def cold(Z):
+        return np.where(np.isclose(Z[:, 0], z[7, 0]), 12.0, 0.0), np.zeros(len(Z), bool)
+
+    spot = warm_checks.spot_check(tmp_path, cold, 0, N_BATCH, np.inf)
+    assert spot["reweight_ess_frac"] < constants.SPOT_CHECK_MIN_ESS_FRAC
+    assert any("a few rows carry the comparison" in msg for msg in spot["warnings"])
 
 
 def test_a_posterior_with_no_chemistry_parameter_fails_the_spot_check(tmp_path):

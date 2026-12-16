@@ -170,9 +170,12 @@ block carries both checks, and the warm caveat states each warning.
   that also certify cold are compared. Over them the check gives $|L_{\rm cold} - L_{\rm run}|$ and two shifts, in posterior
   sigma, between the rows reweighted by $\exp(L_{\rm cold} - L_{\rm run})$ and the same rows unweighted. The judged one
   is the largest shift of the mean of a chemistry parameter (`SPOT_CHECK_SHIFT_PARAMS`: $\ln Z$, C/O, $\ln K_{zz}$ and
-  S/O); above `SPOT_CHECK_SHIFT_SIGMA` it fails the check. The largest shift of a 16th, 50th or 84th percentile of any
-  parameter, through the same quantile rule, and the share of the rows the reweighting effectively keeps are reported: a
-  percentile of weighted points jumps when one row gains weight, so it is too noisy to judge. The
+  S/O); above `SPOT_CHECK_SHIFT_SIGMA` it fails the check. The means are of the sampled coordinates, so of
+  $\ln$ C/O and $\ln$ S/O. The largest shift of a 16th, 50th or 84th percentile of any parameter, through the same
+  quantile rule, is reported: a percentile of weighted points jumps when one row gains weight, so it is too noisy to
+  judge. The share of the rows the reweighting effectively keeps, $(\sum r)^2 / (n \sum r^2)$, fails the check below
+  `SPOT_CHECK_MIN_ESS_FRAC`, where a few rows carry the comparison. The check finds a bias of 0.2 sigma in most runs
+  and one of 0.1 sigma in few (notes "Warm starts"). The
   posterior rows that do not certify cold are counted apart, with their share of the posterior weight, estimated from
   the draws (each row drawn by weight, with replacement, carries an equal share): left in the comparison at weight 0,
   they would shift the quantiles by their absence alone. A share above `SPOT_CHECK_LOST_WARN_FRAC` fails the check, since

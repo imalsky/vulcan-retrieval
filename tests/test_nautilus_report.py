@@ -384,8 +384,14 @@ SPOT = {
                 "4 did not (~2.0% of the posterior weight, estimated from 200 draws)",
                 "61 certified cold, 9 above",
                 "1 of the rows solved cold froze at dt_min",
+                "percentile shift is -0.160 sigma (lnKzz q16), and the worst shift of a chemistry mean",
+                "(the judged one) is -0.140 sigma (lnKzz)",
                 SPOT_WARNING,
             ],
+        ),
+        (  # a record made before the mean shift was judged holds only the percentile shift
+            {"spot_check": {k: v for k, v in SPOT.items() if k not in ("worst_mean", "worst_mean_shift_sigma")}},
+            ["percentile shift is -0.160 sigma (lnKzz q16). Of 100 draws"],
         ),
         (
             {

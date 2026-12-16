@@ -36,6 +36,7 @@ __all__ = [
     "REJECT_LOGL",
     "SLOW_CHUNK_FACTOR",
     "SPOT_CHECK_LOST_WARN_FRAC",
+    "SPOT_CHECK_MIN_ESS_FRAC",
     "SPOT_CHECK_POSTERIOR_ROWS",
     "SPOT_CHECK_REJECTED_ROWS",
     "SPOT_CHECK_SHIFT_PARAMS",
@@ -119,6 +120,10 @@ SPOT_CHECK_REJECTED_ROWS = 100
 # statistic judged before, gave 78 % false alarms at 0.1 (notes "Warm starts").
 SPOT_CHECK_SHIFT_PARAMS = ("lnZ", "c_o", "lnKzz", "s_o")
 SPOT_CHECK_SHIFT_SIGMA = 0.125
+# The spot-check warns when the reweighting effectively keeps less than this share of the rows certified cold: a few
+# rows then carry the comparison, and a mean can stay put while a percentile moves by half a sigma. The share was 0.31
+# at the 1 % point of bias-free trials on the WASP-39b posterior, the hardest case measured (notes "Warm starts").
+SPOT_CHECK_MIN_ESS_FRAC = 0.1
 # The spot-check warns when more than this estimated share of its posterior rows does not certify cold, since its shift
 # is then measured on few rows: the first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the posterior rows
 # (notes "Warm starts", "What the 0.1 sigma gate measured"), and 15 % is about 3 sigma of the 200-draw binomial noise

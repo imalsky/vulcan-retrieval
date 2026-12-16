@@ -728,11 +728,20 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   bias; the mean statistic passes 0.125 in 98.6 % and fails in 93 % of trials with a 0.2 sigma tilt in s_o (at
   0.1: 95.3 % and 99 %) [M, the survey folder's
   `records/retrieval_method_checks/pre_final_review/mean_shift_sim.py`; the review's own simulation gave 99.1 %
-  and 94 %]. The null assumes the differences do not depend on the parameters, and rests on one planet's rows.
-  On those 152 certified rows the mean statistic is +0.145 sigma (lnZ), inside the noise of 152 rows [M].
+  and 94 %]. With 8 % of the rows lost at random, so that the 15 % guard does not fire, and tilts of both signs
+  [M, the same script]: 1.0 % false alarms; a 0.2 sigma tilt in s_o fails 95-100 % of trials, a 0.1 sigma tilt
+  15-33 %, so a bias of 0.1 sigma mostly passes (an outside review of the change measured a -0.1 sigma tilt that
+  moved the mean by -0.114 sigma and the 16th percentile of s_o by -0.170 sigma, 9.4 % in the S/O bound). Judging
+  s_o's own percentiles at 0.15 as well would find 34-55 % of the 0.1 sigma tilts at 3.8 % false alarms; it is not
+  adopted. The same review found that one row with a large gain can carry the comparison while the means
+  stay under the limit, so the check also fails when the reweighting keeps less than 10 % of the certified rows
+  as effective rows (`SPOT_CHECK_MIN_ESS_FRAC`); in the bias-free trials that share was 0.45 at the median and
+  0.31 at the 1 % point [M]. The null assumes the differences do not depend on the parameters, and rests on one
+  planet's rows. On those 152 certified rows the mean statistic is +0.145 sigma (lnZ), inside the noise of 152
+  rows [M].
   The rows went from 200 to a full batch because at 200 rows one
-  two-state row failed `wasp39b_all` ("Runs"): with a full batch the shift is a measurement, and a run that still
-  fails it has a real warm-against-cold bias. No run has been through the full-batch check. Each solved row is
+  two-state row failed `wasp39b_all` ("Runs"): with a full batch the shift's own noise is under the limit, so a run that still
+  fails it very probably has a warm-against-cold bias (1 % false alarms, above). No run has been through the full-batch check. Each solved row is
   saved (`spot_check_rows.npz`), so a failed check can be traced without a second job. The check's cost is
   estimated as the run's first cold batch (2035 s on `wasp39b_all`): its 300 rows took 1183 s, 1000 posterior rows
   on the same 528 lanes took 2301 s [M], so a full batch is about 2850 s [E] and can pass the estimate, inside the

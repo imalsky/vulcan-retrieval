@@ -162,8 +162,8 @@ def _spot_check(
         rejected_z=capped,
         rejected_log_l_cold=l_capped,
     )
-    # Every posterior row certified warm. The shift compares only the rows that also certified cold, with the same
-    # weights on both sides: a row lost cold would shift the quantiles by its absence alone (notes "Warm starts"), so
+    # Every posterior row certified warm. The shift compares only the rows that also certified cold, the same rows
+    # on both sides: a row lost cold would shift the quantiles by its absence alone (notes "Warm starts"), so
     # it is counted apart.
     ok = np.isfinite(l_cold)
     dl = l_cold[ok] - l_run[ok]
@@ -191,6 +191,7 @@ def _spot_check(
         )
     mean_shifts = {names[j]: float((rew @ th[:, j] / rew.sum() - th[:, j].mean()) / sd[j]) for j in judged if ok.any()}
     worst_mean = max(mean_shifts, key=lambda k: abs(mean_shifts[k])) if mean_shifts else None
+    ess_frac = float(rew.sum() ** 2 / (rew**2).sum() / len(rew)) if ok.any() else None
     fin = np.isfinite(log_l)
     low = _wquant(log_l[fin], w[fin], (0.01,))[0]  # the posterior's 1% log-L point
     rec: dict[str, Any] = {
@@ -207,7 +208,7 @@ def _spot_check(
         "worst_mean": worst_mean,
         "worst_mean_shift_sigma": None if worst_mean is None else mean_shifts[worst_mean],
         # the share of the certified rows the reweighting effectively keeps
-        "reweight_ess_frac": float(rew.sum() ** 2 / (rew**2).sum() / len(rew)) if ok.any() else None,
+        "reweight_ess_frac": ess_frac,
         "worst": worst,
         "worst_shift_sigma": None if worst is None else float(shifts[worst]),
         "rejected_rows": len(capped),
@@ -226,6 +227,12 @@ def _spot_check(
         rec["warnings"].append(
             f"reweighted by the cold likelihood, the {int(ok.sum())} posterior rows certified cold move the mean of "
             f"{worst_mean} by {mean_shifts[worst_mean]:+.3f} sigma (limit {constants.SPOT_CHECK_SHIFT_SIGMA})."
+        )
+    if ess_frac is not None and ess_frac < constants.SPOT_CHECK_MIN_ESS_FRAC:
+        rec["warnings"].append(
+            f"reweighted by the cold likelihood, the {int(ok.sum())} posterior rows certified cold count as "
+            f"{ess_frac * ok.sum():.1f} effective rows, a share of {ess_frac:.3f} (limit "
+            f"{constants.SPOT_CHECK_MIN_ESS_FRAC}): a few rows carry the comparison."
         )
     return rec
 
@@ -247,8 +254,9 @@ def spot_check(
     ``constants.SPOT_CHECK_POSTERIOR_ROWS``), are solved together through ``cold_log_l``. Over the posterior rows that
     certify cold, they give |L_cold - L_run| and, when those rows are reweighted by exp(L_cold - L_run), the largest
     shift of the mean of a chemistry parameter (``constants.SPOT_CHECK_SHIFT_PARAMS``), in posterior sigma, which is
-    judged, and the largest shift of a 16th, 50th or 84th percentile of any parameter, which is reported. The rows
-    that do not certify cold are counted apart, with their estimated share of the posterior weight.
+    judged, and the largest shift of a 16th, 50th or 84th percentile of any parameter, which is reported. The share
+    of those rows that the reweighting effectively keeps is judged against ``constants.SPOT_CHECK_MIN_ESS_FRAC``. The
+    rows that do not certify cold are counted apart, with their estimated share of the posterior weight.
     The rejected rows give how many certify cold and how many land above the posterior's 1 % log-L point. A row frozen
     at dt_min does not certify, and is counted. It runs only when the run's first cold batch time, per ``n_batch``
     rows, fits in ``seconds_left``. It never raises: ``raise_if_failed`` turns a check that did not pass into the run's
