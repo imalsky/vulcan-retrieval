@@ -69,7 +69,7 @@ def job(tmp_path, monkeypatch):
         tmp_path / "stub_main.yaml", sampler={"n_live": N_LIVE, "n_batch": N_BATCH}, config={"cold_lanes": 8}
     )
     pipe = _stub_pipe()
-    pipe.names = ["p0", "p1", "lnKzz"]
+    pipe.names = ["lnZ", "p1", "lnKzz"]
     pipe.prior_types = ["uniform"] * 3  # on [0, 1], as the stub's theta map
     pipe.param_prior_lo, pipe.param_prior_hi = np.zeros(3), np.ones(3)
     pipe.nuisance = None
@@ -145,7 +145,7 @@ def test_a_finished_run_writes_its_posterior_summary_and_identity(job):
     assert s.run_kw["discard_exploration"] is constants.DISCARD_EXPLORATION
 
     post = np.load(job.out / "nautilus_posterior.npz")
-    assert [str(n) for n in post["param_names"]] == ["p0", "p1", "lnKzz"]
+    assert [str(n) for n in post["param_names"]] == ["lnZ", "p1", "lnKzz"]
     assert str(post["target_digest"]) == IDENTITY
     u = np.log(s.z) - np.log1p(-s.z)
     np.testing.assert_array_equal(post["u"], u)
@@ -174,7 +174,7 @@ def test_a_finished_run_writes_its_posterior_summary_and_identity(job):
 
 
 def _tilt_cold(pipe, tilt):
-    """Make the stub's cold solve score each certified row ``tilt * p0`` higher than its warm solve does."""
+    """Make the stub's cold solve score each certified row ``tilt * lnZ`` higher than its warm solve does."""
     make = pipe._make_batch_eval
 
     def tilted(mode):
@@ -194,8 +194,8 @@ def _tilt_cold(pipe, tilt):
 @pytest.mark.parametrize("tilt", [0.0, 20.0])
 def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
     """At the end of a warm run, posterior rows drawn by weight and the warm rows rejected at the step cap are solved by
-    the run's own cold evaluator: a cold likelihood equal to the warm one moves nothing, one that rises with p0 moves
-    the posterior's quantiles past the limit, and that ends the run with an error once every file is written.
+    the run's own cold evaluator: a cold likelihood equal to the warm one moves nothing, one that rises with lnZ moves
+    its mean past the limit, and that ends the run with an error once every file is written.
     """
     _tilt_cold(job.pipe, tilt)
     with caplog.at_level("INFO", logger="retrieval"):
@@ -223,12 +223,14 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
     if tilt == 0.0:
         # the same likelihood through the warm and the cold evaluator: equal up to the order of the float operations
         # (1.8e-15 measured on x86-64, 0 elsewhere), against the d log L > 1 of the tilted case
-        dlog_l = (spot["median_abs_dlog_l"], spot["max_abs_dlog_l"], spot["worst_shift_sigma"])
+        dlog_l = (spot["median_abs_dlog_l"], spot["max_abs_dlog_l"], spot["worst_mean_shift_sigma"])
         assert dlog_l == pytest.approx((0.0, 0.0, 0.0), abs=DLOG_L_ROUNDING)
+        assert spot["worst_shift_sigma"] == pytest.approx(0.0, abs=DLOG_L_ROUNDING)
         assert spot["warnings"] == []
     else:
         assert spot["max_abs_dlog_l"] > 1.0
-        assert abs(spot["worst_shift_sigma"]) > constants.SPOT_CHECK_SHIFT_SIGMA
+        assert spot["worst_mean"] == "lnZ"
+        assert spot["worst_mean_shift_sigma"] > constants.SPOT_CHECK_SHIFT_SIGMA
         assert len(spot["warnings"]) == 1
         assert f"spot-check: {spot['warnings'][0]}" in caplog.text
         assert spot["warnings"][0] in str(err.value)
@@ -265,7 +267,7 @@ def test_a_spot_check_with_no_time_or_a_failure_is_recorded_and_ends_the_run_aft
 SPOT_Z = np.array([[0.45, 0.5, 0.5], [0.5, 0.45, 0.4], [0.55, 0.55, 0.6], [0.5, 0.6, 0.5]])
 
 
-def _spot_run(out, z, log_l, capped=None):
+def _spot_run(out, z, log_l, capped=None, names=("lnZ", "p1", "p2")):
     """Write the files the spot-check reads: equal-weight posterior rows at ``z``, one cold batch, and ``capped`` as
     warm rows rejected at the step cap.
     """
@@ -275,7 +277,7 @@ def _spot_run(out, z, log_l, capped=None):
         log_l=log_l,
         theta=z,
         log_w=np.zeros(len(z)),
-        param_names=np.array(["p0", "p1", "p2"]),
+        param_names=np.array(names),
     )
     (out / "batches.jsonl").write_text(json.dumps({"t": 1.0, "mode": "cold", "acc": []}) + "\n")
     if capped is not None:
@@ -285,8 +287,9 @@ def _spot_run(out, z, log_l, capped=None):
 
 def test_the_shift_compares_matched_rows_reweighted_and_counts_a_row_lost_cold(tmp_path):
     """Rows A and B certify warm and cold, C only warm. The cold log L is 50 above the run's on B alone, so reweighted,
-    every quantile of p0 sits at B; unweighted, the 16th sits at A. The worst shift is then (p0_B - p0_A) / sd(p0) at
-    the 16th, positive, whatever the draw; p1 differs only on C, so it moves only if C enters the comparison.
+    every quantile of lnZ and its mean sit at B; unweighted, the 16th sits at A and the mean between A and B. The worst
+    percentile shift is then (lnZ_B - lnZ_A) / sd(lnZ) at the 16th, and the judged shift is of lnZ's mean, the one
+    chemistry parameter here; p1 differs only on C, so it moves only if C enters the comparison.
     """
     pipe = _stub_pipe()
     cold = jax.jit(pipe._make_batch_eval("cold"))
@@ -297,11 +300,15 @@ def test_the_shift_compares_matched_rows_reweighted_and_counts_a_row_lost_cold(t
     _spot_run(tmp_path, z, np.array([log_l[0], log_l[1] - 50.0, log_l[0]]))
     spot = warm_checks.spot_check(tmp_path, partial(cold_log_l, pipe, cold, N_BATCH), 0, N_BATCH, np.inf)
     assert spot["status"] == "done"
-    assert spot["worst"] == "p0 q16"
+    assert spot["worst"] == "lnZ q16"
     assert spot["worst_shift_sigma"] == pytest.approx((0.55 - 0.42) / np.std(z[:, 0]), rel=1e-12)
     assert spot["max_abs_dlog_l"] == pytest.approx(50.0, rel=1e-12)
     # The draw, as the spot-check makes it: seed + 3, three rows of equal weight.
     drawn = np.random.default_rng(0 + 3).choice(3, size=constants.SPOT_CHECK_POSTERIOR_ROWS, p=np.full(3, 1 / 3))
+    unweighted = z[drawn[drawn < 2], 0].mean()
+    assert spot["worst_mean"] == "lnZ"
+    assert spot["worst_mean_shift_sigma"] == pytest.approx((0.55 - unweighted) / np.std(z[:, 0]), rel=1e-9)
+    assert spot["reweight_ess_frac"] == pytest.approx(1 / (drawn < 2).sum() * (drawn == 1).sum(), rel=1e-9)
     lost = int((drawn == 2).sum())
     assert 0 < lost == spot["posterior_not_certified_cold"]
     assert spot["posterior_not_certified_cold_weight_frac"] == pytest.approx(lost / constants.SPOT_CHECK_POSTERIOR_ROWS)
@@ -315,6 +322,14 @@ def test_the_shift_compares_matched_rows_reweighted_and_counts_a_row_lost_cold(t
         assert (rows["rejected_z"].shape, rows["rejected_log_l_cold"].shape) == ((0, 3), (0,))
 
 
+def test_a_posterior_with_no_chemistry_parameter_fails_the_spot_check(tmp_path):
+    """The judged shift is of a chemistry parameter's mean, so a posterior that samples none has nothing to judge."""
+    _spot_run(tmp_path, SPOT_Z, np.zeros(len(SPOT_Z)), names=("p0", "p1", "p2"))
+    spot = warm_checks.spot_check(tmp_path, lambda Z: (np.zeros(len(Z)), np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
+    assert spot["status"] == "failed"
+    assert "samples none of ('lnZ', 'c_o', 'lnKzz', 's_o')" in spot["error"]
+
+
 def test_no_posterior_row_certified_cold_is_a_warning_with_no_shift(tmp_path):
     pipe = _stub_pipe()
     cold = jax.jit(pipe._make_batch_eval("cold"))
@@ -326,6 +341,7 @@ def test_no_posterior_row_certified_cold_is_a_warning_with_no_shift(tmp_path):
     assert (spot["posterior_certified_cold"], spot["posterior_not_certified_cold"]) == (0, n)
     assert spot["posterior_not_certified_cold_weight_frac"] == 1.0
     assert (spot["worst"], spot["worst_shift_sigma"], spot["median_abs_dlog_l"]) == (None, None, None)
+    assert (spot["worst_mean"], spot["worst_mean_shift_sigma"], spot["reweight_ess_frac"]) == (None, None, None)
     assert spot["warnings"] == [f"none of the {n} posterior rows certified cold: no shift could be measured."]
 
 

@@ -718,8 +718,19 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   files are written. A run the governor stopped is resumed anyway and its resume makes the check, so a check it had
   no time for is only recorded; a finished run's resume only makes the check, with the whole wall budget. Both
   survey runs made before this rule would have stopped on it: `hd189733b_all` (lnR0 16th percentile -0.116 sigma
-  against 0.1) and `wasp39b_all` (both limits). The maintainer decided to keep the 0.1 sigma limit after
-  seeing the `hd189733b_all` value. The rows went from 200 to a full batch because at 200 rows one
+  against 0.1) and `wasp39b_all` (both limits). The maintainer first kept the 0.1 sigma limit on the percentile
+  shift after seeing the `hd189733b_all` value, then replaced the statistic on an outside review: the check now
+  judges the largest shift of the reweighted mean of a chemistry parameter (lnZ, c_o, lnKzz, s_o) at 0.125 sigma,
+  and reports the percentile shift and the reweighting's effective-sample share. The largest of 3 x n_dim
+  percentile shifts is mostly noise: a percentile of weighted points jumps to the next point when one row gains
+  weight. On the `wasp39b_all` posterior with its 200 measured cold-warm differences drawn at random (1484 rows
+  a trial, lost rows included, 3000 trials), the percentile statistic passes 0.1 in only 22 % of trials with no
+  bias; the mean statistic passes 0.125 in 98.6 % and fails in 93 % of trials with a 0.2 sigma tilt in s_o (at
+  0.1: 95.3 % and 99 %) [M, the survey folder's
+  `records/retrieval_method_checks/pre_final_review/mean_shift_sim.py`; the review's own simulation gave 99.1 %
+  and 94 %]. The null assumes the differences do not depend on the parameters, and rests on one planet's rows.
+  On those 152 certified rows the mean statistic is +0.145 sigma (lnZ), inside the noise of 152 rows [M].
+  The rows went from 200 to a full batch because at 200 rows one
   two-state row failed `wasp39b_all` ("Runs"): with a full batch the shift is a measurement, and a run that still
   fails it has a real warm-against-cold bias. No run has been through the full-batch check. Each solved row is
   saved (`spot_check_rows.npz`), so a failed check can be traced without a second job. The check's cost is

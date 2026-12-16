@@ -181,6 +181,16 @@ def _spot_check(
         )
     }
     worst = max(shifts, key=lambda k: abs(shifts[k])) if shifts else None
+    # Judged: the shift of each chemistry parameter's mean. A percentile of weighted points jumps to the next point
+    # when one row gains weight, so the largest of 3 x n_dim percentile shifts is mostly noise (notes "Warm starts").
+    judged = [j for j, name in enumerate(names) if name in constants.SPOT_CHECK_SHIFT_PARAMS and sd[j] > 0]
+    if not judged:
+        raise ValueError(
+            f"the posterior samples none of {constants.SPOT_CHECK_SHIFT_PARAMS} (it holds {names}), so the "
+            "spot-check has no shift to judge"
+        )
+    mean_shifts = {names[j]: float((rew @ th[:, j] / rew.sum() - th[:, j].mean()) / sd[j]) for j in judged if ok.any()}
+    worst_mean = max(mean_shifts, key=lambda k: abs(mean_shifts[k])) if mean_shifts else None
     fin = np.isfinite(log_l)
     low = _wquant(log_l[fin], w[fin], (0.01,))[0]  # the posterior's 1% log-L point
     rec: dict[str, Any] = {
@@ -194,6 +204,10 @@ def _spot_check(
         "frozen_rows": int(frozen.sum()),
         "median_abs_dlog_l": float(np.median(dl)) if dl.size else None,
         "max_abs_dlog_l": float(dl.max()) if dl.size else None,
+        "worst_mean": worst_mean,
+        "worst_mean_shift_sigma": None if worst_mean is None else mean_shifts[worst_mean],
+        # the share of the certified rows the reweighting effectively keeps
+        "reweight_ess_frac": float(rew.sum() ** 2 / (rew**2).sum() / len(rew)) if ok.any() else None,
         "worst": worst,
         "worst_shift_sigma": None if worst is None else float(shifts[worst]),
         "rejected_rows": len(capped),
@@ -208,10 +222,10 @@ def _spot_check(
             f"the shift was measured on only {int(ok.sum())} of {len(idx)} posterior rows: ~{(~ok).mean():.1%} of the "
             f"posterior weight (estimated) did not certify cold (limit {constants.SPOT_CHECK_LOST_WARN_FRAC:.0%})."
         )
-    if worst is not None and abs(shifts[worst]) > constants.SPOT_CHECK_SHIFT_SIGMA:
+    if worst_mean is not None and abs(mean_shifts[worst_mean]) > constants.SPOT_CHECK_SHIFT_SIGMA:
         rec["warnings"].append(
-            f"reweighted by the cold likelihood, the {int(ok.sum())} posterior rows certified cold move {worst} by "
-            f"{shifts[worst]:+.3f} sigma (limit {constants.SPOT_CHECK_SHIFT_SIGMA})."
+            f"reweighted by the cold likelihood, the {int(ok.sum())} posterior rows certified cold move the mean of "
+            f"{worst_mean} by {mean_shifts[worst_mean]:+.3f} sigma (limit {constants.SPOT_CHECK_SHIFT_SIGMA})."
         )
     return rec
 
@@ -231,10 +245,10 @@ def spot_check(
     Up to ``constants.SPOT_CHECK_REJECTED_ROWS`` rows drawn uniformly from the warm rows the run rejected at the step
     cap, and posterior rows drawn by weight to fill the rest of one batch (at least
     ``constants.SPOT_CHECK_POSTERIOR_ROWS``), are solved together through ``cold_log_l``. Over the posterior rows that
-    certify cold, they give |L_cold - L_run| and
-    the largest shift of a 16th, 50th or 84th percentile, in posterior sigma, when those rows are reweighted by
-    exp(L_cold - L_run); the rows that do not certify cold are counted apart, with their estimated share of the
-    posterior weight.
+    certify cold, they give |L_cold - L_run| and, when those rows are reweighted by exp(L_cold - L_run), the largest
+    shift of the mean of a chemistry parameter (``constants.SPOT_CHECK_SHIFT_PARAMS``), in posterior sigma, which is
+    judged, and the largest shift of a 16th, 50th or 84th percentile of any parameter, which is reported. The rows
+    that do not certify cold are counted apart, with their estimated share of the posterior weight.
     The rejected rows give how many certify cold and how many land above the posterior's 1 % log-L point. A row frozen
     at dt_min does not certify, and is counted. It runs only when the run's first cold batch time, per ``n_batch``
     rows, fits in ``seconds_left``. It never raises: ``raise_if_failed`` turns a check that did not pass into the run's
@@ -294,6 +308,9 @@ def _spot_line(spot: dict | None) -> str:
         if spot["worst"] is None
         else f"{spot['worst_shift_sigma']:+.3f} sigma ({spot['worst']})"
     )
+    if spot.get("worst_mean") is not None:  # a record made before the mean shift was judged holds only percentiles
+        shift += f", and the worst shift of a chemistry mean (the judged one) is {spot['worst_mean_shift_sigma']:+.3f}"
+        shift += f" sigma ({spot['worst_mean']})"
     return (
         f"Spot-check: {spot['posterior_certified_cold']} of {spot['posterior_rows']} weighted posterior rows certified "
         f"cold; {spot['posterior_not_certified_cold']} did not "

@@ -38,6 +38,7 @@ __all__ = [
     "SPOT_CHECK_LOST_WARN_FRAC",
     "SPOT_CHECK_POSTERIOR_ROWS",
     "SPOT_CHECK_REJECTED_ROWS",
+    "SPOT_CHECK_SHIFT_PARAMS",
     "SPOT_CHECK_SHIFT_SIGMA",
     "STARTUP_MIN_DRAWS",
     "STELLAR_ATLAS_100K_TOP_K",
@@ -112,9 +113,12 @@ WARM_NONE_WARN_FRAC = 0.005
 # worst shift by 0.5 sigma, and its bootstrap error was 0.22 sigma against the 0.1 limit (notes "Runs", wasp39b_all).
 SPOT_CHECK_POSTERIOR_ROWS = 200
 SPOT_CHECK_REJECTED_ROWS = 100
-# The spot-check warns when reweighting by the cold likelihood moves a 16th, 50th or 84th percentile by more than this
-# many posterior sigma: the limit the first campaign's warm runs were judged at (notes "Warm starts").
-SPOT_CHECK_SHIFT_SIGMA = 0.1
+# The spot-check warns when reweighting by the cold likelihood moves the mean of one of these chemistry parameters by
+# more than this many posterior sigma. On the WASP-39b posterior and its measured cold-warm differences the limit
+# gives 1.4 % false alarms and finds 93 % of a 0.2 sigma tilt; the largest percentile shift over every parameter, the
+# statistic judged before, gave 78 % false alarms at 0.1 (notes "Warm starts").
+SPOT_CHECK_SHIFT_PARAMS = ("lnZ", "c_o", "lnKzz", "s_o")
+SPOT_CHECK_SHIFT_SIGMA = 0.125
 # The spot-check warns when more than this estimated share of its posterior rows does not certify cold, since its shift
 # is then measured on few rows: the first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the posterior rows
 # (notes "Warm starts", "What the 0.1 sigma gate measured"), and 15 % is about 3 sigma of the 200-draw binomial noise

@@ -349,8 +349,8 @@ def test_a_frozen_draw_stops_the_report_naming_the_row(tmp_path, monkeypatch):
 
 GUARD_WARNING = "1.00% of the in-window warm rows had no physical start among the 8 nearest anchors"
 SPOT_WARNING = (
-    "reweighted by the cold likelihood, the 196 posterior rows certified cold move lnKzz q16 by -0.140 sigma "
-    "(limit 0.1)."
+    "reweighted by the cold likelihood, the 196 posterior rows certified cold move the mean of lnKzz by -0.140 sigma "
+    "(limit 0.125)."
 )
 SPOT = {
     "status": "done",
@@ -361,8 +361,11 @@ SPOT = {
     "frozen_rows": 1,
     "median_abs_dlog_l": 0.002,
     "max_abs_dlog_l": 0.31,
+    "worst_mean": "lnKzz",
+    "worst_mean_shift_sigma": -0.14,
+    "reweight_ess_frac": 0.5,
     "worst": "lnKzz q16",
-    "worst_shift_sigma": -0.14,
+    "worst_shift_sigma": -0.16,
     "rejected_rows": 100,
     "rejected_certified_cold": 61,
     "rejected_above_posterior_1pct": 9,
