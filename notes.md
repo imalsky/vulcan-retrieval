@@ -778,7 +778,11 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   sigma gate measured"). The maintainer decided a 15 % limit on that share (`SPOT_CHECK_LOST_WARN_FRAC`): past it the
   shift rests on few rows, and the check fails. The first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the
   posterior rows, and 15 % is about 3 sigma of the 200-draw binomial noise above the worst [E]. A column frozen at
-  `dt_min` in the spot-check counts as a row that does not certify, and is counted, instead of failing the check. The
+  `dt_min` in the spot-check counts as a row that does not certify, and is counted, instead of failing the check.
+  The maintainer then decided that a row counts as lost only after a second cold solve of the lost rows at a higher
+  step cap, with the 15 % limit unchanged: on `wasp39b_all` 19-21 % of the rows did not certify at the run's cap
+  ("Runs", job 141996), and 17 of 19 lost rows of the first campaign certify at cap 30000 (the "lost rows are
+  real" entry above). The code is not written yet (`todo.md`). The
   WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
   The draws a warm run rejects at the step cap are a stated limit, not solved cold per run beyond the spot-check's
   sample: in three first-campaign runs, solved cold and put back, they moved no 16th, 50th or 84th percentile by more
