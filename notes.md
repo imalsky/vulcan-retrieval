@@ -705,7 +705,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   unmoved rows (989.6, 117.2), so a rare warm-against-cold split predates the change. The cold solve is not the
   reference either: of the rows the warm run kept and the cold solve lost, 69 and 14 ended cold at step zero and 104 and
   51 at the cap, at a warm log L like the others'.
-- Decided by the maintainer: the survey runs warm, 1000 live points, cap 5000 and n_eff 5000, one 46 h job per planet; a
+- Decided by the maintainer: the survey runs warm, 1000 live points, cap 10000 and n_eff 3000 ("Sampler"; the first
+  campaign ran at cap 5000 and n_eff 5000), one 46 h job per planet; a
   run the wall budget stops once every shell is sampled again after exploration writes the posterior it has (`finished:
   false`), which at the first campaign's rates is WASP-39b near n_eff 3,700. A warm solve starts from the nearest anchor
   whose start is physical. The maintainer replaced the post-run warm-against-cold check (`e2e_check.py warmcold`, which
