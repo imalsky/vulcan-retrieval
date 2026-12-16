@@ -1717,8 +1717,11 @@ HPC
     stays above solar, fits of the second reduction of the same two transits (Zhang+2025, "Literature") under both
     clouds. The maintainer stopped the run inside its first batch, so the test is not done; the spec stays.
   - The survey model after the prior review (the maintainer decided). One fit per planet: no
-    unocculted-spot term and no cloud fraction in any fit, and no second fit of either kind, as the two population
-    retrievals (Dubey et al. 2026; Ahrer et al. 2026, arXiv:2612.07155). A planet whose own JWST paper needs a spot term
+    unocculted-spot term and no cloud fraction in the main fit, as the two population
+    retrievals (Dubey et al. 2026; Ahrer et al. 2026, arXiv:2612.07155). Changed since (the maintainer decided,
+    on an outside review saved in the survey folder's `records/retrieval_method_checks/spots/`): every planet
+    also gets a spot sensitivity test beside its main fit, reported as the change in each result; its form
+    (`stellar_contamination`, one `f_het` per visit) is not built into the survey specs yet. A planet whose own JWST paper needs a spot term
     on the data used is dropped: WASP-107b (Krishnamurthy et al. 2025, spots at 5.2 sigma on NIRISS; at their spot
     parameters the signal a per-group offset cannot absorb on the survey's WASP-107b bins is chi-square 125 over 318
     bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). WASP-107b's survey spectra, configs and run files are deleted (the maintainer decided; the last commit with `data/survey/w107b/` and `runs/survey/wasp107b*.yaml` is `0ee7e38`). The earlier campaigns' run files are deleted too (the maintainer decided): every `runs/survey/` spec but the fourteen `*_all.yaml`, with the vulcan3 configs, `Kzz` atmospheres and published UV files only they used; the last commit with them is `d17be33`. No H- continuum in any fit: the maintainer
