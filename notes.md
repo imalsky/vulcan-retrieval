@@ -336,8 +336,27 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     weighting at the lower Tint values gives -0.21 / -0.14 / -0.02 / -0.02, which mixes the Tint change with the
     warm-cold difference [I]. The best cold log L of the 200 rows is 1379.19 at the run's Tint and 1379.27 / 1379.36 /
     1379.35 / 1379.44 at 175 / 150 / 125 / 100 K with nothing refitted, a lower bound on the profile: the fit is flat
-    down to 100 K [M]. The check now solves a full batch of rows ("Warm starts"); not known: whether a
-    final run passes it.
+    down to 100 K [M].
+  - The full-batch check on the saved posterior (job 141996, on the run's code state: two draws, each 1484 posterior
+    rows and 100 capped rows, cold batches of 3349 and 3263 s; the statistic from the saved rows through
+    `warm_checks._spot_check` at `cfd1509`) [M, the survey folder's
+    `records/retrieval_method_checks/starts/cold_check/`]. The judged mean shift passes in both draws: worst lnKzz
+    +0.077 and +0.091 sigma against 0.125 (lnZ +0.065 / +0.086, c_o +0.032 / +0.051, s_o -0.039 / -0.050), and
+    the reweighting keeps 0.70 and 0.72 of the certified rows. The lost-rows limit fails in both: 316 and 285 of
+    1484 rows did not certify cold, 21.3 % and 19.2 % against 15 %, so a final run like this one would stop on it.
+    The draws share 159 of their 1314 and 1299 distinct rows; on each draw's own rows the shifts are the same
+    (lnKzz +0.077 and +0.095). The cold result belongs to the row, not to chance: of the 159 shared rows 113
+    certify in both batches, 44 in neither and 2 in one; of the 101 and 122 rows drawn more than once in a batch,
+    2 and 2 certify in one lane and not in another; where both certify, log L differs by at most 0.39. Two groups
+    of rows differ warm against cold, and both sit low in Kzz (median lnKzz -0.93 and -0.95, against +0.33 for the
+    rows that agree within 1; first draw): the lost rows, and the 104 and 109 certified rows whose cold log L is
+    more than 3 below the run's (160 and 167 more than 1 below, largest -21.3; 7 and 9 more than 1 above, none
+    more than 3, largest +2.65). The second group gets no weight, and that is the judged shift; the lost rows
+    alone would add lnKzz +0.120 and +0.100 sigma (both parts: lnKzz +0.198 and +0.191, lnZ +0.101 and +0.116,
+    s_o -0.080 and -0.078, c_o +0.027 and +0.045). Of the 100 capped warm rows 41 and 30 certify cold, 17 and 20
+    above the posterior's 1 % log-L point. Not measured: how the lost rows ended (the job saved log L only), which
+    of the two solves is right for either group, and the lost share at the final settings (this posterior has
+    the 200 K Tint floor).
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
@@ -742,7 +761,9 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   rows [M].
   The rows went from 200 to a full batch because at 200 rows one
   two-state row failed `wasp39b_all` ("Runs"): with a full batch the shift's own noise is under the limit, so a run that still
-  fails it very probably has a warm-against-cold bias (1 % false alarms, above). No run has been through the full-batch check. Each solved row is
+  fails it very probably has a warm-against-cold bias (1 % false alarms, above). The saved `wasp39b_all` posterior
+  passes the mean shift in two full batches and fails the lost-rows limit in both ("Runs"); two batches give the
+  same shifts to 0.02 sigma, so the check stays at one batch. Each solved row is
   saved (`spot_check_rows.npz`), so a failed check can be traced without a second job. The check's cost is
   estimated as the run's first cold batch (2035 s on `wasp39b_all`): its 300 rows took 1183 s, 1000 posterior rows
   on the same 528 lanes took 2301 s [M], so a full batch is about 2850 s [E] and can pass the estimate, inside the
