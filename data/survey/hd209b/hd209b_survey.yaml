@@ -248,6 +248,8 @@ save_evo_frq: 10  # save every N steps when save_evolution is true
 # their evolution at 1 mbar (plot_evo), for plot_spec, to plot_dir.
 use_plot_end: false
 use_plot_evo: false  # plot the abundance evolution at the end
+use_live_plot: false  # redraw plot_spec's mixing ratios during a CLI run, as VULCAN 2 does (needs matplotlib)
+live_plot_frq: 10  # accepted steps between live-plot redraws
 plot_dir: plot/  # output path for plots
 plot_spec:  # species every shipped network carries
 - H2O
