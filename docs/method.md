@@ -18,7 +18,7 @@ What the retrieval does, with the source of each method. Results and the reasons
 | `fit_quality` | The fit's chi-square at the quoted errors, from the logged group statistics |
 | `provenance` | Code and data identity, the target manifest and digest |
 | `run_nautilus` | The sampler driver: the likelihood's chunks, the nautilus settings, the resume refusal |
-| `chunks` | One padded chunk through a batched evaluator: the active mask, the rejection classes, a cold solve of extra rows |
+| `chunks` | One padded chunk through a batched evaluator: the active mask, the rejection classes, a cold solve of extra rows, at the run's step cap or another |
 | `anchors` | The warm-start anchors: every certified column, keyed by its unit-cube coordinates, and the choice of start |
 | `case_keys` | Which Config keys a specification states: required, or refused when its mode does not read them |
 | `batch_profiler` | The environment-gated CUDA profiling hook of the likelihood batches |
@@ -175,15 +175,30 @@ block carries both checks, and the warm caveat states each warning.
   quantile rule, is reported: a percentile of weighted points jumps when one row gains weight, so it is too noisy to
   judge. The share of the rows the reweighting effectively keeps, $(\sum r)^2 / (n \sum r^2)$, fails the check below
   `SPOT_CHECK_MIN_ESS_FRAC`, where a few rows carry the comparison. The check finds a bias of 0.2 sigma in most runs
-  and one of 0.1 sigma in few (notes "Warm starts"). The
-  posterior rows that do not certify cold are counted apart, with their share of the posterior weight, estimated from
-  the draws (each row drawn by weight, with replacement, carries an equal share): left in the comparison at weight 0,
-  they would shift the quantiles by their absence alone. A share above `SPOT_CHECK_LOST_WARN_FRAC` fails the check, since
-  the shift then rests on few rows. The rejected rows give how many certify cold and how many land above the posterior's
-  1% log-L point, with no limit. A column frozen at `dt_min` in this cold solve does not stop the check, as it stops a
-  run's chunk: it is a row that does not certify, and the frozen rows are counted. The check runs only if the run's
-  first cold batch time, per batch of rows, ends before the governor plus half of `JOB_HEADROOM_S`; otherwise it is
-  skipped with the reason, and an error is recorded, not raised.
+  and one of 0.1 sigma in few (notes "Warm starts"). The posterior rows that do not certify cold at the run's
+  `count_max`, frozen ones included, are solved cold once more at `SPOT_CHECK_SECOND_CAP_FACTOR` times it (the
+  maintainer decided), on a second build of the run's pipeline (`chunks.cold_log_l_at_cap`): the step cap is a constant
+  of a build, so the run's vulcan3 config is copied into the run directory as `spot_check_vulcan_cfg.yaml` with
+  `count_max` alone changed, and the build gets the run's own observations. It is built only when a row was lost, and
+  it is refused unless the run's case files are the ones its manifest names (`provenance.check_case_file`), its
+  config parses to the run's copy with `count_max` alone changed and is the file it loaded (by sha256), its cap is
+  the one asked for, and its target manifest is the run's but for the config's name, path and sha256. A row
+  certified in this second solve counts as certified cold and enters the comparison above with its second cold log L,
+  since the limit below exists because a shift on fewer rows rests on few rows, and the rows lost at the run's cap
+  are not a random subset (they sit low in Kzz). The posterior rows that do not certify in either solve are lost:
+  counted apart, with their share of the posterior weight, estimated from the draws (each row drawn by weight, with
+  replacement, carries an equal share). Left in the comparison at weight 0, they would shift the quantiles by their
+  absence alone. A share above `SPOT_CHECK_LOST_WARN_FRAC` fails the check, since the shift then rests on few rows.
+  The rejected rows give how many certify cold at the run's cap and how many land above the posterior's 1% log-L
+  point, with no limit, and are not solved again. A column frozen at `dt_min` in either cold solve does not stop the
+  check, as it stops a run's chunk: it is a row that does not certify, and the frozen rows are counted. The check runs
+  only if the run's first cold batch time, per batch of rows, plus `SPOT_CHECK_SECOND_CAP_FACTOR` times that time per
+  batch of posterior rows (the second solve if every posterior row were lost), ends before the governor plus half of
+  `JOB_HEADROOM_S`, and the second solve runs only if the same estimate for the rows actually lost still fits after
+  the first; otherwise the check is skipped with the reason, and an error is recorded, not raised. Every weight and
+  parameter in the posterior file must be finite, as must each drawn row's log L and unit-cube point, since all enter
+  the posterior's moments or the cold solve, and so must the shift and effective-sample share computed. Each check
+  first removes an earlier attempt's `spot_check_rows.npz` and `spot_check_vulcan_cfg.yaml`.
 
 Not covered: a change of the joint shape that leaves every marginal (no planet is run both warm and cold), and the
 draws a warm run rejects at its step cap beyond that sample, which are not solved cold per run. In three
@@ -208,7 +223,7 @@ columns per batch; `rejected/`, one npz per chunk of the rejected draws (`z`, cl
 3 non-finite, `acc`, `warm`); with integrated nuisances `nuisance/`, one npz per chunk of the certified rows (`z`, `log_l`,
 `stats`); `batches.jsonl`, each chunk's wall time, start mode and accepted steps; `nautilus_tally.json`, the rejection and
 warm-start counts summed over jobs. A finished run adds `nautilus_posterior.npz` (the weighted points, the equal-weight samples and the stated prior: each parameter's kind and bounds and the prior's log density at each point, which a population model reweights by), `nautilus_summary.json` (with a warm
-run's guard and spot-check), a warm run's `spot_check.json` and `spot_check_rows.npz` (each row the check solved: its index in the posterior, its run and cold log L), and `nautilus_certificate.json`. The run stops at `cfg.walltime_seconds` and exits 0 unfinished, unless it wrote a posterior and a warm run's check did not pass; a check it had no time for is recorded as skipped, and the resume makes it. Resubmit with `--resume`.
+run's guard and spot-check), a warm run's `spot_check.json` and `spot_check_rows.npz` (each row the check solved: its index in the posterior, its run and cold log L, and a posterior row's second cold log L when it was solved again) with, when a row was solved again, `spot_check_vulcan_cfg.yaml`, and `nautilus_certificate.json`. The run stops at `cfg.walltime_seconds` and exits 0 unfinished, unless it wrote a posterior and a warm run's check did not pass; a check it had no time for is recorded as skipped, and the resume makes it. Resubmit with `--resume`.
 
 ## Report
 

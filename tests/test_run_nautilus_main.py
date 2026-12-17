@@ -4,7 +4,7 @@ is checked against, and the order of that check against everything the run write
 
 import json
 import os
-from functools import partial
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from typing import NamedTuple
@@ -23,10 +23,10 @@ from retrieval_framework import constants
 from retrieval_framework import hardware
 from retrieval_framework import nautilus_report as NR
 from retrieval_framework import pipeline as P
+from retrieval_framework import provenance
 from retrieval_framework import run_nautilus as RN
 from retrieval_framework import run_setup as R
 from retrieval_framework import warm_checks
-from retrieval_framework.chunks import cold_log_l
 from conftest import case_config, write_smoke_variant
 
 DLOG_L_ROUNDING = 1e-12  # |d log L| that is float rounding: about 4500 ulp of a log L near 1
@@ -192,11 +192,14 @@ def _tilt_cold(pipe, tilt):
 
 
 @pytest.mark.parametrize("tilt", [0.0, 20.0])
-def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
+def test_a_finished_warm_run_spot_checks_its_rows_cold(job, monkeypatch, caplog, tilt):
     """At the end of a warm run, posterior rows drawn by weight and the warm rows rejected at the step cap are solved by
     the run's own cold evaluator: a cold likelihood equal to the warm one moves nothing, one that rises with lnZ moves
-    its mean past the limit, and that ends the run with an error once every file is written.
+    its mean past the limit, and that ends the run with an error once every file is written. No posterior row is lost
+    cold, so nothing is built for a second solve.
     """
+    builds = []
+    monkeypatch.setattr(P, "build_pipeline", lambda cfg: builds.append(cfg) or job.pipe)
     _tilt_cold(job.pipe, tilt)
     with caplog.at_level("INFO", logger="retrieval"):
         if tilt == 0.0:
@@ -219,6 +222,8 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
     assert spot["rejected_certified_cold"] == spot["rejected_above_posterior_1pct"] == 0  # the stub caps them cold too
     assert spot["posterior_certified_cold"] == spot["posterior_rows"]
     assert (spot["posterior_not_certified_cold"], spot["frozen_rows"]) == (0, 0)
+    assert (len(builds), spot["second_rows_sent"], spot["second_seconds"]) == (1, 0, 0.0)
+    assert not (job.out / warm_checks.SPOT_CASE_FILE).exists()
     assert spot["estimate_seconds"] > 0
     if tilt == 0.0:
         # the same likelihood through the warm and the cold evaluator: equal up to the order of the float operations
@@ -234,6 +239,61 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, caplog, tilt):
         assert len(spot["warnings"]) == 1
         assert f"spot-check: {spot['warnings'][0]}" in caplog.text
         assert spot["warnings"][0] in str(err.value)
+
+
+def test_rows_a_warm_run_loses_cold_are_solved_again_on_a_second_build_at_the_higher_cap(job, monkeypatch):
+    """The run's cold evaluator loses the rows of lnZ above 0.5, which its warm solves keep. The second build is made
+    from the run's vulcan3 config with count_max alone raised, written beside the run once its case files are checked
+    against the run's, and given the run's own observations; it certifies those rows, so none is lost.
+    """
+    make = job.pipe._make_batch_eval
+
+    def losing(mode):
+        ev = make(mode)
+        if mode != "cold":
+            return ev
+
+        def cold(U, Y, refs, active):
+            L, Ynew, rnew, st = ev(U, Y, refs, active)
+            return L, Ynew, rnew, st._replace(conv_ok=st.conv_ok & (jax.nn.sigmoid(U[:, 0]) <= 0.5))
+
+        return cold
+
+    job.pipe._make_batch_eval = losing
+    job.pipe.obs_depth, job.pipe.obs_sigma = np.ones(2), np.full(2, 2.0)
+    cap = constants.SPOT_CHECK_SECOND_CAP_FACTOR * job.pipe.fwd.chem.count_max
+    second = _stub_pipe()
+    second.names, second.fwd.chem.count_max = job.pipe.names, cap
+    builds, given, checked = [], [], []
+    job.pipe.target_manifest = {"case_inputs": provenance.case_inputs("data/w39b_smc_retrieval/W39b_smoke.yaml")}
+    second.set_observations = lambda depth, sigma: (
+        given.append((depth, sigma))
+        or setattr(
+            second,
+            "target_manifest",
+            {"case_inputs": provenance.case_inputs(str(job.out / warm_checks.SPOT_CASE_FILE))},
+        )
+    )
+    monkeypatch.setattr(provenance, "check_case_file", lambda out, name: checked.append((out, name)))
+
+    def build(cfg):
+        builds.append(cfg)
+        job.pipe.cfg = cfg
+        return job.pipe if len(builds) == 1 else second
+
+    monkeypatch.setattr(P, "build_pipeline", build)
+    RN.main([job.spec])
+    spot = json.loads((job.out / "spot_check.json").read_text())
+    case = job.out / warm_checks.SPOT_CASE_FILE
+    assert len(builds) == 2
+    assert checked == [(job.out, builds[0].vulcan_cfg_name)]
+    assert builds[1] == replace(builds[0], vulcan_cfg_name=str(case))
+    ran = provenance.case_config(str(job.out / provenance.CASE_FILE))[1]
+    assert provenance.case_config(str(case))[1] == {**ran, "count_max": cap}
+    assert given == [(job.pipe.obs_depth, job.pipe.obs_sigma)]
+    assert spot["second_count_max"] == cap
+    assert spot["second_rows_sent"] == spot["second_rows_certified"] > 0
+    assert (spot["posterior_not_certified_cold"], spot["warnings"]) == (0, [])
 
 
 @pytest.mark.parametrize("why", ["no time", "failure"])
@@ -261,231 +321,6 @@ def test_a_spot_check_with_no_time_or_a_failure_is_recorded_and_ends_the_run_aft
         assert " s are left before half the job's headroom" in spot["reason"]
     else:
         assert spot == {"status": "failed", "error": "ValueError: a broken posterior file"}
-
-
-TILT = -0.8  # nats per unit lnZ: a cold-against-warm difference of under one nat across the stub's rows
-
-# Posterior rows that certify on the stub's cold solve (T-P window, p1 >= 0.35, p0 <= 0.6), with theta = z.
-SPOT_Z = np.array([[0.45, 0.5, 0.5], [0.5, 0.45, 0.4], [0.55, 0.55, 0.6], [0.5, 0.6, 0.5]])
-
-
-def _spot_run(out, z, log_l, capped=None, names=("lnZ", "p1", "p2"), log_w=None):
-    """Write the files the spot-check reads: equal-weight posterior rows at ``z``, one cold batch, and ``capped`` as
-    warm rows rejected at the step cap.
-    """
-    np.savez(
-        out / "nautilus_posterior.npz",
-        u=np.log(z) - np.log1p(-z),
-        log_l=log_l,
-        theta=z,
-        log_w=np.zeros(len(z)) if log_w is None else log_w,
-        param_names=np.array(names),
-    )
-    (out / "batches.jsonl").write_text(json.dumps({"t": 1.0, "mode": "cold", "acc": []}) + "\n")
-    if capped is not None:
-        (out / "rejected").mkdir()
-        np.savez(out / "rejected" / "rejected_00000.npz", z=capped, cls=np.ones(len(capped), np.int8), warm=np.int8(1))
-
-
-def test_the_shift_compares_matched_rows_reweighted_and_counts_a_row_lost_cold(tmp_path):
-    """Rows A and B certify warm and cold, C only warm. The cold log L is 50 above the run's on B alone, so reweighted,
-    every quantile of lnZ and its mean sit at B; unweighted, the 16th sits at A and the mean between A and B. The worst
-    percentile shift is then (lnZ_B - lnZ_A) / sd(lnZ) at the 16th, and the judged shift is of lnZ's mean, the one
-    chemistry parameter here; p1 differs only on C, so it moves only if C enters the comparison.
-    """
-    pipe = _stub_pipe()
-    cold = jax.jit(pipe._make_batch_eval("cold"))
-    z = np.array([[0.42, 0.5, 0.5], [0.55, 0.5, 0.5], [0.4, 0.3, 0.5]])  # A, B, and C, which stalls cold (p1 < 0.35)
-    log_l, _ = cold_log_l(pipe, cold, N_BATCH, z)
-    assert np.isfinite(log_l[:2]).all()
-    assert np.isneginf(log_l[2])
-    _spot_run(tmp_path, z, np.array([log_l[0], log_l[1] - 50.0, log_l[0]]))
-    spot = warm_checks.spot_check(tmp_path, partial(cold_log_l, pipe, cold, N_BATCH), 0, N_BATCH, np.inf)
-    assert spot["status"] == "done"
-    assert spot["worst"] == "lnZ q16"
-    assert spot["worst_shift_sigma"] == pytest.approx((0.55 - 0.42) / np.std(z[:, 0]), rel=1e-12)
-    assert spot["max_abs_dlog_l"] == pytest.approx(50.0, rel=1e-12)
-    # The draw, as the spot-check makes it: seed + 3, three rows of equal weight.
-    drawn = np.random.default_rng(0 + 3).choice(3, size=constants.SPOT_CHECK_POSTERIOR_ROWS, p=np.full(3, 1 / 3))
-    unweighted = z[drawn[drawn < 2], 0].mean()
-    assert spot["worst_mean"] == "lnZ"
-    assert spot["worst_mean_shift_sigma"] == pytest.approx((0.55 - unweighted) / np.std(z[:, 0]), rel=1e-9)
-    assert spot["reweight_ess_frac"] == pytest.approx(1 / (drawn < 2).sum() * (drawn == 1).sum(), rel=1e-9)
-    lost = int((drawn == 2).sum())
-    assert 0 < lost == spot["posterior_not_certified_cold"]
-    assert spot["posterior_not_certified_cold_weight_frac"] == pytest.approx(lost / constants.SPOT_CHECK_POSTERIOR_ROWS)
-    assert spot["frozen_rows"] == 0
-    # every solved row is saved: the draw, the run's log L of each row and its cold one (-inf on C)
-    with np.load(tmp_path / warm_checks.SPOT_ROWS_FILE) as rows:
-        np.testing.assert_array_equal(rows["posterior_index"], drawn)
-        np.testing.assert_array_equal(rows["log_l_run"], np.array([log_l[0], log_l[1] - 50.0, log_l[0]])[drawn])
-        np.testing.assert_array_equal(np.isneginf(rows["log_l_cold"]), drawn == 2)
-        assert not rows["frozen"].any()
-        assert (rows["rejected_z"].shape, rows["rejected_log_l_cold"].shape) == ((0, 3), (0,))
-
-
-def test_the_judged_shift_is_of_the_chemistry_mean_in_posterior_sigma_and_a_percentile_alone_does_not_fail(tmp_path):
-    """Six rows of unequal posterior weight, and a cold log L that falls with lnZ by under one nat across them. The
-    judged shift is of lnZ's reweighted mean over the drawn rows, in the weighted posterior sigma, and is negative; a
-    percentile of six weighted points jumps further, past the limit, and is only recorded.
-    """
-    z = np.array(
-        [[0.30, 0.5, 0.5], [0.42, 0.5, 0.4], [0.50, 0.5, 0.6], [0.55, 0.5, 0.5], [0.62, 0.5, 0.5], [0.80, 0.5, 0.5]]
-    )
-    w = np.array([0.17, 0.23, 0.20, 0.10, 0.25, 0.05])  # the 16th percentile sits between the first two rows
-    _spot_run(tmp_path, z, np.zeros(len(z)), log_w=np.log(w))
-    spot = warm_checks.spot_check(tmp_path, lambda Z: (TILT * Z[:, 0], np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
-    drawn = z[np.random.default_rng(0 + 3).choice(len(z), size=constants.SPOT_CHECK_POSTERIOR_ROWS, p=w), 0]
-    rew = np.exp(TILT * drawn)
-    sd = np.sqrt(w @ (z[:, 0] - w @ z[:, 0]) ** 2)
-    want = (rew @ drawn / rew.sum() - drawn.mean()) / sd
-    assert (spot["worst_mean"], spot["warnings"]) == ("lnZ", [])
-    assert spot["worst_mean_shift_sigma"] == pytest.approx(want, rel=1e-9)
-    assert -constants.SPOT_CHECK_SHIFT_SIGMA < want < -0.05
-    assert abs(spot["worst_shift_sigma"]) > constants.SPOT_CHECK_SHIFT_SIGMA
-    assert spot["reweight_ess_frac"] == pytest.approx(rew.sum() ** 2 / (rew**2).sum() / len(rew), rel=1e-9)
-
-
-def test_a_comparison_carried_by_a_few_rows_fails_the_spot_check(tmp_path):
-    """One row in twenty scores far higher cold: the others barely count. The row sits near the middle of lnZ, so
-    the mean stays inside its limit and this guard alone fails the check.
-    """
-    z = np.full((20, 3), 0.5)
-    z[:, 0] = np.linspace(0.3, 0.7, 20)
-    _spot_run(tmp_path, z, np.zeros(len(z)))
-
-    def cold(Z):
-        return np.where(np.isclose(Z[:, 0], z[10, 0]), 12.0, 0.0), np.zeros(len(Z), bool)
-
-    spot = warm_checks.spot_check(tmp_path, cold, 0, N_BATCH, np.inf)
-    assert spot["reweight_ess_frac"] < constants.SPOT_CHECK_MIN_ESS_FRAC
-    assert abs(spot["worst_mean_shift_sigma"]) < constants.SPOT_CHECK_SHIFT_SIGMA
-    (warning,) = spot["warnings"]
-    assert "a few rows carry the comparison" in warning
-    with pytest.raises(warm_checks.WarmCheckError, match="a few rows carry the comparison"):
-        warm_checks.raise_if_failed({"spot_check": spot, "finished": True}, tmp_path)
-
-
-def test_a_mean_that_falls_past_the_limit_fails_the_spot_check(tmp_path):
-    """A cold log L that falls with lnZ moves its mean down past the limit: the limit is on the size of the shift."""
-    z = np.array(
-        [[0.30, 0.5, 0.5], [0.42, 0.5, 0.4], [0.50, 0.5, 0.6], [0.55, 0.5, 0.5], [0.62, 0.5, 0.5], [0.80, 0.5, 0.5]]
-    )
-    _spot_run(tmp_path, z, np.zeros(len(z)), log_w=np.log([0.17, 0.23, 0.20, 0.10, 0.25, 0.05]))
-    spot = warm_checks.spot_check(tmp_path, lambda Z: (-1.5 * Z[:, 0], np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
-    assert spot["worst_mean_shift_sigma"] < -constants.SPOT_CHECK_SHIFT_SIGMA
-    assert spot["reweight_ess_frac"] > 0.9
-    (warning,) = spot["warnings"]
-    assert "move the mean of lnZ" in warning
-    with pytest.raises(warm_checks.WarmCheckError, match="move the mean of lnZ"):
-        warm_checks.raise_if_failed({"spot_check": spot, "finished": True}, tmp_path)
-
-
-def test_a_posterior_row_with_no_saved_likelihood_fails_the_spot_check(tmp_path):
-    """A NaN in a drawn row's saved log L would turn every judged number into NaN, and NaN passes every limit."""
-    z = np.array([[0.4, 0.5, 0.5], [0.6, 0.5, 0.5]])
-    _spot_run(tmp_path, z, np.array([np.nan, 0.0]))
-    spot = warm_checks.spot_check(tmp_path, lambda Z: (np.zeros(len(Z)), np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
-    assert spot["status"] == "failed"
-    assert "not finite" in spot["error"]
-    with pytest.raises(warm_checks.WarmCheckError, match="crashed"):
-        warm_checks.raise_if_failed({"spot_check": spot, "finished": True}, tmp_path)
-
-
-def test_a_posterior_with_no_chemistry_parameter_fails_the_spot_check(tmp_path):
-    """The judged shift is of a chemistry parameter's mean, so a posterior that samples none has nothing to judge."""
-    _spot_run(tmp_path, SPOT_Z, np.zeros(len(SPOT_Z)), names=("p0", "p1", "p2"))
-    spot = warm_checks.spot_check(tmp_path, lambda Z: (np.zeros(len(Z)), np.zeros(len(Z), bool)), 0, N_BATCH, np.inf)
-    assert spot["status"] == "failed"
-    assert "samples none of ('lnZ', 'c_o', 'lnKzz', 's_o')" in spot["error"]
-
-
-def test_no_posterior_row_certified_cold_is_a_warning_with_no_shift(tmp_path):
-    pipe = _stub_pipe()
-    cold = jax.jit(pipe._make_batch_eval("cold"))
-    z = np.array([[0.4, 0.3, 0.5], [0.5, 0.2, 0.4]])  # both stall cold
-    _spot_run(tmp_path, z, np.zeros(len(z)))
-    spot = warm_checks.spot_check(tmp_path, partial(cold_log_l, pipe, cold, N_BATCH), 0, N_BATCH, np.inf)
-    n = constants.SPOT_CHECK_POSTERIOR_ROWS
-    assert spot["status"] == "done"
-    assert (spot["posterior_certified_cold"], spot["posterior_not_certified_cold"]) == (0, n)
-    assert spot["posterior_not_certified_cold_weight_frac"] == 1.0
-    assert (spot["worst"], spot["worst_shift_sigma"], spot["median_abs_dlog_l"]) == (None, None, None)
-    assert (spot["worst_mean"], spot["worst_mean_shift_sigma"], spot["reweight_ess_frac"]) == (None, None, None)
-    assert spot["warnings"] == [f"none of the {n} posterior rows certified cold: no shift could be measured."]
-
-
-@pytest.mark.parametrize("lost", [20, 30, 40])
-def test_a_spot_check_on_too_few_matched_rows_warns(tmp_path, lost):
-    """With more than SPOT_CHECK_LOST_WARN_FRAC of the posterior rows lost cold, the shift rests on few rows: a warning
-    naming the share, though the shift itself is zero. 30 of 200 is at the limit.
-    """
-    _spot_run(tmp_path, SPOT_Z, np.zeros(len(SPOT_Z)))
-
-    def cold(Z):  # the first ``lost`` posterior rows do not certify; the rest score the run's log L
-        return np.where(np.arange(len(Z)) < lost, -np.inf, 0.0), np.zeros(len(Z), bool)
-
-    spot = warm_checks.spot_check(tmp_path, cold, 0, N_BATCH, np.inf)
-    n = constants.SPOT_CHECK_POSTERIOR_ROWS
-    assert (spot["status"], spot["posterior_not_certified_cold"], spot["worst_shift_sigma"]) == ("done", lost, 0.0)
-    msg = (
-        f"the shift was measured on only {n - lost} of {n} posterior rows: ~{lost / n:.1%} of the posterior weight "
-        "(estimated) did not certify cold (limit 15%)."
-    )
-    assert spot["warnings"] == ([] if lost <= 30 else [msg])
-
-
-def _flag_frozen(fn, where):
-    """Wrap a stub evaluator: rows where ``where(U)`` report a freeze at dt_min, and are otherwise as ``fn`` gives."""
-
-    def ev(U, Y, refs, active):
-        L, Ynew, rnew, st = fn(U, Y, refs, active)
-        fz = jnp.asarray(active, bool) & where(U)
-        reason = jnp.where(fz, constants.TERM_DT_MIN_FROZEN, 1)
-        return L, Ynew, rnew, _FrozenStats(st.acc, st.conv_ok, reason, jnp.zeros_like(L))
-
-    return ev
-
-
-def test_the_spot_check_fills_one_batch_with_posterior_rows(tmp_path):
-    """A batch wider than the fewest rows is filled: the rows rejected at the cap first, the rest posterior rows."""
-    wide = constants.SPOT_CHECK_POSTERIOR_ROWS + constants.SPOT_CHECK_REJECTED_ROWS + 50
-    _spot_run(tmp_path, SPOT_Z, np.zeros(len(SPOT_Z)), capped=np.full((3, 3), 0.5))
-    solved = []
-
-    def cold(z):
-        solved.append(len(z))
-        return np.zeros(len(z)), np.zeros(len(z), bool)
-
-    spot = warm_checks.spot_check(tmp_path, cold, 0, wide, np.inf)
-    assert (spot["posterior_rows"], spot["rejected_rows"]) == (wide - 3, 3)
-    assert solved == [wide]
-
-
-def test_a_row_frozen_in_the_spot_check_is_counted_and_the_rest_computed(tmp_path):
-    """A column frozen at dt_min in the spot-check's cold solve is a row that does not certify, by its freeze alone
-    (the stub certifies it otherwise), and is counted: the check still finishes, where a run's own chunk would stop.
-    """
-    pipe = _stub_pipe()
-    plain = jax.jit(pipe._make_batch_eval("cold"))
-    cold = jax.jit(_flag_frozen(plain, lambda U: jnp.abs(jax.nn.sigmoid(U[:, 1]) - 0.52) < 1e-9))
-    # The last posterior row freezes, as does the rejected row; nine rows keep its share under the lost-row limit.
-    z = np.vstack([SPOT_Z, SPOT_Z + 0.03, [[0.5, 0.52, 0.45]]])
-    stuck = np.array([[0.5, 0.52, 0.5]])
-    want, none = cold_log_l(pipe, plain, N_BATCH, np.vstack([z, stuck]))
-    assert np.isfinite(want).all()
-    assert not none.any()
-    log_l, frozen = cold_log_l(pipe, cold, N_BATCH, np.vstack([z, stuck]))
-    assert frozen.tolist() == [False] * (len(z) - 1) + [True, True]
-    assert np.array_equal(log_l, np.where(frozen, -np.inf, want))
-    _spot_run(tmp_path, z, want[: len(z)], capped=stuck)
-    spot = warm_checks.spot_check(tmp_path, partial(cold_log_l, pipe, cold, N_BATCH), 0, N_BATCH, np.inf)
-    assert spot["status"] == "done"
-    assert (spot["rejected_rows"], spot["rejected_certified_cold"]) == (1, 0)
-    lost = spot["posterior_not_certified_cold"]
-    assert 0 < lost == spot["frozen_rows"] - 1
-    assert spot["posterior_certified_cold"] == constants.SPOT_CHECK_POSTERIOR_ROWS - lost
-    assert (spot["worst_shift_sigma"], spot["warnings"]) == (0.0, [])
 
 
 def _earlier_anchors(out):

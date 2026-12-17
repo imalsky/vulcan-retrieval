@@ -16,17 +16,28 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from retrieval_framework import constants
+from retrieval_framework.anchors import atomic_savez
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-__all__ = ["SPOT_CHECK_FILE", "SPOT_ROWS_FILE", "WarmCheckError", "caveat", "guards", "raise_if_failed", "spot_check"]
+__all__ = [
+    "SPOT_CASE_FILE",
+    "SPOT_CHECK_FILE",
+    "SPOT_ROWS_FILE",
+    "WarmCheckError",
+    "caveat",
+    "guards",
+    "raise_if_failed",
+    "spot_check",
+]
 
 log = logging.getLogger("retrieval")
 
 SPOT_CHECK_FILE = "spot_check.json"
 SPOT_ROWS_FILE = "spot_check_rows.npz"  # each row the spot-check solved, so a failed check can be traced to its rows
+SPOT_CASE_FILE = "spot_check_vulcan_cfg.yaml"  # the run's vulcan3 config at the second solve's step cap
 
 
 class WarmCheckError(RuntimeError):
@@ -121,19 +132,47 @@ def _rejected_at_cap(rejects: Path, n_dim: int) -> np.ndarray:
     return np.concatenate(rows)
 
 
+def _refuse_nonfinite(bad: np.ndarray, what: str) -> None:
+    """Refuse a posterior file whose rows ``bad`` hold a value that is not finite in ``what``."""
+    if bad.size:
+        raise ValueError(
+            f"nautilus_posterior.npz: {what} is not finite in {bad.size} posterior rows (first index {bad[0]}), so no "
+            "shift can be judged. Resume the run: its resume writes the posterior file again from the sampler's "
+            "checkpoint."
+        )
+
+
+def _no_time(needs: str, seconds_left: float) -> dict[str, Any]:
+    """Return the record of a spot-check skipped because ``needs`` does not fit in ``seconds_left``."""
+    return {
+        "status": "skipped",
+        "reason": f"{needs}, and {max(seconds_left, 0.0):.0f} s are left before half the job's headroom",
+    }
+
+
 def _spot_check(
     out: Path,
     cold_log_l: Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]],
     seed: int,
     n_batch: int,
     seconds_left: float,
+    count_max: int,
+    cold_log_l_at_cap: Callable[[int], Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]],
 ) -> dict[str, Any]:
     """Run the spot-check; ``spot_check`` holds the contract."""
-    from retrieval_framework.nautilus_report import _wquant, weights
+    from retrieval_framework.nautilus_report import weights
 
+    t0 = time.perf_counter()
+    for f in (SPOT_ROWS_FILE, SPOT_CASE_FILE):  # an earlier attempt's, which this record does not describe
+        (out / f).unlink(missing_ok=True)
     with np.load(out / "nautilus_posterior.npz") as post:
         u, log_l, theta = (np.asarray(post[k], np.float64) for k in ("u", "log_l", "theta"))
         w, names = weights(post["log_w"]), [str(n) for n in post["param_names"]]
+    # NaN passes every limit below. Every row's weight and parameters enter the posterior's moments, at zero weight
+    # too; a rejected row's log L is -inf, at zero weight, and only the drawn rows' log L enters the shift.
+    _refuse_nonfinite(
+        np.flatnonzero(np.logical_not(np.isfinite(theta).all(axis=1) & np.isfinite(w))), "a weight or parameter"
+    )
     rng = np.random.default_rng(seed + 3)  # seed + 1 and + 2 draw the report's spectra and the nuisance posterior
     capped = _rejected_at_cap(out / "rejected", u.shape[1])
     n_capped = min(constants.SPOT_CHECK_REJECTED_ROWS, len(capped))
@@ -141,38 +180,86 @@ def _spot_check(
     # falls with the rows (notes "Warm starts").
     idx = rng.choice(len(w), size=max(constants.SPOT_CHECK_POSTERIOR_ROWS, n_batch - n_capped), p=w)
     capped = capped[rng.choice(len(capped), size=n_capped, replace=False)]
-    # NaN passes every limit below, so a drawn row must hold numbers.
-    bad = np.unique(idx[np.logical_not(np.isfinite(log_l[idx]) & np.isfinite(theta[idx]).all(axis=1))])
-    if bad.size:
-        raise ValueError(
-            f"nautilus_posterior.npz: the log L or a parameter is not finite in {bad.size} of the posterior rows "
-            f"drawn (first index {bad[0]}), so no shift can be judged. Resume the run: its resume writes the posterior "
-            "file again from the sampler's checkpoint."
-        )
+    drawn_ok = np.isfinite(log_l[idx]) & np.isfinite(u[idx]).all(axis=1)  # u: the point the cold solve is given
+    _refuse_nonfinite(np.unique(idx[np.logical_not(drawn_ok)]), "the log L or unit-cube point of a drawn row")
     first_cold = _first_cold_batch_seconds(out / "batches.jsonl")
     if first_cold is None:
         return {"status": "skipped", "reason": "batches.jsonl holds no cold batch to estimate its cost from"}
+    cap = constants.SPOT_CHECK_SECOND_CAP_FACTOR * int(count_max)
     estimate = first_cold * math.ceil((len(idx) + len(capped)) / n_batch)
-    if not estimate < seconds_left:
-        return {
-            "status": "skipped",
-            "reason": f"it needs about {estimate:.0f} s (the run's first cold batch per batch of rows) and "
-            f"{max(seconds_left, 0.0):.0f} s are left before half the job's headroom",
-        }
-    L, frozen = cold_log_l(np.concatenate([1.0 / (1.0 + np.exp(-u[idx])), capped]))
+    # Both solves are estimated before the first starts, the second as if every posterior row were lost: one batch
+    # of them, at the usual width, so a second solve that cannot fit costs no first solve.
+    most = constants.SPOT_CHECK_SECOND_CAP_FACTOR * first_cold * math.ceil(len(idx) / n_batch)
+    left = seconds_left - (time.perf_counter() - t0)
+    if not estimate + most < left:
+        return _no_time(
+            f"it needs about {estimate:.0f} s (the run's first cold batch per batch of rows), and up to {most:.0f} s "
+            f"more for the second solve of the rows lost at the run's step cap (at {cap} steps)",
+            left,
+        )
+    z_post = 1.0 / (1.0 + np.exp(-u[idx]))
+    L, frozen = cold_log_l(np.concatenate([z_post, capped]))
     l_cold, l_run, l_capped = L[: len(idx)], log_l[idx], L[len(idx) :]
-    np.savez(
-        out / SPOT_ROWS_FILE,
-        posterior_index=idx,
-        log_l_run=l_run,
-        log_l_cold=l_cold,
-        frozen=frozen[: len(idx)],
-        rejected_z=capped,
-        rejected_log_l_cold=l_capped,
-    )
-    # Every posterior row certified warm. The shift compares only the rows that also certified cold, the same rows
-    # on both sides: a row lost cold would shift the quantiles by its absence alone (notes "Warm starts"), so
-    # it is counted apart.
+    rows: dict[str, Any] = {
+        "posterior_index": idx,
+        "log_l_run": l_run,
+        "log_l_cold": l_cold,
+        "frozen": frozen[: len(idx)],
+        "rejected_z": capped,
+        "rejected_log_l_cold": l_capped,
+    }
+    atomic_savez(out / SPOT_ROWS_FILE, **rows)  # before the second solve, so a crash in it leaves these rows
+    # A posterior row lost at the run's step cap, by the cap, a stall or a freeze, counts as lost only if a second
+    # cold solve at a higher cap does not certify it either (the maintainer decided; notes "Warm starts").
+    sent = ~np.isfinite(l_cold)
+    estimate2 = constants.SPOT_CHECK_SECOND_CAP_FACTOR * first_cold * math.ceil(sent.sum() / n_batch)
+    left = seconds_left - (time.perf_counter() - t0)
+    if sent.any() and not estimate2 < left:
+        return _no_time(
+            f"{sent.sum()} of the {len(idx)} posterior rows did not certify cold at the run's step cap, and their "
+            f"second solve at {cap} steps needs about {estimate2:.0f} s ({constants.SPOT_CHECK_SECOND_CAP_FACTOR} "
+            "times the run's first cold batch per batch of rows)",
+            left,
+        )
+    l_second, frozen_second = np.full(len(idx), np.nan), np.zeros(len(idx), bool)
+    t2 = time.perf_counter()
+    if sent.any():
+        l_second[sent], frozen_second[sent] = cold_log_l_at_cap(cap)(z_post[sent])
+        rows.update(log_l_cold_second=l_second, frozen_second=frozen_second, second_count_max=np.int64(cap))
+        atomic_savez(out / SPOT_ROWS_FILE, **rows)
+    seconds2 = round(time.perf_counter() - t2, 1)
+    # A row certified only in the second solve joins the shift: the lost-row limit exists because the shift is then
+    # measured on few rows, and the rows lost at the run's cap sit low in Kzz (notes "Warm starts").
+    judged = _judge(idx, l_run, np.where(sent, l_second, l_cold), l_capped, (theta, w, names, log_l), cap)
+    return {
+        "status": "done",
+        "estimate_seconds": round(estimate, 1),
+        **judged,
+        "frozen_rows": int(frozen.sum()),
+        "second_count_max": cap,
+        "second_rows_sent": int(sent.sum()),
+        "second_rows_certified": int(np.isfinite(l_second[sent]).sum()),
+        "second_frozen_rows": int(frozen_second.sum()),
+        "second_estimate_seconds": round(estimate2, 1),
+        "second_seconds": seconds2,
+    }
+
+
+def _judge(
+    idx: np.ndarray,
+    l_run: np.ndarray,
+    l_cold: np.ndarray,
+    l_capped: np.ndarray,
+    posterior: tuple[np.ndarray, np.ndarray, list[str], np.ndarray],
+    cap: int,
+) -> dict[str, Any]:
+    """Return the measurements and warnings from the drawn rows' cold log L; ``posterior``: theta, w, names, log L."""
+    from retrieval_framework.nautilus_report import _wquant
+
+    theta, w, names, log_l = posterior
+    # Every posterior row certified warm. The shift compares only the rows that also certified cold, in either cold
+    # solve, the same rows on both sides: a row lost cold would shift the quantiles by its absence alone (notes "Warm
+    # starts"), so it is counted apart.
     ok = np.isfinite(l_cold)
     dl = l_cold[ok] - l_run[ok]
     rew = np.exp(dl - dl.max()) if ok.any() else dl
@@ -180,6 +267,11 @@ def _spot_check(
     th = theta[idx][ok]
     mean = w @ theta
     sd = np.sqrt(w @ (theta - mean) ** 2)
+    if not np.isfinite(sd).all():  # NaN fails every sd > 0 below, which would drop its parameter unjudged
+        raise ValueError(
+            f"the posterior's sd of {[n for n, s in zip(names, sd, strict=True) if not np.isfinite(s)]} is not finite, "
+            "so its shift cannot be judged: check the theta and log_w of nautilus_posterior.npz"
+        )
     shifts = {
         f"{name} q{round(100 * q)}": (new - ref) / sd[j]
         for j, name in enumerate(names)
@@ -200,17 +292,20 @@ def _spot_check(
     mean_shifts = {names[j]: float((rew @ th[:, j] / rew.sum() - th[:, j].mean()) / sd[j]) for j in judged if ok.any()}
     worst_mean = max(mean_shifts, key=lambda k: abs(mean_shifts[k])) if mean_shifts else None
     ess_frac = float(rew.sum() ** 2 / (rew**2).sum() / len(rew)) if ok.any() else None
+    stats = [*shifts.values(), *mean_shifts.values(), *([] if ess_frac is None else [ess_frac])]
+    if not np.isfinite(stats).all():  # NaN passes every limit below
+        raise ValueError(
+            f"the reweighted shift or effective-sample share is not finite (largest |L_cold - L_run| {dl.max()}): a "
+            "run or cold log L is out of the range the reweighting can take"
+        )
     fin = np.isfinite(log_l)
     low = _wquant(log_l[fin], w[fin], (0.01,))[0]  # the posterior's 1% log-L point
     rec: dict[str, Any] = {
-        "status": "done",
-        "estimate_seconds": round(estimate, 1),
         "posterior_rows": len(idx),
         "posterior_certified_cold": int(ok.sum()),
         "posterior_not_certified_cold": int((~ok).sum()),
         # Drawn by weight with replacement, each row carries 1 / posterior_rows of the posterior: an estimate.
         "posterior_not_certified_cold_weight_frac": float((~ok).mean()),
-        "frozen_rows": int(frozen.sum()),
         "median_abs_dlog_l": float(np.median(dl)) if dl.size else None,
         "max_abs_dlog_l": float(dl.max()) if dl.size else None,
         "worst_mean": worst_mean,
@@ -219,7 +314,7 @@ def _spot_check(
         "reweight_ess_frac": ess_frac,
         "worst": worst,
         "worst_shift_sigma": None if worst is None else float(shifts[worst]),
-        "rejected_rows": len(capped),
+        "rejected_rows": len(l_capped),
         "rejected_certified_cold": int(np.isfinite(l_capped).sum()),
         "rejected_above_posterior_1pct": int((l_capped > low).sum()),
         "warnings": [],
@@ -229,7 +324,8 @@ def _spot_check(
     elif (~ok).mean() > constants.SPOT_CHECK_LOST_WARN_FRAC:
         rec["warnings"].append(
             f"the shift was measured on only {int(ok.sum())} of {len(idx)} posterior rows: ~{(~ok).mean():.1%} of the "
-            f"posterior weight (estimated) did not certify cold (limit {constants.SPOT_CHECK_LOST_WARN_FRAC:.0%})."
+            f"posterior weight (estimated) did not certify cold, at the run's step cap or at {cap} steps (limit "
+            f"{constants.SPOT_CHECK_LOST_WARN_FRAC:.0%})."
         )
     if worst_mean is not None and abs(mean_shifts[worst_mean]) > constants.SPOT_CHECK_SHIFT_SIGMA:
         rec["warnings"].append(
@@ -251,15 +347,21 @@ def spot_check(
     seed: int,
     n_batch: int,
     seconds_left: float,
+    count_max: int,
+    cold_log_l_at_cap: Callable[[int], Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]],
 ) -> dict[str, Any]:
     """Solve a sample of a finished warm run's rows cold, and write what it finds to ``spot_check.json`` in ``out``.
 
     Each solved row goes to ``spot_check_rows.npz``: the posterior rows' indices in ``nautilus_posterior.npz``, their
-    run and cold log L and whether they froze, and the rejected rows' unit-cube points and cold log L.
+    run and cold log L and whether they froze, the rejected rows' unit-cube points and cold log L, and, when a second
+    solve ran, each posterior row's second cold log L (NaN for a row not sent), whether it froze, and its step cap.
 
     Up to ``constants.SPOT_CHECK_REJECTED_ROWS`` rows drawn uniformly from the warm rows the run rejected at the step
     cap, and posterior rows drawn by weight to fill the rest of one batch (at least
-    ``constants.SPOT_CHECK_POSTERIOR_ROWS``), are solved together through ``cold_log_l``. Over the posterior rows that
+    ``constants.SPOT_CHECK_POSTERIOR_ROWS``), are solved together through ``cold_log_l``. The posterior rows that do
+    not certify, frozen ones included, are solved cold again at ``constants.SPOT_CHECK_SECOND_CAP_FACTOR`` times
+    ``count_max``, through the evaluator ``cold_log_l_at_cap`` builds, which is built only when such a row exists; a
+    row certified there counts as certified cold, with its second cold log L. Over the posterior rows that
     certify cold, they give |L_cold - L_run| and, when those rows are reweighted by exp(L_cold - L_run), the largest
     shift of the mean of a chemistry parameter (``constants.SPOT_CHECK_SHIFT_PARAMS``), in posterior sigma, which is
     judged, and the largest shift of a 16th, 50th or 84th percentile of any parameter, which is reported. The share
@@ -267,8 +369,9 @@ def spot_check(
     rows that do not certify cold are counted apart, with their estimated share of the posterior weight.
     The rejected rows give how many certify cold and how many land above the posterior's 1 % log-L point. A row frozen
     at dt_min does not certify, and is counted. It runs only when the run's first cold batch time, per ``n_batch``
-    rows, fits in ``seconds_left``. It never raises: ``raise_if_failed`` turns a check that did not pass into the run's
-    error.
+    rows, plus the cap factor times that for the second solve of every posterior row, fits in ``seconds_left``; after
+    the first solve, the second solve of the rows lost must fit in what is left. It never raises: ``raise_if_failed``
+    turns a check that did not pass into the run's error.
 
     Parameters
     ----------
@@ -283,6 +386,10 @@ def spot_check(
         The run's batch width.
     seconds_left : float
         Seconds the check may take.
+    count_max : int
+        The run's step cap, its vulcan3 config's ``count_max``.
+    cold_log_l_at_cap : callable
+        From a step cap to an evaluator like ``cold_log_l`` at that cap (``chunks.cold_log_l_at_cap``).
 
     Returns
     -------
@@ -292,7 +399,7 @@ def spot_check(
     """
     t0 = time.perf_counter()
     try:
-        rec = _spot_check(out, cold_log_l, seed, n_batch, seconds_left)
+        rec = _spot_check(out, cold_log_l, seed, n_batch, seconds_left, count_max, cold_log_l_at_cap)
     except Exception as e:  # recorded, so the run's files are written before raise_if_failed ends it
         log.exception("spot-check crashed")
         rec = {"status": "failed", "error": f"{type(e).__name__}: {e}"}
@@ -327,16 +434,24 @@ def _spot_line(spot: dict | None) -> str:
     if spot.get("worst_mean") is not None:  # a record made before the mean shift was judged holds only percentiles
         shift += f", and the worst shift of a chemistry mean (the judged one) is {spot['worst_mean_shift_sigma']:+.3f}"
         shift += f" sigma ({spot['worst_mean']})"
+    second = (
+        ""  # none lost at the run's cap, or a record made before the second solve: every row was solved once
+        if not spot.get("second_rows_sent")
+        else f" Of the {spot['second_rows_sent']} posterior rows that did not certify cold at the run's step cap, "
+        f"{spot['second_rows_certified']} certified in a second cold solve at {spot['second_count_max']} steps and "
+        f"count above as certified cold, in the shift; {spot['second_frozen_rows']} froze at dt_min."
+    )
     return (
         f"Spot-check: {spot['posterior_certified_cold']} of {spot['posterior_rows']} weighted posterior rows certified "
         f"cold; {spot['posterior_not_certified_cold']} did not "
         f"(~{spot['posterior_not_certified_cold_weight_frac']:.1%} of the posterior weight, estimated from "
-        f"{spot['posterior_rows']} draws). Over the rows certified "
+        f"{spot['posterior_rows']} draws).{second} Over the rows certified "
         f"cold, |L_cold - L_run| median {num(spot['median_abs_dlog_l'])} and max {num(spot['max_abs_dlog_l'])}; "
         f"reweighted by the cold likelihood, the worst 16th, 50th or 84th percentile shift is {shift}. Of "
         f"{spot['rejected_rows']} draws rejected at the step cap, {spot['rejected_certified_cold']} certified cold, "
         f"{spot['rejected_above_posterior_1pct']} above the posterior's 1% log L. {spot['frozen_rows']} of the rows "
-        "solved cold froze at dt_min and count as not certified." + "".join(f" Warning: {w}" for w in spot["warnings"])
+        "solved cold at the run's step cap froze at dt_min, which does not certify."
+        + "".join(f" Warning: {w}" for w in spot["warnings"])
     )
 
 

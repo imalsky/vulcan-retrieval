@@ -369,8 +369,13 @@ SPOT = {
     "rejected_rows": 100,
     "rejected_certified_cold": 61,
     "rejected_above_posterior_1pct": 9,
+    "second_count_max": 30000,
+    "second_rows_sent": 7,
+    "second_rows_certified": 3,
+    "second_frozen_rows": 2,
     "warnings": [SPOT_WARNING],
 }
+_BEFORE_SECOND_SOLVE = ("second_count_max", "second_rows_sent", "second_rows_certified", "second_frozen_rows")
 
 
 @pytest.mark.parametrize(
@@ -383,15 +388,34 @@ SPOT = {
                 "Spot-check: 196 of 200",
                 "4 did not (~2.0% of the posterior weight, estimated from 200 draws)",
                 "61 certified cold, 9 above",
-                "1 of the rows solved cold froze at dt_min",
+                (
+                    "Of the 7 posterior rows that did not certify cold at the run's step cap, 3 certified in a second "
+                    "cold solve at 30000 steps and count above as certified cold, in the shift; 2 froze at dt_min."
+                ),
+                "1 of the rows solved cold at the run's step cap froze at dt_min",
                 "percentile shift is -0.160 sigma (lnKzz q16), and the worst shift of a chemistry mean",
                 "(the judged one) is -0.140 sigma (lnKzz)",
                 SPOT_WARNING,
             ],
         ),
-        (  # a record made before the mean shift was judged holds only the percentile shift
-            {"spot_check": {k: v for k, v in SPOT.items() if k not in ("worst_mean", "worst_mean_shift_sigma")}},
-            ["percentile shift is -0.160 sigma (lnKzz q16). Of 100 draws"],
+        (  # a record made before the mean shift was judged, or the second solve, holds neither
+            {
+                "spot_check": {
+                    k: v
+                    for k, v in SPOT.items()
+                    if k not in ("worst_mean", "worst_mean_shift_sigma", *_BEFORE_SECOND_SOLVE)
+                }
+            },
+            ["percentile shift is -0.160 sigma (lnKzz q16). Of 100 draws", "200 draws). Over the rows certified"],
+        ),
+        (  # no row lost at the run's step cap, so no second solve
+            {
+                "spot_check": SPOT
+                | {"posterior_certified_cold": 200, "posterior_not_certified_cold": 0}
+                | {"posterior_not_certified_cold_weight_frac": 0.0, "second_rows_sent": 0, "second_rows_certified": 0}
+                | {"second_frozen_rows": 0}
+            },
+            ["0 did not (~0.0% of the posterior weight, estimated from 200 draws). Over the rows certified"],
         ),
         (
             {

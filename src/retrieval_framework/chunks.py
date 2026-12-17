@@ -1,11 +1,13 @@
 """One chunk of unit-cube points through a batched chemistry evaluator, as ``run_nautilus`` evaluates it.
 
 The padding to the evaluator's width and the active mask, the host-side verdict with its rejection classes, and the cold
-solve of extra rows that the end-of-run spot-check uses. docs/method.md "Sampler" states the padding rule.
+solves of extra rows that the end-of-run spot-check uses, at the run's step cap and at its second one. docs/method.md
+"Sampler" states the padding rule.
 """
 
 from __future__ import annotations
 
+from functools import partial
 from typing import TYPE_CHECKING, Any, NamedTuple
 
 import numpy as np
@@ -14,10 +16,11 @@ from retrieval_framework import constants
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from retrieval_framework.pipeline import Pipeline
 
-__all__ = ["Rejections", "classify", "cold_log_l", "pad", "verdict"]
+__all__ = ["Rejections", "classify", "cold_log_l", "cold_log_l_at_cap", "differing_keys", "pad", "verdict"]
 
 
 class Rejections(NamedTuple):
@@ -179,3 +182,91 @@ def cold_log_l(pipe: Pipeline, cold: Callable[..., Any], n_batch: int, Z: np.nda
         frozen[i : i + m] = np.asarray(jax.device_get(st.reason))[:m] == constants.TERM_DT_MIN_FROZEN
         out[i : i + m] = np.where(rej.dead | frozen[i : i + m], -np.inf, L)
     return out, frozen
+
+
+def cold_log_l_at_cap(
+    pipe: Pipeline, n_batch: int, out: Path, count_max: int
+) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    """Return ``cold_log_l`` on a second build of a finished run's pipeline, at another step cap.
+
+    The step cap is a constant of a build, so the end-of-run spot-check's second cold solve needs one. Its vulcan3
+    config is the run's copy with ``count_max`` changed, written to ``out``; the run's own observations go in as they
+    are, so the build differs from the run's in the cap alone. The run's network is the same, which one process allows.
+
+    Parameters
+    ----------
+    pipe : pipeline.Pipeline
+        The run's pipeline, with its observations set.
+    n_batch : int
+        The evaluator's width.
+    out : pathlib.Path
+        The run's output directory, holding its vulcan3 config as ``provenance.CASE_FILE``.
+    count_max : int
+        The second build's step cap.
+
+    Returns
+    -------
+    callable
+        ``cold_log_l`` on the second build: from unit-cube points [n, n_dim] to log L [n] and the frozen rows [n].
+
+    Raises
+    ------
+    RuntimeError
+        If the run's pipeline has no observations, a case file is not the one the run solved with, the second config
+        differs from the run's copy beyond ``count_max`` or is not the file the build loaded, the second build did not
+        take the cap, or its target differs from the run's beyond the config's name and bytes.
+    """
+    import hashlib
+    from dataclasses import replace
+
+    from retrieval_framework import pipeline as P, provenance
+    from retrieval_framework.warm_checks import SPOT_CASE_FILE
+
+    if pipe.obs_depth is None or pipe.obs_sigma is None:
+        raise RuntimeError("the run's pipeline has no observations: set them before building its second evaluator")
+    provenance.check_case_file(out, pipe.cfg.vulcan_cfg_name)  # the files the run solved with, by its manifest
+    want = {**provenance.case_config(str(out / provenance.CASE_FILE))[1], "count_max": count_max}
+    case = provenance.write_case_variant(str(out / provenance.CASE_FILE), out / SPOT_CASE_FILE, count_max=count_max)
+    sha = hashlib.sha256(case.read_bytes()).hexdigest()
+    got = provenance.case_config(str(case))[1]
+    if got != want:
+        keys = sorted(k for k in set(got) | set(want) if got.get(k) != want.get(k))
+        raise RuntimeError(
+            f"the spot-check's second config {case} differs from the run's copy in {keys}, not in count_max alone: "
+            "provenance.write_case_variant must change only the keys it is given"
+        )
+    second = P.build_pipeline(replace(pipe.cfg, vulcan_cfg_name=str(case)))
+    if int(second.fwd.chem.count_max) != int(count_max):
+        raise RuntimeError(f"the spot-check's second build has step cap {second.fwd.chem.count_max}, not {count_max}")
+    second.set_observations(pipe.obs_depth, pipe.obs_sigma)
+    loaded = second.target_manifest["case_inputs"]["config"]["sha256"]
+    if loaded != sha:  # the bytes checked above are the bytes the build loaded
+        raise RuntimeError(
+            f"{case} changed between its check and the second build (sha256 {loaded[:12]}, checked {sha[:12]}): "
+            "nothing may write to the run directory while the check runs. Resume the run to make the check again."
+        )
+    # Every input of the second build is the run's but its vulcan3 config's name and bytes. The code state stays in:
+    # it binds the data files packaged under a repository's src/, which the second build reads again.
+    ordinary = {"config.vulcan_cfg_name", "case_inputs.config.path", "case_inputs.config.sha256"}
+    changed = [k for k in differing_keys(pipe.target_manifest, second.target_manifest) if k not in ordinary]
+    if changed:
+        raise RuntimeError(
+            f"the spot-check's second build differs from the run in {changed}, beyond its step cap: a file the run "
+            "read, data or source under a repository's src/, has changed since it started. Restore it, then resume "
+            "the run to make the check again."
+        )
+    return partial(cold_log_l, second, second.fwd.rt.jit(second._make_batch_eval("cold")), n_batch)
+
+
+def differing_keys(old: dict[str, Any], new: dict[str, Any]) -> list[str]:
+    """Return the dotted keys whose values differ between two target manifests, in the canonical form hashed."""
+    import json
+
+    from retrieval_framework import provenance
+
+    def walk(a: Any, b: Any, path: str) -> list[str]:
+        if isinstance(a, dict) and isinstance(b, dict):
+            return [d for k in sorted(set(a) | set(b)) for d in walk(a.get(k), b.get(k), f"{path}{k}.")]
+        return [] if a == b else [path.rstrip(".")]
+
+    return walk(json.loads(provenance._canonical(old)), json.loads(provenance._canonical(new)), "")

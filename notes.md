@@ -781,8 +781,48 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   `dt_min` in the spot-check counts as a row that does not certify, and is counted, instead of failing the check.
   The maintainer then decided that a row counts as lost only after a second cold solve of the lost rows at a higher
   step cap, with the 15 % limit unchanged: on `wasp39b_all` 19-21 % of the rows did not certify at the run's cap
-  ("Runs", job 141996), and 17 of 19 lost rows of the first campaign certify at cap 30000 (the "lost rows are
-  real" entry above). The code is not written yet (`todo.md`). The
+  ("Runs", job 141996), and of the 19 rows the first campaign's cold re-solve at cap 5000 lost on WASP-39b and
+  HD 209458b, 17 certify at cap 30000, solved one per process on CPU, so the cap is not separated from the batch and
+  the GPU solver (the "lost rows are real" entry above). Built (`warm_checks`, `chunks.cold_log_l_at_cap`): the
+  posterior rows lost at the run's cap, frozen ones included, are solved cold again at `SPOT_CHECK_SECOND_CAP_FACTOR`
+  (3) times the case's `count_max`, on a second build in the run's process from the run's copy of its vulcan3 config
+  with `count_max` alone changed (`spot_check_vulcan_cfg.yaml`), given the run's own observations; nothing is built
+  when no row was lost. The factor gives 30000 at the survey's cap of 10000, the cap of the rechecks above; those runs
+  were at cap 5000, so how many rows lost at 10000 certify by 30000 is not measured [I]. The second build must be the
+  run's in all but the cap: before it, the run's case files and its config copy are checked against its manifest
+  (`provenance.check_case_file`), and the second config must parse to that copy with `count_max` alone changed;
+  after it, the config it loaded must have the sha256 checked, its cap must be the one asked for, and its target
+  manifest must equal the run's but for the config's name, path and sha256 (those three keys alone, so a key added
+  under `case_inputs.config` later is compared); a difference refuses the check, naming the keys. The code state stays
+  in, since it binds the data packaged under a repository's `src/` (vulcan3's network, NASA9 and cross sections),
+  which the second build reads again; on a checkout edited while the run ran it refuses: the smoke case's two builds
+  on CPU differed in `code.vulcan-forward.src_diff` alone beyond the config, with that repository being edited [M,
+  `scratch/cold_check/identity_build.py`]. Each check first removes an earlier attempt's
+  rows file and second config, and writes the rows of its first solve before the second build, so a crash there leaves
+  them. Every posterior row's weight and parameters must be finite: they all enter the posterior's sd, a zero-weight
+  row too, and a NaN sd would drop its parameter from the judged ones unseen. A row certified in the second solve
+  joins the reweighted comparison with its second cold log L: the 15 % limit exists because the shift then rests on
+  few rows, and the lost rows are not a random subset (low Kzz). This is a choice of the population the shift and
+  effective-sample gates judge, not only of the lost count: in a constructed 200-row sample with 10 % lost at the first
+  cap, the mean shift over the first-cap rows fails at 0.129 sigma and passes at 0.116 sigma once the lost rows are
+  rescued at the run's log L [I, an outside review's construction]. A rescued row's log L comes from another build and
+  batch, and a cold solve is not the same number in two batches (the cap 5000 and 10000 entry below: median 0.004, up
+  to 0.955), so that scatter enters the shift as any row's does [I]. The record keeps both counts
+  (`second_rows_sent`, `second_rows_certified`) and each row's second log L, so the shift without the rescued rows can
+  be recomputed. Cost [E]: 3 times the run's first cold batch per batch of rows, since a batch lasts as long as its
+  slowest row and these rows ran to the cap; on `wasp39b_all` about 6100 s. The one second-cap batch measured, the
+  45 min WASP-107b 200-row job at cap 30000, build and compile included (job 131536, below), is another planet and
+  load, so whether the estimate errs high or low is not measured. The second build adds a compile (318-350 s on a
+  GH200, "Pipeline speed") and a second copy of the opacity tables in GPU memory, not measured. Both solves must fit
+  before the first starts (the second as if every posterior row were lost), and the second must fit again after the
+  first, each against what is left after the time the check has spent. The check may run until half of
+  `JOB_HEADROOM_S` (3600 s) past the governor. On `wasp39b_all` (first cold batch 2035 s [M]) the first gate needs
+  about 8141 s, so a run must end at least 76 min before its governor; with the saved full batches' first solves of
+  3349 and 3263 s [M], the second gate needs 3349 + 6106 - 3600 s, 98 or 96 min before it [E]. A run that ends in the
+  roughly 20 min between makes the first solve, about 55 min, and then skips the check. A run stopped by its governor
+  (unfinished) records the skip and its resume makes the check, while a finished run that skips ends with the error
+  and needs a resume, which makes the check with the whole wall budget [I]. Not run: the second solve on a real run on
+  the GPU (`todo.md`). The
   WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
   The draws a warm run rejects at the step cap are a stated limit, not solved cold per run beyond the spot-check's
   sample: in three first-campaign runs, solved cold and put back, they moved no 16th, 50th or 84th percentile by more

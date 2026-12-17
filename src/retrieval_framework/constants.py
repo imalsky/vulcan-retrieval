@@ -39,6 +39,7 @@ __all__ = [
     "SPOT_CHECK_MIN_ESS_FRAC",
     "SPOT_CHECK_POSTERIOR_ROWS",
     "SPOT_CHECK_REJECTED_ROWS",
+    "SPOT_CHECK_SECOND_CAP_FACTOR",
     "SPOT_CHECK_SHIFT_PARAMS",
     "SPOT_CHECK_SHIFT_SIGMA",
     "STARTUP_MIN_DRAWS",
@@ -129,6 +130,13 @@ SPOT_CHECK_MIN_ESS_FRAC = 0.1
 # (notes "Warm starts", "What the 0.1 sigma gate measured"), and 15 % is about 3 sigma of the 200-draw binomial noise
 # above the worst (200 draws are the fewest the check makes).
 SPOT_CHECK_LOST_WARN_FRAC = 0.15
+# The spot-check's posterior rows that do not certify cold at the run's step cap are solved cold again at this many
+# times the cap, and only a row that fails again counts against SPOT_CHECK_LOST_WARN_FRAC (the maintainer decided).
+# At the survey's cap of 10000 this is 30000, the cap at which 17 of 19 rows certified that the first campaign's cold
+# re-solve at cap 5000 lost on WASP-39b and HD 209458b, and 191 of WASP-107b's 200 spot-check rows (notes "Warm
+# starts"). Its cost is estimated, not measured, as this many times the run's first cold batch per batch of rows: a
+# batch lasts as long as its slowest row, and these rows ran to the cap.
+SPOT_CHECK_SECOND_CAP_FACTOR = 3
 # s. A PBS job's wall ends this long after the run's governor (tools/submit.py), for the posterior, the summary and
 # the spot-check, which runs only if its estimated end is within half of this.
 JOB_HEADROOM_S = 7200
