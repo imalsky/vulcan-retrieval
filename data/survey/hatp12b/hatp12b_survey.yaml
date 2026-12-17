@@ -16,7 +16,7 @@ network: thermo/SNCHO_photo_network_2025.txt  # path to the chemical network fil
 use_lowT_limit_rates: false
 cross_folder: thermo/photo_cross/  # path to the photolysis cross sections
 com_file: thermo/all_compose.txt  # file of basic chemistry properties
-# P 100 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
+# P 10 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
 atm_file: data/survey/hatp12b/atm_hatp12b_survey.txt
 # MUSCLES HAT-P-12, the host's own spectrum, scaled to sigma Teff^4 of the host with a blackbody tail
 sflux_file: data/survey/hatp12b/sflux_hatp12b_survey.txt
@@ -63,9 +63,9 @@ fastchem_newton_max_iter: 450
 # ====== Setting up photochemistry ======
 use_photo: true  # include photochemistry
 r_star: 0.701  # stellar radius, solar radii
-# Rp: the radius at 1 bar, hydrostatic below the 1 mbar transit radius (6.6808e+09 cm,
-# Rp/Rs 0.13699) on the nominal profile
-Rp: 6.3110e+09
+# Rp: the radius at 1 bar, hydrostatic below the 1 mbar transit radius (6.6815e+09 cm,
+# Rp/Rs 0.13700) on the nominal profile
+Rp: 6.3116e+09
 # planet mass, g; used to compute gravity
 Mp: 3.95570e+29
 orbit_radius: 0.03837  # planet-star distance, AU

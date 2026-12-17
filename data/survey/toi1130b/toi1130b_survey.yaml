@@ -16,7 +16,7 @@ network: thermo/SNCHO_photo_network_2025.txt  # path to the chemical network fil
 use_lowT_limit_rates: false
 cross_folder: thermo/photo_cross/  # path to the photolysis cross sections
 com_file: thermo/all_compose.txt  # file of basic chemistry properties
-# P 100 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
+# P 10 bar .. 1e-9 bar, a nominal Guillot T (replaced per draw), constant Kzz 1e9 cm^2/s
 atm_file: data/survey/toi1130b/atm_toi1130b_survey.txt
 # MUSCLES HD 85512, the MUSCLES star nearest the host's Teff (4305 K), scaled to sigma Teff^4 of the host with a blackbody tail
 sflux_file: data/survey/toi1130b/sflux_toi1130b_survey.txt
@@ -63,9 +63,9 @@ fastchem_newton_max_iter: 450
 # ====== Setting up photochemistry ======
 use_photo: true  # include photochemistry
 r_star: 0.697  # stellar radius, solar radii
-# Rp: the radius at 1 bar, hydrostatic below the 1 mbar transit radius (2.3353e+09 cm,
-# Rp/Rs 0.04816) on the nominal profile
-Rp: 2.2077e+09
+# Rp: the radius at 1 bar, hydrostatic below the 1 mbar transit radius (2.3399e+09 cm,
+# Rp/Rs 0.04825) on the nominal profile
+Rp: 2.2118e+09
 # planet mass, g; used to compute gravity
 Mp: 1.18249e+29
 orbit_radius: 0.04463  # planet-star distance, AU
