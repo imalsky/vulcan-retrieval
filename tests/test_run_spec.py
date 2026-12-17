@@ -325,7 +325,7 @@ def test_runtime_env_refuses_a_contradicting_environment():
 
 
 def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypatch, capsys):
-    """The qsub line charges $PBS_GROUP, walls JOB_HEADROOM_S (5 h 20 min) past the governor on gpu_long, and
+    """The qsub line charges $PBS_GROUP, walls JOB_HEADROOM_S (8 h) past the governor on gpu_long, and
     carries the spec digest the job checks (run_setup.main refuses an edited spec).
     """
     monkeypatch.chdir(tmp_path)  # submit.py moves to the repo; restored after
@@ -344,7 +344,7 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
     capsys.readouterr()
     main([spec, "--dry-run"])
     line = capsys.readouterr().out
-    assert "walltime=51:20:00" in line
+    assert "walltime=54:00:00" in line
     assert "group_list=g0" in line
     assert "-q gpu_long" in line
     digest = R.spec_digest(R.load_spec(spec))
@@ -370,17 +370,17 @@ def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, 
     long = str(_write(tmp_path / "long.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
     short = str(_write(tmp_path / "short.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=3600.0)}))
     brief = str(_write(tmp_path / "brief.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=3600.0)}))
-    main([short, long, "--dry-run"])  # one node: 1 h, then 46 h, each with 5 h 20 min of headroom
+    main([short, long, "--dry-run"])  # one node: 1 h, then 46 h, each with 8 h of headroom
     line = capsys.readouterr().out
-    assert "node 1 (up to 58 h): short, then long" in line
+    assert "node 1 (up to 63 h): short, then long" in line
     assert "select=1:ncpus=72:ngpus=1:mem=400gb:model=gh200" in line
-    assert "walltime=57:40:00" in line
+    assert "walltime=63:00:00" in line
     main([short, long, brief, "--nodes", "2", "--dry-run"])
     line = capsys.readouterr().out
-    assert "node 1 (up to 13 h): short, then brief" in line
-    assert "node 2 (up to 51 h): long" in line
+    assert "node 1 (up to 18 h): short, then brief" in line
+    assert "node 2 (up to 54 h): long" in line
     assert "select=2:ncpus=72:ngpus=1:mem=400gb:model=gh200" in line
-    assert "walltime=51:20:00" in line
+    assert "walltime=54:00:00" in line
     assert "-N short_and_2_more" in line
     assert f"VR_SPEC={short}:{long}:{brief}," in line
     runs = [R.load_spec(path) for path in (short, long, brief)]
@@ -394,7 +394,7 @@ def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, 
         main([long, short, long, "--nodes", "3", "--dry-run"])
     another = str(_write(tmp_path / "another.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
     third = str(_write(tmp_path / "third.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
-    with pytest.raises(SystemExit, match=r"walltime 154:00:00 .* past gpu_long's 120 h: use more nodes \(--nodes"):
+    with pytest.raises(SystemExit, match=r"walltime 162:00:00 .* past gpu_long's 120 h: use more nodes \(--nodes"):
         main([long, another, third, "--dry-run"])
 
 

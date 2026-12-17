@@ -138,10 +138,10 @@ SPOT_CHECK_LOST_WARN_FRAC = 0.15
 # batch lasts as long as its slowest row, and these rows ran to the cap.
 SPOT_CHECK_SECOND_CAP_FACTOR = 3
 # s. A PBS job's wall ends this long after the run's governor (tools/submit.py), for the posterior, the summary and
-# the spot-check, which runs only if its estimated end is within half of this. Half is 9600 s, so a run that ends at
-# its governor still makes both solves of the check on wasp39b_all (9455 s estimated; the maintainer decided to give
-# each job the time, notes "Warm starts").
-JOB_HEADROOM_S = 19200
+# the spot-check, which runs only if its estimated end is within half of this. Half is 14400 s: both solves of the
+# check on wasp39b_all need about 9455 s, and nautilus stops only between batches, so a run can end one batch (a cold
+# one is 2035 s) past its governor (the maintainer decided to give each job the time, notes "Warm starts").
+JOB_HEADROOM_S = 28800
 # Trapezoid nodes in log10 b for an integrated noise inflation. On the WASP-39b case's bins the error against brute
 # force falls as h^2: 3.6e-3 nats at 513 nodes in the worst case tried (b piled at its floor), <= 5e-5 on realistic
 # spectra (notes "Design records", the integrated nuisances).
