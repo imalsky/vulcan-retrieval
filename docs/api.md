@@ -58,8 +58,8 @@ Modules `config_schema` and `case_keys`. Import no jax.
 | `Config.profile()` | | The engine's settings dict, keys in `vulcan_forward.constants.PROFILE_KEYS`. The chemistry keys come from the vulcan3 config. |
 | `validate_config(cfg)` | a `Config` | None. Raises `ValueError` naming the setting. |
 | `active_parameters(cfg, groups=None)` | a `Config`; the ordered instrument groups | `list[Parameter]` in theta order: `name`, `label`, `kind`, `prior_key`, `truth_key`, `prior_type`. The one place a mode decides what is sampled. |
-| `specs_from_config(cfg, groups=None)` | as above | `list[ParamSpec]`: `name`, `label`, `prior_type`, `lo`, `hi`, `truth`, `kind`. A Gaussian prior has `lo` the mean, 0, and `hi` the sigma. An unset truth is NaN. |
-| `chem_extras(cfg)` | a `Config` | `("s_o",)` with `infer_s_o`, else `()`. |
+| `specs_from_config(cfg, groups=None)` | as above | `list[ParamSpec]`: `name`, `label`, `prior_type`, `lo`, `hi`, `truth`, `kind`. A `gaussian` prior has `lo` the mean, 0, and `hi` the sigma; an `exp_gaussian` (the mass: $e^\theta$ normal with mean 1, cut at 0) has `lo` 0 and `hi` the sigma. An unset truth is NaN. |
+| `chem_extras(cfg)` | a `Config` | The engine's optional chemistry entries in its order: `"s_o"` with `infer_s_o`, then `"lnM"` with `infer_lnM`. |
 | `export_network(cfg)` | a `Config` that `validate_config` accepts | None. Hands the network to the engine. Imports jax. Raises `RuntimeError` when the process holds another network. |
 | `describe_config(cfg, name="")` | a `Config`; the spec's name | The settings banner every command logs. |
 | `check_truths(specs, *, tp_ok)` | `list[ParamSpec]`; whether the truth's T-P is in the window | None. Raises `ValueError` for a truth the sampler cannot reach. |
@@ -96,7 +96,7 @@ Module `pipeline`. Imports jax.
 | `solve_cold(theta)` | `[n, n_dim]` | `(Y [n, nz, ni], mu [n, n_bin], ok [n])`: the cold columns, their binned depths with no gate, and the likelihood's gate. Raises `DtMinFrozenError` for a column frozen at `dt_min`. |
 | `binned_ok_jit(theta)` | `[n_dim]` | `(mu [n_bin], certified)`, from a cold two-stage solve. |
 | `observed_depth_from_y_jit(Y, Theta)` | `[n, nz, ni]`, `[n, n_dim]` | `[n, n_bin]`. The only spectrum with no certificate gate: for plots and diagnostics. |
-| `rt_args(theta)` | `[n_dim]` | `(lnR0, cloud block, lnM)`; `lnM` is 0 when it is not sampled. |
+| `rt_args(theta)` | `[n_dim]` | `(lnR0, cloud block, lnM)`; `lnM` is the chemistry block's own entry, or 0 when it is not sampled. |
 | `_make_batch_eval(mode)` | `"cold"` or `"warm"` | `eval(U [N, n_dim], Y [N, nz, ni], refs [N, 3], active [N]) -> (L [N], Y_new, refs_new, EvalStats)`. Wrap it in `pipe.fwd.rt.jit`. A rejected row holds `constants.REJECT_LOGL`. |
 
 `EvalStats` fields, each `[N]`: `acc` (accepted steps), `conv_ok` (the certificate), `reason` (the vulcan3
@@ -105,7 +105,7 @@ termination code), `last_delta`, and `nuis` (`[N, 2 G]` with integrated nuisance
 ## The forward model
 
 Module `retrieval_forward`. `build_retrieval_forward(cfg)` returns a `RetrievalForward`. `chem_theta` is the
-chemistry block then the T-P entries, `[n_chem + n_tp]`.
+chemistry block `[lnZ, c_o, lnKzz, *chem_extras]` then the T-P entries, `[n_chem + n_tp]`.
 
 | Method | Arguments | Returns |
 |---|---|---|
@@ -114,7 +114,7 @@ chemistry block then the T-P entries, `[n_chem + n_tp]`.
 | `chem_solve_warm_diag_full_batch(C_, Y, lnZ_ref, c_o_ref, s_o_ref, active=None)` | the rows; their carried columns `[N, nz, ni]` and references `[N]` | `(Y [N, nz, ni], ConvDiag per row)`. |
 | `aux_from_y(y, chem_theta)` | `[nz, ni]` | `(vmr, vmr_h2, vmr_he, T_art, mmw_art)` on the RT grid: a dict of mixing ratios per RT molecule, H2 and He, T in K, mean molecular weight in amu. |
 | `rt_depth(aux, lnR0, cloud=None, lnM=0.0)` | `aux_from_y`'s result | The depth `[nband]` at frozen chemistry. |
-| `native_depth_aux(chem_theta, lnR0, cloud=None, lnM=0.0)` | | `(depth [nband], aux, ok)`: the full chain, with the cold certificate. |
+| `native_depth_aux(chem_theta, lnR0, cloud=None)` | | `(depth [nband], aux, ok)`: the full chain, with the cold certificate. The RT takes the chemistry's mass (the `lnM` entry of `chem_theta` where it is sampled). |
 
 Attributes: `chem`, `rt`, `tp_model` (the engine's models); `n_chem`, `n_tp`, `chem_extras`; `chem_rtol`;
 `y_baseline` (`[nz, ni]`); `wl_um` (`[nband]`); `nu_edges` (`[nband + 1]`, cm^-1); `p_art_bar`, `p_chem_bar`.

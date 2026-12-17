@@ -31,13 +31,15 @@ What the retrieval does, with the source of each method. Results and the reasons
 
 ## Parameters
 
-$$\theta = [\ln Z,\ \Delta\ln({\rm C/O}),\ \ln K_{zz},\ [s_o],\ \text{T-P},\ \ln R_0,\ [\ln M],\ \text{cloud},\ [\text{star}],\ \text{offsets},\ \text{noise}]$$
+$$\theta = [\ln Z,\ \Delta\ln({\rm C/O}),\ \ln K_{zz},\ [s_o],\ [\ln M],\ \text{T-P},\ \ln R_0,\ \text{cloud},\ [\text{star}],\ \text{offsets},\ \text{noise}]$$
 
 $s_o$ is ln of the S/O multiple of the baseline, and brackets mark optional entries. The star block (with
 `stellar_contamination`) is $f_{\rm het}$ for each visit, $T_{\rm het}$ and $\Delta T_{\rm phot}$.
 $e^{\ln K_{zz}}$ scales the vulcan3 config's own Kzz profile.
 The chemistry and T-P entries re-converge VULCAN (Tsai et al. 2021) and are the expensive part of every likelihood call.
-$\ln R_0$, $\ln M$ (Gaussian, RT-only) and the cloud parameters (two for `powerlaw` and for `mie`, four for
+The first entries up to the T-P block are the engine's chemistry vector as it stands (`config_schema.chem_extras` gives
+its optional entries, `s_o` then `lnM`, in the engine's `CHEM_EXTRAS` order). $\ln M$ enters the RT too (below);
+$\ln R_0$ and the cloud parameters (two for `powerlaw` and for `mie`, four for
 `powerlaw_mie`, one for `deck`, none for `none`) enter only the RT, and the instrument offsets apply after the spectrum. The `mie` cloud is the
 engine's aerosol term (vulcan-forward `docs/method.md`, "Aerosol"): the Mie extinction of one condensate
 (`mie_species`), uniformly mixed, with a log-normal size distribution of stated width (`mie_ln_sigma`, at most the engine's
@@ -50,6 +52,19 @@ sets: the observed spectrum, the VULCAN baseline config, gravity and radii, and 
 Each prior is uniform on its edges unless noted. `c_o_prior_shape` sets the C/O prior: `log` is uniform in
 $\Delta\ln({\rm C/O})$, `linear` is uniform in C/O itself on the same edges (prior type `exp_uniform`: $e^\theta$ is
 uniform, so $\theta = \ell + \ln(1 + (e^{h-\ell} - 1) z)$ for a uniform $z$, with density $e^\theta / (e^h - e^\ell)$).
+
+With `infer_lnM` the planet mass is free: $\ln M = \ln(M / M_0)$, $M_0$ the case's mass ($g r_p^2 / G$ from
+`tp_gravity_cgs` and `rp_cm`). The chemistry scales its gravity at the vulcan3 config's radius by $e^{\ln M}$
+(vulcan-forward `docs/method.md`, "Parameter vector") and the RT scales GM by the same factor
+(`transmission_depth_r(..., lnM=)`), from the same theta entry (`Pipeline.rt_args`). Both scale GM, but their radius
+anchors differ: the chemistry holds the config's radius near 1 bar and does not follow $\ln R_0$, while the RT holds
+$R_{\rm ref} e^{\ln R_0}$ at `p_ref_bar`, so equal $\ln M$ gives equal GM, not equal $g(P)$. The T-P profile keeps the
+published mass (below). The prior (type `exp_gaussian`) is a normal law in the mass itself, cut at zero:
+$e^\theta = M/M_0 \sim \mathcal{N}(1, \sigma)$ on $M > 0$, with $\sigma$ = `prior_lnM_sigma`, the mass's fractional
+error. With $a = \Phi(-1/\sigma)$, the normal's mass below zero, the map from a uniform $z$ is
+$\theta = \ln(1 + \sigma\,\Phi^{-1}(a + (1 - a) z))$, and the density per unit theta is
+$e^\theta\,\varphi((e^\theta - 1)/\sigma) / (\sigma (1 - a))$, $\varphi$ the standard normal density
+(`pipeline.make_uspace`, `run_nautilus._log_box_prior`). $\Delta T_{\rm phot}$ keeps the plain Gaussian.
 
 With `infer_cloud_fraction` the limb is patchy: the depth is $\phi D_{\rm cloud} + (1 - \phi) D_{\rm clear}$ (Line &
 Parmentier 2016), where $D_{\rm clear}$ drops the cloud terms and keeps Rayleigh. $\phi$ (`cloud_fraction`)
@@ -73,7 +88,8 @@ retrieved $(T_{\rm irr}, \kappa, \gamma)$ are flexible shape parameters of the l
 $T_{\rm int}$, a retrieved $T_{\rm int}$, or with `tp_deep_param="T1bar"` the temperature at `tp_deep_p_bar`, adds
 $\frac{3}{4} T_{\rm int}^4 \tau$ and so sets the deep column. With constant $\kappa$ the deep gradient is 0.25, below the
 adiabat, so the profile never turns convective on its own, and $T_{\rm int}$ is a deep-temperature knob, not the planet's
-measured intrinsic flux. Retrieving T at a deep level puts the prior on the quantity the validity window acts on at that level (the window
+measured intrinsic flux. The optical depth uses `tp_gravity_cgs`, the case's gravity, so the profile does not
+follow a sampled $\ln M$: a stated limitation, of a size not measured. Retrieving T at a deep level puts the prior on the quantity the validity window acts on at that level (the window
 also acts on every level below it, where the profile is hotter, and a deep T below the irradiation-only value has
 no solution: the survey samples $T_{\rm int}$ for that reason):
 $T_{\rm int}$ follows in closed form, since $T^4$ is linear in $T_{\rm int}^4$, and a draw whose $T_{\rm int}^4$ would be
@@ -286,7 +302,7 @@ not a verdict by itself.
 | `base` | The run's own model |
 | `dayside` | Dayside-average photochemistry geometry: `sl_angle` acos(0.5), `f_diurnal` 0.5 |
 | `twolimb` | Two Guillot limbs at Tirr -/+ `TWO_LIMB_DTIRR_K`, depths averaged |
-| `mass` | The planet mass at +-`prior_lnM_sigma` (the run's) in the RT, at frozen chemistry |
+| `mass` | The RT's planet mass at $M_0 (1 \pm \sigma)$, $\sigma$ = `prior_lnM_sigma` (the run's), on the base columns: the chemistry is not re-solved, so the shift is the RT's part of the mass response only |
 | `spot` | The transit-light-source factor of a spotted star: `--spot-t-phot`, `--spot-dt`, `--spot-f`, required |
 
 Every validation artifact records the case's own data identity: the product files its config names and the run's
@@ -296,7 +312,8 @@ FAIL row of `elemental_audit.py`, with the refusal recorded.
 
 The GPU validation set takes the case to measure: `elemental_audit.py`, `resolution_ladder.py`, `top_pressure_ladder.py`
 and `opacity_leave_one_out.py` each need `--spec runs/<case>/<name>.yaml` and write to `output/<case>/validation/`. The
-elemental audit draws the case's whole chemistry block, `s_o` included when the case infers it. The
+elemental audit draws the case's whole chemistry block, `s_o` and `lnM` included when the case infers them (`lnM`
+from its prior through `make_uspace`). The
 resolution ladder's rungs are the case's `art_nlayer` times 1, 1.5 and 2.25, rounded up (67, 101, 151 for 67).
 `posterior_forward_check.py` writes its solves and their comparison into the run's own `validation/` folder.
 
@@ -307,7 +324,7 @@ resolution ladder's rungs are the case's `art_nlayer` times 1, 1.5 and 2.25, rou
 | `lnZ`, `c_o`, `s_o` | ln of the metallicity, C/O and S/O multiples of the baseline |
 | `lnKzz` | ln of the eddy-diffusion multiple |
 | `Tirr`, `Tint`, `T1bar` | Irradiation and interior temperature, the temperature at the deep level |
-| `lnR0`, `lnM` | ln of the radius and mass multiples, RT-only |
+| `lnR0`, `lnM` | ln of the radius multiple (the RT only) and of the mass multiple (the chemistry and the RT) |
 | `phi` | The cloud fraction of the limb (`cloud_fraction`) |
 | `B`, `O_*`, `N`, `Nm` | Binning, offset and group matrices |
 | `R`, `S`, `G`, `W` | The group statistics of the integrated nuisances, the group count, the group weight |

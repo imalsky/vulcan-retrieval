@@ -1,8 +1,9 @@
 """The retrieval forward: chemistry and T-P parameters plus lnR0 to the native transit spectrum.
 
-``chem_theta = [lnZ, dln(C/O), lnKzz, <extras>, <T-P>]``; one T(P) drives the chemistry on the VULCAN grid and the RT on
-the ART grid. Pure JAX and forward-mode differentiable: the runner's ``lax.while_loop`` has no vjp. ``vulcan_chem`` is
-imported before ``exojax_rt`` and ``tp_profile``, in that order on purpose.
+``chem_theta = [lnZ, dln(C/O), lnKzz, <extras>, <T-P>]``, the extras ``s_o`` and ``lnM`` in that order; one T(P) drives
+the chemistry on the VULCAN grid and the RT on the ART grid, and the RT takes the chemistry's ``lnM`` again. Pure JAX
+and forward-mode differentiable: the runner's ``lax.while_loop`` has no vjp. ``vulcan_chem`` is imported before
+``exojax_rt`` and ``tp_profile``, in that order on purpose.
 """
 
 from __future__ import annotations
@@ -167,10 +168,10 @@ class RetrievalForward:
     def chem_solve_cold_diag(self, chem_theta: Array) -> tuple[Array, Any]:
         """Return the converged column and its ``ConvDiag``, in two stages.
 
-        (1) Converge at the retrieved T-P and Kzz with baseline composition: two proposals sharing those entries share
-        this subproblem bit for bit, and it is not gated. (2) Apply the composition to that column and re-converge warm.
-        A one-stage solve loses the lnZ and C/O response under a retrieved T-P. Every ConvDiag field describes the final
-        stage.
+        (1) Converge at the retrieved T-P, Kzz and mass with baseline composition: two proposals sharing those entries
+        share this subproblem bit for bit, and it is not gated. (2) Apply the composition to that column and re-converge
+        warm. A one-stage solve loses the lnZ and C/O response under a retrieved T-P. Every ConvDiag field describes
+        the final stage.
 
         Parameters
         ----------
@@ -297,9 +298,11 @@ class RetrievalForward:
         return (vmr, vmr_h2, vmr_he, T_art, mmw_art)
 
     def native_depth_aux(
-        self, chem_theta: Array, lnR0: Array | float, cloud: Array | None = None, lnM: Array | float = 0.0
+        self, chem_theta: Array, lnR0: Array | float, cloud: Array | None = None
     ) -> tuple[Array, tuple[Any, ...], Array]:
         """Return the native depth through the full chain, with the profiles and the cold certificate.
+
+        The RT takes the chemistry's mass: the ``lnM`` entry of ``chem_theta`` where it is an extra, else M0.
 
         Parameters
         ----------
@@ -310,8 +313,6 @@ class RetrievalForward:
         cloud : jax.Array [2] or [1], optional
             ``[log10 kappac0, alphac]``, ``[log10 P_deck]`` with ``cloud_model="deck"``, ``[log10 X, log10 r_med]``
             with ``cloud_model="mie"``, or the power law's two entries then the condensate's with ``"powerlaw_mie"``.
-        lnM : float, optional
-            ln of the planet-mass multiple, RT-only.
 
         Returns
         -------
@@ -327,6 +328,7 @@ class RetrievalForward:
         y, cd = self.chem_solve_cold_diag(chem_theta)
         ok = (jnp.asarray(cd.conv_normal) > 0.5).astype(y.dtype)
         aux = self.aux_from_y(y, chem_theta)
+        lnM = chem_theta[3 + self.chem_extras.index("lnM")] if "lnM" in self.chem_extras else 0.0
         return self.rt_depth(aux, lnR0, cloud, lnM), aux, jax.lax.stop_gradient(ok)
 
     def rt_depth(

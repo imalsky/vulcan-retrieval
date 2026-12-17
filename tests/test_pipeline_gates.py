@@ -54,21 +54,21 @@ def _column(C_):
     return jnp.broadcast_to((C_[:, 0] + 10.0)[:, None, None], (C_.shape[0], NZ, NI))
 
 
-def _stub_forward(n_tp):
+def _stub_forward(n_tp, n_chem):
     def rt_depth(aux, lnR0, _cloud, _lnM):
         wl = 1e4 / jnp.linspace(1923.0, 3450.0, 400)
         depth = BASE_DEPTH * jnp.exp(2.0 * lnR0) * (1.0 + 0.01 * wl)
         return jnp.where(aux > 10.0 + LNZ_NAN_DEPTH, depth, jnp.nan)
 
-    def native_depth_aux(chem_theta, lnR0, cloud, lnM):
+    def native_depth_aux(chem_theta, lnR0, cloud):
         aux = chem_theta[0] + 10.0
-        return rt_depth(aux, lnR0, cloud, lnM), aux, (chem_theta[0] < LNZ_UNCERTIFIED).astype(jnp.float64)
+        return rt_depth(aux, lnR0, cloud, 0.0), aux, (chem_theta[0] < LNZ_UNCERTIFIED).astype(jnp.float64)
 
     return SimpleNamespace(
         wl_um=1e4 / np.linspace(1923.0, 3450.0, 400),
         nu_edges=np.linspace(1923.0, 3450.0, 401),  # cm^-1: edges of the stub's bands, as the RT reports them
         n_tp=n_tp,
-        n_chem=3,
+        n_chem=n_chem,
         p_art_bar=P_ART,
         p_chem_bar=P_CHEM,
         tp_model=SimpleNamespace(
@@ -105,7 +105,7 @@ def _build(monkeypatch, **over):
         }
     )
     n_tp = sum(s.kind == "tp" for s in C.specs_from_config(cfg))
-    stub = SimpleNamespace(build_retrieval_forward=lambda _cfg: _stub_forward(n_tp))
+    stub = SimpleNamespace(build_retrieval_forward=lambda _cfg: _stub_forward(n_tp, 3 + len(C.chem_extras(cfg))))
     monkeypatch.setitem(sys.modules, "retrieval_framework.retrieval_forward", stub)
     monkeypatch.setattr(retrieval_framework, "retrieval_forward", stub, raising=False)
     monkeypatch.setattr(provenance, "target_manifest", lambda _cfg, _pipe: {"stub": True})
@@ -195,6 +195,33 @@ def test_cold_evaluator_gates_and_exact_log_l(monkeypatch):
     pipe.fwd.chem_rtol = 0.05  # named by the frozen-column check, which no stub row trips
     _, _, ok = pipe.solve_cold(np.asarray(jax.vmap(pipe.theta_from_u)(U[np.array([0, 1, 2, 4])])))
     assert ok.tolist() == [True, False, False, False]
+
+
+def test_the_chemistry_and_the_rt_take_the_same_sampled_mass(monkeypatch):
+    """With infer_lnM the chemistry block ends in lnM, and the RT reads that same entry: the stub chemistry writes the
+    lnM it was given into its column, and the stub RT gives a finite depth only at that lnM.
+    """
+    pipe = _build(monkeypatch, infer_lnM=True)
+    k = pipe.n_chem - 1
+    assert (pipe.n_chem, pipe.names[k], pipe.lnM_idx) == (4, "lnM", k)
+    pipe.set_observations(np.full(pipe.n_bin, BASE_DEPTH), np.full(pipe.n_bin, 2e-4))
+    fwd = pipe.fwd
+    solve, rt = fwd.chem_solve_cold_diag_batch, fwd.rt_depth
+
+    def solve_with_mass(C_, **kw):
+        Y, cd = solve(C_, **kw)
+        return Y.at[:, 1, 0].set(C_[:, k]), cd
+
+    fwd.chem_solve_cold_diag_batch = solve_with_mass
+    fwd.aux_from_y = lambda y, _theta: (y[0, 0], y[1, 0])
+    fwd.rt_depth = lambda aux, lnR0, cloud, lnM: jnp.where(aux[1] == lnM, rt(aux[0], lnR0, cloud, lnM), jnp.nan)
+    U = np.stack([_u(pipe, lnZ=-0.2, Tirr=1500.0, noise_inflation=1.3)] * 2)
+    U[:, k] = [1.3, -0.9]  # two masses away from M0
+    theta = np.asarray(jax.vmap(pipe.theta_from_u)(jnp.asarray(U)))
+    assert np.all(np.abs(theta[:, k]) > 0.05)
+    L, _Y, _refs, st = pipe._make_batch_eval("cold")(jnp.asarray(U), *P._blank_state(pipe, 2), jnp.ones(2, bool))
+    assert np.all(np.asarray(st.conv_ok))
+    assert np.all(np.asarray(L) > constants.REJECT_BELOW), np.asarray(L)
 
 
 def test_warm_evaluator_hands_each_row_its_own_references(monkeypatch):

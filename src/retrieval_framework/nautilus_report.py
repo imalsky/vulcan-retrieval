@@ -388,10 +388,7 @@ def _model_caveats(
             "the run logged, on the log10-b quadrature grid."
         )
     if cfg["infer_lnM"]:
-        caveats.append(
-            "lnM moves the planet mass in the RT only: the chemistry column keeps the "
-            "baseline mass M0, so its gravity does not vary with lnM."
-        )
+        caveats.append("lnM scales GM in the chemistry and the RT, at different radius anchors; the T-P keeps M0.")
     if int(cfg["cold_lanes"]) > 0:
         caveats.append(
             "Lane queue: a draw that starts in a freed lane starts at that tick, so its "
@@ -448,7 +445,9 @@ def _unmodeled_caveat(out: Path) -> str:
 def _identity_caveats(manifest: dict, manifest_digest: str | None, digest: str, code_now: dict) -> list[str]:
     """Return the caveats on whether the identity files and the code are the run's."""
     caveats = []
-    run_code = manifest.get("code") or {}
+    run_code, params = manifest.get("code") or {}, manifest.get("params") or {}
+    if "lnM" in params.get("names", ()) and "exp_gaussian" not in params["prior_types"]:
+        raise ValueError("the run's lnM moved the RT's mass only, an earlier model: report it at the run's commit")
     if manifest_digest != digest.split("|", maxsplit=1)[0]:
         caveats.append(
             "target_manifest.json does not hash to this run's target digest: the identity "

@@ -539,6 +539,8 @@ def test_a_solver_error_aborts_the_run_and_is_not_taken_for_a_rejection(job):
         ("log10_uniform", 0.1, 10.0, np.linspace(0.1, 10.0, 200001)),
         ("gaussian", 5.0, 2.0, np.linspace(-15.0, 25.0, 20001)),  # lo the mean, hi the sigma
         ("exp_uniform", -3.1, 0.5, np.linspace(-3.1, 0.5, 20001)),  # a C/O uniform in the ratio
+        # the mass at sigma 0.5, where the cut at M = 0 holds 2.3 % of the normal: e^theta from 2e-18 to 7
+        ("exp_gaussian", 0.0, 0.5, np.linspace(-40.0, np.log(7.0), 400001)),
     ],
 )
 def test_the_saved_prior_density_integrates_to_one_for_every_prior_kind(kind, lo, hi, x):

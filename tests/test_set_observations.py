@@ -10,15 +10,16 @@ import numpy as np
 import pytest
 
 from conftest import RUN_DIR
+from retrieval_framework import config_schema as C
 from retrieval_framework import pipeline as P
 from retrieval_framework import constants
 from retrieval_framework import provenance
 
 
 N = 5
-# Of sample_prior_u(PRNGKey(0), 16) on the production case, two that certify cold (1, 3, 6, 8, 11 and 13
-# do).
-CERTIFYING_DRAWS = [1, 3]
+# Of sample_prior_u(PRNGKey(0), 16) on the production case, the two that certify cold in the fewest steps (0, 2,
+# 3, 6, 9 and 15 do; the other ten exit at the step cap). The list changes when a parameter moves in theta.
+CERTIFYING_DRAWS = [2, 6]
 # A step floor far too long for the chemistry, at a tolerance no trial there can meet: the column freezes at dt_min.
 FLOOR_S, TIGHT_RTOL = 1.0e6, 1.0e-12
 GOOD_DEPTH = np.linspace(0.01, 0.02, N)
@@ -93,7 +94,7 @@ def test_production_case_assembles_and_evaluates_one_finite_likelihood(monkeypat
     # the nominal state (u = 0) only when its T-P is in the window (the WASP-39b case's is not)
     nominal = int(bool(pipe.tp_valid(pipe.theta_from_u(jax.numpy.zeros(pipe.n_dim)))))
     assert st.shape == (nominal + 2, pipe.n_dim)  # nominal + 2 prior draws
-    box = np.asarray(pipe.prior_types) != "gaussian"  # gaussian: lo, hi = mean, sigma
+    box = np.logical_not(np.isin(pipe.prior_types, C.SIGMA_PRIOR_TYPES))  # no box: lo, hi = mean (or 0), sigma
     assert np.all(st[:, box] >= pipe.param_prior_lo[box])
     assert np.all(st[:, box] <= pipe.param_prior_hi[box])
     assert all(bool(pipe.tp_valid(t)) for t in st), "a screened state is off-window"

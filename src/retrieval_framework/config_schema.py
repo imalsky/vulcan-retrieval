@@ -4,10 +4,10 @@
 The planet and the run live in the spec, ``runs/<case>/<name>.yaml`` (``run_setup.load_spec``). The parameter vector
 is
 
-    theta = [lnZ, dln(C/O), lnKzz, [s_o], <T-P>, lnR0, [lnM], <cloud>, [<star>], offset_g ..., <noise inflation>]
+    theta = [lnZ, dln(C/O), lnKzz, [s_o], [lnM], <T-P>, lnR0, <cloud>, [<star>], offset_g ..., <noise inflation>]
 
-The chemistry and T-P entries re-converge VULCAN, the expensive part of a likelihood call; the rest enter only the RT or
-apply after it. Imports no jax. docs/method.md describes the parameters.
+The chemistry and T-P entries re-converge VULCAN, the expensive part of a likelihood call; lnM enters the RT as well,
+and the rest enter only the RT or apply after it. Imports no jax. docs/method.md describes the parameters.
 """
 
 from __future__ import annotations
@@ -32,6 +32,7 @@ from retrieval_framework import constants
 
 __all__ = [
     "CLOUD_MODELS",
+    "SIGMA_PRIOR_TYPES",
     "Config",
     "ParamSpec",
     "Parameter",
@@ -51,6 +52,8 @@ __all__ = [
 _T = TypeVar("_T")
 
 CLOUD_MODELS = ("powerlaw", "deck", "mie", "powerlaw_mie", "none")
+# The prior types stated as one sigma, not two bounds: a ParamSpec of one has lo 0 and hi the sigma.
+SIGMA_PRIOR_TYPES = ("gaussian", "exp_gaussian")
 
 
 def has_powerlaw(cfg: Any) -> bool:
@@ -237,12 +240,12 @@ class Config:
     truth_T1bar: float | None = None
     prior_lnR0: tuple[float, float] | None = None  # reference-radius log scaling
     truth_lnR0: float | None = None
-    # Planet mass as a nuisance: lnM = ln(M / M0) ~ N(0, prior_lnM_sigma), applied
-    # in the RT at the fixed reference radius (GM scales e^lnM; engine
-    # transmission_depth_r lnM). The chemistry's hydrostatic column and the
-    # Guillot tau keep M0. Off, the mass is fixed at M0 = g rp^2 / G.
+    # Planet mass as a nuisance: lnM = ln(M / M0), with M / M0 ~ N(1, prior_lnM_sigma) cut at M > 0 ("exp_gaussian"),
+    # a chemistry entry after s_o. The chemistry and the RT both scale GM by e^lnM (engine CHEM_EXTRAS "lnM" and
+    # transmission_depth_r lnM); the Guillot tau keeps M0. Off, the mass is fixed at M0 = g rp^2 / G.
     infer_lnM: bool
-    prior_lnM_sigma: float  # the mass error, in ln M; read with lnM fixed too (the forward checks' mass variant)
+    # The mass's fractional error, sigma of M / M0; read with lnM fixed too (the forward checks' mass variant).
+    prior_lnM_sigma: float
     truth_lnM: float | None = None
     prior_offset_ppm: tuple[float, float] | None = None  # per-group depth offset, ppm
     truth_offset_ppm: float | None = None
@@ -341,15 +344,17 @@ class ParamSpec:
     label : str
         Its mathtext label.
     prior_type : str
-        "uniform", "log10_uniform", "exp_uniform" (e^theta uniform) or "gaussian".
+        "uniform", "log10_uniform", "exp_uniform" (e^theta uniform), "gaussian" or "exp_gaussian" (e^theta normal
+        with mean 1, cut at 0).
     lo : float
-        The lower bound; a gaussian's mean.
+        The lower bound; a gaussian's mean; 0 for an exp_gaussian.
     hi : float
-        The upper bound; a gaussian's sigma.
+        The upper bound; the sigma of a gaussian or an exp_gaussian.
     truth : float
         The synthetic-injection value.
     kind : str
-        How the forward consumes it: "chem", "tp", "lnR0", "lnM", "cloud", "star", "offset" or "noise".
+        How the forward consumes it: "chem", "tp", "lnR0", "lnM" (the chemistry and the RT), "cloud", "star", "offset"
+        or "noise".
     """
 
     name: str
@@ -372,9 +377,9 @@ def chem_extras(cfg: Config) -> tuple[str, ...]:
     Returns
     -------
     tuple of str
-        A subset of ``vulcan_chem.CHEM_EXTRAS``.
+        A subset of ``vulcan_chem.CHEM_EXTRAS``, ``("s_o", "lnM")``, in its order.
     """
-    return ("s_o",) if cfg.infer_s_o else ()
+    return tuple(name for name, on in (("s_o", cfg.infer_s_o), ("lnM", cfg.infer_lnM)) if on)
 
 
 class Parameter(NamedTuple):
@@ -420,6 +425,8 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
     ]
     if cfg.infer_s_o:
         out.append(p("s_o", r"$\Delta\ln(\mathrm{S/O})$", "chem"))
+    if cfg.infer_lnM:  # the chemistry's last entry, which the RT reads too
+        out.append(Parameter("lnM", r"$\ln M$", "lnM", "prior_lnM_sigma", "truth_lnM", "exp_gaussian"))
 
     out += [p("Tirr", r"$T_{\rm irr}$ (K)", "tp"), p("log10kappa", r"$\log_{10}\kappa_{\rm IR}$", "tp")]
     if cfg.tp_infer_gamma:
@@ -432,8 +439,6 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
             out.append(p("Tint", r"$T_{\rm int}$ (K)", "tp"))
 
     out.append(p("lnR0", r"$\ln R_0$", "lnR0"))
-    if cfg.infer_lnM:
-        out.append(Parameter("lnM", r"$\ln M$", "lnM", "prior_lnM_sigma", "truth_lnM", "gaussian"))
 
     if cfg.cloud_model == "deck":
         out.append(p("log10P_deck", r"$\log_{10}P_{\rm deck}$", "cloud"))
@@ -492,7 +497,7 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
 
 
 def _check_prior(key: str, prior: Any, gaussian: bool) -> None:
-    """Refuse a uniform prior that is not two finite bounds lo < hi, or a Gaussian sigma that is not finite and > 0."""
+    """Refuse a uniform prior that is not two finite bounds lo < hi, or a sigma that is not finite and > 0."""
     if gaussian:
         if not (math.isfinite(float(prior)) and float(prior) > 0.0):
             raise ValueError(f"{key}={prior!r}: a Gaussian prior's sigma must be finite and > 0")
@@ -525,8 +530,8 @@ def specs_from_config(cfg: Config, groups: list[str] | None = None) -> list[Para
         prior = getattr(cfg, par.prior_key)
         if prior is None:
             raise ValueError(f"{par.prior_key} is unset: the {par.name} parameter needs its prior")
-        _check_prior(par.prior_key, prior, par.prior_type == "gaussian")
-        lo, hi = (0.0, prior) if par.prior_type == "gaussian" else prior
+        _check_prior(par.prior_key, prior, par.prior_type in SIGMA_PRIOR_TYPES)
+        lo, hi = (0.0, prior) if par.prior_type in SIGMA_PRIOR_TYPES else prior
         if par.prior_type == "log10_uniform" and (lo <= 0 or hi <= 0):
             raise ValueError(f"log10_uniform prior needs positive bounds for {par.name}")
         truth = getattr(cfg, par.truth_key)
@@ -562,7 +567,7 @@ def check_truths(specs: list[ParamSpec], *, tp_ok: bool) -> None:
     outside = [
         f"{s.name} truth {s.truth:g} not in its prior [{s.lo:g}, {s.hi:g}]"
         for s in specs
-        if s.prior_type != "gaussian" and not s.lo <= s.truth <= s.hi
+        if s.prior_type not in SIGMA_PRIOR_TYPES and not s.lo <= s.truth <= s.hi
     ]
     if outside:
         raise ValueError(f"{outside}: the sampler cannot reach that truth; move truth_* inside its prior_*")
@@ -846,7 +851,7 @@ def describe_config(cfg: Config, name: str = "") -> str:
         rule("composition, Kzz, mass, clouds"),
         (
             f"    sulfur={'free (s_o)' if cfg.infer_s_o else 'scales with lnZ'}"
-            f"   mass={('N(0, ' + format(cfg.prior_lnM_sigma, 'g') + ') in lnM') if cfg.infer_lnM else 'fixed'}"
+            f"   mass={f'M/M0 ~ N(1, {cfg.prior_lnM_sigma:g}), M > 0' if cfg.infer_lnM else 'fixed'}"
             f"   cloud_model={cfg.cloud_model}"
         ),
         rule("data"),
@@ -857,8 +862,9 @@ def describe_config(cfg: Config, name: str = "") -> str:
         f"{cfg.walltime_seconds / 3600.0:.1f} h" + ("  (no limit)" if cfg.walltime_seconds <= 0 else ""),
         rule(f"parameters ({len(specs)})   [prior : truth]"),
     ]
+    short = {"uniform": "U", "log10_uniform": "log10U", "gaussian": "N", "exp_uniform": "expU", "exp_gaussian": "expN"}
     for s in specs:
-        pt = {"log10_uniform": "log10U", "gaussian": "N", "exp_uniform": "expU"}.get(s.prior_type, "U")
+        pt = short[s.prior_type]
         note = ""
         if s.name == "c_o":
             note = f"  [C/O {math.exp(s.lo) * c_to_o:.2g}-{math.exp(s.hi) * c_to_o:.2g}]"
@@ -869,7 +875,7 @@ def describe_config(cfg: Config, name: str = "") -> str:
         elif s.name == "s_o":
             note = f"  [S/O x{math.exp(s.lo):.2g}-x{math.exp(s.hi):.2g}]"
         elif s.name == "lnM":
-            note = "  [mean, sigma]"
+            note = "  [M/M0 mean 1, sigma]"
         tr = "n/a" if not math.isfinite(s.truth) else f"{s.truth:g}"
         lines.append(f"    {s.name:<17s} {pt}({s.lo:g}, {s.hi:g}){note:<26s}  truth={tr}")
     lines += [bar, ""]

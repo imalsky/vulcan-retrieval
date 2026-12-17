@@ -64,7 +64,12 @@ def _forward(monkeypatch, stage_diag=None, **over):
         nu_edges=np.array([3800.0, 2900.0, 2200.0]),
         aerosol=table,
     )
-    monkeypatch.setattr(RF.vulcan_chem, "build_chem_model", lambda *_a, **_k: chem)
+
+    def build_chem_model(*_a, **kw):
+        chem.build_kw = kw  # what the forward asked the engine for
+        return chem
+
+    monkeypatch.setattr(RF.vulcan_chem, "build_chem_model", build_chem_model)
     monkeypatch.setattr(RF.exojax_rt, "build_rt_model", lambda _profile: rt)
     monkeypatch.setattr(
         RF.tp_profile,
@@ -100,6 +105,29 @@ def test_cold_solve_runs_stage_1_at_baseline_composition(monkeypatch):
     np.testing.assert_array_equal(np.asarray(calls[1][2]["warm_y"]), stage1_y)
     assert (calls[1][2]["lnZ_ref"], calls[1][2]["c_o_ref"], calls[1][2]["s_o_ref"]) == (0.0, 0.0, 0.0)
     assert float(y[0, 0]) == 2.0
+
+
+def test_the_mass_reaches_both_stages_in_the_engines_layout(monkeypatch):
+    """With infer_lnM the chemistry is built with the extras in the engine's order, and both stages take the drawn lnM:
+    stage 1 zeroes only the composition knobs, so its column already has the drawn gravity.
+    """
+    fwd, calls = _forward(monkeypatch, infer_lnM=True)
+    assert fwd.chem.build_kw["chem_extras"] == tuple(RF.vulcan_chem.CHEM_EXTRAS) == ("s_o", "lnM")
+    assert fwd.n_chem == 5
+    theta = jnp.asarray([0.4, -0.3, 1.2, 0.7, -0.15, 1500.0])  # lnZ, c_o, lnKzz, s_o, lnM, the stub's T-P entry
+    fwd.chem_solve_cold_diag(theta)
+    assert calls[0][1].tolist() == pytest.approx([0.0, 0.0, 1.2, 0.0, -0.15, 1500.0])
+    assert calls[1][1].tolist() == pytest.approx(np.asarray(theta).tolist())
+    calls.clear()
+    fwd.chem_solve_cold_diag_batch(jnp.stack([theta, theta]))
+    assert [c[0] for c in calls] == ["queue", "queue"]
+    assert calls[0][1][:, 4].tolist() == calls[1][1][:, 4].tolist() == pytest.approx([-0.15, -0.15])
+    # the full chain has one mass: its RT takes the chemistry's lnM
+    seen = []
+    monkeypatch.setattr(fwd, "aux_from_y", lambda _y, _theta: None)
+    monkeypatch.setattr(fwd, "rt_depth", lambda _aux, _r0, _cloud, lnM: seen.append(float(lnM)) or jnp.zeros(1))
+    fwd.native_depth_aux(theta, 0.0)
+    assert seen == [pytest.approx(-0.15)]
 
 
 def test_batched_solves_share_one_route_at_the_lane_cap(monkeypatch):

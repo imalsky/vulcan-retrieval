@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import math
 import shutil
 import time
 from functools import partial
@@ -538,6 +539,10 @@ def _log_box_prior(pipe: Pipeline, theta: np.ndarray) -> np.ndarray:
             out += theta[:, k] - lo[k] - np.log(np.expm1(hi[k] - lo[k]))
         elif kind == "gaussian":  # lo is the mean, hi the sigma
             out -= 0.5 * ((theta[:, k] - lo[k]) / hi[k]) ** 2 + np.log(hi[k] * np.sqrt(2.0 * np.pi))
+        elif kind == "exp_gaussian":  # e^theta ~ N(1, hi) cut at 0: over 1 - Phi(-1/hi), times de^theta/dtheta
+            cut = 0.5 * math.erfc(1.0 / (hi[k] * math.sqrt(2.0)))
+            out += theta[:, k] - np.log1p(-cut) - np.log(hi[k] * np.sqrt(2.0 * np.pi))
+            out -= 0.5 * (np.expm1(theta[:, k]) / hi[k]) ** 2
         else:
             raise ValueError(f"prior type {kind!r} of parameter {k} has no density here: add its branch")
     return out

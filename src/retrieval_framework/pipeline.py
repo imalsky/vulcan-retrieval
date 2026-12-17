@@ -117,9 +117,9 @@ def make_uspace(
     """Build the map between the prior and an unconstrained u-space.
 
     z = sigmoid(u) in (0,1); "uniform" -> lo + (hi-lo) z, "log10_uniform" -> 10**(log lo + (log hi - log lo) z),
-    "exp_uniform" -> lo + ln(1 + (e^(hi-lo) - 1) z) (e^theta uniform: a C/O uniform in the ratio), "gaussian" ->
-    lo + hi Phi^-1(z) with lo the mean and hi the sigma, so u = logit(z) of a uniform z draws theta exactly from its
-    prior.
+    "exp_uniform" -> lo + ln(1 + (e^(hi-lo) - 1) z) (e^theta uniform), "gaussian" -> lo + hi Phi^-1(z) (lo the mean,
+    hi the sigma), "exp_gaussian" -> ln(1 + hi Phi^-1(a + (1 - a) z)), a = Phi(-1/hi) (e^theta normal with mean 1 and
+    sigma hi, cut at 0: the mass), so u = logit(z) of a uniform z draws theta exactly from its prior.
 
     Parameters
     ----------
@@ -133,16 +133,15 @@ def make_uspace(
     tuple
         ``(theta_from_u, sample_prior_u)``.
     """
-    from jax.scipy.special import ndtri
+    from jax.scipy.special import ndtr, ndtri
 
-    n_dim = len(specs)
     prior_lo = jnp.asarray([s.lo for s in specs], dtype=dtype)
     prior_hi = jnp.asarray([s.hi for s in specs], dtype=dtype)
-    is_log10 = jnp.asarray([1.0 if s.prior_type == "log10_uniform" else 0.0 for s in specs], dtype=dtype)
-    is_gauss = jnp.asarray([1.0 if s.prior_type == "gaussian" else 0.0 for s in specs], dtype=dtype)
-    is_exp = jnp.asarray([1.0 if s.prior_type == "exp_uniform" else 0.0 for s in specs], dtype=dtype)
+    kind = np.asarray([s.prior_type for s in specs])
     lo_lin, span_lin = prior_lo, prior_hi - prior_lo
-    grow_exp = jnp.expm1(jnp.where(is_exp > 0.5, span_lin, 0.0))  # masked: a wide non-exp span would overflow
+    grow_exp = jnp.expm1(jnp.where(kind == "exp_uniform", span_lin, 0.0))  # masked: a wide non-exp span would overflow
+    sig_e = jnp.where(kind == "exp_gaussian", prior_hi, 1.0)  # masked: 1 + sig_e Phi^-1(cut_e + ...) > 0 everywhere
+    cut_e = ndtr(-1.0 / sig_e)  # the normal's mass below e^theta = 0
     lo_log = jnp.log10(jnp.clip(prior_lo, constants.UNDERFLOW_DENOM, None))
     span_log = jnp.log10(jnp.clip(prior_hi, constants.UNDERFLOW_DENOM, None)) - lo_log
 
@@ -150,15 +149,16 @@ def make_uspace(
         """Map a u vector to theta."""
         u = jnp.asarray(u, dtype=dtype)
         z = jax.nn.sigmoid(u)
-        theta_lin = jnp.where(is_exp > 0.5, lo_lin + jnp.log1p(grow_exp * z), lo_lin + span_lin * z)
-        theta_log = 10.0 ** (lo_log + span_log * z)
-        theta_gau = prior_lo + prior_hi * ndtri(z)
-        return jnp.where(is_gauss > 0.5, theta_gau, jnp.where(is_log10 > 0.5, theta_log, theta_lin))
+        theta = jnp.where(kind == "exp_uniform", lo_lin + jnp.log1p(grow_exp * z), lo_lin + span_lin * z)
+        theta = jnp.where(kind == "log10_uniform", 10.0 ** (lo_log + span_log * z), theta)
+        mass = jnp.log1p(jnp.maximum(sig_e * ndtri(cut_e + (1.0 - cut_e) * z), -1.0))  # -1: rounding at the cut
+        theta = jnp.where(kind == "exp_gaussian", mass, theta)
+        return jnp.where(kind == "gaussian", prior_lo + prior_hi * ndtri(z), theta)
 
     def sample_prior_u(rng_key: Array, n_particles: int) -> Array:
         """Draw u of shape [n_particles, n_dim] from the box prior."""
         eps = jnp.asarray(constants.PRIOR_Z_EPS, dtype=dtype)
-        z = jax.random.uniform(rng_key, (n_particles, n_dim), dtype=dtype, minval=eps, maxval=1.0 - eps)
+        z = jax.random.uniform(rng_key, (n_particles, len(specs)), dtype=dtype, minval=eps, maxval=1.0 - eps)
         return jnp.log(z) - jnp.log1p(-z)
 
     return theta_from_u, sample_prior_u
@@ -533,7 +533,7 @@ class Pipeline:
     def _binned_ok(self, theta: Array) -> tuple[Array, Array]:
         """Return (binned model depth, the cold certificate bit); a truth without it is refused."""
         theta = jnp.asarray(theta, dtype=self.dtype)
-        native, _aux, ok = self.fwd.native_depth_aux(theta[: self.n_chem_tp], *self.rt_args(theta))
+        native, _aux, ok = self.fwd.native_depth_aux(theta[: self.n_chem_tp], *self.rt_args(theta)[:2])
         return self._mu_from_depth(native, theta), ok > 0.5
 
     def _gauss_loglik(self, mu: Any, theta: Array) -> Array:

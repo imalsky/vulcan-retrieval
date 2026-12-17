@@ -64,9 +64,11 @@ def test_e2e_gates_fail_a_nan_metric(scripts):
 
 
 def test_e2e_compare_refuses_sides_that_do_not_cover_the_same_draws(scripts, tmp_path):
-    """A missing --part file must not read as a pass on the rows the other side happens to share."""
+    """A missing --part file must not read as a pass on the rows the other side happens to share, and equal draws
+    under another parameter order are not the same draws.
+    """
 
-    def side(name, n):
+    def side(name, n, names=("x",)):
         path = tmp_path / name
         flat = {k: np.zeros(n) for k in ("logL", "acc")}
         np.savez(
@@ -80,13 +82,16 @@ def test_e2e_compare_refuses_sides_that_do_not_cover_the_same_draws(scripts, tmp
             **flat,
             sigma=np.ones(1),
             p_bar=np.ones(1),
-            names=["x"],
+            names=list(names),
             meta=np.asarray('{"rung": "r"}'),
         )
         return str(path)
 
     args = SimpleNamespace(a=side("a.npz", 10), b=[side("b.npz", 4)], worst=1, results=tmp_path)
     with pytest.raises(RuntimeError, match="hold 10 and 4 rows and share 4: a part file is missing"):
+        scripts.e2e.compare(args)
+    args = SimpleNamespace(a=side("a.npz", 4), b=[side("b.npz", 4, names=("y",))], worst=1, results=tmp_path)
+    with pytest.raises(RuntimeError, match="different parameters"):
         scripts.e2e.compare(args)
 
 
@@ -158,7 +163,7 @@ def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):
     # The pipeline's dtype is float64; a process that has not yet imported vulcan3 still runs jax at float32.
     jax.config.update("jax_enable_x64", True)
 
-    n_chem_tp, i_r0, i_m, i_deck = 2, 2, 3, 4
+    n_chem_tp, i_m, i_r0, i_deck = 3, 1, 3, 4  # lnM is the chemistry's last entry, and the RT reads it again
     pipe = SimpleNamespace(
         cfg=SimpleNamespace(infer_cloud_fraction=False),
         n_chem_tp=n_chem_tp,
@@ -177,7 +182,7 @@ def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):
         ),
     )
     pipe.rt_args = lambda th: Pipeline.rt_args(pipe, th)
-    d = scripts.loo.deltas_at(pipe, np.array([0.0, 0.0, 0.01, 0.2, -3.0]), ["H2O"])
+    d = scripts.loo.deltas_at(pipe, np.array([0.0, 0.2, 0.0, 0.01, -3.0]), ["H2O"])
     assert seen["deck"] == pytest.approx(-3.0)
     assert seen["lnM"] == pytest.approx(0.2)
     assert seen["wo_mols"] == ["H2O"]
@@ -185,11 +190,11 @@ def test_the_screen_runs_the_forward_s_cloud_and_mass(scripts):
     np.testing.assert_allclose(d, [[1.0, 0.0]])
     pipe.cfg = SimpleNamespace(infer_cloud_fraction=True)
     with pytest.raises(ValueError, match="patchy-cloud"):
-        scripts.loo.deltas_at(pipe, np.array([0.0, 0.0, 0.01, 0.2, -3.0]), ["H2O"])
+        scripts.loo.deltas_at(pipe, np.array([0.0, 0.2, 0.0, 0.01, -3.0]), ["H2O"])
 
 
 def test_the_mass_variant_bins_its_shift_as_the_likelihood_does(scripts):
-    """The lnM shift goes through the likelihood's binning, so a stellar factor scales it as it scales the model."""
+    """The mass shift is M0 (1 +- sigma) and goes through the likelihood's binning, as a stellar factor shows."""
     import jax
     import jax.numpy as jnp
 
@@ -202,7 +207,7 @@ def test_the_mass_variant_bins_its_shift_as_the_likelihood_does(scripts):
         rt_args=lambda _th: (0.0, None, 0.0),
         _mu_from_depth=lambda depth, _th: 2.0 * jnp.asarray(depth),  # a stellar factor of 2
         fwd=SimpleNamespace(
-            aux_from_y=lambda _y, _c: 0.0, rt_depth=lambda _aux, _r0, _cloud, lnM: jnp.array([1.0, 2.0]) * (1.0 + lnM)
+            aux_from_y=lambda _y, _c: 0.0, rt_depth=lambda _aux, _r0, _cloud, lnM: jnp.array([1.0, 2.0]) * jnp.exp(lnM)
         ),
     )
     got = scripts.check._mass(pipe, np.zeros((1, 3)), 0.1)

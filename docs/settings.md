@@ -92,8 +92,8 @@ The `config` block holds fields of `config_schema.Config`. A key belongs to one 
 | `c_o_prior_shape` | `log`, `linear` | The C/O prior: uniform in dln(C/O), or in C/O |
 | `infer_s_o` | bool | Fit S/O. Needs S in the case's `atom_list`. |
 | `baseline_metallicity_solar` | x solar | The case file's metallicity. It must match the file's O/H within `constants.BASELINE_METALLICITY_RTOL`. |
-| `infer_lnM` | bool | Fit the planet mass in the RT |
-| `prior_lnM_sigma` | ln M, above 0 | The sigma of the Gaussian mass prior. Stated with the mass fixed too: a forward check reads it. |
+| `infer_lnM` | bool | Fit the planet mass, in the chemistry and the RT |
+| `prior_lnM_sigma` | fraction, above 0 | The mass's fractional error: M / M0 is normal with mean 1 and this sigma, cut at 0. Stated with the mass fixed too: a forward check reads it. |
 | `infer_noise_inflation` | bool | Fit a noise factor |
 | `integrate_nuisance` | bool | Integrate the offsets and noise factors out of the likelihood. Needs `infer_offsets` or `infer_noise_inflation`. |
 | `generate_synthetic_data` | bool | Fit a spectrum injected at the `truth_*` values |
@@ -127,7 +127,8 @@ The `config` block holds fields of `config_schema.Config`. A key belongs to one 
 ### Priors and truths
 
 A uniform prior is `[lo, hi]`, finite, with `lo < hi`. A Gaussian prior is one number, its sigma, above 0, with mean
-0. A synthetic truth must lie inside its prior, and its T-P inside the window. [Method](method.md), section
+0; so is the mass's `exp_gaussian`, where $e^\theta$ = M / M0 has mean 1 and is cut at 0. A synthetic truth must lie
+inside its prior (a sigma prior has no edges), and its T-P inside the window. [Method](method.md), section
 "Parameters", describes each parameter.
 
 | Parameter | Sampled when | Prior key | Truth key | Prior type, unit |
@@ -136,13 +137,13 @@ A uniform prior is `[lo, hi]`, finite, with `lo < hi`. A Gaussian prior is one n
 | `c_o` | always | `prior_c_o` | `truth_c_o` | uniform, or `exp_uniform` with `c_o_prior_shape: linear`. The upper edge stays below the fixed-O bound. |
 | `lnKzz` | always | `prior_lnKzz` | `truth_lnKzz` | uniform |
 | `s_o` | `infer_s_o` | `prior_s_o` | `truth_s_o` | uniform |
+| `lnM` | `infer_lnM` | `prior_lnM_sigma` | `truth_lnM` | `exp_gaussian`: M / M0 = $e^{\ln M}$ normal with mean 1, cut at 0 |
 | `Tirr` | always | `prior_Tirr` | `truth_Tirr` | uniform, K |
 | `log10kappa` | always | `prior_log10kappa` | `truth_log10kappa` | uniform, log10 cm^2 g^-1 |
 | `log10gamma` | `tp_infer_gamma` | `prior_log10gamma` | `truth_log10gamma` | uniform |
 | `Tint` | `tp_deep_param: Tint` | `prior_Tint` | `truth_Tint` | uniform, K |
 | `T1bar` | `tp_deep_param: T1bar` | `prior_T1bar` | `truth_T1bar` | uniform, K |
 | `lnR0` | always | `prior_lnR0` | `truth_lnR0` | uniform |
-| `lnM` | `infer_lnM` | `prior_lnM_sigma` | `truth_lnM` | Gaussian |
 | `log10P_deck` | `cloud_model: deck` | `prior_log10P_deck` | `truth_log10P_deck` | uniform, log10 bar |
 | `log10kappa_cloud` | `powerlaw` or `powerlaw_mie` | `prior_log10kappa_cloud` | `truth_log10kappa_cloud` | uniform, log10 cm^2 g^-1 at 3.5 um |
 | `cloud_alpha` | `powerlaw` or `powerlaw_mie` | `prior_cloud_alpha` | `truth_cloud_alpha` | uniform |

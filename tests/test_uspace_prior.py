@@ -4,6 +4,7 @@ Light: imports pipeline (jax) but never builds the VULCAN forward.
 """
 
 import importlib.util
+from types import SimpleNamespace
 
 import numpy as np
 import jax
@@ -76,7 +77,7 @@ def test_gaussian_prior_is_mean_plus_sigma_times_the_normal_quantile():
     """
     specs = [
         ParamSpec("a", "a", "uniform", -2.0, 3.0, 0.0, "chem"),
-        ParamSpec("lnM", "lnM", "gaussian", 0.0, 0.11, 0.0, "lnM"),
+        ParamSpec("delta_T_phot", "delta_T_phot", "gaussian", 0.0, 0.11, 0.0, "star"),
     ]
     f, s = P.make_uspace(specs, jnp.float64)
     th0 = np.asarray(f(jnp.zeros(2)))
@@ -85,23 +86,61 @@ def test_gaussian_prior_is_mean_plus_sigma_times_the_normal_quantile():
     assert abs(TH[:, 1].mean()) < 0.002
     assert abs(TH[:, 1].std() - 0.11) < 0.002
     assert abs(TH[:, 0].mean() - 0.5) < 0.03
-    # the layout: the gaussian lnM sits after lnR0, the extras after lnKzz
-    cfg = case_config(infer_lnM=True, infer_s_o=True, cloud_model="deck")
-    names = [sp.name for sp in C.specs_from_config(cfg)]
-    assert names == [
-        "lnZ",
-        "c_o",
-        "lnKzz",
-        "s_o",
-        "Tirr",
-        "log10kappa",
-        "log10gamma",
-        "lnR0",
-        "lnM",
-        "log10P_deck",
-    ]
-    assert C.chem_extras(cfg) == ("s_o",)
-    assert next(sp for sp in C.specs_from_config(cfg) if sp.name == "lnM").prior_type == "gaussian"
+
+
+def test_exp_gaussian_prior_draws_the_mass_ratio_normal_and_cut_at_zero():
+    """An exp_gaussian dimension (the mass, hi = sigma) draws M / M0 = e^theta from N(1, sigma) cut at M > 0, and the
+    posterior file's density is that law per unit theta: mean 1 and sd sigma at the cases' 0.11; at 0.5, where the cut
+    holds 2.3 % of the normal, the truncated normal's moments and its histogram, which no uncut map gives.
+    """
+    from scipy.stats import truncnorm
+
+    from retrieval_framework import run_nautilus as RN
+
+    n = 200_000
+    for sigma in (0.11, 0.5):
+        f, s = P.make_uspace([ParamSpec("lnM", "lnM", "exp_gaussian", 0.0, sigma, 0.0, "lnM")], jnp.float64)
+        th = np.asarray(jax.vmap(f)(s(jax.random.PRNGKey(3), n)))[:, 0]
+        assert np.all(np.isfinite(th))
+        m = np.exp(th)
+        law = truncnorm(-1.0 / sigma, np.inf, loc=1.0, scale=sigma)
+        if sigma < 0.2:  # the cut is 1e-19 of the normal here: the plain N(1, sigma)
+            assert abs(m.mean() - 1.0) < 4.0 * sigma / np.sqrt(n)
+            assert abs(m.std() - sigma) < 4.0 * sigma / np.sqrt(2.0 * n)
+        else:  # the truncated mean is 1.028, 25 standard errors from 1
+            assert abs(m.mean() - law.mean()) < 4.0 * law.std() / np.sqrt(n)
+            assert abs(m.std() - law.std()) < 4.0 * law.std() / np.sqrt(2.0 * n)
+        edges = np.linspace(th.min(), th.max(), 61)
+        pipe = SimpleNamespace(prior_types=["exp_gaussian"], param_prior_lo=np.zeros(1), param_prior_hi=np.r_[sigma])
+        dens = np.exp(RN._log_box_prior(pipe, edges[:, None]))
+        np.testing.assert_allclose(dens, law.pdf(np.exp(edges)) * np.exp(edges), rtol=1e-9)
+        expected = n * np.diff(law.cdf(np.exp(edges)))
+        counts = np.histogram(th, edges)[0]
+        filled = expected > 20.0
+        chi2 = np.sum((counts[filled] - expected[filled]) ** 2 / expected[filled])
+        assert chi2 < filled.sum() + 5.0 * np.sqrt(2.0 * filled.sum()), (sigma, chi2, filled.sum())
+    # the map itself, point for point against the truncated normal's quantiles, into both tails
+    z = np.r_[np.geomspace(1e-12, 0.5, 40), 1.0 - np.geomspace(1e-6, 0.5, 40)]
+    for sigma in (0.02, 0.11, 0.2):
+        f, _ = P.make_uspace([ParamSpec("lnM", "lnM", "exp_gaussian", 0.0, sigma, 0.0, "lnM")], jnp.float64)
+        th = np.asarray(jax.vmap(f)(jnp.asarray(np.log(z) - np.log1p(-z))[:, None]))[:, 0]
+        np.testing.assert_allclose(np.exp(th), truncnorm(-1.0 / sigma, np.inf, loc=1.0, scale=sigma).ppf(z), rtol=1e-8)
+        assert not np.any(np.isnan(np.asarray(jax.vmap(f)(jnp.asarray([[-50.0], [-800.0]])))))  # rounding at the cut
+
+
+@pytest.mark.parametrize(("s_o", "lnM"), [(True, True), (True, False), (False, True)])
+def test_the_mass_is_the_last_entry_of_the_chemistry_block(s_o, lnM):
+    """With infer_lnM, lnM follows s_o (or lnKzz) in theta and in chem_extras, the engine's order, so theta[:n_chem] is
+    the engine's chemistry vector as it stands; the T-P entries, lnR0 and the cloud follow.
+    """
+    cfg = case_config(infer_lnM=lnM, infer_s_o=s_o, cloud_model="deck")
+    extras = [name for name, on in (("s_o", s_o), ("lnM", lnM)) if on]
+    specs = C.specs_from_config(cfg)
+    names = [sp.name for sp in specs]
+    assert C.chem_extras(cfg) == tuple(extras)
+    assert names == ["lnZ", "c_o", "lnKzz", *extras, "Tirr", "log10kappa", "log10gamma", "lnR0", "log10P_deck"]
+    if lnM:
+        assert specs[names.index("lnM")].prior_type == "exp_gaussian"
 
 
 # find_spec, not importorskip: importing exojax before vulcan_chem breaks the

@@ -447,6 +447,24 @@ def test_a_warm_run_is_reported_with_its_own_guards_and_spot_check(tmp_path, mon
         assert text in warm
 
 
+def test_a_run_whose_mass_moved_the_rt_only_is_refused(tmp_path, monkeypatch):
+    """A run whose manifest holds lnM under another prior than exp_gaussian was made before the mass entered the
+    chemistry: it is not described as the current model.
+    """
+    _run_dir(tmp_path)
+    monkeypatch.setattr(provenance, "_versions", lambda: {"jax": "0.6.2"})
+    cfg = json.loads((tmp_path / "config.json").read_text())
+    (tmp_path / "config.json").write_text(json.dumps({**cfg, "infer_lnM": True}))
+    manifest = json.loads((tmp_path / provenance.MANIFEST_FILE).read_text())
+    for kind in ("gaussian", "exp_gaussian"):
+        params = {"names": ["lnZ", "lnM"], "prior_types": ["uniform", kind]}
+        (tmp_path / provenance.MANIFEST_FILE).write_text(json.dumps({**manifest, "params": params}))
+        if kind == "gaussian":
+            with pytest.raises(ValueError, match="earlier model"):
+                NR.certificate(tmp_path)
+    assert any(c.startswith("lnM scales GM in the chemistry") for c in NR.certificate(tmp_path)["caveats"])
+
+
 def test_a_cold_run_has_no_warm_caveat(tmp_path, monkeypatch):
     _run_dir(tmp_path)
     monkeypatch.setattr(provenance, "_versions", lambda: {"jax": "0.6.2"})

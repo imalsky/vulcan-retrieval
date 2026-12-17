@@ -203,7 +203,7 @@ def capped_smoke_pipe(tmp_path_factory):
 
 
 # Every v5 model option at once (tests/test_v5_options.py): sulfur free, T at 1 bar as the deep parameter, the
-# Gaussian mass nuisance, the grey deck.
+# mass nuisance, the grey deck.
 V5_SMOKE = {
     "infer_s_o": True,
     "prior_s_o": (-2.302585092994046, 2.302585092994046),  # a factor of ten either way

@@ -54,7 +54,7 @@ continuum, H2 and He Rayleigh scattering and the cloud. The spectrum is averaged
 | Composition | The metallicity, C/O and, if chosen, S/O. Each is a multiple of the planet's starting value. He/H is fixed. |
 | Vertical mixing | One factor that scales the planet's eddy-diffusion profile. |
 | Temperature | The analytic profile of an irradiated atmosphere (Guillot 2010). Its parameters are the irradiation temperature and the infrared opacity. The ratio of the visible opacity to the infrared opacity, and a deep temperature, are fitted if chosen. |
-| Radius and mass | These change the spectrum only, not the chemistry. The mass is fitted if chosen, with a Gaussian prior on its logarithm. |
+| Radius and mass | The radius changes the spectrum only. The mass is fitted if chosen and changes the chemistry's gravity and the spectrum, not the temperature profile; its prior is a normal distribution in the mass itself, cut at zero. |
 | Cloud | A power-law opacity, a grey deck, a Mie condensate cloud, the power law with the Mie cloud, or none. A patchy cloud fraction is fitted if chosen. |
 | Star | If chosen: the covering fraction of heterogeneities for each visit, their temperature and the photosphere's temperature offset. |
 | Instruments | An offset between instruments, and a noise factor for each. |

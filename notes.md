@@ -7,12 +7,14 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 ## Current state
 
 - Version 0.28.0: the v5 model options (T at a deep level in place of Tint, the window on the chemistry grid, `s_o`, a
-  Gaussian `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
-  pyproject floors: vulcan-forward>=0.39.0 (the k-tables passed to the evaluators' jit as an argument, so the
+  free `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
+  pyproject floors: vulcan-forward>=0.40.0 (the chemistry takes the planet mass as its entry `lnM`; 0.39.0 passed the
+  k-tables to the evaluators' jit as an argument, so the
   compiled program fits the persistent cache; 0.38.0 is the engine without the H- continuum, which the maintainer decided to remove
   from both repos; 0.37.0 brought the column composition shift of the stage-2 starts, 0.36.0 the aerosol continuum that
   `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet
-  released) and vulcan-forward `16a377a` (0.39.0, not yet released), jax 0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
+  released) and vulcan-forward `0e4f97f` (0.40.0, not yet released), jax
+  0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
   `runtime` block), one chemistry program per draw (v5: rtol 0.05 within 5000 accepted steps; v4 ran the presolve chain,
@@ -1106,10 +1108,24 @@ HPC
     to 7.6 bar as well as the RT grid (through v4 only to the RT bottom, 7 bar: 0.7% of prior draws passed it but
     exceeded 2980 K at the chemistry bottom [M, outside review]). Through v4 Tint was free (Khorshid et al. 2024, arXiv
     2405.12061, retrieve it log-flat).
-  - The planet mass is a nuisance ln(M/M0) ~ N(0, 0.11) about M0 = 0.2785 MJ (g = 422 cm/s^2 at 1.279 RJ; W39b.yaml
-    `Mp`; fixed through v4), applied in the RT at the fixed reference radius, so gravity trades with metallicity through
-    the scale height. The chemistry's hydrostatic column keeps M0; the few-% gravity inconsistency in H is a stated
-    limitation.
+  - The planet mass is a nuisance about M0 = 0.2785 MJ (g = 422 cm/s^2 at 1.279 RJ; W39b.yaml `Mp`; fixed through
+    v4), so gravity trades with metallicity through the scale height. v5 ran it as ln(M/M0) ~ N(0, 0.11) in the RT only,
+    the chemistry's column at M0. The maintainer then decided that it act on the chemistry too, with a normal prior in
+    the mass itself cut at zero: M/M0 ~ N(1, `prior_lnM_sigma`) on M > 0 (prior type `exp_gaussian`; docs/method.md
+    "Parameters"). The chemistry (vulcan-forward 0.40.0, `CHEM_EXTRAS` "lnM") and the RT both scale GM by e^lnM, from
+    one theta entry; their radius anchors differ (the config's radius near 1 bar against R_ref e^lnR0 at `p_ref_bar`),
+    so equal lnM is equal GM, not equal g(P), and the Guillot optical depth keeps M0 ("Physics assumptions and
+    limitations"). An outside review of the change found the prior, its density, the layout, the warm starts
+    and the cold check correct, and the prior map without a mass bitwise unchanged; from it: the full-chain depth
+    (`native_depth_aux`) takes the RT's mass from the chemistry entry and has no mass argument; the map is clipped at
+    the cut (rounding gave NaN at z below 1e-20 for sigma 0.17 and above); a run whose manifest has no `exp_gaussian`
+    prior is refused by the certificate; `e2e_check` compares parameter names; the forward checks' mass variant moves
+    the mass to M0 (1 +- sigma). The physical response of the mass is tested in the engine
+    (`test_lnm_scales_the_chemistry_gravity_as_a_heavier_planet`,
+    `test_lnr0_and_lnm_are_the_model_rebuilt_at_that_radius_and_mass`); this repo's tests cover the routing.
+    On the WASP-39b test case 6 of 16 seeded prior draws certify cold, as before the change (other draws, since the
+    entry moved in theta); the other ten exit at the step cap, and the two of lowest mass among them cap with the mass
+    set to M0 too [M].
   - Sulfur is a free ln(S/O) on top of lnZ (the engine side is vulcan-forward's).
   - The certifying cap stays at 5000; the Kzz headline prior is x0.1 to x30 (x10 is the full H w_rms of the Tsai+2023
     GCM; v4 ran x0.1 to x1000). A longer step budget at low Kzz was declined ("Ideas not adopted"). Kzz is reported
@@ -1136,7 +1152,8 @@ HPC
   result work (sensitivity runs, how a number is quoted) waits for the paper plan, which designs those tests.
 - v5 model options (0.28.0; the chemistry block's order is a CLAUDE.md rule): the warm references and the anchors are
   three wide (lnZ, c_o, s_o; an anchor file of another width is refused) and stage 1 zeroes all three composition
-  knobs. `lnM` follows `lnR0` with the first Gaussian prior type (`make_uspace`: mean + sigma Phi^-1(z));
+  knobs. `lnM` is the chemistry block's last entry, after `s_o` (v5 had it after `lnR0`, Gaussian in ln M), so the
+  anchors, which key on the chemistry block, hold it;
   `cloud_model="deck"` replaces the two power-law entries by `log10P_deck` (an opaque grey deck below a free pressure).
   `make_loglike(rejects=)` writes every rejected draw with its class (`rejected/`); the certificate's `derived` block
   (docs/method.md "Report") reads Kzz at 1 mbar on the case's own profile, its floor weights at 1.5x and 2x the prior's
@@ -1849,6 +1866,13 @@ HPC
   checks below. logZ_box is comparable only between runs with the same chemistry and rejection rule.
 - Guillot T-P, f = 1/4, no convective adjustment: (Tirr, kappa, gamma, the deep parameter) shape one 1D limb; the deep
   parameter is a deep-temperature knob (Tint through v4, T at 1 bar from v5). One profile drives both grids.
+- With a free mass (`infer_lnM`, after v5) the chemistry and the RT share GM e^lnM, but the chemistry holds the config's
+  radius near 1 bar and does not follow lnR0, while the RT holds R_ref e^lnR0 at `p_ref_bar`: equal lnM gives equal GM,
+  not equal g(P). The Guillot optical depth keeps the case's gravity (M0), so the T-P does not follow lnM. Gravity
+  enters that profile only through kappa P / g, and kappa is sampled, so a mass ratio m is the same profile at kappa
+  times m: a shift of at most 0.08 dex in log10kappa for a 17 % mass error, which matters only at a kappa prior edge
+  (an outside review's check: compensated profiles agree to 4e-13 K) [I]. The size of the anchor difference is not
+  measured [I].
 - Closed column; lnZ / c_o (and s_o from v5) are exact column-ratio directions; fixed-O C/O keeps each layer's oxygen
   while b_z > 0. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
   temperature: `T_cross_sp` is empty in every config and vulcan-forward refuses a non-empty list (its per-proposal
@@ -1916,6 +1940,10 @@ HPC
 - k-table floor 1e-5 bar: <= 1.53 ppm per node. T-P table constant fill above 5.35e-6 bar: a +-200 K ramp moves the
   depth 17.5 / 68.0 ppm (a bracket).
 - Known and deliberately untracked:
+  - A sigma prior (`gaussian`, `exp_gaussian`) accepts a non-finite synthetic truth (`check_truths` tests a box
+    only), and a unit-cube point of exactly 0 or 1 maps to an infinite theta, as it always did for `gaussian`.
+  - `validation/elemental_audit.py` draws every composition entry uniformly between its bounds, so a C/O prior
+    uniform in the ratio (`exp_uniform`) is audited on draws uniform in its log.
   - Anchors and tallies are written before nautilus checkpoints the batch: a crash between them redraws that batch,
     which starts from its own columns, and the tally counts it twice (`docs/method.md`, "Warm starts").
   - `opacity_leave_one_out.py` reads an archived run through the current names and priors: use it on the run it came

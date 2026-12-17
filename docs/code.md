@@ -266,7 +266,7 @@ These `config` keys choose the model. The last column gives the part of the code
 | `tp_infer_Tint`, `tp_deep_param` | fit a deep temperature, as `Tint` or as `T1bar`, the temperature at `tp_deep_p_bar` | the temperature profile |
 | `molecules` | the absorbers of the spectrum | ExoJAX, the spectrum |
 | `cloud_model` | `powerlaw` is a power-law opacity. `deck` is a grey cloud deck. `mie` is one condensate's Mie extinction. `powerlaw_mie` is both power law and condensate. `none` is no cloud. | ExoJAX, the spectrum |
-| `infer_lnM` | fit the planet mass | ExoJAX, the spectrum. The chemistry keeps the fixed mass. |
+| `infer_lnM` | fit the planet mass | vulcan3 and ExoJAX: the chemistry's gravity and the spectrum. The temperature profile keeps the fixed mass. |
 | `infer_cloud_fraction` | fit the cloud's share of the limb: the depth mixes a cloudy and a clear spectrum | vulcan-retrieval, the RT depth |
 | `c_o_prior_shape` | `log`: C/O prior uniform in ln(C/O); `linear`: uniform in C/O | vulcan-retrieval, the prior map |
 | `stellar_contamination` | fit unocculted spots or faculae: a covering fraction per visit (`het_visits`) and two temperatures, with the host's `star_teff_k` and `star_logg_cgs` | vulcan-retrieval, the binned depth |

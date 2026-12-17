@@ -2,7 +2,7 @@
 
     python validation/elemental_audit.py --spec runs/<case>/<name>.yaml --n 30 [--converge]
 
-Draws the case's chemistry block (lnZ, c_o, lnKzz and the extras it infers, s_o among them) from its priors, and checks
+Draws the case's chemistry block (lnZ, c_o, lnKzz and the extras it infers, s_o and lnM) from its priors, and checks
 the column ratios to H against the theta targets, dln(C/O) against c_o, the per-layer density closure, atom_ini
 against the initial column, and that the smallest repair factor stays above 0. With --converge it also reports the
 post-convergence drift of the column totals against atom_ini. Exit code 0 means all gates pass.
@@ -64,13 +64,24 @@ def main() -> int:
     chem = vulcan_chem.build_chem_model(profile, chem_extras=C.chem_extras(cfg))
     # the groups as the run has them: a per-group inflation names its parameters by them
     groups = list(OBS.load_real_observations(cfg)["groups"]) if cfg.obs_dir else ["SYNTH"]
-    chem_specs = [s for s in C.specs_from_config(cfg, groups=groups) if s.kind == "chem"]
+    specs = C.specs_from_config(cfg, groups=groups)
+    chem_specs = [s for s in specs if s.kind == "chem"]
     names = [s.name for s in chem_specs]
 
     rng = np.random.default_rng(args.seed)
     lo = np.array([s.lo for s in chem_specs] + [0.0])
     hi = np.array([s.hi for s in chem_specs] + [0.0])
     draws = lo + (hi - lo) * rng.random((args.n, len(lo)))
+    mass = [s for s in specs if s.kind == "lnM"]  # the engine's last chemistry entry, after the composition ones
+    if mass:  # its prior has no box: draw it through the run's own map from u
+        import jax.numpy as jnp
+
+        from retrieval_framework.pipeline import make_uspace
+
+        z = rng.random((args.n, 1))
+        lnm = np.asarray(make_uspace(mass, jnp.float64)[0](jnp.asarray(np.log(z) - np.log1p(-z))))[:, 0]
+        draws = np.insert(draws, len(chem_specs), lnm, axis=1)
+        names.append("lnM")
 
     worst = {"ratio": 0.0, "dco": 0.0, "dens": 0.0, "atom": 0.0, "repair": np.inf}
     fails = 0

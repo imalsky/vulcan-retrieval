@@ -118,6 +118,8 @@ def _draw_set(args, pipe, names):
         z = np.load(args.u_from)
         if not np.array_equal(z["rows"], np.arange(len(z["rows"]))):
             raise RuntimeError(f"{args.u_from} holds a slice; pass the full set")
+        if list(z["names"]) != names:
+            raise RuntimeError(f"{args.u_from} holds the parameters {list(z['names'])}, not the spec's {names}")
         return np.array(z["u"], np.float64), np.zeros(int(json.loads(str(z["meta"]))["n_corners"])), {}
     U = np.array(pipe.sample_prior_u(jax.random.PRNGKey(args.seed), args.draws), np.float64)
     corners = _corners(pipe, names, U[np.argmin((U**2).sum(axis=1))])[: len(U)]
@@ -282,6 +284,8 @@ def compare(args) -> int:
         )
     if not np.array_equal(a["u"][ia], b["u"][ib]):
         raise RuntimeError("the two files hold different draws for the same rows")
+    if list(a["names"]) != list(b["names"]):
+        raise RuntimeError(f"the two files hold different parameters: {a['names']} and {b['names']}")
     ok_a = a["certified"][ia] & (a["logL"][ia] > constants.REJECT_BELOW)
     ok_b = b["certified"][ib] & (b["logL"][ib] > constants.REJECT_BELOW)
     both = ok_a & ok_b

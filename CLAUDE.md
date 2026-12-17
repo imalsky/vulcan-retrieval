@@ -106,7 +106,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   (`provenance.write_case_variant` in code). A run copies its vulcan3 config into its output directory, the spec
   digest covers both files, and a re-solve refuses a vulcan3 config edited since the run.
 - The chemistry block `[lnZ, c_o, lnKzz, <extras>]` is positional (`theta[0:n_chem]`, then the T-P entries; the extras
-  are `config_schema.chem_extras`: `s_o` with `infer_s_o`), and the first three are always inferred: never add a drop
+  are `config_schema.chem_extras`: `s_o` with `infer_s_o`, then `lnM` with `infer_lnM`, the engine's order; the RT reads
+  the same `lnM` entry through `Pipeline.rt_args`), and the first three are always inferred: never add a drop
   path. Read the block through `pipe.n_chem` / `pipe.n_chem_tp`,
   never a literal 3.
 - `set_observations` validates at the API boundary (`pipeline.validate_observations`): mask invalid bins before

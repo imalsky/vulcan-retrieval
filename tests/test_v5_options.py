@@ -1,5 +1,5 @@
 """The v5 model options together on the real smoke pipeline: sulfur free, T at 1 bar
-as the deep parameter, the Gaussian mass nuisance and the grey deck. One invariant: the
+as the deep parameter, the mass nuisance and the grey deck. One invariant: the
 pipeline builds, its layout is the engine's, a prior draw evaluates through the
 cold batched evaluator with three-wide references, and the v4 layout is
 unchanged when every option is off. Slow (full tier): builds and compiles the
@@ -26,13 +26,14 @@ def test_v5_options_build_sample_and_evaluate(v5_smoke_pipe, smoke_pipe):
     cfg = pipe.cfg
     # the tolerance baked into the program is the vulcan3 config's, not any positive number
     assert pipe.fwd.chem_rtol == provenance.run_case(cfg.vulcan_cfg_name)["rtol"]
-    # the layout: the engine's chemistry block, then the T-P block with T1bar, lnR0, the Gaussian lnM, the deck
-    assert pipe.n_chem == 4
-    assert pipe.fwd.chem.chem_extras == ("s_o",)
-    assert pipe.names[: pipe.n_chem_tp] == ["lnZ", "c_o", "lnKzz", "s_o", "Tirr", "log10kappa", "T1bar"]
-    assert pipe.names[pipe.n_chem_tp : pipe.n_chem_tp + 3] == ["lnR0", "lnM", "log10P_deck"]
+    # the layout: the engine's chemistry block ending in lnM, then the T-P block with T1bar, lnR0, the deck
+    assert pipe.n_chem == 5
+    assert pipe.fwd.chem.chem_extras == ("s_o", "lnM")
+    assert pipe.names[: pipe.n_chem_tp] == ["lnZ", "c_o", "lnKzz", "s_o", "lnM", "Tirr", "log10kappa", "T1bar"]
+    assert pipe.names[pipe.n_chem_tp : pipe.n_chem_tp + 2] == ["lnR0", "log10P_deck"]
     assert pipe.fwd.tp_model.deep_param == "T1bar"
-    assert next(s for s in C.specs_from_config(cfg, groups=pipe.groups) if s.name == "lnM").prior_type == "gaussian"
+    lnM = next(s for s in C.specs_from_config(cfg, groups=pipe.groups) if s.name == "lnM")
+    assert lnM.prior_type == "exp_gaussian"
     # every accepted prior draw's profile is inside the opacity window on the ART grid and inside the thermo data's
     # range down to the chemistry bottom
     U = pipe.sample_prior_u(jax.random.PRNGKey(0), 4)

@@ -6,9 +6,9 @@
     python validation/posterior_forward_check.py compare <base.npz> <variant.npz>
 
 ``run`` solves seeded weighted posterior rows cold on the run's own pipeline with the variant's change. ``compare``
-reports the worst per-bin |shift| / sigma and the band-mean shifts in the SO2 and CO2 bands. The mass variant moves lnM
-by the run's ``prior_lnM_sigma``; the spotted star is the user's, named on the command line. The variants are in
-docs/method.md.
+reports the worst per-bin |shift| / sigma and the band-mean shifts in the SO2 and CO2 bands. The mass variant moves the
+RT's mass by the run's ``prior_lnM_sigma`` (a fraction of the mass) on the base columns, not the chemistry's; the
+spotted star is the user's, named on the command line. The variants are in docs/method.md.
 """
 
 from __future__ import annotations
@@ -70,7 +70,10 @@ def _twolimb(pipe, theta, names):
 
 
 def _mass(pipe, theta, sigma):
-    """The depth at lnM +- sigma on the base columns: the offsets match on both sides, so the shift is the RT's."""
+    """The depth at the RT's mass times 1 +- sigma on the base columns, whose chemistry keeps the draw's own lnM.
+
+    The offsets match on both sides, so the shift is the RT's part of the mass response alone.
+    """
     import jax.numpy as jnp
 
     Y, mu, ok = pipe.solve_cold(theta)
@@ -86,7 +89,8 @@ def _mass(pipe, theta, sigma):
         return np.asarray(rows)
 
     base = at(0.0)
-    return {"model": mu + (at(+sigma) - base), "certified": ok, "model_minus": mu + (at(-sigma) - base)}
+    up, down = at(np.log1p(sigma)), at(np.log1p(-sigma))
+    return {"model": mu + (up - base), "certified": ok, "model_minus": mu + (down - base)}
 
 
 def run(args) -> int:

@@ -16,8 +16,8 @@
 # target manifest: a change means a new file, never a resume. YAML reads 1e11 as text: write
 # floats with an exponent as 1.0e+11.
 #
-# 12 sampled parameters: lnZ, c_o, lnKzz, s_o, Tirr, log10kappa, log10gamma, T1bar,
-# lnR0, lnM, log10kappa_cloud, cloud_alpha. The 2 offsets and 3 noise inflations are
+# 12 sampled parameters: lnZ, c_o, lnKzz, s_o, lnM, Tirr, log10kappa, log10gamma, T1bar,
+# lnR0, log10kappa_cloud, cloud_alpha. The 2 offsets and 3 noise inflations are
 # integrated out of the likelihood (integrate_nuisance) and drawn after the run.
 
 runtime:                               # the environment the engine is imported under
@@ -108,8 +108,8 @@ config:
   infer_s_o: true                      # sulfur free: s_o = ln of the S/O multiple of the baseline
   prior_s_o: [-2.302585092994046, 2.302585092994046]   # a factor of 10 each way
   prior_lnR0: [-0.05, 0.15]            # ln(R(1 mbar) / rp_cm); the continuum sits ~3% above the literature radius
-  infer_lnM: true                      # lnM = ln(M / 0.2785 MJ) ~ N(0, sigma), RT-only; the chemistry keeps M0
-  prior_lnM_sigma: 0.11                # the literature mass error
+  infer_lnM: true                      # lnM = ln(M / 0.2785 MJ), M / M0 ~ N(1, sigma) cut at 0; chemistry and RT
+  prior_lnM_sigma: 0.11                # the literature mass error, as a fraction of the mass
   # Report only: the posterior is also quoted truncated at Kzz x10, the Tsai+2023 GCM's full-H w_rms.
   report_kzz_ceiling_x: 10.0
   allow_condense_inference: false      # no retrieval with condensation has been validated
