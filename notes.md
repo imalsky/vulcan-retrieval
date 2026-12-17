@@ -818,14 +818,14 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   GH200, "Pipeline speed") and a second copy of the opacity tables in GPU memory, not measured. Both solves must fit
   before the first starts (the second as if every posterior row were lost), and the second must fit again after the
   first, each against what is left after the time the check has spent. The check may run until half of
-  `JOB_HEADROOM_S` (3600 s) past the governor. On `wasp39b_all` (first cold batch 2035 s [M]) the first gate needs
-  about 8141 s, so a run must end at least 76 min before its governor; with the saved full batches' first solves of
-  3349 and 3263 s [M], the second gate needs 3349 + 6106 - 3600 s, 98 or 96 min before it [E]. A run that ends in the
-  roughly 20 min between makes the first solve, about 55 min, and then skips the check. A run stopped by its governor
-  (unfinished) records the skip and its resume makes the check, while a finished run that skips ends with the error
-  and needs a resume, which makes the check with the whole wall budget [I]. Not run: the second solve on a real run on
-  the GPU (`todo.md`). The
-  WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
+  `JOB_HEADROOM_S` past the governor. On `wasp39b_all` (first cold batch 2035 s [M]) the first gate needs about
+  8141 s; with the saved full batches' first solves of 3349 and 3263 s [M], the second gate needs about 9455 s [E].
+  With the headroom at 7200 s (3600 s for the check) a run had to end 98 min before its governor. The maintainer
+  decided to give each job that time: the headroom is 19200 s, half of it 9600 s, so a run that ends at its
+  governor makes the check, and the job wall is 46 h + 5.3 h, inside `gpu_long`'s 120 h. A run that still skips
+  (a slower planet) records the skip; an unfinished run's resume makes the check, while a finished run that skips
+  ends with the error and needs a resume, which makes the check with the whole wall budget [I]. Not run: the
+  second solve on a real run on the GPU (`todo.md`). The WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
   The draws a warm run rejects at the step cap are a stated limit, not solved cold per run beyond the spot-check's
   sample: in three first-campaign runs, solved cold and put back, they moved no 16th, 50th or 84th percentile by more
   than 0.08 sigma and the lower Kzz edge by 0.07 dex at most (log10 Kzz at 1 mbar; they lie at 10^10-10^11, inside the
