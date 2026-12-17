@@ -101,8 +101,8 @@ its hardware.
   chemistry settings and rejection rule.
 - **Its limits are named.** Reported beside the posterior: what notes "Physics assumptions and
   limitations" lists (one limb and one illumination geometry, a closed column, a prescribed
-  temperature profile, no condensation, mass and radius acting in the spectrum only), each with its
-  measured size where one exists.
+  temperature profile, no condensation, the radius acting in the spectrum only, and a sampled mass that
+  the temperature profile does not follow), each with its measured size where one exists.
 
 ### Failure
 
