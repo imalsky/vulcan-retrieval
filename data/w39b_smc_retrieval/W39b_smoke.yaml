@@ -10,6 +10,8 @@ atom_list:  # elements in the network, used to check element conservation
 - C
 - N
 - S
+use_atom_conservation: true  # vulcan3 atom-conservation projection and stage repair (import-frozen)
+atom_reservoirs: {H: H2, O: H2O, C: CO, N: N2, S: H2S}  # residual carrier per element (import-frozen)
 
 # ====== Setting up paths and filenames for the input and output files ======
 network: thermo/SNCHO_photo_network_2025.txt  # path to the chemical network file
