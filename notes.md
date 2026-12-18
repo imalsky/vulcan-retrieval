@@ -12,7 +12,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   k-tables to the evaluators' jit as an argument, so the
   compiled program fits the persistent cache; 0.38.0 is the engine without the H- continuum, which the maintainer decided to remove
   from both repos; 0.37.0 brought the column composition shift of the stage-2 starts, 0.36.0 the aerosol continuum that
-  `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `bc718ef` (0.21.0, not yet
+  `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `61d49b6` (0.21.0, not yet
   released) and vulcan-forward `0e4f97f` (0.40.0, not yet released), jax
   0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
