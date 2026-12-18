@@ -1220,7 +1220,9 @@ HPC
     solves at 4000-4432 K (block condition 8e17-9e19) lose a layer's sulfur balance and the repair's H2S correction,
     larger than its cell where H2S is a minority carrier, is dropped (VULCAN-JAX notes "Stage repair and element
     budget"). The element-budget certificate refuses these columns, so such draws are rejected and counted (the
-    maintainer decided: the deep atmosphere matters less than the top, and a fix changes the solver's decided repair).
+    maintainer decided: the deep atmosphere matters less than the top). Measured at vulcan3 `bc718ef`; since the
+    repair's cap applies only to trace reservoirs (vulcan3 `a7ff046`) the TrES-4b column certifies (2157 steps, S
+    budget within 8.1e-9) [M]; WASP-39b is not re-measured.
   Precedent: VULCAN's own configs run 1000 to 1e-8 bar; Konings et al. 2025 (WASP-107b, VULCAN) went to 300 bar for
   cold interiors to capture the CH4 and NH3 quench.
   - The kappa prior stays log10 kappa in [-4, 1] (the maintainer decided; the upper atmosphere matters more than the
