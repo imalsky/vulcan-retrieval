@@ -50,7 +50,13 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   CPU at retrieval `7432018` with vulcan3 0.20.0 and vulcan-forward 0.34.0: the job-path test
   (`test_run_nautilus_runs_the_smoke_case_end_to_end_and_resumes`) passed alone on 10 unshared cores in 50.4 min; the
   rest at `-n 8` gave 315 passed, 2 failed, 1 xfailed in 15.2 min, and both failures failed the same way with the pins
-  before (vulcan3 0.19.0, vulcan-forward 0.33.0). It has not run on the current pins.
+  before (vulcan3 0.19.0, vulcan-forward 0.33.0). At the current pins (retrieval `971e2e6`, vulcan3 `61d49b6`,
+  vulcan-forward `b07be2e`) on daw CPU: the job-path test passed alone in 5018 s; the normal tier 455 passed in 34 s
+  (`-n 16`); each of the 15 other slow tests alone on 2 cores: 13 passed, 1 xfailed, and
+  `test_smoke_pipeline_scores_the_marginal_of_its_own_spectrum` failed because the test left the required
+  `noise_inflation_per_group` unset; with it stated (`e410660`) it passes. The longest are
+  `test_v5_options_build_sample_and_evaluate` 21.8 min and the truth test 14.2 min. Running the slow tests together
+  at `-n 8` on 8 cores did not finish in 2.5 h (threaded workers on shared cores).
 - Truth test [M] (`tests/test_truth_scores_highest.py`, slow): `generate_observations` at the smoke truth with the
   injected noise scaled to nothing (`truth_noise_inflation` 1e-30; the cloud at log10 kappa -3.0, so cloud_alpha acts),
   then the run's own cold batched log-likelihood (`run_nautilus.make_loglike`) on the truth and 8 points each stepped
