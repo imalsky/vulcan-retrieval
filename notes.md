@@ -23,6 +23,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   The headline run is v5 (`runs/w39b_smc_retrieval/wasp39_test1.yaml`, the external-review configuration; "Runs",
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
+- The final sulfur survey: 15 specs, `runs/survey/*_all.yaml` with inputs under `data/survey/`, built from the
+  in-house spectra by the paper folder's spec builder (`649e0d2`); none has run. The WASP-39b and HD 189733b
+  specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
   withdrew its eight fits under the grey deck (the six planets, `hd189733b_so_wide` and `wasp39b_soss`; "Superseded
   designs", the grey-deck survey fits): the deck has no slope, and on the one planet fitted under both clouds the cloud
