@@ -124,12 +124,11 @@ def _write(path: Path, doc) -> Path:
                 ("smoke", 8),
             )
         ],
-        *[  # the survey: 11 parameters, 2 more for the Mie cloud where a MIRI band is fitted, 1 more for the sampled
-            # mass (every spec but WASP-39b's, which is rebuilt when its SOSS reduction is final)
+        *[  # the survey: 11 parameters, 2 more for the Mie cloud where a MIRI band is fitted, 1 for the sampled mass
             (
                 "survey",
                 f"{planet}_all",
-                11 + 2 * (planet in ("hatp12b", "hd209458b", "wasp39b", "wasp80b", "wasp107b")) + (planet != "wasp39b"),
+                12 + 2 * (planet in ("hatp12b", "hd209458b", "wasp39b", "wasp80b", "wasp107b")),
             )
             for planet in (
                 "gj3470b",
