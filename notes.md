@@ -461,8 +461,9 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   defaults [M, the installed code]: nautilus `n_eff` 10000, dynesty's dynamic sampler max(10000, ndim^2). So
   `n_eff` 5000 is inside the published range, 3000 at its low edge, and 1000 below every published run found.
 - Decided by the maintainer: the survey's final runs stop at `n_eff` 3000, the lowest value inside that range
-  (the spec template of the survey's builder). The specs in `runs/survey/` are interim, on published spectra,
-  and state 5000; they are replaced when the specs are rebuilt on the final spectra.
+  (the spec template of the survey's builder). Fourteen specs in `runs/survey/` are rebuilt on the survey's own
+  reductions and state 3000; `wasp39b_all.yaml` is still the interim one (5000, fixed mass, published spectra) until
+  its SOSS reduction is final.
 - Why nautilus (stand-in bake-offs on daw CPU, 11-D, exact truths, 5-8 seeds): nautilus |lnZ error| <= 0.03 and
   posterior bias <= 0.01 sd on every stand-in; the production MALA-SMC failed the funnel (|lnZ error| 2.02) and was off
   +0.31..+0.85 on the spectrum stand-ins; pocoMC missed the funnel's width; NUTS found one mode of the bimodal and gives
