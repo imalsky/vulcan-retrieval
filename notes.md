@@ -823,6 +823,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   first, each against what is left after the time the check has spent. The check may run until half of
   `JOB_HEADROOM_S` past the governor. On `wasp39b_all` (first cold batch 2035 s [M]) the first gate needs about
   8141 s; with the saved full batches' first solves of 3349 and 3263 s [M], the second gate needs about 9455 s [E].
+  The job's headroom gives the check 14400 s (`JOB_HEADROOM_S`), so both gates fit; the maintainer closed the
+  question of keeping both gates.
   With the headroom at 7200 s (3600 s for the check) a run had to end 98 min before its governor. The maintainer
   decided to give each job that time: the headroom is 28800 s, half of it 14400 s, which covers the check and a
   run that ends one batch past its governor (nautilus stops only between batches; a cold batch is 2035 s); the
