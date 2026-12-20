@@ -9,7 +9,7 @@ An absorber the chemistry produces but the RT omits does not vanish: its opacity
 it. For each state this solves the chemistry once, takes ``transmission_depth_r(..., wo_mols=...)`` and bins every row
 on the real observation grid, so the difference is opacity alone.
 
-Gate, per bin and state: |Delta binned depth| < min(5 ppm, 0.1 sigma). A species may be dropped only with a recorded
+Gate, per bin and state: |Delta binned depth| < 10 ppm. A species may be dropped only with a recorded
 bound below the gate across the screened states: a thick cloud deck suppresses molecular features, so one cloud-free
 state reads optimistic.
 """
@@ -28,9 +28,9 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _artifact
 
-# A dropped species may move the depth by at most this many ppm in any bin, besides the sigma fraction.
-LOO_GATE_PPM = 5.0
-GATE_SIGMA_FRAC = 0.1
+# A dropped species may move the depth by at most this many ppm in any bin (the maintainer decided; notes
+# "Design records", absorber screen).
+LOO_GATE_PPM = 10.0
 
 
 def unscreened_candidates(prod_mols):
@@ -156,7 +156,7 @@ def _measure(worst_over_states, n_screened, candidates, omitted, gate, sigma, wl
                 "value": f"{1e6 * d[i]:.3f} ppm",
                 "value_raw": float(1e6 * d[i]),
                 "unit": "ppm",
-                "gate": "< min(5 ppm, 0.1 sigma) in every bin",
+                "gate": "< 10 ppm in every bin",
                 # only an omitted absorber over the gate is a failure
                 "decisive": bool(m in omitted),
                 "passed": not bool(over and m in omitted),
@@ -231,7 +231,7 @@ def main() -> int:
     profile = pipe.cfg.profile()
     sigma = np.asarray(pipe.obs["sigma"], np.float64)
     wl_bin = np.asarray(pipe.obs["wl"], np.float64)
-    gate = np.minimum(LOO_GATE_PPM * 1e-6, GATE_SIGMA_FRAC * sigma)
+    gate = np.full_like(sigma, LOO_GATE_PPM * 1e-6)
 
     states = states_for(pipe, args.states, args.from_posterior, args.seed)
     print(f"[loo] baseline {len(baseline_mols)} absorbers: {baseline_mols}", flush=True)

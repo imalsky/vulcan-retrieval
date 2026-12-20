@@ -1588,6 +1588,12 @@ HPC
     25 first states (the nominal state where it is in the window, and prior draws) and 3 of the 9 HD 189733b draws did
     not certify; the 3 stopped at the 5000-step cap (stop reason 3 after 5001 steps), and the first screen's logs do not
     record the 15's stop reason.
+  - The gate is a flat 10 ppm per bin (the maintainer decided), not min(5 ppm, 0.1 sigma). The screen on the 15
+    final survey specs (11 omitted species, `--spec runs/survey/<planet>_all.yaml`; daw CPU, retrieval `64127c9`)
+    [M]: NS on HAT-P-12b 5.46 ppm (0.029 sigma, 8.125 um, 1 of 178 bins), CN on WASP-107b 4.66 ppm (0.109 sigma,
+    1.097 um, 1 bin), NS on WASP-80b 4.00 ppm, C2H4 at most 2.93 ppm (WASP-80b), every other species under
+    2.6 ppm. NS and CN failed the old gate by one bin each; the maintainer decided to leave both out. All 15 pass
+    the new gate.
   - Sensitivity specs beside the six (the maintainer decided; each is its own spec, restating its planet's keys, and
     changes one thing). `hd189733b_so_wide.yaml`: the S/O ceiling at 100x solar. `wasp39b_soss.yaml`: the NIRISS SOSS
     orders of the same Carter & May product added as the bluest group (the offset reference), the window's blue edge at
