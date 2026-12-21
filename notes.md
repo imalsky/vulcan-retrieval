@@ -1014,8 +1014,9 @@ Sampler and policy
   and abundance preset. Each field, changed alone, moves the digest (`tests/test_provenance.py`).
 - Quote from the weighted points: `nautilus_posterior.npz`'s `samples` come from `sampler.posterior(equal_weight=True)`
   (`run_nautilus.main`), which draws about sum(w)/max(w) samples (256 for 90302) [M].
-- Report from the certificate and quote the seed spread: nautilus 1.0.6 gives no logZ error; the stock sampler's seed
-  spread on the surrogates is in "Sampler" (nautilus_relu_test).
+- Report from the certificate. Runs use one seed (the maintainer decided), and nautilus 1.0.6 gives no logZ error, so a
+  run's logZ is quoted as one seed's; the stock sampler's seed spread on the surrogates is in "Sampler"
+  (nautilus_relu_test).
 
 Convergence and the chemistry map
 - VULCAN's own criteria: every gate relaxation dropped (conv_gate). `yconv_cri` 1e-3 costs thousands of steps for no

@@ -211,8 +211,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - `logZ_box` is the zero-filled box evidence (every rejected draw has log L = -inf), so it depends on `count_max` and
   the rtol: cross-model Bayes factors only at matched solver settings, with the rejection fractions shown. No evidence
   field "corrected" for the T-P window (notes "Approaches tried").
-- nautilus reports no logZ error: quote logZ with the spread over >= 3 independent seeds, one spec file per seed
-  (`config.seed`).
+- One seed per run (the maintainer decided). nautilus reports no logZ error, so a quoted logZ says it is from one seed,
+  and no evidence claim rests on it: `oracle.md` asks for cold starts and three seeds for such a claim.
 - Condensation works in T-varying forward models through the engine (`vulcan_forward.vulcan_chem.build_chem_model`), but
   a retrieval with condensation is refused twice (`validate_config`, `retrieval_forward._refuse_condense_inference`)
   because none has been validated; the only opt-in is `allow_condense_inference=True` after validating it on the case.
