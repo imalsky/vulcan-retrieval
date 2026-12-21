@@ -1,17 +1,17 @@
 """Submit run specifications to PBS on NAS as one job, from the activated environment on cghfe01 or cghfe02.
 
-    python tools/submit.py runs/w39b_smc_retrieval/wasp39_test1.yaml [--resume] [--dry-run]
+    python tools/submit.py runs/w39b_smc_retrieval/wasp39_test1.yaml [--queue gpu_normal] [--resume] [--dry-run]
     python tools/submit.py runs/survey/a.yaml runs/survey/b.yaml runs/survey/c.yaml --nodes 2 [--resume] [--dry-run]
 
 One job holds ``--nodes`` GH200 nodes (1 unless given, at most ``QUEUE_NODES``), each with one GPU. A node runs one spec
-at a time: the i-th spec goes to node i modulo the node count, and a node's specs run in the order given (above: a then
-c on the first node, b on the second). Every node is charged until the job ends, so give the nodes loads of similar
-length. Every spec and its input files are checked before anything is queued. The qsub line charges $PBS_GROUP and sets
-the walltime to the longest node's sum of each governor plus ``JOB_HEADROOM_S``; an unset group or governor, or a
-walltime past the queue's limit, is refused. The job receives, per run, the spec file, its digest (it refuses a spec or
-vulcan3 config edited after submission) and the output directory, and the resume flag for all. A fresh submit into a
-directory that holds a run, or that a job still queued or running writes to, is refused; ``--resume`` needs each run's
-checkpoint and tally, and chains after that job. Each submission is one line of every run's ``<out_dir>/jobs/jobs.txt``.
+at a time: the i-th spec goes to node i modulo the node count, and a node's specs run in the order given. Every node is
+charged until the job ends, so give the nodes loads of similar length. Every spec and its input files are checked before
+anything is queued. The qsub line charges $PBS_GROUP and sets the walltime to the longest node's sum of each governor
+plus ``JOB_HEADROOM_S``; an unset group or governor, or a walltime past the queue's limit (``--queue``, gpu_long unless
+given), is refused. The job receives, per run, the spec file, its digest (it refuses a spec or vulcan3 config edited
+after submission) and the output directory, and the resume flag for all. A fresh submit into a directory that holds a
+run, or that a job still queued or running writes to, is refused; ``--resume`` needs each run's checkpoint and tally,
+and chains after that job. Each submission is one line of every run's ``<out_dir>/jobs/jobs.txt``.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 REPO = Path(__file__).resolve().parents[1]
 PBS_SCRIPT = REPO / "tools" / "run_nas.pbs"
 # the NAS job every submission asks for; the allocation is the submitter's ($PBS_GROUP)
-QUEUE, QUEUE_WALL_H = "gpu_long", 120
+QUEUE_WALL_H = {"gpu_long": 120, "gpu_normal": 24}  # each GH200 queue's walltime limit, h
 QUEUE_NODES = 8  # the queue's most nodes in one job
 NODE = "ncpus=72:ngpus=1:mem=400gb:model=gh200"  # one GH200 node: one run
 # infrastructure knobs the job script reads; passed through when set in the caller's shell
@@ -67,7 +67,7 @@ def _last_active_job(jobs_txt: Path) -> str | None:
     return ids[-1] if any(st in ACTIVE_STATES for st in states) else None
 
 
-def _walltime(governors_s: list[list[float]]) -> str:
+def _walltime(governors_s: list[list[float]], queue: str) -> str:
     """Return the job's HH:MM:SS walltime, refusing one past the queue's limit.
 
     ``governors_s`` holds, per node, the governors in seconds of the runs that node makes in turn.
@@ -75,25 +75,27 @@ def _walltime(governors_s: list[list[float]]) -> str:
     wall_s = max(sum(governor + JOB_HEADROOM_S for governor in node) for node in governors_s)
     h, rest = divmod(math.ceil(wall_s), 3600)
     walltime = f"{h:02d}:{rest // 60:02d}:{rest % 60:02d}"
-    if h * 3600 + rest > QUEUE_WALL_H * 3600:
+    if h * 3600 + rest > QUEUE_WALL_H[queue] * 3600:
         remedy = "lower config.walltime_seconds"
         if any(len(node) > 1 for node in governors_s):
             remedy = f"use more nodes (--nodes, at most {QUEUE_NODES}) or " + remedy
         sys.exit(
             f"walltime {walltime} (each run's governor + {JOB_HEADROOM_S} s, summed over a node's runs) is past "
-            f"{QUEUE}'s {QUEUE_WALL_H} h: {remedy}"
+            f"{queue}'s {QUEUE_WALL_H[queue]} h: {remedy}"
         )
     return walltime
 
 
-def _qsub_command(name: str, nodes: int, walltime: str, jobs: Path, attrs: list[str], env: list[str]) -> list[str]:
+def _qsub_command(
+    name: str, queue: str, nodes: int, walltime: str, jobs: Path, attrs: list[str], env: list[str]
+) -> list[str]:
     """Return the qsub command line."""
     return [
         "qsub",
         "-N",
         name,
         "-q",
-        QUEUE,
+        queue,
         "-l",
         f"select={nodes}:{NODE}",
         "-l",
@@ -162,6 +164,7 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("spec", type=Path, nargs="+", help="runs/<case>/<name>.yaml")
     ap.add_argument("--nodes", type=int, default=1, help="GH200 nodes the job holds, one run at a time on each")
     ap.add_argument("--resume", action="store_true", help="continue every run's checkpoint")
+    ap.add_argument("--queue", choices=sorted(QUEUE_WALL_H), default="gpu_long", help="the GH200 queue")
     ap.add_argument("--dry-run", action="store_true", help="print the qsub command, submit nothing")
     args = ap.parse_args(argv)
 
@@ -169,7 +172,7 @@ def main(argv: list[str] | None = None) -> None:
     from retrieval_framework.run_setup import load_spec, spec_digest
 
     if not 1 <= args.nodes <= QUEUE_NODES:
-        sys.exit(f"--nodes {args.nodes}: a {QUEUE} job holds 1 to {QUEUE_NODES} nodes")
+        sys.exit(f"--nodes {args.nodes}: a job holds 1 to {QUEUE_NODES} nodes")
     if args.nodes > len(args.spec):
         sys.exit(f"--nodes {args.nodes} for {len(args.spec)} spec(s): a node with no run is charged for nothing")
     paths = [path.resolve() for path in args.spec]
@@ -183,7 +186,7 @@ def main(argv: list[str] | None = None) -> None:
         _check_run(spec, outs, args.resume)
     # the job script deals the runs the same way: the i-th to node i modulo the node count
     per_node = [specs[node :: args.nodes] for node in range(args.nodes)]
-    walltime = _walltime([[spec.cfg.walltime_seconds for spec in node] for node in per_node])
+    walltime = _walltime([[spec.cfg.walltime_seconds for spec in node] for node in per_node], args.queue)
     if len(specs) > 1:
         for number, node in enumerate(per_node, start=1):
             hours = sum(spec.cfg.walltime_seconds + JOB_HEADROOM_S for spec in node) / 3600
@@ -211,7 +214,7 @@ def main(argv: list[str] | None = None) -> None:
     ]
     env += [f"{k}={_safe(os.environ[k], k)}" for k in PASS_THROUGH if k in os.environ]
     name = specs[0].name if len(specs) == 1 else f"{specs[0].name}_and_{len(specs) - 1}_more"
-    cmd = _qsub_command(name, args.nodes, walltime, outs[0] / "jobs", attrs, env)
+    cmd = _qsub_command(name, args.queue, args.nodes, walltime, outs[0] / "jobs", attrs, env)
     print(shlex.join(cmd))
     if args.dry_run:
         return

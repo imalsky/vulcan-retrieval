@@ -358,6 +358,20 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
         main([str(_write(tmp_path / "u.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=432000.0)})), "--dry-run"])
     with pytest.raises(SystemExit, match="walltime_seconds"):
         main([str(_write(tmp_path / "t.yaml", {"config": SUBMITTABLE})), "--dry-run"])
+    with pytest.raises(SystemExit, match="past gpu_normal"):  # 46 h + the headroom > the 24 h queue
+        main([spec, "--queue", "gpu_normal", "--dry-run"])
+    capsys.readouterr()
+    main(
+        [
+            str(_write(tmp_path / "n.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=57600.0)})),
+            "--queue",
+            "gpu_normal",
+            "--dry-run",
+        ]
+    )
+    line = capsys.readouterr().out
+    assert "-q gpu_normal" in line
+    assert "walltime=24:00:00" in line
 
 
 def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, capsys):
