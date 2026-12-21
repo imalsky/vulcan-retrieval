@@ -755,3 +755,14 @@ def test_run_log_drops_jax_tracing_lines_and_the_outer_jit_warning(tmp_path):
     assert "outer jit" not in text
     for kept in ("Finished XLA compilation", "cache hit", "force-accepted", "startup: kept"):
         assert kept in text
+
+
+def test_submit_refuses_a_mie_cloud_with_no_condensate_table(tmp_path):
+    """submit.py refuses a Mie cloud whose table is not under the job's data root, before anything is queued."""
+    from types import SimpleNamespace
+
+    check = runpy.run_path(str(Path(__file__).resolve().parents[1] / "tools" / "submit.py"))["_check_aerosol_table"]
+    cfg = SimpleNamespace(cloud_model="powerlaw_mie", mie_species="NoSuchCondensate_x", mie_ln_sigma=0.5)
+    with pytest.raises(SystemExit, match=r"missing condensate table .*NoSuchCondensate_x"):
+        check(SimpleNamespace(cfg=cfg, path=tmp_path / "s.yaml"))
+    check(SimpleNamespace(cfg=SimpleNamespace(cloud_model="powerlaw"), path=tmp_path / "s.yaml"))

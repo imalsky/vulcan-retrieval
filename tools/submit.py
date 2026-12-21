@@ -110,6 +110,23 @@ def _qsub_command(name: str, nodes: int, walltime: str, jobs: Path, attrs: list[
     ]
 
 
+def _check_aerosol_table(spec: Spec) -> None:
+    """Refuse a Mie cloud whose condensate table is not under the job's data root (validate_env's check, early)."""
+    from retrieval_framework import config_schema as C
+
+    if not C.has_mie(spec.cfg):
+        return
+    from vulcan_forward import aerosol, paths
+
+    paths.set_data_root(REPO / "data")  # the job's data root (validate_env)
+    species, width = C.need(spec.cfg.mie_species, "mie_species"), C.need(spec.cfg.mie_ln_sigma, "mie_ln_sigma")
+    if not aerosol.table_path(species).is_file():
+        sys.exit(
+            f"{spec.path.name}: missing condensate table {aerosol.table_path(species)}, which the Mie cloud reads. "
+            f"Build it once with: python -m vulcan_forward.fetch_aerosol --species {species} --ln-sigma {width}"
+        )
+
+
 def _check_run(spec: Spec, outs: list[Path], resume: bool) -> None:
     """Refuse a spec whose run the job would refuse: its inputs, its governor and its output directory."""
     from retrieval_framework.run_setup import check_inputs, check_run_dir
@@ -121,6 +138,7 @@ def _check_run(spec: Spec, outs: list[Path], resume: bool) -> None:
         check_inputs(spec.cfg)
     except (OSError, ValueError) as e:
         sys.exit(f"{spec.path.name}: {e}")
+    _check_aerosol_table(spec)
     if not spec.cfg.walltime_seconds > 0:
         sys.exit(
             f"{spec.path.name}: config.walltime_seconds is not set: a PBS run must checkpoint and exit before the wall"
