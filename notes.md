@@ -8,12 +8,13 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 
 - Version 0.28.0: the v5 model options (T at a deep level in place of Tint, the window on the chemistry grid, `s_o`, a
   free `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
-  pyproject floors: vulcan-forward>=0.40.0 (the chemistry takes the planet mass as its entry `lnM`; 0.39.0 passed the
+  pyproject floors: vulcan-forward>=0.41.0 (a warm carbon increase goes in as CH4, so the survey's C/O prior passes 1;
+  0.40.0 took the planet mass as the chemistry's entry `lnM`; 0.39.0 passed the
   k-tables to the evaluators' jit as an argument, so the
   compiled program fits the persistent cache; 0.38.0 is the engine without the H- continuum, which the maintainer decided to remove
   from both repos; 0.37.0 brought the column composition shift of the stage-2 starts, 0.36.0 the aerosol continuum that
   `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `61d49b6` (0.21.0, not yet
-  released) and vulcan-forward `0e4f97f` (0.40.0, not yet released), jax
+  released) and vulcan-forward `2dfe7af` (0.41.0, not yet released), jax
   0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
@@ -1031,8 +1032,25 @@ Convergence and the chemistry map
 - T-P reject, never clip: clipping into [300, 3000] K gave silently wrong finite-likelihood states.
 - Elemental map only: the retired masks map leaked ~0.6% of H per e-fold of Z; the elemental map gives d ln(X/H)/d lnZ =
   +1.0000 for O, C, N, S, 0.0000 for He.
-- `prior_c_o` upper edge 0.24: the fixed-O knob's compensation b_z must stay positive (bound +0.566 on the 10x-solar
-  column); beyond it draws had negative O-carriers with finite likelihoods. `build_retrieval_forward` raises there.
+- `prior_c_o` above C/O = 1 (the survey's upper edge is 1.20, the maintainer decided): the engine adds a carbon
+  increase as CH4 (vulcan-forward 0.41.0, its notes "Cold start, abundance map, carbon repair"), so the old ceiling
+  (the fixed-O rescale's b_z > 0, +0.566 on the 10x-solar column) and `build_retrieval_forward`'s refusal of a prior
+  that reached it are gone. Measured on 24 prior draws per planet, each solved at C/O 0.1 to 1.5 [M,
+  `scratch/co_wide/`]: of the draws a one-stage cold solve certifies at C/O 0.55, it certifies 65/71 at 0.95, 58/70
+  at 1.05 and 52/70 at 1.20 (WASP-39b, HD 209458b, WASP-107b, WASP-15b pooled; the losses are step-cap exits, mostly
+  at low Kzz), so rejections thin the prior near 1.2 by about a quarter. The stage-2 step from the C/O 0.55 column
+  certifies 26 of 28 rows at 1.20 (HD 209458b, WASP-107b) in a median 1117 steps against 1190 for the one-stage cold
+  solve, so the two-stage cold solve costs 1.7 times a one-stage one there. Between certified columns at C/O 0.1 to
+  1.5 a warm start is physical on 2004 of 2010 pairs. Two HD 209458b draws, at 158 and 253 times solar metallicity,
+  certify on different columns from the two starts (above 0.1 mbar; 20 to 39 ppm in the binned spectrum on the one
+  measured); the old step differs from cold on the same draw (7 to 39 ppm), so this is start dependence of the
+  certificate, which the run's cold spot-check judges ("Warm starts"). Opacity leave-one-out on certified WASP-39b
+  columns at C/O 1.05 and 1.20, clear sky (18 columns, largest binned change in ppm, median / max): CH4 1365-1421 /
+  1723, C2H2 184-537 / 1871, HCN 87-96 / 386, C2H4 27-58 / 268 (the maximum near 9.9 um; up to 49 below 5.3 um), so
+  C2H4 joined the survey's molecules (+5% spectrum time, +0.5 GB on one CPU thread). C6H6 and C2H6 reach 1e-3 and
+  3e-4 in the photosphere at C/O >= 0.9 and have no table. The chemistry holds no graphite, which at a bulk C/O of
+  1.2 would keep the gas at 1.00-1.08 at 1 mbar and 1000-1400 K (Tsai et al. 2017; Moses et al. 2013): a posterior
+  above 1 is reported only as carbon-rich (the maintainer decided).
 - The positional chemistry block `[lnZ, c_o, lnKzz, <extras>]`: no measurement (a dropped entry mislabels it).
 
 Opacity and the RT
@@ -1888,7 +1906,7 @@ HPC
     HAT-P-26b, HAT-P-30b, HD 189733b, HD 209458b, Kepler-12b, NGTS-2b, TOI-1130b, WASP-15b, WASP-39b, WASP-94Ab,
     WASP-96b, WASP-127b and WASP-166b (`runs/survey/*_all.yaml`). A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
-    Ahrer et al. 2026; edge 0.70. Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
+    Ahrer et al. 2026; edge 0.70, raised to 1.20 with the CH4 carbon step ("Evidence behind the rules"). Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
     planets) and Tint 200-700 K (the floor of the 1D-RCPE grid of Welbanks et al. 2024, Nature 630, 836,
     arXiv:2405.11018, 200-550 K in 50 K steps; the top the hottest interiors Thorngren et al. 2019 predict; the
     maintainer decided, the chemistry bottom's cold corner below). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
@@ -1931,8 +1949,8 @@ HPC
   each `nautilus_posterior.npz`, code state 2a80108]. The prior's ±20% would be up to 2.4 times in Kzz, but the data
   pin lnR0 to a few percent. Per-draw T-P differences from the nominal column behind the 1 bar Rp ("Design records",
   survey rules) are not included.
-- Closed column; lnZ / c_o (and s_o from v5) are exact column-ratio directions; fixed-O C/O keeps each layer's oxygen
-  while b_z > 0. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
+- Closed column; lnZ / c_o (and s_o from v5) are exact column-ratio directions; a C/O decrease keeps the column's oxygen
+  and an increase adds CH4, so neither moves oxygen out of the column. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
   temperature: `T_cross_sp` is empty in every config and vulcan-forward refuses a non-empty list (its per-proposal
   rebuild does not follow them), as upstream's own default is. The size of this in 700-3000 K gas is not measured.
 - T-P window [220, 2980] K: vulcan-forward's opacity window 200-3000 K (`T_OPA_MIN_K`, `T_OPA_MAX_K`: both CIA tables

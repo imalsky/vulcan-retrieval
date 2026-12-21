@@ -159,7 +159,7 @@ Every spec states `sampler.warm_starts`; no key has a default. With `false` ever
 
 With `warm_starts: true` every certified column becomes an anchor keyed by its unit-cube chemistry and T-P coordinates, and each later solve continues
 from the nearest anchor that gives it a physical start; batches before the first certified column run cold. A guess built
-from another draw's column can be no physical state for this draw (a negative density from the fixed-O C/O map, or an
+from another draw's column can be no physical state for this draw (a negative density, or an
 elemental repair factor at or below zero), and the solve then ends at step zero: so the engine's own start test
 (`warm_start_ok`, no solve) is applied to the `WARM_START_TRIES` nearest anchors, nearest first, and the first that passes
 is taken. A draw with none keeps its nearest anchor and is rejected at step zero; the tally counts both

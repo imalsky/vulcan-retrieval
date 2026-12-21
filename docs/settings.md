@@ -134,7 +134,7 @@ inside its prior (a sigma prior has no edges), and its T-P inside the window. [M
 | Parameter | Sampled when | Prior key | Truth key | Prior type, unit |
 |---|---|---|---|---|
 | `lnZ` | always | `prior_lnZ` | `truth_lnZ` | uniform |
-| `c_o` | always | `prior_c_o` | `truth_c_o` | uniform, or `exp_uniform` with `c_o_prior_shape: linear`. The upper edge stays below the fixed-O bound. |
+| `c_o` | always | `prior_c_o` | `truth_c_o` | uniform, or `exp_uniform` with `c_o_prior_shape: linear`. An edge above C/O = 1 is a gas-phase C/O: the chemistry holds no graphite. |
 | `lnKzz` | always | `prior_lnKzz` | `truth_lnKzz` | uniform |
 | `s_o` | `infer_s_o` | `prior_s_o` | `truth_s_o` | uniform |
 | `lnM` | `infer_lnM` | `prior_lnM_sigma` | `truth_lnM` | `exp_gaussian`: M / M0 = $e^{\ln M}$ normal with mean 1, cut at 0 |

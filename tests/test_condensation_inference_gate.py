@@ -1,4 +1,4 @@
-"""The forward build's gates on the resolved engine config: condensation, the C/O prior bound and the baked rtol.
+"""The forward build's gates on the resolved engine config: condensation and the baked rtol.
 
 ``config_schema.validate_config`` reads ``use_condense`` from the vulcan3 config file;
 ``retrieval_forward._refuse_condense_inference`` reads the resolved ``chem.conden_spec``, what the engine built from it.
@@ -19,7 +19,7 @@ if importlib.util.find_spec("exojax") is None:
         allow_module_level=True,
     )
 
-from retrieval_framework.retrieval_forward import _refuse_c_o_bound, _refuse_condense_inference, _rtol_accept
+from retrieval_framework.retrieval_forward import _refuse_condense_inference, _rtol_accept
 
 
 @pytest.mark.parametrize(
@@ -38,24 +38,6 @@ def test_gate_reads_the_resolved_conden_spec(conden, allow, refused):
             _refuse_condense_inference(chem, cfg)
     else:
         _refuse_condense_inference(chem, cfg)
-
-
-@pytest.mark.parametrize(
-    ("hi", "refused"),
-    [
-        (0.9, False),
-        (1.0, True),  # at the b_z positivity bound
-        (1.1, True),
-    ],
-)
-def test_c_o_prior_reaching_the_positivity_bound_is_refused(hi, refused):
-    chem = SimpleNamespace(co_bz_bound=1.0)
-    cfg = SimpleNamespace(prior_c_o=(-1.0, hi))
-    if refused:
-        with pytest.raises(ValueError, match="positivity"):
-            _refuse_c_o_bound(chem, cfg)
-    else:
-        _refuse_c_o_bound(chem, cfg)
 
 
 def test_chem_rtol_reads_the_baked_acceptance_tolerance():

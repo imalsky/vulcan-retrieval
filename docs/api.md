@@ -75,7 +75,7 @@ Module `pipeline`. Imports jax.
 
 | Name | Arguments | Returns |
 |---|---|---|
-| `build_pipeline(cfg)` | a `Config` | A `Pipeline` with no observations. Validates the `Config`, names the network, builds the forward model. Raises `ValueError` for a C/O prior that reaches the fixed-O bound, condensation in the case, a Mie radius prior outside the installed table, or a visit with no bin; `RuntimeError` for fewer than two bins in the model band. |
+| `build_pipeline(cfg)` | a `Config` | A `Pipeline` with no observations. Validates the `Config`, names the network, builds the forward model. Raises `ValueError` for condensation in the case, a Mie radius prior outside the installed table, or a visit with no bin; `RuntimeError` for fewer than two bins in the model band. |
 | `generate_observations(pipe, seed)` | a `Pipeline`; the noise seed | `dict(depth, sigma, flux_true)`, each `[n_bin]`. Injects them. Raises `ValueError` for a truth outside its prior or the T-P window, and `RuntimeError` for a truth that does not certify or is not finite. |
 | `load_real_into_pipe(pipe)` | a `Pipeline` | `dict(depth, sigma)`, each `[n_bin]`, from `pipe.obs`. Injects them. |
 | `validate_observations(depth, sigma, n_bin)` | two arrays `[n_bin]`; the length | The two arrays, flat. Raises `ValueError` for a wrong length, a non-finite depth, or a sigma that is not finite and above 0. |

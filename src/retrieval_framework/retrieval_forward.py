@@ -59,24 +59,6 @@ def _rtol_accept(chem: SimpleNamespace) -> float:
     return float(chem._integ.statics.rtol_accept)
 
 
-def _refuse_c_o_bound(chem: SimpleNamespace, cfg: C.Config) -> None:
-    """Refuse a C/O prior that reaches the fixed-O positivity bound.
-
-    The column's compensation factor b must stay positive, else prior-corner columns get negative O carriers that the
-    runner's clip turns into a wrong-inventory, finite-likelihood state. First order: on the baseline column; hot
-    columns can bind slightly tighter.
-    """
-    bound = float(chem.co_bz_bound)
-    hi = float(C.need(cfg.prior_c_o, "prior_c_o")[1])
-    if hi >= bound:
-        raise ValueError(
-            f"prior_c_o upper bound {hi:+.3f} reaches the fixed-O b_z positivity "
-            f"bound {bound:+.3f} (baseline column): beyond it the O-only "
-            "compensation goes negative and the solver clips the inventory into "
-            f"silently-wrong states. Lower prior_c_o[1] below {bound:.3f} (with margin)."
-        )
-
-
 def _refuse_radius_prior_outside_table(rt: SimpleNamespace, cfg: C.Config) -> None:
     """Refuse a Mie radius prior wider than the installed table: the RT gives NaN there and the draw would be lost."""
     if not C.has_mie(cfg):
@@ -387,8 +369,6 @@ def build_retrieval_forward(cfg: C.Config) -> RetrievalForward:
     chem = vulcan_chem.build_chem_model(profile, tp_eval=tpm.eval, n_tp_params=tpm.n_params, chem_extras=extras)
 
     _refuse_condense_inference(chem, cfg)
-
-    _refuse_c_o_bound(chem, cfg)
 
     rt = exojax_rt.build_rt_model(profile)
     _refuse_radius_prior_outside_table(rt, cfg)

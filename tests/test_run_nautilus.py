@@ -195,7 +195,7 @@ def test_warm_starts_from_the_nearest_certified_column(tmp_path):
 
 def test_a_warm_start_takes_the_nearest_anchor_whose_start_is_physical(tmp_path):
     """The stub's start is physical only from a column whose second reference is not below the draw's own (as the
-    engine's fixed-O map refuses a C/O above the column's margin): each warm row starts from the nearest such anchor
+    engine refuses a start that is no physical column): each warm row starts from the nearest such anchor
     among the nearest ``WARM_START_TRIES``, a row with none keeps its nearest, and both are counted.
     """
     rng = np.random.default_rng(3)

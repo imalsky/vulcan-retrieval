@@ -97,8 +97,7 @@ config:
   # ---- composition and mixing (lnZ, c_o and lnKzz are always inferred) ----------
   prior_lnZ: [-2.302585092994046, 2.302585092994046]   # 1x-100x solar about the baseline
   baseline_metallicity_solar: 10.0                      # W39b.yaml <X>_H = 10x Lodders 2020
-  # dln(C/O) about the 0.549 baseline: C/O 0.10-0.70 (Rustamkulov+2023 upper limit 0.7);
-  # the upper edge stays below the fixed-O positivity bound (~0.566).
+  # dln(C/O) about the 0.549 baseline: C/O 0.10-0.70 (Rustamkulov+2023 upper limit 0.7).
   prior_c_o: [-1.70, 0.24]
   c_o_prior_shape: log                    # uniform in ln(C/O)
   # Kzz as one factor on the Tsai+2023 profile (3.4e9 cm^2/s at 1 mbar): x0.1 (below it

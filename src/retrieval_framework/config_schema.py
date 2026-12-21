@@ -207,8 +207,8 @@ class Config:
     # lnZ is relative to the vulcan cfg's baseline composition (its <X>_H).
     prior_lnZ: tuple[float, float] | None = None
     truth_lnZ: float | None = None
-    # dln(C/O) about the fixed-O baseline. Upper bound: the fixed-O knob's column compensation b must stay positive
-    # (the bound is printed at build; retrieval_forward raises if the prior reaches it).
+    # dln(C/O) about the vulcan3 config's baseline C/O, at fixed O. The chemistry is gas-phase, so an edge above
+    # C/O = 1 ignores graphite (vulcan-forward docs/method.md "Warm C/O guess").
     prior_c_o: tuple[float, float] | None = None
     truth_c_o: float | None = None
     # The C/O prior's shape on prior_c_o's edges: "log" is uniform in dln(C/O), "linear" uniform in C/O itself.

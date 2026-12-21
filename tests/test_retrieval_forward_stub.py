@@ -49,7 +49,6 @@ def _forward(monkeypatch, stage_diag=None, **over):
         converged_y=converged_y,
         converged_y_queue=converged_y_queue,
         conden_spec=None,
-        co_bz_bound=10.0,
         p_bar=P_GRID,
         sidx=SIDX,
         species_masses=jnp.asarray(MASSES),
