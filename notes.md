@@ -1568,10 +1568,11 @@ HPC
     um) but not at 2.87-3.3 um (168.9 for 112, +3.8 sigma): structure in the bins or errors too small, open. So
     `obs_max_bin_R` is 500, the model's own limit, and rp_cm is the median depth of the fitted bins. The conversion
     (units, half-widths to edges, nothing else) is `scratch/survey_data/build_products.py`, with the originals and
-    their checksums in `scratch/survey_data/raw/`. Deep temperature: Tint uniform 100-550 K in place of T at 1 bar.
+    their checksums in `scratch/survey_data/raw/`. Deep temperature: Tint uniform 100-700 K in place of T at 1 bar
+    (the top from Thorngren et al. 2019's hottest interiors; the maintainer decided).
     In the papers read, Tint is fixed or sampled within 30-550 K; one data paper samples a deep temperature, at 10
     bar, in another profile (POSEIDON's gradient profile, WASP-166b) [I, the audit's readers]. With T at 1 bar the window and the Guillot solution kept
-    13-27% of the T-P box, and 31-59% of it had no solution; with Tint they keep 62-77% [M, 2e5 draws per planet],
+    13-27% of the T-P box, and 31-59% of it had no solution; with Tint (measured at 100-550 K) they keep 62-77% [M, 2e5 draws per planet],
     the rest lost above 2980 K at depth. A 3380 K ceiling (the k-tables end at 3400 K; it needs another H2-H2 CIA
     table) would keep 70-83%: not done. Each case file now states the P_t, step cap and photolysis cadence that run.
   - Second campaign, shared choices (the maintainer decided: the published or default choice wherever one exists;
