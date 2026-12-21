@@ -383,8 +383,14 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   18.2 / 30, NRS2 20.9 / 30). Lowest Kzz bin: 31.6 % rejected, 0.019 of the weight.
 - Spot-check [M]: 1473 of 1484 posterior rows certify cold (0.7 % of the weight not; 14 of 25 more certify at 30000
   steps), |dlog L| median 0.0021 and max 4.06, worst shift -0.027 sigma (log10kappa q16), worst chemistry mean -0.003
-  sigma (s_o); of 100 rejected rows 33 certify cold, 16 above the posterior's 1 % point. The report
-  (`nautilus_report`) has not been run.
+  sigma (s_o); of 100 rejected rows 33 certify cold, 16 above the posterior's 1 % point. The report job itself
+  (`nautilus_report`, cold re-solves) has not been run.
+- Species with no opacity table [M, `nautilus_report._unmodeled_absorbers` on the run's own certified columns of 500
+  weighted posterior draws, matched to their anchors, no re-solve; `scratch/wasp15b_overview/unmodeled.py`]: only HSO
+  passes the check (mean VMR over 1e-5 to 1e-2 bar above 1e-4), at most 3.3e-4, median 1.0e-5, above 1e-4 in 4.0 % of
+  draws: the high-S/O, low-Kzz tail (medians: s_o 0.93 against -1.45, lnKzz -1.28 against 1.19). Next without a table:
+  OH (max 4.0e-5), C2H4 (3.0e-5), NO (8.0e-6), NS (6.1e-6). Every other species above 1e-6 is in the RT or is not an
+  absorber. How much HSO's absorption would move the G395H spectrum is not measured (no cross sections).
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
@@ -413,7 +419,8 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   The largest warm-cold difference in log L on a posterior row is 12.56 on WASP-39b (median 0.0017), 4.79 on
   `wasp39b_soss`, 1.84 on WASP-107b, 1.52 on HD 209458b and at most 0.25 on the others.
 - HSO, which has no opacity table, reached VMR 2.4e-4 (WASP-39b) and 1.4e-4 (`wasp39b_soss`) in the photosphere of those
-  fits' re-solved draws [M, the certificates]; it is unchecked under the sloped cloud, whose report job is owed.
+  fits' re-solved draws [M, the certificates], and 3.3e-4 on `wasp15b_all` (4 % of draws above 1e-4; "Survey:
+  wasp15b_all"); it is unchecked on the other sloped-cloud fits, whose report jobs are owed.
 
 ## Low-Kzz hole
 
@@ -1927,6 +1934,10 @@ HPC
   code held 0.549: a reported C/O moves by +0.063% [M, arithmetic]. Every survey config holds the same C_H and O_H [M].
 - He/H fixed at 0.0838 (present-day photospheric; the vulcan3 .dat header cites Lodders 2019 Table 8), not retrieved and
   not scaled with Z (d ln(He/H)/d lnZ = 0).
+- Absorbers the RT leaves out: HSO, which the 2025 sulfur network makes, has no opacity in the RT (no k-table or cross
+  sections), so a fit carries none of its absorption. On `wasp15b_all` it passes 1e-4 only in the high-S/O, low-Kzz
+  part of the posterior ("Survey: wasp15b_all"). The check for species with no table runs only when `nautilus_report`
+  is run on a planet; it is not automatic (the maintainer decided).
 - RT bottom [M] (the survey WASP-39b planet at its nominal state: its own T-P, every chemistry entry 0, no cloud; one
   cold CPU solve, certified, 1680 steps; 53 G395H bins in 2.87-5.10 um; a scratch script
   (`scratch/rt_bottom/`) with its own binning and log-P interpolation, not the pipeline's): 67 layers to 10.0 bar
