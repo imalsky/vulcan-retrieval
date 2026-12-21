@@ -1167,6 +1167,8 @@ HPC
     entry moved in theta); the other ten exit at the step cap, and the two of lowest mass among them cap with the mass
     set to M0 too [M].
   - Sulfur is a free ln(S/O) on top of lnZ (the engine side is vulcan-forward's).
+  - Nitrogen scales with lnZ at the baseline N/O, with no free knob (the maintainer decided): NH3 and HCN are weak on
+    hot planets, so a free N/O would be a parameter the data barely constrain; VULCAN 2 sets each X/H separately.
   - The certifying cap stays at 5000; the Kzz headline prior is x0.1 to x30 (x10 is the full H w_rms of the Tsai+2023
     GCM; v4 ran x0.1 to x1000). A longer step budget at low Kzz was declined ("Ideas not adopted"). Kzz is reported
     truncated at x10 with the weight at the x0.1 floor, and as an upper limit if that weight grows. The Kzz bounds are
