@@ -372,6 +372,24 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
+### Survey: hatp26b_all (jobs 143677, 143785)
+- `runs/survey/hatp26b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), 2.78-5.13 um, the power-law cloud, the mass
+  sampled, the NRS2 offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `92bcd90`
+  (src clean; the checkout carried uncommitted non-source files), vulcan3 `61d49b6`, vulcan-forward `b07be2e`.
+  Started as one node of a two-node job beside `wasp15b_all` (143677, 46 h governor), stopped there after its
+  checkpoint and resumed alone on one gpu_normal node (143785, 16 h governor): 5.07 h of sampling in the second
+  job, then the spot-check (1.45 h).
+- Result [M, its certificate and `nautilus_report.derived_quantities` on the run's files]: 93 batches, 147,312
+  calls, n_eff 3074, logZ_box 473.436, T-P out 4.0 %, exhausted 2.0 % (3 stalled, none non-finite); 48 % of cold
+  draws certified. Posterior (16/50/84 %): O/H 28.3 [10.7, 65.4] x solar, total metals 25.5 [10.3, 57.6], C/O 0.379
+  [0.230, 0.541], S/O x0.94 [0.37, 2.94] solar, log10 Kzz at 1 mbar 9.95 [8.57, 10.98], T(1 bar) 1673 [1422, 2092]
+  K, Tint 285 [153, 516] K, NRS2 offset -76 [-104, -47] ppm. Weight below 2x the Kzz floor 4e-5. Best-fit
+  chi-square not computed (no forward re-solve was run).
+- Spot-check [M]: 1471 of 1484 posterior rows certify cold (0.9 % of the weight not; 21 of 34 more certify at 30000
+  steps), |dlog L| median 0.0030 and max 0.55, worst shift -0.012 sigma (lnKzz q50), worst mean -0.005 sigma
+  (lnKzz); of 100 rejected rows 24 certify cold, 2 above the posterior's 1 % point. The report job and the forward
+  checks have not been run.
+
 ### Survey: wasp15b_all (job 143677)
 - `runs/survey/wasp15b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), the power-law cloud, the mass sampled, the NRS2
   offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `64127c9` (src clean), vulcan3
