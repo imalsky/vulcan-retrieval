@@ -1174,6 +1174,9 @@ HPC
   - The four sensitivity runs the external review asked for (the Kzz prior to x1000, the grey deck, a Kzz power law, an
     adiabat below a free boundary) were dropped unrun, with the Kzz power-law and adiabat options (the maintainer
     decided).
+  - Kzz is one constant in height, scaled by one free multiplier, in every survey case (the maintainer decided): Kzz
+    is poorly known, and a height profile would add parameters the data cannot constrain. Its effect on S/O and C/O
+    against a rising profile is untested (the v5 entry under "Runs").
   - The chemistry program: every draw is solved once, at rtol 0.05 within 5000 accepted steps with photolysis every
     step, and only its VULCAN certificate keeps it; the presolve chain is removed (the maintainer decided, on the
     full-run A/B "Runs", v4_nopresolve_test; it also needs no second compile).
@@ -1919,8 +1922,13 @@ HPC
   not equal g(P). The Guillot optical depth keeps the case's gravity (M0), so the T-P does not follow lnM. Gravity
   enters that profile only through kappa P / g, and kappa is sampled, so a mass ratio m is the same profile at kappa
   times m: a shift of at most 0.08 dex in log10kappa for a 17 % mass error, which matters only at a kappa prior edge
-  (an outside review's check: compensated profiles agree to 4e-13 K) [I]. The size of the anchor difference is not
-  measured [I].
+  (an outside review's check: compensated profiles agree to 4e-13 K) [I]. The anchor difference is
+  the RT's gravity e^(-2 lnR0) times the chemistry's at matched GM. On the posteriors it is small: v5's lnR0 0.0275-0.0347
+  (95%) makes the chemistry's g 5.5-6.9% above the RT's, so its mixing time H^2/Kzz is that of a Kzz 1.12-1.15 times its
+  own at the RT's gravity, about 0.1 sigma of v5's lnKzz; `hd189733b_all`'s lnR0 [-0.0022, 0.0008] gives under 1% [M, weighted points of
+  each `nautilus_posterior.npz`, code state 2a80108]. The prior's ±20% would be up to 2.4 times in Kzz, but the data
+  pin lnR0 to a few percent. Per-draw T-P differences from the nominal column behind the 1 bar Rp ("Design records",
+  survey rules) are not included.
 - Closed column; lnZ / c_o (and s_o from v5) are exact column-ratio directions; fixed-O C/O keeps each layer's oxygen
   while b_z > 0. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
   temperature: `T_cross_sp` is empty in every config and vulcan-forward refuses a non-empty list (its per-proposal
