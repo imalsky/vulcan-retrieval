@@ -1045,7 +1045,14 @@ Convergence and the chemistry map
   1.5 a warm start is physical on 2004 of 2010 pairs. Two HD 209458b draws, at 158 and 253 times solar metallicity,
   certify on different columns from the two starts (above 0.1 mbar; 20 to 39 ppm in the binned spectrum on the one
   measured); the old step differs from cold on the same draw (7 to 39 ppm), so this is start dependence of the
-  certificate, which the run's cold spot-check judges ("Warm starts"). Opacity leave-one-out on certified WASP-39b
+  certificate, which the run's cold spot-check judges ("Warm starts"). Its size [M]: on 19 HD 209458b pairs at 120
+  to 300 times solar and C/O 1.05 or 1.20 with both starts certified, the binned spectra differ by at most 5.6 ppm
+  (0.24 sigma of the data, median error 23 ppm; one pair), under 1 ppm on the other 18; the finished WASP-15b run's
+  own spot-check (1484 posterior rows, C/O 0.026 to 0.70) certifies 1473 cold, with median |d logL| 0.002, 1.2% of
+  rows above 0.5 and no posterior mean moved by more than 0.003 sigma. The production cold path
+  (`validation/e2e_check.py`, `solo_cpu`) at C/O 1.0 to 1.2 [M]: 17 of 24 random WASP-107b prior draws certify (6 of
+  the 7 lost have ln Kzz below -2), against 23 of 24 WASP-15b draws at C/O 0.60 to 0.70; on the designed low-Kzz
+  corner draws 0 of 17 (WASP-107b) and 7 of 16 (HD 209458b) certify, all cap exits. Opacity leave-one-out on certified WASP-39b
   columns at C/O 1.05 and 1.20, clear sky (18 columns, largest binned change in ppm, median / max): CH4 1365-1421 /
   1723, C2H2 184-537 / 1871, HCN 87-96 / 386, C2H4 27-58 / 268 (the maximum near 9.9 um; up to 49 below 5.3 um), so
   C2H4 joined the survey's molecules (+5% spectrum time, +0.5 GB on one CPU thread). C6H6 and C2H6 reach 1e-3 and
