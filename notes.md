@@ -371,6 +371,21 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
+### Survey: wasp15b_all (job 143677)
+- `runs/survey/wasp15b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), the power-law cloud, the mass sampled, the NRS2
+  offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `64127c9` (src clean), vulcan3
+  `61d49b6`, vulcan-forward `b07be2e`. One node of a two-node job beside `hatp26b_all`, on the 46 h governor.
+- Result [M, its certificate]: job wall 14.6 h with the spot-check (1.45 h), 54 batches, 85,536 calls, n_eff 3133,
+  logZ_box 496.091, T-P out 7.4 %, in-window rejected 5.3 % (none stalled or non-finite); 41 % of cold draws certified.
+  Posterior (16/50/84 %, `derived`): O/H 16.1 [8.6, 39.5] x solar, total metals 15.2 [8.2, 36.2], C/O 0.470 [0.244,
+  0.634], S/O x0.28 [0.04, 1.36] solar, log10 Kzz at 1 mbar 9.43 [8.20, 10.94], T(1 bar) 1339 [1048, 1877] K, Tint 313
+  [157, 572] K, NRS2 offset 32 [12, 54] ppm. Best fit at the quoted errors: chi-square 39.1 for 60 bins (p 0.98; NRS1
+  18.2 / 30, NRS2 20.9 / 30). Lowest Kzz bin: 31.6 % rejected, 0.019 of the weight.
+- Spot-check [M]: 1473 of 1484 posterior rows certify cold (0.7 % of the weight not; 14 of 25 more certify at 30000
+  steps), |dlog L| median 0.0021 and max 4.06, worst shift -0.027 sigma (log10kappa q16), worst chemistry mean -0.003
+  sigma (s_o); of 100 rejected rows 33 certify cold, 16 above the posterior's 1 % point. The report
+  (`nautilus_report`) has not been run.
+
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
   each one job with no resume and its report job done: the six planets at retrieval `77382c1` (jobs 127918, 127919,
