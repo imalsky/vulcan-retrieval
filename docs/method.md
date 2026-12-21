@@ -23,6 +23,7 @@ What the retrieval does, with the source of each method. Results and the reasons
 | `case_keys` | Which Config keys a specification states: required, or refused when its mode does not read them |
 | `batch_profiler` | The environment-gated CUDA profiling hook of the likelihood batches |
 | `nautilus_report` | Certificate of a finished run, and the command that writes it and the figures |
+| `conditioning` | The certificate's conditioning map: where the rejected draws sit in the prior box |
 | `warm_checks` | A warm run's guard on its tally, its end-of-run spot-check, and the report's caveat from them |
 | `report_figures` | The three figures |
 | `validate_env` | Environment validation, run first by every job |
@@ -250,7 +251,14 @@ how far lnKzz narrows (the variance contraction $1 - \sigma^2_\mathrm{post}/\sig
 Betancourt 2018: 0 when the posterior is as wide as the prior, near 1 when it is pinned, negative when it piles at
 both edges; rejected draws narrow it too), with the spec's `report_kzz_ceiling_x` the weight above it and the posterior truncated at it, T at the deep level and
 $T_{\rm int}$, the posterior weight colder than `constants.COLD_BOTTOM_T_K` at the chemistry bottom (the
-case's `P_b`), and the integrated offsets and inflations. `_conditioning_map` shows where the rejected draws sit. The
+case's `P_b`), and the integrated offsets and inflations. `conditioning.conditioning_map` shows where the rejected draws sit, in two
+counts. Per parameter, the rejected fraction of the evaluated proposals in ten bins: nautilus concentrates those where
+the likelihood is high, so this is not a share of the prior. Its `prior_batch` block counts the first batch alone, in
+fifths of the lnKzz, s_o, lnZ and c_o priors: that batch is drawn from the prior, so its rejected fraction is the share
+of the prior the chemistry removes. A rejected draw has zero likelihood for the whole run, so the prior a posterior was
+drawn against is the stated box less those shares, and a deficit of posterior weight where the share is large (low
+Kzz, high S/O, high metallicity) is not a measurement by itself. The T-P window removes draws evenly in those four
+parameters and reshapes only the T-P priors. The
 certificate's caveats name every network species with no opacity table whose mean gas VMR (condensed reservoirs left
 out, as in the RT) over 1e-5 to 1e-2 bar exceeds 1e-4 in a re-solved draw (`--spectra N`), the rule of
 jwst-transit-authority's `certify.unmodeled_absorbers`; when no re-solved draw certified, or no layer lies in that band,

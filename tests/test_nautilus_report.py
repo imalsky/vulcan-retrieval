@@ -659,6 +659,9 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
     assert {"lnZ", "c_o", "Tirr"} <= cond.keys()
     assert sum(cond["c_o"]["n_in_window"]) == 100
     assert "Tint" not in cond
+    # one batch in the fixture, so its prior batch is the whole map in fifths: 18 certified per fifth, 10 rejected low
+    assert cond["prior_batch"]["lnKzz"]["n_in_window"] == [28, 18, 18, 18, 18]
+    assert cond["prior_batch"]["lnKzz"]["rejected_frac"] == pytest.approx([10 / 28, 0.0, 0.0, 0.0, 0.0])
     text = " ".join(cert["caveats"])
     for phrase in (
         "5.0% of the draws",
@@ -668,6 +671,7 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
         "Lane queue",
         "counted twice",
         "52.6% of the in-window draws in the lowest bin",
+        "lnKzz 36% lowest, 0% highest",
     ):
         assert phrase in text, phrase
     assert "different run" not in text  # the manifest hashes to the digest
@@ -756,29 +760,6 @@ def test_the_reported_kzz_is_the_base_at_the_report_level_times_e_lnkzz(tmp_path
     )
     got = NR.derived_quantities(tmp_path)["log10_kzz_ref_cgs"]
     np.testing.assert_allclose(got, 9.0, rtol=1e-12, atol=0)
-
-
-def test_the_conditioning_map_bins_c_o_on_the_axis_its_prior_is_uniform_on(tmp_path):
-    """Under a C/O prior uniform in the ratio, equal unit-cube bins are equal in C/O, not in ln(C/O)."""
-    lo, hi = -3.0, 0.25
-    z = np.linspace(0.005, 0.995, 100)[:, None]
-    (tmp_path / "anchors").mkdir()
-    (tmp_path / "rejected").mkdir()
-    np.savez(tmp_path / "anchors" / "anchors_0.npz", z=z)
-    np.savez(tmp_path / "rejected" / "rejected_0.npz", z=z[:0], cls=np.zeros(0, int))
-    theta = lo + np.log1p(np.expm1(hi - lo) * z[:, 0])  # the posterior points at the anchors' own z
-    np.savez(
-        tmp_path / "nautilus_posterior.npz",
-        param_names=np.array(["c_o"]),
-        theta=theta[:, None],
-        log_w=np.zeros(z.shape[0]),
-        prior_type=np.array(["exp_uniform"]),
-    )
-    (tmp_path / "config.json").write_text(json.dumps({"prior_c_o": [lo, hi]}))
-    m = NR._conditioning_map(tmp_path)["c_o"]
-    np.testing.assert_allclose(np.diff(np.exp(m["edges"])), (np.exp(hi) - np.exp(lo)) / 10)
-    assert m["n_in_window"] == [10] * 10
-    np.testing.assert_allclose(m["posterior_weight"], [0.1] * 10)
 
 
 def test_kzz_contraction_is_zero_when_the_data_add_nothing_and_one_when_they_pin_it():

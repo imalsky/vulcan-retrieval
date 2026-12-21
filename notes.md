@@ -391,6 +391,11 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
   draws: the high-S/O, low-Kzz tail (medians: s_o 0.93 against -1.45, lnKzz -1.28 against 1.19). Next without a table:
   OH (max 4.0e-5), C2H4 (3.0e-5), NO (8.0e-6), NS (6.1e-6). Every other species above 1e-6 is in the RT or is not an
   absorber. How much HSO's absorption would move the G395H spectrum is not measured (no cross sections).
+- Its first batch, a prior sample [M, `conditioning.conditioning_map` on its files]: 786 of 1584 draws leave the T-P
+  window, 47-53 % in every fifth of lnZ, c_o, lnKzz and s_o; of the 798 in the window 144 are rejected (18 %), by fifth
+  of the prior lnKzz 38 / 10 / 10 / 14 / 17 %, s_o 13 / 10 / 15 / 17 / 39 %, lnZ 4 / 6 / 10 / 26 / 46 %, c_o 17 / 21 /
+  18 / 22 / 12 %. The best log L changes by at most 1.6 over each of the lnKzz and c_o priors, so the deficit of weight
+  in the lowest lnKzz decade is partly this rejection.
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,

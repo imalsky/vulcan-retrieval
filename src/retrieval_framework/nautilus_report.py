@@ -22,11 +22,17 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from vulcan_forward.constants import BAR_CGS, KZZ_P_REF_BAR
 
-from retrieval_framework import config_schema as C, constants, fit_quality, hardware, provenance, warm_checks
+from retrieval_framework import (
+    conditioning,
+    config_schema as C,
+    constants,
+    fit_quality,
+    hardware,
+    provenance,
+    warm_checks,
+)
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
-
     from jax.typing import ArrayLike
 
 __all__ = [
@@ -263,62 +269,6 @@ def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
     return d
 
 
-def _conditioning_map(out_dir: str | Path) -> dict[str, Any] | None:
-    """Return where the rejections sit, for lnKzz, the T-P parameters, lnZ and C/O, one at a time.
-
-    ``constants.COND_BINS`` equal bins over the prior box, each with the in-window proposals evaluated, the rejected
-    fraction and the posterior weight. A batch redrawn after a resume counts twice. None without anchors/ (a cold run
-    keeps no certified points) or rejected/.
-    """
-    out = Path(out_dir).resolve()
-    afiles = sorted((out / "anchors").glob("anchors_*.npz"))
-    if not (afiles and (out / "rejected").is_dir() and (out / "nautilus_posterior.npz").exists()):
-        return None
-    cfgj = read_json(out, "config.json")
-    post = np.load(out / "nautilus_posterior.npz")
-    names = [str(s) for s in post["param_names"]]
-    theta, w = np.asarray(post["theta"], np.float64), weights(post["log_w"])
-
-    def z_of(files: list[Path], keep: Callable[[Any], Any]) -> list[np.ndarray]:
-        """Return the kept unit-cube points of each file."""
-        zs = []
-        for f in files:
-            with np.load(f) as d:
-                zs.append(d["z"][keep(d)])
-        return zs
-
-    ok = z_of(afiles, lambda _d: slice(None))
-    bad = z_of(sorted((out / "rejected").glob("rejected_*.npz")), lambda d: d["cls"] > 0)
-    edges_z = np.linspace(0.0, 1.0, constants.COND_BINS + 1)
-    n_ok, n_bad = sum(len(z) for z in ok), sum(len(z) for z in bad)
-    m: dict[str, Any] = {
-        "rejected_of_in_window": n_bad / (n_ok + n_bad) if n_ok + n_bad else None,
-        "rejected_in_log": n_bad,
-    }
-    for name in constants.COND_PARAMS:
-        if name not in names:
-            continue
-        j = names.index(name)  # the anchors keep the chemistry block, which holds j
-        lo, hi = cfgj[f"prior_{name}"]
-        c_ok = sum(np.histogram(z[:, j], edges_z)[0] for z in ok)
-        c_bad = sum((np.histogram(z[:, j], edges_z)[0] for z in bad), np.zeros(constants.COND_BINS, int))
-        kind = str(post["prior_type"][j])
-        if kind == "uniform":
-            edges = lo + (hi - lo) * edges_z
-        elif kind == "exp_uniform":  # the unit cube is uniform in e^theta (C/O uniform in the ratio)
-            edges = lo + np.log1p(np.expm1(hi - lo) * edges_z)
-        else:
-            raise ValueError(f"conditioning map: no z-to-theta edges for prior type {kind!r} of {name}")
-        n = c_ok + c_bad
-        m[name] = {
-            "edges": edges.tolist(),
-            "n_in_window": n.tolist(),
-            "rejected_frac": [float(b / t) if t else None for b, t in zip(c_bad, n, strict=True)],
-            "posterior_weight": np.histogram(theta[:, j], edges, weights=w)[0].tolist(),
-        }
-    return m
-
-
 def _rejection_fractions(tally: dict) -> dict[str, Any]:
     """Return the certificate's rejection block from the tally."""
 
@@ -367,19 +317,7 @@ def _model_caveats(
             f"Stopped at the wall budget at n_eff {summ['n_eff']:.0f} of the {summ['n_eff_target']} asked for: the "
             "posterior is the sampler's at that point. Resume the run to reach the target."
         )
-    if cond is None:
-        caveats.append("No conditioning map: the run kept no anchors/ or no rejected/ log.")
-    elif "lnKzz" in cond:
-        k = cond["lnKzz"]
-        f0 = k["rejected_frac"][0]
-        caveats.append(
-            f"Rejections by Kzz: {'no' if f0 is None else f'{f0:.1%} of the'} in-window "
-            f"draws in the lowest bin (lnKzz {k['edges'][0]:.2f} to {k['edges'][1]:.2f}) "
-            f"{'were evaluated' if f0 is None else 'were rejected'}, against "
-            f"{cond['rejected_of_in_window']:.1%} overall; that bin holds "
-            f"{k['posterior_weight'][0]:.3f} of the posterior weight (evaluated proposals; "
-            f"{cond['rejected_in_log']} in the rejected log against {rejected} in the tally)."
-        )
+    caveats += conditioning.caveats(cond, rejected)
     if cfg["integrate_nuisance"]:
         caveats.append(
             "The offsets and noise inflations were integrated out of the likelihood "
@@ -492,7 +430,7 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
     n = tally.get("n_eval", 0)
     warm = summ["starts"] != "cold"
     rejections = _rejection_fractions(tally)
-    cond = _conditioning_map(out)
+    cond = conditioning.conditioning_map(out)
     caveats = _model_caveats(cfg, summ, tally, rejections, cond, warm_checks.caveat(summ) if warm else None)
     fit = None
     if cfg["integrate_nuisance"]:
