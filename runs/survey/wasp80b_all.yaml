@@ -15,7 +15,7 @@ runtime:
 sampler:
   n_live: 1000                         # the most accurate setting tested on this posterior (notes "Sampler")
   n_eff: 3000                          # the maintainer's choice: the low edge of what published retrievals hold
-                                       # (notes "Sampler"); nautilus's default is 10000. A run the 46 h wall stops
+                                       # (notes "Sampler"); nautilus's default is 10000. A run the governor stops
                                        # short of it writes the posterior it has (notes "Warm starts")
   n_batch: 1584  # points per batch: 3 for each of the 528 lanes
   warm_starts: true                    # a cold run costs 4-5 times the wall time (notes "Warm starts")
@@ -44,7 +44,7 @@ config:
 
   seed: 20261209
 
-  # ---- forward model (as the WASP-107b case) -----------------------------------------
+  # ---- forward model, the same for every planet ---------------------------------------
   # H2CO and CS: the per-planet leave-one-out screen found each over the gate on one planet (notes "Physics
   # assumptions and limitations"). CS2: detected on WASP-80b at 4.6 and 6.5 um (Triantafillides et al. 2026); its
   # table is built from HITRAN lines and holds no hot bands. One list for every planet.
@@ -56,7 +56,7 @@ config:
   rt_integration: simpson              # the chord quadrature of the RT: simpson or trapezoid
   p_ref_bar: 1.0e-3                    # rp_cm and g apply at 1 mbar
 
-  # ---- data window, the same for every planet ---------------------------------------
+  # ---- data window: 1.02-5.25 um, to 10 um with MIRI -----------------------------------
   obs_wl_hi: 10.00
   obs_max_bin_R: 500.0                 # the model's limit: a bin spans two bands of the R 1000 tables
   generate_synthetic_data: false
