@@ -1688,6 +1688,15 @@ HPC
     1.097 um, 1 bin), NS on WASP-80b 4.00 ppm, C2H4 at most 2.93 ppm (WASP-80b), every other species under
     2.6 ppm. NS and CN failed the old gate by one bin each; the maintainer decided to leave both out. All 15 pass
     the new gate. This screen drew C/O up to 0.70 only; the prior now reaches 1.20, and C2H4 has been added since.
+    Above C/O 1 the gate fails [M, leave-one-out of CN, CH3, C2, CH and NS, clear sky, on the ten certified cold
+    columns (three planets, C/O 1.05 and 1.20) picked for the largest photospheric abundance of one of them; daw
+    CPU, `scratch/co_wide/co_loo_omitted.py`]. CN 334 ppm at 1.10 um on WASP-39b (6.6 bin errors, 15 of 180 bins
+    over the gate; Tirr 2223 K, C/O 1.05) and 14 ppm on WASP-15b; C2 115 ppm at 2.78 um on WASP-15b (1.6 bin
+    errors, 25 of 60 bins; Tirr 3153 K, C/O 1.20) and 31 ppm on HD 209458b; CH3 27 ppm at 9.88 um on WASP-39b (0.15)
+    and CH 15 ppm on WASP-15b (0.3); NS at most 2.8 ppm. Only hot columns: CN passes a VMR of 1e-7 in the
+    photosphere in 2 of WASP-39b's 26 certified columns at these C/O. NO, NH, OH, N2O and H2O2 were not run: none is
+    more abundant above C/O 1 than below it, NH excepted, which stays under 1e-8. None of these is in the survey's
+    list yet.
   - Sensitivity specs beside the six (the maintainer decided; each is its own spec, restating its planet's keys, and
     changes one thing). `hd189733b_so_wide.yaml`: the S/O ceiling at 100x solar. `wasp39b_soss.yaml`: the NIRISS SOSS
     orders of the same Carter & May product added as the bluest group (the offset reference), the window's blue edge at
