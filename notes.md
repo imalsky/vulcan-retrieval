@@ -386,8 +386,8 @@ certificates do not quote it.
 - Result [M, its certificate]: 65 batches, 102,960 calls, n_eff 4268, logZ_box 1162.985, T-P out 4.9 %, in-window
   rejected 3.2 % (4 stalled, none non-finite); 51 % of cold draws certified. Posterior (16/50/84 %, `derived`): O/H
   18.4 [11.4, 29.9] x solar, total metals 17.6 [10.7, 28.3], C/O 0.466 [0.297, 0.622], S/O x0.57 [0.10, 2.07] solar,
-  log10 Kzz at 1 mbar 10.82 [9.55, 11.51], Tint 381 [199, 592] K, NRS1 offset 59 [22, 95] ppm, NRS2 offset 46 [-10,
-  105] ppm. Best fit at the quoted errors: chi-square 165.5 for 159 bins (p 0.35; NIRISS 100.1 / 99, NRS1 35.0 / 30,
+  log10 Kzz 10.82 [9.55, 11.51] (constant with height), Tint 381 [199, 592] K, NRS1 offset 59 [22, 95] ppm, NRS2
+  offset 46 [-10, 105] ppm. Best fit at the quoted errors: chi-square 165.5 for 159 bins (p 0.35; NIRISS 100.1 / 99, NRS1 35.0 / 30,
   NRS2 30.4 / 30). Lowest Kzz bin: 42.5 % rejected, 0.003 of the weight.
 - Spot-check [M]: 1484 of 1484 posterior rows certify cold (9 of them at 30000 steps), |dlog L| median 0.0009 and
   max 0.93, worst shift +0.015 sigma (lnKzz q16), worst mean +0.002 sigma (lnKzz); of 100 rejected rows 27 certify
