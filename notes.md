@@ -392,6 +392,17 @@ certificates do not quote it.
 - Spot-check [M]: 1484 of 1484 posterior rows certify cold (9 of them at 30000 steps), |dlog L| median 0.0009 and
   max 0.93, worst shift +0.015 sigma (lnKzz q16), worst mean +0.002 sigma (lnKzz); of 100 rejected rows 27 certify
   cold, 6 above the posterior's 1 % point. The report job and the forward checks have not been run.
+- The cloud slope presses the 6 edge of its prior [M, the saved posterior; `scratch/wasp96b_alpha/`]: 5.20 [4.35, 5.77],
+  2.5 % point 3.45; best log L 0.8 under the maximum in the 4-4.5 bin, 10.5 at 1-1.5, 27 at 0-0.5, so a grey cloud is
+  out. Correlations with lnZ, c_o, s_o, lnKzz and Tirr are at most 0.12 in size (log10 kappa_cloud -0.73). Under a
+  wider prior: spectra of 80 saved posterior columns over slope 2.5-12, cloud opacity and lnR0, the chemistry fixed,
+  each draw reweighted by its integrated likelihood (the same sum over 0-6 returns 5.17 [4.29, 5.75]). The slope peaks
+  near 6 and turns over: 6.6 [5.1, 8.3] under 0-12, mean log L -0.9 at 8 and -3.1 at 10 against 6. The means move by
+  lnZ +0.27 +- 0.06 posterior sd (O/H x1.14), s_o -0.25 +- 0.08 (S/O x0.69), c_o -0.08 +- 0.08, lnKzz -0.02 +- 0.06,
+  Tirr -0.26 +- 0.07 (-48 K). Slope 6 beats 4 by chi-square 2.8 spread over 1.1-2.8 um, no single bin above 1.0. The
+  Na and K red wings the model lacks are not the cause: at 18x solar, 1.02 um and 1 mbar they are about 1e4 below the
+  retrieved cloud opacity (PICASO 4.1 k-tables). Not tested: unocculted spots, the field-star dilution left in
+  the SOSS spectrum. The slope is flat over 0-6 where nothing below 2.4 um is fitted (`wasp15b_all`).
 
 ### Survey: hatp26b_all (jobs 143677, 143785)
 - `runs/survey/hatp26b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), 2.78-5.13 um, the power-law cloud, the mass
