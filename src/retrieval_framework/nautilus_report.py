@@ -256,11 +256,14 @@ def derived_quantities(out_dir: str | Path) -> dict[str, Any] | None:
         }
     if "Tirr" in names:
         p_b = float(provenance.case_config(cfgj["vulcan_cfg_name"])[1]["P_b"]) / BAR_CGS
-        p = np.array([float(cfgj["tp_deep_p_bar"]), p_b])  # the report's deep level, the chemistry bottom
-        T = np.asarray([tp_curve(t, names, cfgj, p) for t in theta])
+        T_bottom = np.asarray([tp_curve(t, names, cfgj, np.array([p_b]))[0] for t in theta])
         Tint = np.asarray([_tp_params(t, names, cfgj)[3] for t in theta])
-        d.update(T_deep_p_bar=float(p[0]), T_deep_K=_wquant(T[:, 0], w), Tint_K=_wquant(Tint, w), T_bottom_p_bar=p_b)
-        d[f"weight_T_bottom_below_{constants.COLD_BOTTOM_T_K:g}K"] = float(w[T[:, 1] < constants.COLD_BOTTOM_T_K].sum())
+        d.update(Tint_K=_wquant(Tint, w), T_bottom_p_bar=p_b)
+        d[f"weight_T_bottom_below_{constants.COLD_BOTTOM_T_K:g}K"] = float(
+            w[T_bottom < constants.COLD_BOTTOM_T_K].sum()
+        )
+        if "T1bar" in names:
+            d.update(T_deep_p_bar=float(cfgj["tp_deep_p_bar"]), T_deep_K=_wquant(col("T1bar"), w))
     if "nuisance" in post.files:
         # integrated offsets (ppm) and inflations: one conditional draw per row, NaN on a rejected (zero-weight) row
         nu = np.asarray(post["nuisance"], np.float64)

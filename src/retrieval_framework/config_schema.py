@@ -161,7 +161,7 @@ class Config:
     # (tp_deep_param="Tint") or the temperature at tp_deep_p_bar ("T1bar"; docs/method.md).
     tp_infer_Tint: bool
     tp_deep_param: str | None = None  # {"Tint", "T1bar"}, with tp_infer_Tint
-    tp_deep_p_bar: float  # bar: the level T1bar is quoted at, and the report's deep temperature
+    tp_deep_p_bar: float | None = None  # bar: the level of T1bar, with tp_deep_param="T1bar"
 
     # ---- clouds: "powerlaw" is ExoJax's kappa(nu) = kappac0 (nu / CLOUD_NUC0)^alphac, cm^2 per gram
     #      of atmosphere, uniformly mixed; "deck" is an opaque grey deck below a free pressure; "mie" is the Mie
@@ -433,7 +433,7 @@ def active_parameters(cfg: Config, groups: list[str] | None = None) -> list[Para
         out.append(p("log10gamma", r"$\log_{10}\gamma$", "tp"))
     if cfg.tp_infer_Tint:
         if cfg.tp_deep_param == "T1bar":
-            level = format(cfg.tp_deep_p_bar, "g")
+            level = format(cfg.tp_deep_p_bar or math.nan, "g")  # unset: validate_config refuses it by name
             out.append(p("T1bar", rf"$T_{{{level}\,\rm bar}}$ (K)", "tp"))
         else:
             out.append(p("Tint", r"$T_{\rm int}$ (K)", "tp"))
@@ -738,14 +738,15 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
         )
     if cfg.rt_integration not in ("simpson", "trapezoid"):
         raise ValueError(f"rt_integration={cfg.rt_integration!r}: expected 'simpson' or 'trapezoid'")
-    positive = {
+    positive: dict[str, float | None] = {
         "rp_cm": cfg.rp_cm,
         "rstar_cm": cfg.rstar_cm,
         "tp_gravity_cgs": cfg.tp_gravity_cgs,
         "p_ref_bar": cfg.p_ref_bar,
         "art_pbtm_bar": cfg.art_pbtm_bar,
-        "tp_deep_p_bar": cfg.tp_deep_p_bar,
     }
+    if cfg.tp_infer_Tint and cfg.tp_deep_param == "T1bar":
+        positive["tp_deep_p_bar"] = cfg.tp_deep_p_bar
     bad = {k: v for k, v in positive.items() if not (math.isfinite(float(need(v, k))) and float(need(v, k)) > 0.0)}
     if bad:
         raise ValueError(f"{bad} must be finite and positive: a radius, a gravity or a pressure cannot be otherwise")

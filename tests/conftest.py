@@ -210,6 +210,7 @@ V5_SMOKE = {
     "truth_s_o": 0.0,
     "tp_infer_Tint": True,
     "tp_deep_param": "T1bar",
+    "tp_deep_p_bar": 1.0,
     "prior_T1bar": (600.0, 2500.0),
     "truth_T1bar": 1500.0,
     "infer_lnM": True,

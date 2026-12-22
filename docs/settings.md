@@ -84,7 +84,6 @@ The `config` block holds fields of `config_schema.Config`. A key belongs to one 
 | `tp_gravity_cgs` | cm s^-2, above 0 | The gravity at `rp_cm`, for the T-P profile and the RT |
 | `tp_infer_gamma` | bool | Fit `log10gamma`, else use `tp_gamma_fixed` |
 | `tp_infer_Tint` | bool | Fit the deep T-P parameter (`tp_deep_param`), else use `tp_Tint_K` |
-| `tp_deep_p_bar` | bar, above 0 | Where `T1bar` is quoted, and the report's deep temperature |
 | `cloud_model` | `powerlaw`, `deck`, `mie`, `powerlaw_mie`, `none` (`config_schema.CLOUD_MODELS`) | The cloud term |
 | `infer_cloud_fraction` | bool | Fit a patchy cloud. Needs a cloud. |
 | `stellar_contamination` | bool | Fit unocculted spots or faculae |
@@ -110,7 +109,8 @@ The `config` block holds fields of `config_schema.Config`. A key belongs to one 
 | Mode | Key | Unit or allowed values | Meaning |
 |---|---|---|---|
 | `tp_infer_Tint: false` | `tp_Tint_K` | K | The fixed interior temperature |
-| `tp_infer_Tint: true` | `tp_deep_param` | `Tint`, `T1bar` | The fitted deep parameter |
+| `tp_infer_Tint: true` | `tp_deep_param` | `Tint`, `T1bar` | The fitted deep parameter. The survey fits `Tint`. |
+| `tp_deep_param: T1bar` | `tp_deep_p_bar` | bar, above 0 | The level of `T1bar` |
 | `tp_infer_gamma: false` | `tp_gamma_fixed` | above 0 | The fixed ratio of visible to infrared opacity |
 | `infer_noise_inflation: true` | `noise_inflation_per_group` | bool | One noise factor per group, else one for all |
 | a data source (`obs_dir`) | `obs_products` | group: list of CSV files | The product files of each group, in `obs_dir` |

@@ -33,8 +33,8 @@ VMR_FLOOR = 1.0e-12
 GOOD_FIT_NATS = 50.0
 GATES = {"max_bin_sigma": 0.1, "D_sigma": 0.5, "dex_p95": 0.03, "dex_max": 0.1, "dlogL": 0.5}
 CORNER_Z = (0.02, 0.98)
-CORNER_PARAMS = ("lnZ", "c_o", "lnKzz", "s_o", "Tirr", "T1bar", "log10kappa")
-LOW_KZZ_WITH = ("lnZ", "c_o", "s_o", "T1bar")
+CORNER_PARAMS = ("lnZ", "c_o", "lnKzz", "s_o", "Tirr", "Tint", "T1bar", "log10kappa")
+LOW_KZZ_WITH = ("lnZ", "c_o", "s_o", "Tint", "T1bar")
 # rung -> (environment, batched); an unlisted variable keeps the spec's value, an empty one is unset
 RUNGS = {
     "production": ({}, True),
@@ -326,7 +326,7 @@ def compare(args) -> int:
     # the worst draws, with the parameters a disagreement usually tracks
     names, rows_both = a["names"], common[both]
     worst = np.argsort(-D)[: args.worst]
-    keyp = [p for p in ("lnZ", "c_o", "lnKzz", "s_o", "T1bar", "Tirr") if p in names]
+    keyp = [p for p in ("lnZ", "c_o", "lnKzz", "s_o", "Tint", "T1bar", "Tirr") if p in names]
     th = a["theta"][ia][both]
     m["worst"] = [
         dict(

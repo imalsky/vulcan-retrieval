@@ -546,7 +546,7 @@ VALID = {
         ({"cold_refill_chunk": 0}, "cold_refill_chunk"),
         ({"case": {"use_condense": True}}, "use_condense"),  # "case": a copy of the vulcan3 config with these values
         ({"tp_deep_param": "T_1bar", "tp_infer_Tint": True}, "tp_deep_param"),
-        ({"tp_deep_p_bar": 0.0, "tp_infer_Tint": True}, "tp_deep_p_bar"),
+        ({"tp_deep_p_bar": 0.0, "tp_infer_Tint": True, "tp_deep_param": "T1bar"}, "tp_deep_p_bar"),
         ({"cloud_model": "patchy"}, "cloud_model"),
         ({"cloud_model": "mie"}, None),  # one condensate's Mie extinction
         ({"cloud_model": "powerlaw_mie"}, None),  # the power law and the condensate together

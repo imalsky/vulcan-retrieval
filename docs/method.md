@@ -249,8 +249,8 @@ knobs, with the Lodders 2020 photospheric abundances), C/O (e^c_o times the case
 `provenance.baseline_c_to_o`), S/O, the Kzz factor and the absolute log10 Kzz at 1 mbar, the weight near the prior floor,
 how far lnKzz narrows (the variance contraction $1 - \sigma^2_\mathrm{post}/\sigma^2_\mathrm{prior}$ of
 Betancourt 2018: 0 when the posterior is as wide as the prior, near 1 when it is pinned, negative when it piles at
-both edges; rejected draws narrow it too), with the spec's `report_kzz_ceiling_x` the weight above it and the posterior truncated at it, T at the deep level and
-$T_{\rm int}$, the posterior weight colder than `constants.COLD_BOTTOM_T_K` at the chemistry bottom (the
+both edges; rejected draws narrow it too), with the spec's `report_kzz_ceiling_x` the weight above it and the posterior truncated at it,
+$T_{\rm int}$ (and `T1bar` in a run that samples it), the posterior weight colder than `constants.COLD_BOTTOM_T_K` at the chemistry bottom (the
 case's `P_b`), and the integrated offsets and inflations. `conditioning.conditioning_map` shows where the rejected draws sit, in two
 counts. Per parameter, the rejected fraction of the evaluated proposals in ten bins: nautilus concentrates those where
 the likelihood is high, so this is not a share of the prior. Its `prior_batch` block counts the first batch alone, in
@@ -331,7 +331,8 @@ resolution ladder's rungs are the case's `art_nlayer` times 1, 1.5 and 2.25, rou
 |---|---|
 | `lnZ`, `c_o`, `s_o` | ln of the metallicity, C/O and S/O multiples of the baseline |
 | `lnKzz` | ln of the eddy-diffusion multiple |
-| `Tirr`, `Tint`, `T1bar` | Irradiation and interior temperature, the temperature at the deep level |
+| `Tirr`, `Tint` | Irradiation and interior temperature |
+| `T1bar` | The temperature at a deep level, an option in place of `Tint` that the survey does not use |
 | `lnR0`, `lnM` | ln of the radius multiple (the RT only) and of the mass multiple (the chemistry and the RT) |
 | `phi` | The cloud fraction of the limb (`cloud_fraction`) |
 | `B`, `O_*`, `N`, `Nm` | Binning, offset and group matrices |

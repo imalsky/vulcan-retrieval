@@ -117,6 +117,9 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 ### Sampler and policy
 
 - `run_nautilus` on the stock nautilus-sampler pinned in pyproject is the only sampler.
+- Every survey spec samples the temperature profile as the four Guillot numbers `Tirr`, `log10kappa`, `log10gamma` and
+  `Tint`, never the temperature at 1 bar (`tp_deep_param: T1bar`), and its report quotes none (the maintainer decided;
+  notes "Design records"). `tests/test_run_spec.py` holds every file of `runs/survey/` to it.
 - A spec states `sampler.warm_starts`. With `true` each solve continues from the nearest certified column
   whose start is physical (the engine's `warm_start_ok`; never the nearest alone), so the likelihood depends on the
   evaluation order. Every warm run checks itself: a guard on its tally and a cold spot-check of its rows at its end
@@ -227,8 +230,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   was refilled after exploration; the certificate then reads `finished: false`) and `nautilus_report`'s figures.
   The certificate has no pass/fail verdict: read its caveats, a warm run's guard warnings, its spot-check and the
   fit's chi-square at the quoted errors among them. Quote the paper's quantities from its `derived` block, never
-  re-derived by hand; a T1bar run is reported against its accepted joint prior (notes "Physics assumptions and
-  limitations"). Forward checks at a run's draws: `validation/posterior_forward_check.py`.
+  re-derived by hand; the WASP-39b run `wasp39_test1`, which sampled T1bar, is reported against its accepted joint
+  prior (notes "Physics assumptions and limitations"). Forward checks at a run's draws: `validation/posterior_forward_check.py`.
 - Quote posterior numbers from the weighted points (`theta`, `log_w`) in `nautilus_posterior.npz`, never its
   equal-weight `samples` (`oracle.md` "Its numbers are the posterior's own"). With `integrate_nuisance` the offsets and
   inflations are the file's `nuisance` arrays, not `theta`.

@@ -263,7 +263,7 @@ These `config` keys choose the model. The last column gives the part of the code
 | `vulcan_cfg_name` | a [vulcan3 config](#the-vulcan3-config-file), as a name or a path | vulcan3, the chemistry |
 | `infer_s_o` | fit S/O as well as the metallicity and C/O | vulcan3, the chemistry |
 | `tp_infer_gamma` | fit the ratio of the visible opacity to the infrared opacity | the temperature profile, which vulcan3 and ExoJAX both read |
-| `tp_infer_Tint`, `tp_deep_param` | fit a deep temperature, as `Tint` or as `T1bar`, the temperature at `tp_deep_p_bar` | the temperature profile |
+| `tp_infer_Tint`, `tp_deep_param` | fit a deep temperature, as `Tint` (every survey run) or as `T1bar`, the temperature at `tp_deep_p_bar` | the temperature profile |
 | `molecules` | the absorbers of the spectrum | ExoJAX, the spectrum |
 | `cloud_model` | `powerlaw` is a power-law opacity. `deck` is a grey cloud deck. `mie` is one condensate's Mie extinction. `powerlaw_mie` is both power law and condensate. `none` is no cloud. | ExoJAX, the spectrum |
 | `infer_lnM` | fit the planet mass | vulcan3 and ExoJAX: the chemistry's gravity and the spectrum. The temperature profile keeps the fixed mass. |

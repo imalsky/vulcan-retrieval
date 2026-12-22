@@ -132,7 +132,7 @@ def _run_dir(out):
 
 @pytest.mark.parametrize(
     "key",
-    ["baseline_metallicity_solar", "vulcan_cfg_name", "tp_deep_p_bar", "integrate_nuisance", "cold_lanes"],
+    ["baseline_metallicity_solar", "vulcan_cfg_name", "integrate_nuisance", "cold_lanes"],
 )
 def test_a_config_without_a_key_the_report_reads_is_refused(tmp_path, monkeypatch, key):
     """A run's config.json holds every Config field, so a missing one must not be read as today's default."""
@@ -641,8 +641,8 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
         rtol=0,
         atol=1e-12,
     )
-    assert der["T_deep_p_bar"] == 1.0
-    assert len(der["T_deep_K"]) == 3 == len(der["Tint_K"])
+    assert len(der["Tint_K"]) == 3
+    assert "T_deep_K" not in der  # only a run that samples T1bar quotes a temperature at that level
     # the chemistry bottom of the packaged W39b case (P_b 7.6 bar), and the weight of the rows colder than 1450 K there
     post = np.load(tmp_path / "nautilus_posterior.npz")
     names, w = [str(s) for s in post["param_names"]], NR.weights(post["log_w"])

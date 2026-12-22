@@ -6,7 +6,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 
 ## Current state
 
-- Version 0.28.0: the v5 model options (T at a deep level in place of Tint, the window on the chemistry grid, `s_o`, a
+- Version 0.28.0: the v5 model options (T at a deep level in place of Tint, which v5 used and the survey does not, the
+  window on the chemistry grid, `s_o`, a
   free `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
   pyproject floors: vulcan-forward>=0.41.0 (a warm carbon increase goes in as CH4, so the survey's C/O prior passes 1;
   0.40.0 took the planet mass as the chemistry's entry `lnM`; 0.39.0 passed the
@@ -19,8 +20,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
   `runtime` block), one chemistry program per draw (v5: rtol 0.05 within 5000 accepted steps; v4 ran the presolve chain,
-  "Superseded designs"), per-instrument noise inflation and log10gamma down to -3. v4 sampled 15 parameters; v5 samples
+  "Superseded designs"), per-instrument noise inflation and log10gamma down to -3. v4 sampled 15 parameters; v5 sampled
   12 (s_o and lnM added, T1bar in place of Tint, the 2 offsets and 3 inflations integrated out: `integrate_nuisance`).
+  Every survey spec samples Tint, not T at 1 bar.
   The headline run is v5 (`runs/w39b_smc_retrieval/wasp39_test1.yaml`, the external-review configuration; "Runs",
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
@@ -73,7 +75,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 
 ## Runs
 
-One entry per run: job id, settings, numbers as run; posterior medians with [16%, 84%] unless stated.
+One entry per run: job id, settings, numbers as run; posterior medians with [16%, 84%] unless stated. The
+T(1 bar) of a survey run is computed from its sampled Guillot numbers (Tirr, kappa, gamma, Tint), not sampled; new
+certificates do not quote it.
 
 ### fixedmass (job 91942) and wide
 - fixedmass: logZ_box 1159.599, n_eff 10,098; max-L 1194.345, chi2 196.6 over 150 bins. Wide run: logZ 1160.98,
@@ -543,7 +547,8 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
 - evidence_noise_priors (job 92980): evidence stable (cold target 1159.53 +/- 0.02 vs warm 1159.60). NIRISS drove the
   misfit -> per-instrument noise (4581e78). log10gamma lower bound -3 adopted; lnKzz kept at [ln 0.1, ln 1000] (no
   validation solve below).
-- Tint prior (tint_prior), v4: uniform 50-600 K (8bc1425; was 100-500). v5 retrieves T at 1 bar instead.
+- Tint prior (tint_prior), v4: uniform 50-600 K (8bc1425; was 100-500). v5 retrieved T at 1 bar instead; the survey
+  samples Tint, 100-700 K.
   - Literature: heated-interior estimates 300-360 K (Thorngren+2019 1907.07777, 316-356 K but calibrated above 0.5 MJ;
     Tsai+2023 adopt 358 K; Wilkinson+2024 2410.04470 150-320 K, 297 +9/-17 K with G395H; Komacek & Youdin 2017 ~370 K).
     Cold floor ~55-75 K for 7-9 Gyr (Fortney+2020 2010.00146, extrapolated). Alderson+2023: 100-400 K grids fit equally;
@@ -557,7 +562,8 @@ One entry per run: job id, settings, numbers as run; posterior medians with [16%
     Tint's median moves 325 -> 278 K, 16-84% 121-481 K. At 7 bar and kappa 1 cm2/g the deep term alone caps Tint at ~282
     K. Read a Tint posterior against this effective prior, not the uniform one.
   - Fix options: (A) the window only above ~1 bar (lets 4000 K deep layers into the chemistry); (B) T at 1 bar in place
-    of Tint: adopted for v5; (C) the review's imposed adiabat below a free boundary: dropped unrun ("Design records").
+    of Tint: adopted for v5, dropped for the survey ("Design records", second campaign); (C) the review's imposed
+    adiabat below a free boundary: dropped unrun ("Design records").
 - Earlier prior edges and why they moved: "Superseded designs".
 
 ## Rate sensitivities (adjoint_w39b, 5.4 GPU-h)
@@ -1187,7 +1193,8 @@ HPC
   and daw", CPU cores: a stop could fire only after the slow chunk has run).
 - WASP-39b v5, the maintainer's decisions after the external science review. Each model option is a Config switch, so
   the v4 target is unchanged at the defaults.
-  - The deep T-P parameter is T at 1 bar, not Tint (why: "Priors and the T-P profile"; Guillot's deep gradient 0.25
+  - v5's deep T-P parameter was T at 1 bar, not Tint, which the survey samples (why v5 changed: "Priors and the T-P
+    profile"; Guillot's deep gradient 0.25
     against the H2-He adiabat 0.28-0.29; Tint in closed form: docs/method.md). The window applies on the chemistry grid
     to 7.6 bar as well as the RT grid (through v4 only to the RT bottom, 7 bar: 0.7% of prior draws passed it but
     exceeded 2980 K at the chemistry bottom [M, outside review]). Through v4 Tint was free (Khorshid et al. 2024, arXiv
@@ -1294,7 +1301,7 @@ HPC
   - The cold corner of the old [300, 700] K prior (Tint 300 K, log10 kappa -4, gamma 2, Tirr at its floor; T(100 bar)
     590-755 K), 100 against 1000 bar: Kzz 1e12 WASP-39b 628 ppm (106-567 at 0.1x and 300x solar), HAT-P-12b 398 (not
     converged in depth even at 1000 bar), TrES-4b 57; Kzz 1e9 6-14 ppm [M, `scratch/deep_bottom/round3/`]. The corner
-    is now Tint 200 K: T(100 bar) 365-644 K over the fourteen survey specs, WASP-39b 502 K and HAT-P-12b 437 K
+    then moved to Tint 200 K: T(100 bar) 365-644 K over the fourteen survey specs, WASP-39b 502 K and HAT-P-12b 437 K
     (against 662 and 591 K at 300 K) [M, `scratch/bottom100/cold_corner_tint.py`, the Guillot profile alone, which
     gives round 3's 300 K corners to 3 K]; its 100 against 1000 bar error is unmeasured, and with the 100 K floor the corner is colder still. "The Tint
     floor" above tests a warmer column (log10 kappa -2), not this corner. Window-kept prior draws with
@@ -1537,7 +1544,7 @@ HPC
     sigma. Machinery as the WASP-107b case (2025 network, rtol 0.2 within 5000, constant Kzz 1e7-1e13 about 1e9, 10 bar
     bottom, 83 deg; the maintainer decided the 1e7 floor from the pre-launch check below, run at 1e6); no re-solve of
     the posterior rows at a tighter rtol follows a run (the maintainer decided): the rtol 0.2 map is a stated limit;
-    T1bar over the whole window; the schema-default cloud, offset
+    T1bar over the whole window (this campaign only: Tint since the second); the schema-default cloud, offset
     and inflation priors are stated in the base.
   - Rules. System: NASA Exoplanet Archive composite table (`pscomppars`, queried once; R*, a, Mp and its error,
     Teq, Teff). rp_cm = sqrt(median depth in the window) x R*; vulcan3 Rp = R(1 bar), hydrostatic below it on a nominal
@@ -1568,8 +1575,9 @@ HPC
     um) but not at 2.87-3.3 um (168.9 for 112, +3.8 sigma): structure in the bins or errors too small, open. So
     `obs_max_bin_R` is 500, the model's own limit, and rp_cm is the median depth of the fitted bins. The conversion
     (units, half-widths to edges, nothing else) is `scratch/survey_data/build_products.py`, with the originals and
-    their checksums in `scratch/survey_data/raw/`. Deep temperature: Tint uniform 100-700 K in place of T at 1 bar
-    (the top from Thorngren et al. 2019's hottest interiors; the maintainer decided).
+    their checksums in `scratch/survey_data/raw/`. Deep temperature: Tint uniform in place of T at 1 bar
+    (100-550 K in this campaign, 100-700 K in the final specs, the top from Thorngren et al. 2019's hottest interiors;
+    the maintainer decided).
     In the papers read, Tint is fixed or sampled within 30-550 K; one data paper samples a deep temperature, at 10
     bar, in another profile (POSEIDON's gradient profile, WASP-166b) [I, the audit's readers]. With T at 1 bar the window and the Guillot solution kept
     13-27% of the T-P box, and 31-59% of it had no solution; with Tint (measured at 100-550 K) they keep 62-77% [M, 2e5 draws per planet],
@@ -1644,7 +1652,8 @@ HPC
     disagrees with the transit fits (WASP-96b 9.28 against 8.989, WASP-166b 11.30 against 11.83): R*/a sets the UV
     dilution (6-10%) and R* moves rp_cm 3-5%, inside the lnR0 prior; for the three solar-analog hosts the solar flux
     keeps the solar UV shape (enhanced FUV depletes SO2, Tsai+2023; HD 189733 is an active K2V), and a UV bracket is a
-    sensitivity run, not done. The window and the Guillot solution accept ~16, 25, 15, 15, 20 and 13% of the T-P prior
+    sensitivity run, not done. With the first campaign's T at 1 bar prior the window and the Guillot solution accepted
+    ~16, 25, 15, 15, 20 and 13% of the T-P prior
     box for WASP-39b, -107b, -96b, -166b, HD 189733b and HD 209458b [E, two reviews' replays; the WASP-39b batch on daw
     kept 96 of 672, 14%]: report the accepted joint prior.
   - Pre-launch check [M] (daw CPU, the `solo_cpu` rung of `validation/e2e_check.py`, 96 in-window draws per planet at
@@ -1934,7 +1943,8 @@ HPC
     WASP-96b, WASP-127b and WASP-166b (`runs/survey/*_all.yaml`). A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
     Ahrer et al. 2026; edge 0.70, raised to 1.20 with the CH4 carbon step ("Evidence behind the rules"). Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
-    planets) and Tint 200-700 K (the floor of the 1D-RCPE grid of Welbanks et al. 2024, Nature 630, 836,
+    planets) and Tint 200-700 K, later 100-700 K (200 K was the floor of the 1D-RCPE grid of Welbanks et al. 2024,
+    Nature 630, 836,
     arXiv:2405.11018, 200-550 K in 50 K steps; the top the hottest interiors Thorngren et al. 2019 predict; the
     maintainer decided, the chemistry bottom's cold corner below). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
     neighbours is dropped (the two bins it dropped were WASP-17b's, both in the published tables [M]). Kept: fixed mass, no error inflation.
@@ -1963,7 +1973,8 @@ HPC
   warm-vs-cold check (500-1000 weighted posterior draws re-solved cold, production chain, same tolerances); the forward
   checks below. logZ_box is comparable only between runs with the same chemistry and rejection rule.
 - Guillot T-P, f = 1/4, no convective adjustment: (Tirr, kappa, gamma, the deep parameter) shape one 1D limb; the deep
-  parameter is a deep-temperature knob (Tint through v4, T at 1 bar from v5). One profile drives both grids.
+  parameter is a deep-temperature knob (Tint through v4 and in the survey, T at 1 bar in v5 and the WASP-107b runs). One
+  profile drives both grids.
 - With a free mass (`infer_lnM`, after v5) the chemistry and the RT share GM e^lnM, but the chemistry holds the config's
   radius near 1 bar and does not follow lnR0, while the RT holds R_ref e^lnR0 at `p_ref_bar`: equal lnM gives equal GM,
   not equal g(P). The Guillot optical depth keeps the case's gravity (M0), so the T-P does not follow lnM. Gravity
@@ -1984,7 +1995,8 @@ HPC
   start at 200 K, the H2-H2 table ends at 3000 K) less the 20 K inset (`constants.T_EDGE_INSET_K`); the ExoMolOP tables
   span 100-3400 K. Every run so far had the [320, 2980] K window. The new floor bounds the RT only: vulcan3's
   equilibrium start is known to break down below about 225 K [I, vulcan-forward `constants.T_OPA_MIN_K`], so a draw that
-  cold raises or comes back uncertified and is rejected. The shipped `prior_T1bar` lower edges stay at 320 K.
+  cold raises or comes back uncertified and is rejected. The `prior_T1bar` lower edge of `wasp39_test1.yaml`, the one
+  spec with that key, stays at 320 K.
 - Baseline C/O: the report's C/O and the banner's range are e^c_o times the case's C_H / O_H, read from its vulcan3
   config (`provenance.baseline_c_to_o`). A case on vulcan3's solar preset, or whose start is not
   the equilibrium one (`ini_mix` other than EQ, whose start column carries its own C/O), is refused; every shipped case
@@ -2135,7 +2147,8 @@ throughput; no such number is given for the transits. JWST has observed HD 18973
   after [M]. A v4 config.json still loads, so `validation/posterior_forward_check.py` refuses a chain run.
 - RT anchored at 7 bar with fixed g (90302 and earlier): the model's GM was e^(2 lnR0) of the planet's (g ratio 0.83 /
   0.87), scale heights 15-21% too large; replaced by fixed GM at 1 mbar. 90302's lnR0 is not comparable to later runs.
-- Prior edges: Tint fixed 150 K -> free 100-500 K (a16188e) -> 50-600 K (8bc1425) -> T(1 bar) in place of Tint (v5); Kzz
+- Prior edges: Tint fixed 150 K -> free 100-500 K (a16188e) -> 50-600 K (8bc1425) -> T(1 bar) in place of Tint (v5) ->
+  Tint again (the survey, now 100-700 K); Kzz
   x0.01..x100 -> x0.1..x100 (52ad7be; 12 of 15 draws below x0.03 rejected at 5000) -> x0.1..x1000 (18da2a0; the 81542
   posterior piled against x100) -> x0.1..x30 (v5); Tirr floor 1100 -> 800 (18da2a0) -> 700 K (a16188e); one G395H offset
   -> NRS1/NRS2 (a16188e); one noise inflation -> per instrument (4581e78, opt-in).
@@ -2261,7 +2274,8 @@ Sampling (nautilus and stand-ins)
 - A spectrum emulator with nested sampling and an importance correction: not pursued, the maintainer's decision (the forward model is too complicated to emulate).
 - Importance sampling from a log L emulator (off by 0.79 nats out of sample, efficiency 0.000) or from Gaussian, Student-t or mixture fits to the 81542 posterior (~0): the posterior is far from Gaussian and piles against prior walls.
 - MCMC on a fitted stand-in without bounding its inputs: walkers ran to |logit z| ~ 37 where the MLP extrapolates to log L 1304; truncate any sampler on a stand-in to its training range.
-- Tint fixed at 358 K in the Guillot profile: the cool lobe's 7 bar level goes to 3847-4786 K (99% of the weight past 2980 K); the deep T-P parameter is retrieved (T at 1 bar since v5).
+- Tint fixed at 358 K in the Guillot profile: the cool lobe's 7 bar level goes to 3847-4786 K (99% of the weight past
+  2980 K); the deep T-P parameter is retrieved (T at 1 bar in v5, Tint in the survey).
 
 SMC path (removed; code at `397d8bb`; the lessons apply to any rebuilt gradient sampler)
 - MALA preconditioner shape-only (accept 0.019) or diagonal-only (blind to the Z / C-O / cloud / lnR0 / offset degeneracies), or re-estimated before every sweep (lnZ +1.1 at N = 132): the full-covariance Cholesky, fixed per stage.

@@ -49,7 +49,6 @@ config:
   tp_infer_Tint: false                 # the deep parameter is fixed at tp_Tint_K
   tp_Tint_K: 150.0                     # K, the fixed deep parameter
   tp_gamma_fixed: 0.4                  # the fixed visible-to-IR opacity ratio
-  tp_deep_p_bar: 1.0                   # bar: the report quotes T here
   obs_dir: null                        # no data source: the synthetic bin grid
   generate_synthetic_data: true
   prior_lnZ: [-2.302585092994046, 2.302585092994046]

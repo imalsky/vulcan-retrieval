@@ -126,7 +126,7 @@ def build_tp_model(cfg: Config) -> SimpleNamespace:
     Tint = math.nan if infer_Tint else float(C.need(cfg.tp_Tint_K, "tp_Tint_K"))
     gamma_fixed = math.nan if infer_gamma else float(C.need(cfg.tp_gamma_fixed, "tp_gamma_fixed"))
     deep_param = str(cfg.tp_deep_param) if infer_Tint else "fixed"
-    p_deep = float(C.need(cfg.tp_deep_p_bar, "tp_deep_p_bar"))
+    p_deep = float(C.need(cfg.tp_deep_p_bar, "tp_deep_p_bar")) if deep_param == "T1bar" else math.nan
     i_deep = 2 + int(infer_gamma)
     n_params = i_deep + int(infer_Tint)
 

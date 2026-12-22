@@ -64,7 +64,6 @@ MINIMAL = {
     "prior_lnM_sigma": 0.11,
     "baseline_metallicity_solar": 10.0,
     "seed": 1,
-    "tp_deep_p_bar": 1.0,
     "tp_Tint_K": 150.0,  # tp_infer_Tint is off (case_keys.MODE_KEYS)
     "prior_lnZ": [-2.3, 2.3],
     "prior_c_o": [-1.7, 0.24],
@@ -159,6 +158,15 @@ def test_shipped_spec_loads_to_its_parameter_count(case, name, n_dim):
     assert spec.cfg.out_dir == R.output_base(run_dir) / f"{name}_nautilus"
 
 
+def test_every_survey_spec_samples_the_four_guillot_numbers():
+    """The survey samples Tint, never the temperature at 1 bar (CLAUDE.md, "Sampler and policy")."""
+    paths = sorted((RUN_DIR.parent / "survey").glob("*.yaml"))
+    assert len(paths) >= 15
+    for path in paths:
+        sampled = [p.name for p in C.active_parameters(R.load_spec(path).cfg) if p.kind == "tp"]
+        assert sampled == ["Tirr", "log10kappa", "log10gamma", "Tint"], path.name
+
+
 def test_a_spec_takes_no_key_from_another_file(tmp_path):
     _write(tmp_path / "whole.yaml", {"config": SUBMITTABLE})
     assert R.load_spec(tmp_path / "whole.yaml").name == "whole"
@@ -218,20 +226,25 @@ def test_a_spec_takes_no_key_from_another_file(tmp_path):
         ),
         ({"config": dict(_drop("prior_log10gamma"), tp_infer_gamma=False)}, r"\['tp_gamma_fixed'\] unset"),
         (
-            {"config": dict(MINIMAL, tp_infer_Tint=True, tp_deep_param="T1bar", prior_T1bar=[320.0, 2980.0])},
+            {
+                "config": dict(
+                    MINIMAL, tp_infer_Tint=True, tp_deep_param="T1bar", tp_deep_p_bar=1.0, prior_T1bar=[320.0, 2980.0]
+                )
+            },
             r"\['tp_Tint_K'\] would change nothing",
         ),
         (
             {
                 "config": dict(
-                    _drop("tp_Tint_K", "tp_deep_p_bar"),
+                    _drop("tp_Tint_K"),
                     tp_infer_Tint=True,
                     tp_deep_param="T1bar",
                     prior_T1bar=[320.0, 2980.0],
                 )
             },
-            r"missing key\(s\) \['tp_deep_p_bar'\]",
+            r"\['tp_deep_p_bar'\] unset",
         ),
+        ({"config": dict(MINIMAL, tp_deep_p_bar=1.0)}, "tp_deep_p_bar: it is read only with tp_deep_param: T1bar"),
         # a synthetic run states every truth it injects, truth_noise_inflation included
         (
             {"config": dict(_drop("prior_offset_ppm"), generate_synthetic_data=True, infer_offsets=False)},

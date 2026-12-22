@@ -48,6 +48,7 @@ _DATA_KEYS = ("obs_products", "combo", "obs_wl_lo", "obs_wl_hi", "obs_max_bin_R"
 MODE_KEYS = (
     ModeKey(("tp_Tint_K",), lambda c: not c.tp_infer_Tint, "tp_infer_Tint: false"),
     ModeKey(("tp_deep_param",), lambda c: c.tp_infer_Tint, "tp_infer_Tint: true"),
+    ModeKey(("tp_deep_p_bar",), lambda c: c.tp_infer_Tint and c.tp_deep_param == "T1bar", "tp_deep_param: T1bar"),
     ModeKey(("tp_gamma_fixed",), lambda c: not c.tp_infer_gamma, "tp_infer_gamma: false"),
     ModeKey(("noise_inflation_per_group",), lambda c: c.infer_noise_inflation, "infer_noise_inflation: true"),
     ModeKey(_DATA_KEYS, lambda c: bool(c.obs_dir), "a data source (obs_dir)"),
