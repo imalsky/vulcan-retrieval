@@ -392,13 +392,13 @@ certificates do not quote it.
   34 lost, 2.3 % of the weight, none frozen; |dlog L| median 0.0019 and max 2.09, worst shift +0.013 sigma (Tirr q16),
   worst mean +0.004 sigma (lnKzz); of 100 rejected rows 34 certify cold, 9 above the posterior's 1 % point. The report
   job and the forward checks have not been run.
-- Why the 34 are lost [M, `scratch/hd189_lost_rows/`: daw CPU, `fast`, one row per process]. They are 25 distinct rows, all at ln Kzz
-  -4.48 to -3.62 (relative to 1e9 cm^2/s; Kzz 1.1-2.7e7, the prior's bottom): 31 of the 39 drawn below ln Kzz -4 are
+- Why the 34 are lost [M, `scratch/hd189_lost_rows/`: daw CPU, `fast`, one row per process]. They are 25 distinct rows,
+  all at ln Kzz -4.48 to -3.62 (relative to 1e9 cm^2/s; Kzz 1.1-2.7e7, the prior's bottom): 31 of the 39 drawn below ln Kzz -4 are
   lost, 3 of 1445 above. The cold solve is slow there, not failing: 16 lost rows solved cold again all end at 30000
   steps at t 3e5-9e6 s with dt 11-120 s, longdy 0.015-0.11 and longdydt 3e-7 to 7e-6 against the 1e-8 needed. In the
   first 8000 steps the cells over `rtol` are trace gases (CO2, N2, CO, SO, S, NO at 1e-13 to 1e-8) draining from the top
-  layers. With the step control blind to them (`mtol` 1e-8 for 1e-22, nothing else changed) 7 of 7 of those rows certify
-  cold, and then certify again under the run's own config, in 2,200-12,700 steps over both stages and the finish.
+  layers. With the step control blind to them (`mtol` 1e-8 for 1e-22, nothing else changed) 7 of 7 lost rows tried (6 of
+  those 16) certify cold, and then certify again under the run's own config, in 2,200-12,700 steps over both stages and the finish.
 - The warm run's solutions for them hold [M]. Those 7, which use no column of the run, are at L - L_run -0.009 to
   +0.009 for 5, -0.058 for one (read before the finish under the run's config) and -0.25 for one; the 3 with a saved
   warm column agree with it to 0.06 dex in every gas above 1e-10. Started from another posterior row's column, 13 lost
