@@ -48,8 +48,9 @@ config:
   # ---- forward model, the same for every planet ---------------------------------------
   # H2CO and CS: the per-planet leave-one-out screen found each over the gate on one planet (notes "Physics
   # assumptions and limitations"). CS2: detected on WASP-80b at 4.6 and 6.5 um (Triantafillides et al. 2026); its
-  # table is built from HITRAN lines and holds no hot bands. One list for every planet.
-  molecules: [H2O, CO2, CO, CH4, SO2, HCN, C2H2, C2H4, H2S, NH3, OCS, SH, SO, H2CO, CS, CS2]
+  # table is built from HITRAN lines and holds no hot bands. C2H4, CN and C2: for hot columns above C/O 1 (notes "Design
+  # records", absorber screen). One list for every planet.
+  molecules: [H2O, CO2, CO, CH4, SO2, HCN, C2H2, C2H4, H2S, NH3, OCS, SH, SO, H2CO, CS, CS2, CN, C2]
   nu_min: 826.0                        # cm^-1 (12.11 um)
   nu_max: 9900.0                       # cm^-1 (1.01 um)
   art_nlayer: 100                      # ExoJAX's default (notes "Design records")

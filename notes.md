@@ -1695,8 +1695,10 @@ HPC
     errors, 25 of 60 bins; Tirr 3153 K, C/O 1.20) and 31 ppm on HD 209458b; CH3 27 ppm at 9.88 um on WASP-39b (0.15)
     and CH 15 ppm on WASP-15b (0.3); NS at most 2.8 ppm. Only hot columns: CN passes a VMR of 1e-7 in the
     photosphere in 2 of WASP-39b's 26 certified columns at these C/O. NO, NH, OH, N2O and H2O2 were not run: none is
-    more abundant above C/O 1 than below it, NH excepted, which stays under 1e-8. None of these is in the survey's
-    list yet.
+    more abundant above C/O 1 than below it, NH excepted, which stays under 1e-8. The maintainer
+    decided: CN and C2 join every survey spec (18 molecules); CH3 and CH stay out although over the gate, each under
+    0.35 of a bin error. Cost [M, the WASP-39b spec's RT on 32 certified columns in chunks of 16, one 48 GB RTX 6000
+    Ada, FP64]: 9.81 against 8.49 s (+16 %), peak 39.24 against 38.42 GiB; not measured on a GH200.
   - Sensitivity specs beside the six (the maintainer decided; each is its own spec, restating its planet's keys, and
     changes one thing). `hd189733b_so_wide.yaml`: the S/O ceiling at 100x solar. `wasp39b_soss.yaml`: the NIRISS SOSS
     orders of the same Carter & May product added as the bluest group (the offset reference), the window's blue edge at
@@ -2036,7 +2038,7 @@ HPC
   the WASP-39b case's ladder measured 1.02 ppm ("Evidence behind the rules"; that ladder used the case's own column and
   band). The maintainer decided 100 for the survey, with its ladder ("Design records"). `art_pbtm_bar` 7.0 stays in
   the WASP-39b case; the survey specs state 10.0.
-- RT of the WASP-39b v5 case (a survey spec has 16 molecules): 12 molecules, H2-H2 / H2-He CIA, power-law clouds uniformly mixed, H2/He Rayleigh, inverse-square gravity (+1.5
+- RT of the WASP-39b v5 case (a survey spec has 18 molecules): 12 molecules, H2-H2 / H2-He CIA, power-law clouds uniformly mixed, H2/He Rayleigh, inverse-square gravity (+1.5
   ppm against -102 ppm for constant g on a test slab). 13 produced species with installed tables are out of the RT (CS
   N2O NO NS NH CN OH CH3 H2CO C2H4 CH C2 H2O2). Screened on v5 [M] (`--states 8 --from-posterior`, 11 certified states:
   3 prior + 8 posterior): all below min(5 ppm, 0.1 sigma) in every bin; the largest OH 2.82 ppm (0.049 sigma) at 3.13
