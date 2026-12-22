@@ -428,6 +428,17 @@ certificates do not quote it.
   arXiv:2604.05049) and -8 to 1 (Wang et al. 2026, arXiv:2511.16771). Radica et al. find -2.3 to -3.0 on the JWST data
   alone, shallower than the 3.45 lower limit here, not explained; and that 5 % spots at 3900 K can mimic the slope. Rotman et
   al. 2025 (arXiv:2503.21702) find the uncorrected field stars do not bias their WASP-96b fit.
+- What sets its O/H [M, 2776 saved rows reweighted, lnR0 and the offsets integrated; `scratch/wasp96b_metallicity/`]: the
+  height of the CO2 band. Without 4.15-4.6 um O/H is 10 [5, 22] (effective sample 96); without NRS2 about 5, clipped by
+  the saved rows (13). The best rows at 4-6x fit NRS2 worse than those at 15-20x by chi-square 11 and NIRISS by 3: the
+  cloud takes up the change in the water bands, so NIRISS barely limits O/H. log10 CO2 rises 1.7 per dex of O/H, H2O 1.0.
+- Against Radica et al. 2026 (6.5x, 4.6-8.7, photochemical grid; 14x, 9.8-19.5, equilibrium retrieval): not the
+  reduction. Their exoTEDRF spectrum in our bins gives 18.2 [11.4, 27.7] at our errors, their Eureka! NIRSpec 20.5
+  [12.7, 33.0]. Part is the free mixing and sulfur: S/O 0.3-3x solar with Kzz under 1e10 gives 11.9 [8.5, 17.5]
+  (effective sample 119; 10 % of the posterior). The rest is not tested: their radiative-equilibrium T-P, cloud cover
+  and VLT data. The lower published values (0.2-5x) rest on NIRISS without
+  G395H: Radica et al. 2023 (arXiv:2305.17001) and Taylor et al. 2023 (arXiv:2305.16887) on NIRISS alone, Wang et al.
+  2026 with VLT, HST and two Spitzer points. Typical spots and a slope prior to 12 raise O/H by 0.2 and 0.3 sd.
 
 ### Survey: hatp26b_all (jobs 143677, 143785)
 - `runs/survey/hatp26b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), 2.78-5.13 um, the power-law cloud, the mass
