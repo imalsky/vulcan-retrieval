@@ -1077,7 +1077,12 @@ Convergence and the chemistry map
   rows above 0.5 and no posterior mean moved by more than 0.003 sigma. The production cold path
   (`validation/e2e_check.py`, `solo_cpu`) at C/O 1.0 to 1.2 [M]: 17 of 24 random WASP-107b prior draws certify (6 of
   the 7 lost have ln Kzz below -2), against 23 of 24 WASP-15b draws at C/O 0.60 to 0.70; on the designed low-Kzz
-  corner draws 0 of 17 (WASP-107b) and 7 of 16 (HD 209458b) certify, all cap exits. Opacity leave-one-out on certified WASP-39b
+  corner draws 0 of 17 (WASP-107b) and 7 of 16 (HD 209458b) certify, all cap exits. The HAT-P-26b run's own
+  spot-check (1484 rows): 1471 certified cold, median |d logL| 0.003, no mean moved by more than 0.005 sigma. A
+  WASP-15b run on a GH200 with the 1.20 edge and C2H4, stopped after three batches [M]: of the solved draws 83.1%,
+  90.9% and 92.7% certify (cold, warm, warm) against 82.0%, 91.3% and 92.7% for the same batches at the 0.70 edge,
+  in 1937, 1446 and 1396 s against 1922, 1196 and 1537 s; in the cold batch 107 of 119 solved draws at C/O 1.0 to
+  1.2 certify, against 81 to 82% in the ranges below. Opacity leave-one-out on certified WASP-39b
   columns at C/O 1.05 and 1.20, clear sky (18 columns, largest binned change in ppm, median / max): CH4 1365-1421 /
   1723, C2H2 184-537 / 1871, HCN 87-96 / 386, C2H4 27-58 / 268 (the maximum near 9.9 um; up to 49 below 5.3 um), so
   C2H4 joined the survey's molecules (+5% spectrum time, +0.5 GB on one CPU thread). C6H6 and C2H6 reach 1e-3 and
