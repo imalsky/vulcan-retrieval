@@ -27,7 +27,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
 - The final sulfur survey: 15 specs, `runs/survey/*_all.yaml` with inputs under `data/survey/`, built from the
-  in-house spectra by the paper folder's spec builder (`649e0d2`); none has run. The WASP-39b and HD 189733b
+  in-house spectra by the paper folder's spec builder (`649e0d2`). `hatp26b_all` and `wasp15b_all` ran on
+  earlier versions of their specs ("Runs"); no spec has run in its current form. The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
   withdrew its eight fits under the grey deck (the six planets, `hd189733b_so_wide` and `wasp39b_soss`; "Superseded
@@ -886,7 +887,7 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   With the headroom at 7200 s (3600 s for the check) a run had to end 98 min before its governor. The maintainer
   decided to give each job that time: the headroom is 28800 s, half of it 14400 s, which covers the check and a
   run that ends one batch past its governor (nautilus stops only between batches; a cold batch is 2035 s); the
-  job wall is 46 h + 8 h, inside `gpu_long`'s 120 h. A run that still skips
+  job wall was then 46 h + 8 h, inside `gpu_long`'s 120 h (the survey specs now state a 16 h governor). A run that still skips
   (a slower planet) records the skip; an unfinished run's resume makes the check, while a finished run that skips
   ends with the error and needs a resume, which makes the check with the whole wall budget [I]. Not run: the
   second solve on a real run on the GPU (`todo.md`). The WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
@@ -1482,7 +1483,7 @@ HPC
   6.7e23), a Pallas LU, Tridigpu / TBD-GPU, multi-GPU nodes. Networks: no minichem, no self-made or pruned network
   (every shipped sulfur network has >= 89 species).
 - Validation artifacts: none in the tree, nothing reads them automatically, and neither ladder has run at the current
-  config (gates: depth 5 ppm and Jacobian 1% for `art_nlayer`, a one-decade extension for the model top). Run figures
+  config (gates: depth 25 ppm and Jacobian 1% for `art_nlayer`, a one-decade extension for the model top). Run figures
   (the maintainer decided): `plots/corner.png`, `plots/tp_posterior.png` and `plots/spectrum_fit.png`, from the `plot`
   extra, pinned by `tests/test_nautilus_report.py`.
 - WASP-107b case (removed; the last commit with `runs/w107b/` and `data/w107b/` is `f1a881a`): v5's model and solver
@@ -1686,7 +1687,7 @@ HPC
     [M]: NS on HAT-P-12b 5.46 ppm (0.029 sigma, 8.125 um, 1 of 178 bins), CN on WASP-107b 4.66 ppm (0.109 sigma,
     1.097 um, 1 bin), NS on WASP-80b 4.00 ppm, C2H4 at most 2.93 ppm (WASP-80b), every other species under
     2.6 ppm. NS and CN failed the old gate by one bin each; the maintainer decided to leave both out. All 15 pass
-    the new gate.
+    the new gate. This screen drew C/O up to 0.70 only; the prior now reaches 1.20, and C2H4 has been added since.
   - Sensitivity specs beside the six (the maintainer decided; each is its own spec, restating its planet's keys, and
     changes one thing). `hd189733b_so_wide.yaml`: the S/O ceiling at 100x solar. `wasp39b_soss.yaml`: the NIRISS SOSS
     orders of the same Carter & May product added as the bluest group (the offset reference), the window's blue edge at
@@ -1770,9 +1771,9 @@ HPC
     a 1.0-5.3 um fit and a separate MIRI fit, and a common 2.8-5.2 um window, were both proposed and not adopted.
     This replaces the census's data rule (bins inside 1.02-5.25 um). As Dubey et al. (2026, arXiv:2611.26548) do:
     the published spectra as they are, the published errors with no inflation factor
-    (`infer_noise_inflation: false`, and no rerun at the earlier factor), offsets within +/-500 ppm. Ours: one
-    reduction per instrument (the one its paper adopts for its main result), and the mass fixed (`infer_lnM:
-    false`), which overrides two outside reviews; Dubey et al. free the gravity for some planets. No H- and no CS2
+    (`infer_noise_inflation: false`, and no rerun at the earlier factor), offsets within +/-500 ppm (now +/-600). Ours: one
+    reduction per instrument (the one its paper adopts for its main result), and the mass fixed at that time (`infer_lnM:
+    false`; every spec now samples it), which overrode two outside reviews; Dubey et al. free the gravity for some planets. No H- and no CS2
     opacity is added, and no starspot term is fitted: a planet whose own paper fitted one is kept with that named
     (the maintainer decided; WASP-107b, HAT-P-26b and HAT-P-12b), and the one-dimensional terminator is a stated limit.
     Coverage in population papers [M, the papers' text]: Dubey et al. (2026) fit every published spectrum of a
@@ -1805,7 +1806,7 @@ HPC
     but for WASP-39b]: WASP-17b quartz at 8.6 um (Grant et al. 2023, arXiv:2310.08637); HD 209458b magnesium
     silicates, "most likely" amorphous Mg2SiO4 or its mix with MgSiO3 (arXiv:2606.00177); WASP-107b silicate clouds
     with no material singled out: alone, against a featureless cloud, SiO 7.8 sigma, MgSiO3 6.6 and SiO2 5.1 (Dyrek
-    et al. 2024, arXiv:2311.12515, its supplementary table 3), and SiO has no table here; WASP-39b no known aerosol
+    et al. 2024, arXiv:2311.12515, its supplementary table 3); WASP-39b no known aerosol
     feature ("Literature (WASP-39b comparison set)" [I]). The feature
     overlaps SO2's 8.7 um band, and under the power-law cloud the model left a +300 to +630 ppm excess at 6.5-11 um
     on WASP-107b ("Design records", WASP-107b case). The cloud rule (the maintainer decided): the power-law cloud
@@ -1832,9 +1833,10 @@ HPC
     temperature (HD 85512, HD 149026, WASP-77A, WASP-17) [I for the assignments]; under it HD 209458, WASP-166 and
     WASP-96 leave the solar file. Over: keeping the files in use. The case files follow a later rule instead [M, the case
     configs' comments and the files]: the host's own MUSCLES spectrum, else the MUSCLES star nearest in Teff, so
-    HD 189733 reads MUSCLES HAT-P-26 and WASP-39 reads MUSCLES TOI-193. Which rule stands is open for the maintainer.
+    HD 189733 reads MUSCLES HAT-P-26 and WASP-39 reads MUSCLES TOI-193. That later rule stands (the maintainer decided): no composites.
     Likewise the cloud: the specs give every planet the power law and add one Mie condensate (`powerlaw_mie`) on the
-    three with MIRI data, WASP-39b and HAT-P-12b (MgSiO3) and HD 209458b (Mg2SiO4), not the rule above. Against vulcan3's packaged
+    five with MIRI data, WASP-39b, HAT-P-12b, WASP-80b and WASP-107b (MgSiO3) and HD 209458b (Mg2SiO4), not the rule
+    above. Against vulcan3's packaged
     files (Moses+2011 at r_star 0.805, Tsai+2023 at 0.932), at each case's own stellar radius, the band-integrated
     surface flux is, for HD 189733, 0.18x at 10-121 nm, 0.15x at Lyman alpha, 0.26x at 122-200 nm, 0.63x at
     200-300 nm and 1.27x at 300-400 nm; for WASP-39, 2.4x, 0.65x, 0.65x, 0.69x and 0.72x. The sample was then seventeen planets with data;
@@ -1901,7 +1903,7 @@ HPC
     population papers: Dubey et al. 2026 (100 layers, 1e2-1e-7 bar), Ahrer et al. 2026 (100, 1e2-1e-8 bar), and the
     single-planet papers of TrES-4b, KELT-7b, NGTS-2b, WASP-52b, HD 209458b and Kepler-12b read here (all 100) [M, the
     papers' text]; ours spans 7 to 1e-9 bar, about the same 10 layers per decade. Then the grid of every survey case (the maintainer decided): 100 RT
-    layers from 10 bar (`art_pbtm_bar`, now the chemistry bottom `P_b`) to 1e-8 bar (`P_t`, which the engine makes the
+    layers from 10 bar (`art_pbtm_bar`, then also the chemistry bottom `P_b`, which is now 100 bar) to 1e-8 bar (`P_t`, which the engine makes the
     RT top), chemistry `nz` 100, and a ladder gate of 25 ppm for every case (`validation/_artifact.GATE_PPM`; the
     opacity leave-one-out check keeps its own 5 ppm). The ladder numbers above are on the earlier 7 bar / 1e-9 bar
     grid. On the current grid (10 bar to 1e-8 bar, chemistry from 100 bar, `resolution_ladder.py` without `--jacobian`,
@@ -1931,7 +1933,8 @@ HPC
     retrievals (Dubey et al. 2026; Ahrer et al. 2026, arXiv:2612.07155). Changed since (the maintainer decided,
     on an outside review saved in the survey folder's `records/retrieval_method_checks/spots/`): every planet
     also gets a spot sensitivity test beside its main fit, reported as the change in each result; its form
-    (`stellar_contamination`, one `f_het` per visit) is not built into the survey specs yet. A planet whose own JWST paper needs a spot term
+    (`stellar_contamination`, one `f_het` per visit) was never built into the survey specs. Dropped since (the
+    maintainer decided): no spot term is fitted or tested for any planet. A planet whose own JWST paper needs a spot term
     on the data used is dropped: WASP-107b (Krishnamurthy et al. 2025, spots at 5.2 sigma on NIRISS; at their spot
     parameters the signal a per-group offset cannot absorb on the survey's WASP-107b bins is chi-square 125 over 318
     bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). WASP-107b's survey spectra, configs and run files are deleted (the maintainer decided; the last commit with `data/survey/w107b/` and `runs/survey/wasp107b*.yaml` is `0ee7e38`). The earlier campaigns' run files are deleted too (the maintainer decided): every `runs/survey/` spec but the fourteen `*_all.yaml`, with the vulcan3 configs, `Kzz` atmospheres and published UV files only they used; the last commit with them is `d17be33`. No H- continuum in any fit: the maintainer
@@ -1947,9 +1950,10 @@ HPC
     Nature 630, 836,
     arXiv:2405.11018, 200-550 K in 50 K steps; the top the hottest interiors Thorngren et al. 2019 predict; the
     maintainer decided, the chemistry bottom's cold corner below). log10 kappa_IR -4 to 1. A single bin more than 5 of its errors from the median of its six
-    neighbours is dropped (the two bins it dropped were WASP-17b's, both in the published tables [M]). Kept: fixed mass, no error inflation.
+    neighbours is dropped (the two bins it dropped were WASP-17b's, both in the published tables [M]). Kept: no error inflation, and at that time the fixed mass
+    (every spec now samples it).
     Rebuilt and dry-run under these rules, before the H- removal: WASP-17b, WASP-94Ab, NGTS-2b, HAT-P-30b, WASP-15b, TrES-4b [M]. The ten
-    planets whose in-house reduction is missing run the same model, priors and chemistry on their published spectra
+    planets whose in-house reduction was then missing ran the same model, priors and chemistry on their published spectra
     (interim specs, the builder's data keys kept from the published-data spec); WASP-80b and HAT-P-1b have none.
     After the runs, S/O is compared by spin-orbit alignment: of the sixteen planets (the fourteen plus WASP-80b and
     HAT-P-1b) 7 are aligned, 4 misaligned and 5 unmeasured or unclear [M, `scratch/survey_decisions/obliquity/
@@ -2021,9 +2025,9 @@ HPC
   10.0 bar bottoms differ by 0.71 ppm; on a uniform (well-mixed) column of the same mean T and mmw every one of these is
   under 1.5 ppm. So `art_nlayer` 67 sits at the 5 ppm ladder gate in the CO2 band of the survey's WASP-39b column, where
   the WASP-39b case's ladder measured 1.02 ppm ("Evidence behind the rules"; that ladder used the case's own column and
-  band). The maintainer decided 100 for the survey, with its ladder ("Design records"). `art_pbtm_bar` 7.0 stays, stated
-  in every base.
-- RT: 12 molecules, H2-H2 / H2-He CIA, power-law clouds uniformly mixed, H2/He Rayleigh, inverse-square gravity (+1.5
+  band). The maintainer decided 100 for the survey, with its ladder ("Design records"). `art_pbtm_bar` 7.0 stays in
+  the WASP-39b case; the survey specs state 10.0.
+- RT of the WASP-39b v5 case (a survey spec has 16 molecules): 12 molecules, H2-H2 / H2-He CIA, power-law clouds uniformly mixed, H2/He Rayleigh, inverse-square gravity (+1.5
   ppm against -102 ppm for constant g on a test slab). 13 produced species with installed tables are out of the RT (CS
   N2O NO NS NH CN OH CH3 H2CO C2H4 CH C2 H2O2). Screened on v5 [M] (`--states 8 --from-posterior`, 11 certified states:
   3 prior + 8 posterior): all below min(5 ppm, 0.1 sigma) in every bin; the largest OH 2.82 ppm (0.049 sigma) at 3.13
@@ -2043,9 +2047,9 @@ HPC
     grey across the two bands.
   - The photochemistry geometry and a limb asymmetry each move the SO2 band by several band sigma: v5's S/O and SO2
     assume one 83 deg terminator column. A fit with either change is a sensitivity run, not done.
-- Clouds parametric; no stellar contamination; diagonal Gaussian likelihood with per-group inflation (no covariance in
-  the products).
-- Data: Carter & May 2024 fixed-LD NIRISS SOSS + G395H, 150 bins in 1.02-5.24 um after `obs_max_bin_R = 200` drops two
+- Clouds parametric; no stellar contamination; diagonal Gaussian likelihood, with per-group inflation in v5 and none in
+  the survey (no covariance in the products).
+- Data of v5: Carter & May 2024 fixed-LD NIRISS SOSS + G395H, 150 bins in 1.02-5.24 um after `obs_max_bin_R = 200` drops two
   truncation remnants (0.069% of the weight); sigma 37-436 ppm (median 70); trapezoidal binning, no LSF (bins near the
   model R refused).
 - 194 of 513 thermal rates run outside their documented T range in >= 1 layer (SO + OH is a smooth power law): disclose.
