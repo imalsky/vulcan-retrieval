@@ -403,6 +403,15 @@ certificates do not quote it.
   Na and K red wings the model lacks are not the cause: at 18x solar, 1.02 um and 1 mbar they are about 1e4 below the
   retrieved cloud opacity (PICASO 4.1 k-tables). Not tested: unocculted spots, the field-star dilution left in
   the SOSS spectrum. The slope is flat over 0-6 where nothing below 2.4 um is fitted (`wasp15b_all`).
+  An outside review of the same files, asked without these results, finds the same shifts (O/H +0.28 sd, S/O -0.25) and
+  asks for a rerun under 0-12 before publication. With the field-star wavelengths cut (1.3-1.7 and 2.05-2.21 um, 35
+  bins) slope 6 beats 4 by 0.8 instead of 2.9 and lnZ moves +0.37 sd, s_o -0.29 [M, `mask.py` on the same grid].
+- Published slope priors, gamma = -cloud_alpha [M, the papers' text]: uniform -20 to 2 in MacDonald & Madhusudhan 2017
+  (arXiv:1701.01113), Pinhas et al. 2019 (arXiv:1811.00011) and Dubey et al. 2026 (arXiv:2611.26548; there only on
+  HAT-P-18b, K2-18b and WASP-39b, a grey deck on most others); on WASP-96b -5 to 5 (Radica et al. 2026,
+  arXiv:2604.05049) and -8 to 1 (Wang et al. 2026, arXiv:2511.16771). Radica et al. find -2.3 to -3.0 on the JWST data
+  alone, shallower than the 3.45 lower limit here, not explained; and that 5 % spots at 3900 K can mimic the slope. Rotman et
+  al. 2025 (arXiv:2503.21702) find the uncorrected field stars do not bias their WASP-96b fit.
 
 ### Survey: hatp26b_all (jobs 143677, 143785)
 - `runs/survey/hatp26b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), 2.78-5.13 um, the power-law cloud, the mass
