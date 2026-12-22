@@ -392,6 +392,23 @@ certificates do not quote it.
   34 lost, 2.3 % of the weight, none frozen; |dlog L| median 0.0019 and max 2.09, worst shift +0.013 sigma (Tirr q16),
   worst mean +0.004 sigma (lnKzz); of 100 rejected rows 34 certify cold, 9 above the posterior's 1 % point. The report
   job and the forward checks have not been run.
+- Why the 34 are lost [M, `scratch/hd189_lost_rows/`: daw CPU, `fast`, one row per process]. They are 25 distinct rows, all at ln Kzz
+  -4.48 to -3.62 (relative to 1e9 cm^2/s; Kzz 1.1-2.7e7, the prior's bottom): 31 of the 39 drawn below ln Kzz -4 are
+  lost, 3 of 1445 above. The cold solve is slow there, not failing: 16 lost rows solved cold again all end at 30000
+  steps at t 3e5-9e6 s with dt 11-120 s, longdy 0.015-0.11 and longdydt 3e-7 to 7e-6 against the 1e-8 needed. In the
+  first 8000 steps the cells over `rtol` are trace gases (CO2, N2, CO, SO, S, NO at 1e-13 to 1e-8) draining from the top
+  layers. With the step control blind to them (`mtol` 1e-8 for 1e-22, nothing else changed) 7 of 7 of those rows certify
+  cold, and then certify again under the run's own config, in 2,200-12,700 steps over both stages and the finish.
+- The warm run's solutions for them hold [M]. Those 7, which use no column of the run, are at L - L_run -0.009 to
+  +0.009 for 5, -0.058 for one (read before the finish under the run's config) and -0.25 for one; the 3 with a saved
+  warm column agree with it to 0.06 dex in every gas above 1e-10. Started from another posterior row's column, 13 lost
+  rows certify, 12 read, within 0.061 in log L; from a column at ln Kzz near +1, none of 14 rows does in 15000 steps.
+  Six saved warm columns (5 lost rows) held for 4000 more steps change log L by at most 0.0074.
+- What the low-Kzz corner does to the posterior: without the 34 rows lnZ, c_o and s_o move by at most 0.043 sigma and
+  lnKzz by at most 0.06 [M]; giving the lowest bin's rejected draws their weight back moves lnKzz by up to -0.09 and the
+  others by under 0.01 [E]. Weight below ln Kzz -4: 0.026 here, 0.010 on `toi1130b_all`, at most 0.002 on
+  `wasp15b_all`, `wasp96b_all`, `wasp166b_all` and `hatp26b_all` [M]. The 11 lost rows of `wasp15b_all` are not at low
+  Kzz: this does not explain them.
 
 ### Survey: wasp96b_all (jobs 143996, 144269)
 - `runs/survey/wasp96b_all.yaml`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the
@@ -915,7 +932,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   (3) times the case's `count_max`, on a second build in the run's process from the run's copy of its vulcan3 config
   with `count_max` alone changed (`spot_check_vulcan_cfg.yaml`), given the run's own observations; nothing is built
   when no row was lost. The factor gives 30000 at the survey's cap of 10000, the cap of the rechecks above; those runs
-  were at cap 5000, so how many rows lost at 10000 certify by 30000 is not measured [I]. The second build must be the
+  were at cap 5000, so they did not measure how many rows lost at 10000 certify by 30000 (17 of 51 on
+  `hd189733b_all`, "Runs", jobs 143998 and 144271). The second build must be the
   run's in all but the cap: before it, the run's case files and its config copy are checked against its manifest
   (`provenance.check_case_file`), and the second config must parse to that copy with `count_max` alone changed;
   after it, the config it loaded must have the sha256 checked, its cap must be the one asked for, and its target
