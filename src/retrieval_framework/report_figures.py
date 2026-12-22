@@ -25,8 +25,8 @@ _TO_PPM = 1.0 / constants.PPM
 TP_PLOT_LOG10_P_TOP = -8
 TP_PLOT_N_P = 120
 TP_PLOT_DRAWS = 300
-# corner contour levels, in sigma; corner's own default stops at 2.
-CORNER_SIGMAS = (0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
+# corner contour levels, in sigma: filled dark, medium and light (the maintainer decided; the nautilus paper's style).
+CORNER_SIGMAS = (1.0, 2.0, 3.0)
 
 # Okabe-Ito blue for the model, charcoal for the data.
 STYLE = {
@@ -52,6 +52,7 @@ STYLE = {
 MODEL = "#0072B2"
 INK = "#2b2b2b"
 TRUTH = "#CC3311"
+CORNER = "#7b1f7f"  # purple: the corner figure's contours and histograms (the maintainer decided)
 MARKERS = "os^Dv"  # one data-point shape per instrument group
 
 
@@ -101,7 +102,10 @@ def _corner_figure(path: Path, theta: np.ndarray, w: np.ndarray, labels: list[st
         theta,
         weights=w,
         plot_datapoints=False,
-        color=INK,
+        plot_density=False,
+        fill_contours=True,
+        color=CORNER,
+        contour_kwargs={"linewidths": 0.6},
         levels=[1.0 - np.exp(-0.5 * s * s) for s in CORNER_SIGMAS],
         labels=labels,
         quantiles=[0.16, 0.5, 0.84],
