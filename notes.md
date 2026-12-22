@@ -501,6 +501,23 @@ certificates do not quote it.
   18 / 22 / 12 %. The best log L changes by at most 1.6 over each of the lnKzz and c_o priors, so the deficit of weight
   in the lowest lnKzz decade is partly this rejection.
 
+### Survey: toi1130b_all
+- `runs/survey/toi1130b_all.yaml`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the power-law
+  cloud, the mass sampled, both NIRSpec offsets integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval
+  `624654b` (src clean; the checkout carried uncommitted non-source files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`.
+- Result [M, its certificate]: 13.4 h of sampling, 46 batches, 72,864 calls, n_eff 3284, logZ_box 1323.515, T-P out 2.9 %,
+  in-window rejected 5.4 % (15 stalled, none non-finite); 59 % of cold draws certified. Posterior (16/50/84 %, `derived`): O/H 65.5
+  [4.9, 208.0] x solar, total metals 55.9 [4.7, 178.3], C/O 0.283 [0.088, 0.610], S/O x0.33 [0.03, 4.98] solar, log10 Kzz 9.90
+  [8.33, 11.36], Tint 382 [202, 577] K, offsets NRS1 -13 [-28, 2] and NRS2 9 [-6, 24] ppm. Best fit at the quoted errors:
+  chi-square 153.3 for 159 bins (p 0.61; NIRISS 95.4 / 99, NRS1 35.2 / 30, NRS2 22.7 / 30).
+- Not a measurement of O/H, S/O or Kzz: a flat line per detector gives chi-square 174, and fake spectra with a true O/H of 1-11 x solar
+  pile up at the 300 x ceiling as strongly as the data in 43-49 % of draws [M, the survey's notes "Clouds, mass and extreme sulfur in
+  the finished runs"].
+- Spot-check [M]: 1460 of 1484 posterior rows certify cold (1.6 % of the weight not; 52 of 76 more certify at 30000 steps), |dlog L|
+  median 0.0015 and max 5.47, worst shift +0.066 sigma (Tirr q84), worst chemistry mean +0.022 sigma (c_o); of 100 rejected rows 21
+  certify cold, 10 above the posterior's 1 % point. No warning. The corrected gas overlap and SOSS wavelengths move O/H, C/O, S/O
+  and Kzz by at most 0.03 sigma [M, `scratch/survey_checks/`].
+
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
   each one job with no resume and its report job done: the six planets at retrieval `77382c1` (jobs 127918, 127919,
