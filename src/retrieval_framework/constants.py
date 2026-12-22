@@ -25,7 +25,6 @@ __all__ = [
     "LSF_R_SAFETY",
     "MIN_REAL_BINS",
     "NOT_A_TABLE_ABSORBER",
-    "NO_OPACITY_TABLE",
     "NUISANCE_NODES",
     "N_LIVE_PER_UPDATE",
     "N_NETWORKS",
@@ -165,8 +164,7 @@ SYNTH_BAND_PAD_FRAC = 0.001
 # A cell average is a faithful binning operator only when a data bin spans at least this many R1000 model bands. Two
 # admits Welbanks et al. (2024)'s native 0.015 um NIRCam bins (R up to 336, about three bands).
 LSF_R_SAFETY = 2.0
-# Kzz weights near the prior floor are taken at these multiples of the specification's prior_lnKzz lower edge (x0.15
-# and x0.2 on a x0.1 floor).
+# Kzz weights near the prior floor are taken at these multiples of the specification's prior_lnKzz lower edge.
 KZZ_FLOOR_MULTIPLES = (1.5, 2.0)
 # K: a column colder than this at the chemistry bottom carries that bottom's error against a deeper one (tens of ppm
 # and more; notes "Design records", the chemistry bottom), so the report gives the posterior weight below it.
@@ -177,14 +175,13 @@ BASELINE_METALLICITY_RTOL = 0.01
 # The conditioning map: equal bins over each prior box, for these parameters when the case infers them.
 COND_BINS = 10
 COND_PARAMS = ("lnKzz", "T1bar", "Tirr", "Tint", "lnZ", "c_o")
-# A network species with no opacity table, abundant in the observable layers, is reported with its abundance: the rule
-# and thresholds of jwst-transit-authority's certify.unmodeled_absorbers. Mean VMR over the transmission photosphere
-# PHOTOSPHERE_BAR (bar) above UNMODELED_VMR, an order of magnitude below the bulk carriers. NO_OPACITY_TABLE are the
-# engine molecules ExoMolOP publishes no k-table for; NOT_A_TABLE_ABSORBER are absent on purpose: atoms (no IR bands),
-# the CIA and Rayleigh gases H2 and He, and the dipole-free homonuclear N2, O2 and S2.
+# A network species the run gives no opacity, abundant in the observable layers, is reported with its abundance, at the
+# thresholds of jwst-transit-authority's certify.unmodeled_absorbers. Mean VMR over the transmission photosphere
+# PHOTOSPHERE_BAR (bar) above UNMODELED_VMR, an order of magnitude below the bulk carriers. NOT_A_TABLE_ABSORBER are
+# absent on purpose: atoms (no IR bands), the CIA and Rayleigh gases H2 and He, and the dipole-free homonuclear N2, O2
+# and S2.
 UNMODELED_VMR = 1.0e-4
 PHOTOSPHERE_BAR = (1.0e-5, 1.0e-2)
-NO_OPACITY_TABLE = ("CS2", "C2H6")
 NOT_A_TABLE_ABSORBER = (
     *("H", "O", "C", "N", "S", "O_1", "N_2D", "H2", "He", "N2", "O2", "S2"),
     *("Li", "F", "Na", "Mg", "Si", "P", "Cl", "K", "Ti", "V", "Cr", "Fe", "Rb", "atCs"),

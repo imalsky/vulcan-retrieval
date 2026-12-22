@@ -231,10 +231,10 @@ def test_an_archived_config_is_rebuilt_with_a_drop_logged_and_no_key_filled(tmp_
             NR.config_from_json(tmp_path / "config.json")
 
 
-def test_an_abundant_species_with_no_opacity_table_is_reported(tmp_path):
+def test_an_abundant_species_with_no_opacity_in_the_run_is_reported(tmp_path):
     """The rule of jwst-transit-authority's certify.unmodeled_absorbers: mean gas VMR over 1e-5..1e-2 bar above 1e-4,
-    for a network species with no k-table; atoms, H2, He, the tabled species and condensed reservoirs are not reported,
-    a condensate does not dilute the gas, and a check that could not run says so.
+    for a network species outside the run's molecules; atoms, H2, He, the run's molecules and condensed reservoirs are
+    not reported, a condensate does not dilute the gas, and a check that could not run says so.
     """
     sidx = {"H2": 0, "He": 1, "H2O": 2, "CS2": 3, "C2H6": 4, "S2": 5, "S8_l_s": 6}
     gas = np.array([1, 1, 1, 1, 1, 1, 0], float)
@@ -246,10 +246,13 @@ def test_an_abundant_species_with_no_opacity_table_is_reported(tmp_path):
     y[:, 1:3, 5] = 1e-2  # S2: homonuclear, never reported
     y[:, :, 6] = 10.0  # a condensed reservoir, ten times the gas: neither diluting CS2 nor reported
     fwd = SimpleNamespace(chem=SimpleNamespace(sidx=sidx), p_chem_bar=p_bar, gas_mask=gas)
-    got, not_run = NR._unmodeled_absorbers(SimpleNamespace(fwd=fwd), y)
+    pipe = SimpleNamespace(fwd=fwd, cfg=SimpleNamespace(molecules=("H2O",)))
+    got, not_run = NR._unmodeled_absorbers(pipe, y)
     assert (list(got), not_run) == (["CS2"], "")
     assert got["CS2"] == pytest.approx(3e-4 / y[0, 1, :6].sum(), rel=1e-12)
-    assert NR._unmodeled_absorbers(SimpleNamespace(fwd=fwd), y[:0])[1] == "no re-solved draw certified"
+    with_cs2 = SimpleNamespace(fwd=fwd, cfg=SimpleNamespace(molecules=("H2O", "CS2")))
+    assert NR._unmodeled_absorbers(with_cs2, y) == ({}, "")
+    assert NR._unmodeled_absorbers(pipe, y[:0])[1] == "no re-solved draw certified"
     _run_dir(tmp_path)
     assert "not checked" in NR._unmodeled_caveat(tmp_path)
     sha = np.asarray(provenance._sha256(tmp_path / "nautilus_posterior.npz"))

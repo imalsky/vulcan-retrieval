@@ -259,7 +259,7 @@ of the prior the chemistry removes. A rejected draw has zero likelihood for the 
 drawn against is the stated box less those shares, and a deficit of posterior weight where the share is large (low
 Kzz, high S/O, high metallicity) is not a measurement by itself. The T-P window removes draws evenly in those four
 parameters and reshapes only the T-P priors. The
-certificate's caveats name every network species with no opacity table whose mean gas VMR (condensed reservoirs left
+certificate's caveats name every network species the run gives no opacity whose mean gas VMR (condensed reservoirs left
 out, as in the RT) over 1e-5 to 1e-2 bar exceeds 1e-4 in a re-solved draw (`--spectra N`), the rule of
 jwst-transit-authority's `certify.unmodeled_absorbers`; when no re-solved draw certified, or no layer lies in that band,
 they say the check was not performed and why.

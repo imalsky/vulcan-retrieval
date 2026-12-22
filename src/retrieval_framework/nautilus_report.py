@@ -322,8 +322,9 @@ def _model_caveats(
         )
     caveats += conditioning.caveats(cond, rejected)
     if cfg["integrate_nuisance"]:
+        nuisances = "offsets and noise inflations" if cfg["infer_noise_inflation"] else "offsets"
         caveats.append(
-            "The offsets and noise inflations were integrated out of the likelihood "
+            f"The {nuisances} were integrated out of the likelihood "
             "(the evidence and the other parameters' posterior are those of the sampled "
             "model); their posteriors are one conditional draw per row from the statistics "
             "the run logged, on the log10-b quadrature grid."
@@ -355,16 +356,18 @@ def _spectra_current(out: Path) -> bool:
 
 
 def _unmodeled_caveat(out: Path) -> str:
-    """Return the caveat on network species with no opacity table, from the draws the report re-solved."""
+    """Return the caveat on network species the run gives no opacity, from the draws the report re-solved."""
     path = out / "nautilus_spectra.npz"
     if not path.is_file():
         return (
-            "Species with no opacity table were not checked: no posterior draw was re-solved (nautilus_report "
+            "Species with no opacity in this run were not checked: no posterior draw was re-solved (nautilus_report "
             "--spectra N re-solves N)."
         )
     with np.load(path) as z:
         if "unmodeled_species" not in z.files or not _spectra_current(out):
-            return f"Species with no opacity table were not checked: {path.name} is not from this run's posterior."
+            return (
+                f"Species with no opacity in this run were not checked: {path.name} is not from this run's posterior."
+            )
         n_ok, n = int(np.sum(z["certified"])), len(z["certified"])
         not_run = str(z["unmodeled_not_performed"]) if "unmodeled_not_performed" in z.files else ""
         found = dict(zip(z["unmodeled_species"].tolist(), z["unmodeled_vmr"].tolist(), strict=True))
@@ -373,11 +376,11 @@ def _unmodeled_caveat(out: Path) -> str:
         f"of the {n_ok} of {n} re-solved draws that certified"
     )
     if not_run:
-        return f"Species with no opacity table: the check was not performed ({not_run}, of {n} re-solved draws)."
+        return f"Species with no opacity in this run: the check was not performed ({not_run}, of {n} re-solved draws)."
     if not found:
-        return f"No species without an opacity table reaches a mean VMR of {constants.UNMODELED_VMR:g} {where}."
+        return f"No species without opacity in this run reaches a mean VMR of {constants.UNMODELED_VMR:g} {where}."
     return (
-        "Species with no opacity table, so absent from the RT: "
+        "Species with no opacity in this run, so absent from the RT: "
         + ", ".join(f"{sp} at mean VMR up to {v:.2e}" for sp, v in found.items())
         + f" {where}. The spectrum omits their absorption, an error of unknown sign."
     )
@@ -672,7 +675,7 @@ def _model_spectra(
 
 
 def _unmodeled_absorbers(pipe: Any, Y: np.ndarray) -> tuple[dict[str, float], str]:
-    """Return the network species with no opacity table that are abundant in the observable layers of columns ``Y``.
+    """Return the network species the run gives no opacity that are abundant in the observable layers of columns ``Y``.
 
     The rule of jwst-transit-authority's ``certify.unmodeled_absorbers``: a species' mean gas VMR over
     ``constants.PHOTOSPHERE_BAR``, its largest over the columns, above ``constants.UNMODELED_VMR``; most abundant first.
@@ -681,8 +684,8 @@ def _unmodeled_absorbers(pipe: Any, Y: np.ndarray) -> tuple[dict[str, float], st
     """
     from vulcan_forward.constants import MOLECULES
 
-    tabled = {v["vulcan"] for k, v in MOLECULES.items() if k not in constants.NO_OPACITY_TABLE}
-    skip = tabled | set(constants.NOT_A_TABLE_ABSORBER)
+    radiated = {MOLECULES[m]["vulcan"] for m in pipe.cfg.molecules}
+    skip = radiated | set(constants.NOT_A_TABLE_ABSORBER)
     sidx = pipe.fwd.chem.sidx
     p = np.asarray(pipe.fwd.p_chem_bar)
     band = (p >= constants.PHOTOSPHERE_BAR[0]) & (p <= constants.PHOTOSPHERE_BAR[1])
