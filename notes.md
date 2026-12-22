@@ -377,6 +377,22 @@ certificates do not quote it.
 - The run stays unfinished (the maintainer decided): the in-house spectra replace it. Its checkpoint is kept. Not
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
+### Survey: hd189733b_all (jobs 143998, 144271)
+- `runs/survey/hd189733b_all.yaml`: NIRCam F322W2 (46 bins) and F444W (25), the power-law cloud, the mass sampled,
+  the F444W offset integrated out (F322W2 the reference), no noise inflation, warm starts, seed 20261209. Code:
+  retrieval `624654b` (src clean; the checkout carried uncommitted non-source files), vulcan3 `97a26ed`,
+  vulcan-forward `dbcb1fe`. Two jobs, the second resumed from the checkpoint; the spot-check took 1.32 h.
+- Result [M, its certificate]: 67 batches, 106,128 calls, n_eff 3815, logZ_box 620.247, T-P out 4.7 %, in-window
+  rejected 4.0 % (8 stalled, none non-finite); 57 % of cold draws certified. Posterior (16/50/84 %, `derived`): O/H
+  4.76 [3.71, 6.25] x solar, total metals 4.13 [3.21, 5.62], C/O 0.214 [0.145, 0.300], S/O x4.5 [2.5, 7.9] solar,
+  log10 Kzz 9.29 [7.85, 10.80] (constant with height; contraction 0.21, barely constrained), Tint 392 [201, 584] K,
+  F444W offset 68 [54, 82] ppm. Best fit at the quoted errors: chi-square 54.0 for 71 bins (p 0.93; F322W2 39.7 / 46,
+  F444W 14.3 / 25). Lowest Kzz bin: 40.4 % rejected, 0.063 of the weight.
+- Spot-check [M]: 1450 of 1484 posterior rows certify cold (17 of the 51 that failed at 10000 steps certify at 30000),
+  34 lost, 2.3 % of the weight, none frozen; |dlog L| median 0.0019 and max 2.09, worst shift +0.013 sigma (Tirr q16),
+  worst mean +0.004 sigma (lnKzz); of 100 rejected rows 34 certify cold, 9 above the posterior's 1 % point. The report
+  job and the forward checks have not been run.
+
 ### Survey: wasp96b_all (jobs 143996, 144269)
 - `runs/survey/wasp96b_all.yaml`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the
   power-law cloud, the mass sampled, the NRS1 and NRS2 offsets integrated out (NIRISS the reference), no noise
