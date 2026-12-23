@@ -2310,8 +2310,9 @@ HPC
   CO2 band at 4.3 um down and the SO2 band at 4.0 um by -32 to +415 ppm in single rows. CO2 photolysis past 200 nm drives
   the first, H2O photolysis most of the second; SH gives at most 90 ppm in a WASP-39b row, COS, CS2 and NH3 under 3 ppm.
   The hot H2O table is weak: between 573 and 1540 K it covers only 190-215 nm, and its rate may be off by 2-3 times
-  [E]. Tsai et al. 2021 (VULCAN 2.0) use such tables; Tsai et al. 2023 left them out for the WASP-39b SO2 models. Open: the maintainer
-  decides whether the engine takes the tables at each layer's temperature.
+  [E]. Tsai et al. 2021 (VULCAN 2.0) use such tables; Tsai et al. 2023 left them out for the WASP-39b SO2 models. Decided: the
+  survey moves CO2, H2O and SH to each layer's temperature. The engine's setting for it is `T_cross_sp`; the survey
+  cases still leave it empty, until the comparison of all 15 planets has been read.
 - Photolysis grid: every survey case and the survey template bin photolysis at 0.1 nm to 360 nm (`dbin_12trans`), 2 nm
   above, because SH's narrow lines sit at 315-345 nm; `W39b_smoke.yaml` and `W39b_test1.yaml` keep vulcan3's 240 nm on
   purpose. Effect on the finished runs, by solving posterior rows again on both grids and reweighting [M; shift in each
