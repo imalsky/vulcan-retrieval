@@ -206,8 +206,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   HCN, H2S, SO2, C2H2, OCS or SO (vulcan-forward `constants.CORE_MOLECULE_BANDS_UM`). No spec key leaves one out.
 - Change `art_nlayer` or the model top only when the ladder gates pass (`oracle.md` "The RT grid is converged"; notes
   "Design records").
-- A finite-difference check disagrees with AD in directions that reshuffle the g-ordering in `ckd.overlap`: not a bug;
-  do not "fix" it. Compare two AD routes by `max|dg| / max|g|`, never componentwise.
+- Compare two AD routes by `max|dg| / max|g|`, never componentwise.
 
 ### Evidence and condensation
 

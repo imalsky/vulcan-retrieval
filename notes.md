@@ -1207,9 +1207,11 @@ Convergence and the chemistry map
 Opacity and the RT
 - Correlated-k only: sampled line-by-line at nu_pts 1652-13216 stayed 667-857 ppm rms from the reference with a 1.30x
   feature contrast while adjacent rungs agreed to 719-798 ppm.
-- FD vs AD: central FD disagrees with the jvp at ~1e-2 in directions that reshuffle the g-ordering in `ckd.overlap`
-  (lnKzz 1.7e-3, Tirr 2.8e-3 end-to-end; lnR0 / cloud 9e-8); `jax.jvp` and `jax.vjp` agree to 1.6e-16, `_interp_logk`
-  FD-checks to 1e-10; an order exchange leaves a finite jump at any perturbation size. Compare two AD routes by max|dg|
+- FD vs AD, on vulcan-forward before 0.42.0: central FD disagreed with the jvp at ~1e-2 in directions that reshuffled the
+  g-ordering in `ckd.overlap` (lnKzz 1.7e-3, Tirr 2.8e-3 end-to-end; lnR0 / cloud 9e-8), whose node reading jumped at an
+  order exchange. Transmission has not used that mixture since 0.42.0 (vulcan-forward notes "Opacity: correlated-k on
+  ExoMolOP"); the end-to-end numbers are not remeasured. `jax.jvp` and `jax.vjp` agree to 1.6e-16, `_interp_logk`
+  FD-checks to 1e-10. Compare two AD routes by max|dg|
   / max|g|: dL/dc_o is ~2500x smaller than the dominant components.
 - `art_nlayer = 67`: at 60 the Jacobian gate failed (1.345% > 1%); at 67 1.02 ppm / 0.933%. Model top 1e-9 bar: 1e-8 vs
   1e-9 14.65 ppm (FAIL), 1e-9 vs 1e-10 1.14 ppm.
