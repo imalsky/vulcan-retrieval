@@ -2342,6 +2342,10 @@ HPC
   code held 0.549: a reported C/O moves by +0.063% [M, arithmetic]. Every survey config holds the same C_H and O_H [M].
 - He/H fixed at 0.0838 (present-day photospheric; the vulcan3 .dat header cites Lodders 2019 Table 8), not retrieved and
   not scaled with Z (d ln(He/H)/d lnZ = 0).
+- The metastable helium triplet at 1.0833 um, made by escaping gas, is not in the RT. The survey's builder leaves out the one bin that
+  holds it, NIRISS at 1.0806-1.0914 um (the maintainer decided; the reasons are in the survey's extensive_methods.md "Building the
+  fit input"). The finished runs had it: without it no parameter of WASP-96b, WASP-166b or TOI-1130b moves by more than 0.14 sigma [M].
+  The specs and spectra of the six planets with NIRISS data still hold it, on their old spectra, until the builder rebuilds them.
 - Absorbers the RT leaves out: HSO, which the 2025 sulfur network makes, has no opacity in the RT (no k-table or cross
   sections), so a fit carries none of its absorption. On `wasp15b_all` it passes 1e-4 only in the high-S/O, low-Kzz
   part of the posterior ("Survey: wasp15b_all, first run"). The check for species with no table runs only when `nautilus_report`
