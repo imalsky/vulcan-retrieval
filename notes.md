@@ -27,8 +27,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
 - The final sulfur survey: 15 specs, `runs/survey/*_all.yaml` with inputs under `data/survey/`, built from the
-  in-house spectra by the paper folder's spec builder (`649e0d2`). Ten have finished in their current
-  form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b), all before the gas-overlap fix.
+  in-house spectra by the paper folder's spec builder (`649e0d2`). Eleven have finished in their current
+  form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
   The numbers to quote are the corrected ones ("Runs", "Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
@@ -640,8 +640,8 @@ certificates do not quote it.
 
 ### Survey: wasp80b_all
 - Values as run, not to be quoted: from before the gas-overlap fix (vulcan-forward 0.42.0) and on a MIRI spectrum with sky light
-  under the trace. With exact mixing and an estimate of the repaired spectra C/O moves by -1.03+-0.05 sigma and widens by half (ESS
-  2161 to 772), at the 1 sigma limit for a new fit; its final MIRI spectrum decides [E].
+  under the trace. To be fitted again: with exact mixing and the final spectra C/O moves by -1.08+-0.05 sigma and widens by half (ESS
+  2161 to 729), past the 1 sigma limit of the survey's rule, and the finer photolysis grid moves S/O by -0.38+-0.17 [M].
 - `runs/survey/wasp80b_all.yaml` as of retrieval `624654b`: NIRCam F322W2 (47 bins) and F444W (24), MIRI LRS (20), the power-law cloud
   with MgSiO3 Mie grains, the mass sampled, the offsets integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval
   `624654b`, vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`.
@@ -662,7 +662,7 @@ certificates do not quote it.
   (`<case>_corrected/run/`, readable by `nautilus_report`'s readers, with `correction.json` in place of the certificate).
 - Corrected so far [M; 16/50/84 %; ESS is the effective rows, before and after]. The photolysis grid is the runs' own, 2 nm above
   240 nm; the finer grid, 2 nm from 360 nm, is not in these numbers and moves them by at most 0.1 sigma. Nor are UV cross sections at the
-  layers' temperature.
+  layers' temperature, at most 0.35 sigma on the planets solved again ("Physics assumptions and limitations").
 
   | Run | O/H, x solar | Total metals, x solar | C/O | S/O, x solar | log10 Kzz | Offset, ppm | Best chi-square / bins | ESS |
   |---|---|---|---|---|---|---|---|---|
@@ -682,7 +682,7 @@ certificates do not quote it.
   - Above 0.25 at neither end: measured, drawn as the median with its 16-84 % range.
   - At one end only: a one-sided 95 % limit, if it rules out at least a third of the prior range.
   - Otherwise unconstrained: the 16-84 % range, dashed, with no median.
-- On the ten finished runs [M; corrected values where "Survey: corrected posteriors" has them, else as run]:
+- On the ten finished runs that are not to be fitted again [M; corrected values where "Survey: corrected posteriors" has them, else as run]:
   - S/O is below x3.5 solar on WASP-15b and below x0.43 on WASP-166b, and unconstrained on TOI-1130b, GJ 3470b,
     HAT-P-30b and NGTS-2b.
   - On TOI-1130b C/O is below 0.79 and total metals are unconstrained. On GJ 3470b total metals are above x25. C/O is
