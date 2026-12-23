@@ -638,6 +638,22 @@ certificates do not quote it.
   median 0.0025 and max 1.95, worst shift +0.017 sigma (Tint q16), worst chemistry mean -0.005 sigma (lnKzz); of 100 rejected
   rows 30 certify cold, 12 above the posterior's 1 % point. No warning.
 
+### Survey: wasp80b_all
+- Values as run, not to be quoted: from before the gas-overlap fix (vulcan-forward 0.42.0) and on a MIRI spectrum with sky light
+  under the trace. With exact mixing and an estimate of the repaired spectra C/O moves by -1.03+-0.05 sigma and widens by half (ESS
+  2161 to 772), at the 1 sigma limit for a new fit; its final MIRI spectrum decides [E].
+- `runs/survey/wasp80b_all.yaml` as of retrieval `624654b`: NIRCam F322W2 (47 bins) and F444W (24), MIRI LRS (20), the power-law cloud
+  with MgSiO3 Mie grains, the mass sampled, the offsets integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval
+  `624654b`, vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`.
+- Result [M, its certificate]: 171,072 calls, n_eff 3411, logZ_box 699.039, T-P out 1.1 %, in-window rejected 3.0 %; 62 % of cold
+  draws certified. Posterior (16/50/84 %, `derived`): O/H 3.10 [1.63, 5.96] x solar, total metals 3.76 [1.88, 7.22], C/O 0.751
+  [0.507, 0.871], S/O x6.8 [2.5, 13.6] solar, log10 Kzz 10.22 [9.71, 10.51], Tint 177 [120, 287] K, offsets F444W -26 [-54, 3] and
+  MIRI -182 [-208, -157] ppm. Best fit at the quoted errors: chi-square 114.8 for 91 bins (p 0.046; F322W2 42.4 / 47, F444W
+  28.7 / 24, MIRI 43.8 / 20, p 0.0016: the certificate warns). Lowest Kzz bin: 20.0 % rejected, no weight.
+- Spot-check [M]: 1481 of 1484 posterior rows certify cold (8 of them at 30000 steps; 0.2 % of the weight does not), |dlog L|
+  median 0.0034 and max 10.7, worst shift +0.008 sigma (Tirr q16), worst chemistry mean +0.003 sigma (lnKzz); of 100 rejected
+  rows 33 certify cold, 6 above the posterior's 1 % point.
+
 ### Survey: corrected posteriors
 - A finished run is corrected, not refitted, when it passes the rule in the survey's notes ("What the corrected code and spectra do
   to the runs"): every saved row gets its spectrum again from its saved chemistry with vulcan-forward 0.42.0, and its likelihood
