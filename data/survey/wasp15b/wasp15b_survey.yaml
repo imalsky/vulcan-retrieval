@@ -182,7 +182,7 @@ loss_ex: []
 edd: 0.5  # Eddington coefficient
 dbin1: 0.1  # uniform bin width below dbin_12trans, nm
 dbin2: 2.0  # uniform bin width above dbin_12trans, nm
-dbin_12trans: 240.0  # wavelength where the bin width switches from dbin1 to dbin2, nm
+dbin_12trans: 360.0  # wavelength where the bin width switches from dbin1 to dbin2, nm: past the SH lines (315-345 nm), which 2 nm bins miss
 # Photolysis wavelength window (nm): the stellar-flux span is clamped to it before the bins are built (VULCAN 2's
 # 2 and 700 nm, store.py:79-80). The cross sections and dissociation thresholds then narrow it further.
 photo_lambda_min: 2.0

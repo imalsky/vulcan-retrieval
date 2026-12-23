@@ -158,13 +158,15 @@ def test_shipped_spec_loads_to_its_parameter_count(case, name, n_dim):
     assert spec.cfg.out_dir == R.output_base(run_dir) / f"{name}_nautilus"
 
 
-def test_every_survey_spec_samples_the_four_guillot_numbers():
-    """The survey samples Tint, never the temperature at 1 bar (CLAUDE.md, "Sampler and policy")."""
+def test_every_survey_spec_samples_the_four_guillot_numbers_and_resolves_sh():
+    """Tint, never T at 1 bar (CLAUDE.md, "Sampler and policy"); 0.1 nm photolysis bins over SH's lines (315-345 nm)."""
     paths = sorted((RUN_DIR.parent / "survey").glob("*.yaml"))
     assert len(paths) >= 15
     for path in paths:
         sampled = [p.name for p in C.active_parameters(R.load_spec(path).cfg) if p.kind == "tp"]
         assert sampled == ["Tirr", "log10kappa", "log10gamma", "Tint"], path.name
+        case = provenance.run_case(R.load_spec(path).cfg.vulcan_cfg_name)
+        assert (case["dbin1"], case["dbin_12trans"]) == (0.1, 360.0), path.name
 
 
 def test_a_spec_takes_no_key_from_another_file(tmp_path):
