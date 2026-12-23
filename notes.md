@@ -561,9 +561,9 @@ certificates do not quote it.
   rows 41 certify cold, 16 above the posterior's 1 % point. No warning.
 
 ### Survey: toi1130b_all
-- Values as run, from before the gas-overlap fix (vulcan-forward 0.42.0) and the SOSS wavelength repair. To be corrected by
-  reweighting when the repaired SOSS spectrum exists; estimated shifts in posterior sigma [M/E, the survey's notes]: at most 0.03.
-- `runs/survey/toi1130b_all.yaml`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the power-law
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0) and the
+  SOSS wavelength repair, and with the helium bin at 1.0806-1.0914 um.
+- `runs/survey/toi1130b_all.yaml` as of retrieval `624654b`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the power-law
   cloud, the mass sampled, both NIRSpec offsets integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval
   `624654b` (src clean; the checkout carried uncommitted non-source files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`.
 - Result [M, its certificate]: 13.4 h of sampling, 46 batches, 72,864 calls, n_eff 3284, logZ_box 1323.515, T-P out 2.9 %,
@@ -669,6 +669,7 @@ certificates do not quote it.
   |---|---|---|---|---|---|---|---|---|
   | wasp96b_all | 17.3 [10.7, 28.5] | 16.2 [9.9, 26.7] | 0.439 [0.265, 0.600] | 0.52 [0.10, 1.95] | 10.81 [9.45, 11.52] | NRS1 56 [19, 93], NRS2 40 [-14, 98] | 165.1 / 158 | 2797, 2522 |
   | wasp166b_all | 66.0 [32.2, 104.3] | 51.4 [25.5, 83.0] | 0.192 [0.120, 0.319] | below 0.29 (95 %) | 10.91 [9.59, 11.61] | G395M 46 [37, 55] | 158.4 / 158 | 2542, 1658 |
+  | toi1130b_all | 75 [5, 219], unconstrained | 67 [5, 187], unconstrained | below 0.79 (95 %) | 0.31 [0.03, 5.13], unconstrained | 9.91 [8.37, 11.36] | NRS1 -12 [-28, 2], NRS2 9 [-6, 24] | 144.4 / 158 | 2118, 2035 |
   | hd189733b_all | 4.86 [3.60, 7.27] | 4.23 [3.10, 6.58] | 0.197 [0.122, 0.298] | 4.49 [2.17, 8.82] | 9.41 [7.86, 11.13] | F444W 69 [54, 85] | 42.7 / 71 | 3815, 2108 |
   | hatp26b_all | 30.1 [10.5, 65.5] | 26.7 [10.1, 57.6] | 0.371 [0.212, 0.527] | 0.92 [0.36, 2.94] | 9.93 [8.67, 10.94] | NRS2 -81 [-108, -51] | 67.5 / 60 | 1813, 1190 |
   | wasp15b_all | 16.2 [8.4, 39.6] | 16.3 [8.1, 39.9] | 0.558 [0.276, 0.785] | below 3.5 (95 %) | 9.49 [8.20, 11.06] | NRS2 28 [8, 51] | 38.8 / 60 | 2409, 2389 |
@@ -685,7 +686,7 @@ certificates do not quote it.
   - Above 0.25 at neither end: measured, drawn as the median with its 16-84 % range.
   - At one end only: a one-sided 95 % limit, if it rules out at least a third of the prior range.
   - Otherwise unconstrained: the 16-84 % range, dashed, with no median.
-- On the ten finished runs that are not to be fitted again [M; corrected values where "Survey: corrected posteriors" has them, else as run]:
+- On the ten finished runs that are not to be fitted again [M; their corrected values, "Survey: corrected posteriors"]:
   - S/O is below x3.5 solar on WASP-15b and below x0.29 on WASP-166b, and unconstrained on TOI-1130b, GJ 3470b,
     HAT-P-30b and NGTS-2b.
   - On TOI-1130b C/O is below 0.79 and total metals are unconstrained. On GJ 3470b total metals are above x25. C/O is
