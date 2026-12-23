@@ -662,7 +662,7 @@ certificates do not quote it.
   (`<case>_corrected/run/`, readable by `nautilus_report`'s readers, with `correction.json` in place of the certificate).
 - Corrected so far [M; 16/50/84 %; ESS is the effective rows, before and after]. The photolysis grid is the runs' own, 2 nm above
   240 nm; the finer grid, 2 nm from 360 nm, is not in these numbers and moves them by at most 0.1 sigma. Nor are UV cross sections at the
-  layers' temperature, at most 0.35 sigma on the planets solved again ("Physics assumptions and limitations").
+  layers' temperature, at most 0.37 sigma on these planets ("Physics assumptions and limitations").
 
   | Run | O/H, x solar | Total metals, x solar | C/O | S/O, x solar | log10 Kzz | Offset, ppm | Best chi-square / bins | ESS |
   |---|---|---|---|---|---|---|---|---|
