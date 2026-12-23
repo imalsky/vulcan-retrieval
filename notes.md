@@ -2325,6 +2325,18 @@ HPC
   runs on to 230 nm, past the 219 nm threshold. Unclear: NH3 "562 K", which the ExoMol 2020 paper lists at 289 and 296 K over the same
   range. Solving with hot SO2 left out, estimated from the single-gas solves of 7 or 8 rows a planet [E], lowers the median largest
   change from 21 to 9 ppm on WASP-107b and from 20 to 7 on HAT-P-26b, and hardly on WASP-39b, HAT-P-12b and NGTS-2b.
+- SO2 alone against the other six [M; the same 16 posterior rows a planet solved at room temperature, with only SO2 hot, and with only CO2,
+  H2O, SH, H2S, COS and CS2 hot; 15 certified rows on HAT-P-12b]. Largest change of a row's spectrum in ppm, median (range):
+
+  | Planet | Only SO2 hot | Other six hot | Median bin error |
+  |---|---|---|---|
+  | WASP-39b | 16 (5-105) | 136 (41-409) | 74 |
+  | WASP-107b | 20 (8-55) | 11 (3-18) | 42 |
+  | HAT-P-26b | 24 (8-43) | 11 (6-50) | 54 |
+  | HAT-P-12b | 7 (1-18) | 29 (9-93) | 75 |
+
+  Hot SO2 raises the SO2 peak above 0.01 bar by 1 to 8 % (median of each planet). On WASP-39b the other six lower the 4.3 um CO2 band
+  by 121 ppm in the median row, against an 82 ppm error in that bin. No other planet's largest change passes its bin's error in any row.
 - Limits of the hot H2O files. The 423 K file is above the 573 K one at 195-210 nm, so its tail there is not trusted. H2O between 573 and
   1540 K covers only 190-215 nm, and its rate may be off by 2-3 times [E]; reading only the cooler or only the hotter side of that
   gap moves a WASP-39b row by 9 or 22 ppm (median; at most 117 and 291), WASP-107b's by 4 or 1, WASP-15b's by about 1 [M].
