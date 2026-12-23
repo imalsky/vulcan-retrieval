@@ -6,7 +6,7 @@
 # The package metadata (vulcan-retrieval's pyproject) declares version FLOORS for
 # TestPyPI; THIS file carries the chemistry commits the next NAS run uses -- keep the
 # pins at or above those floors
-# (vulcan3>=0.21.0, vulcan-forward>=0.41.0).
+# (vulcan3>=0.21.0, vulcan-forward>=0.42.0).
 # vulcan-forward is pinned the same way: it sits between the two in the DAG and
 # is TestPyPI-only, so without a git pin `-e .` cannot resolve it at all.
 # ExoJax is a plain pip dependency; the opacity data (k-tables, CIA) are
@@ -29,6 +29,6 @@ h5py>=3
 # run_nautilus: the stock PyPI release (validate_env checks the version and refuses
 # the former SiLU / spread_batch fork, which carried the same version string)
 nautilus-sampler==1.0.6
-vulcan3 @ git+https://github.com/imalsky/VULCAN3.git@61d49b690757afc05b5db3b96692442f985e44f2
-vulcan-forward @ git+https://github.com/imalsky/vulcan-forward.git@2dfe7afca99d5ec88ad004a8b1b9b2101f60d20d
+vulcan3 @ git+https://github.com/imalsky/VULCAN3.git@067284d2a7aadfbb76ad903269e0acdfa08f136e
+vulcan-forward @ git+https://github.com/imalsky/vulcan-forward.git@172e3b8113dd23fb2594c0299149449078317a04
 -e .
