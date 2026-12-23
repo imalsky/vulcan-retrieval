@@ -2316,7 +2316,15 @@ HPC
   SH alone change it by 117 ppm on WASP-39b, 10 on WASP-107b, 11 on HAT-P-12b and 13 on HAT-P-26b; the other five add 29, 24, 30
   and 32. One gas at a time, SO2 is most of that on HAT-P-26b and WASP-107b, H2S on HAT-P-12b. So the three-gas list
   is not enough on the cooler planets. On WASP-39b CO2 lowers its own band at 4.3 um and H2O raises SO2.
-- Limits of the hot files. SO2 has one, at 800 K, with 12 points 10 to 20 nm apart from 190 nm (Hippler 1988). H2O between 573 and
+- Quality of the hot files against the room ones [M from the files; both sets are VULCAN 2's, byte for byte]. Better than room: CO2 (Venot
+  2018, about 10 % stated error, 0.03 nm spacing against 0.1; the room file is 100 times or more too low above 195 nm at 600 K), H2O,
+  SH (ExoMol, the room file's own line list), H2S, COS and CS2 (Grosch 2015; the S2 contamination of H2S above 250 nm is outside the
+  dissociation columns, which are zero there). Worse: SO2, one file at 800 K with 12 points 10 to 20 nm apart from 190 nm (Hippler
+  1988). Its 190-219 nm mean is half the room file's, and reading the room file at those 12 points alone loses 29 %; its dissociation also
+  runs on to 230 nm, past the 219 nm threshold. Unclear: NH3 "562 K", which the ExoMol 2020 paper lists at 289 and 296 K over the same
+  range. Solving with hot SO2 left out, estimated from the single-gas solves of 7 or 8 rows a planet [E], lowers the median largest
+  change from 21 to 9 ppm on WASP-107b and from 20 to 7 on HAT-P-26b, and hardly on WASP-39b, HAT-P-12b and NGTS-2b.
+- Limits of the hot H2O files. The 423 K file is above the 573 K one at 195-210 nm, so its tail there is not trusted. H2O between 573 and
   1540 K covers only 190-215 nm, and its rate may be off by 2-3 times [E]; reading only the cooler or only the hotter side of that
   gap moves a WASP-39b row by 9 or 22 ppm (median; at most 117 and 291), WASP-107b's by 4 or 1, WASP-15b's by about 1 [M].
 - Why WASP-39b reacts more than the published models [M, native vulcan3 solves with single ingredients exchanged]. Its retrieved
@@ -2325,9 +2333,10 @@ HPC
   so CO2 falls. The published model with the retrieved temperatures loses 0.69 dex of CO2 near 1e-6 bar and gains
   1.0 dex of SO2 near 3e-4 bar with hot H2O; with the retrieved Kzz instead, 0.37 and 0.2. The H2O and CO2 effects on SO2 in one
   row are the same after 1e11 s of integration.
-- Tsai et al. 2021 (VULCAN 2.0) use such files; Tsai et al. 2023 left them out for the WASP-39b SO2 models. Decided: the survey moves to hot
-  cross sections. The setting is `T_cross_sp`; the survey cases still leave it empty. Open: whether the list is CO2, H2O and
-  SH or all eight. Cost of all eight: 26 % more CPU time a row [M]; memory in vulcan-forward notes "Hot cross sections", so a
+- Tsai et al. 2021 (VULCAN 2.0) use such files; Tsai et al. 2023 and Powell et al. 2024 left them out of the WASP-39b SO2 models for
+  simplicity (Powell: less than 50 % of the SO2 abundance), and de Gruijter et al. 2024 use room temperature. Decided: the survey moves to hot
+  cross sections. The setting is `T_cross_sp`; the survey cases still leave it empty. Open: the list. Proposed: CO2, H2O, SH,
+  H2S, COS and CS2, with SO2 and NH3 at room temperature; that list has not been run. Cost of all eight: 26 % more CPU time a row [M]; memory in vulcan-forward notes "Hot cross sections", so a
   GH200 would hold 396 lanes, not 528 [E].
 - Photolysis grid: every survey case and the survey template bin photolysis at 0.1 nm to 360 nm (`dbin_12trans`), 2 nm
   above, because SH's narrow lines sit at 315-345 nm; `W39b_smoke.yaml` and `W39b_test1.yaml` keep vulcan3's 240 nm on
