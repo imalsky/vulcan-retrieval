@@ -27,8 +27,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
 - The final sulfur survey: 15 specs, `runs/survey/*_all.yaml` with inputs under `data/survey/`, built from the
-  in-house spectra by the paper folder's spec builder (`649e0d2`). Nine have finished in their current
-  form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b), all before the gas-overlap fix.
+  in-house spectra by the paper folder's spec builder (`649e0d2`). Ten have finished in their current
+  form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b), all before the gas-overlap fix.
   The numbers to quote are the corrected ones ("Runs", "Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
@@ -624,6 +624,20 @@ certificates do not quote it.
   median 0.0027 and max 3.20, worst shift +0.014 sigma (cloud_alpha q84), worst chemistry mean -0.005 sigma (lnKzz); of 100 rejected
   rows 44 certify cold, 17 above the posterior's 1 % point. No warning.
 
+### Survey: ngts2b_all
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0).
+- `runs/survey/ngts2b_all.yaml` as of retrieval `624654b`: G395H NRS1 (30 bins) and NRS2 (30), the power-law cloud, the mass sampled,
+  the NRS2 offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b`, vulcan3 `97a26ed`,
+  vulcan-forward `dbcb1fe`.
+- Result [M, its certificate]: 99,792 calls, n_eff 3254, logZ_box 483.238, T-P out 5.0 %, in-window rejected 5.6 %; 41 % of cold
+  draws certified. Posterior (16/50/84 %, `derived`): O/H 3.06 [1.49, 6.49] x solar, total metals 2.90 [1.36, 6.43], C/O 0.401
+  [0.164, 0.703], S/O x0.66 [0.05, 6.6] solar, log10 Kzz 9.27 [7.71, 11.24], Tint 371 [180, 586] K, NRS2 offset -61 [-90, -30]
+  ppm. Best fit at the quoted errors: chi-square 67.3 for 60 bins (p 0.24; NRS1 32.3 / 30, NRS2 34.9 / 30). Lowest Kzz bin:
+  21.1 % rejected, 0.108 of the weight.
+- Spot-check [M]: 1474 of 1484 posterior rows certify cold (29 of them at 30000 steps; 0.7 % of the weight does not), |dlog L|
+  median 0.0025 and max 1.95, worst shift +0.017 sigma (Tint q16), worst chemistry mean -0.005 sigma (lnKzz); of 100 rejected
+  rows 30 certify cold, 12 above the posterior's 1 % point. No warning.
+
 ### Survey: corrected posteriors
 - A finished run is corrected, not refitted, when it passes the rule in the survey's notes ("What the corrected code and spectra do
   to the runs"): every saved row gets its spectrum again from its saved chemistry with vulcan-forward 0.42.0, and its likelihood
@@ -642,6 +656,7 @@ certificates do not quote it.
   | gj3470b_all | 169 [69, 253] | 156 [71, 239]; quote above 25 (95 %) | 0.484 [0.210, 0.762], unconstrained | 0.55 [0.06, 2.49], unconstrained | 10.05 [8.86, 11.33] | F444W -47 [-66, -26] | 43.1 / 71 | 1402, 1135 |
   | hatp30b_all | 2.62 [0.74, 15.8] | 2.36 [0.62, 14.0] | below 0.70 (95 %) | 1.23 [0.07, 10.8], unconstrained | 10.06 [7.95, 11.51] | NRS2 -21 [-80, 20] | 49.0 / 60 | 2227, 2100 |
   | hatp1b_all | 3.61 [2.65, 6.81] | 3.34 [2.46, 5.65] | 0.263 [0.123, 0.428], quote below 0.53 (95 %) | 4.16 [0.19, 9.82] | 9.61 [7.54, 11.30] | NRS2 11 [-16, 41] | 44.5 / 60 | 2287, 1900 |
+  | ngts2b_all | 2.87 [1.41, 5.93] | 2.80 [1.28, 6.10] | 0.400 [0.156, 0.704], unconstrained | 0.80 [0.05, 7.8], unconstrained | 9.27 [7.77, 11.17] | NRS2 -62 [-90, -29] | 66.8 / 60 | 2333, 1976 |
 - The best chi-square is the best saved row with its radius and offsets refitted. HD 189733b's fell from 54.0 because its F322W2 and
   F444W errors now hold the detector-column part [I].
 
@@ -651,11 +666,11 @@ certificates do not quote it.
   - Above 0.25 at neither end: measured, drawn as the median with its 16-84 % range.
   - At one end only: a one-sided 95 % limit, if it rules out at least a third of the prior range.
   - Otherwise unconstrained: the 16-84 % range, dashed, with no median.
-- On the nine finished runs [M; corrected values where "Survey: corrected posteriors" has them, else as run]:
-  - S/O is below x3.5 solar on WASP-15b and below x0.43 on WASP-166b, and unconstrained on TOI-1130b, GJ 3470b and
-    HAT-P-30b.
-  - On TOI-1130b C/O is below 0.79 and total metals are unconstrained. On GJ 3470b total metals are above x25 and C/O is
-    unconstrained. C/O is below 0.70 on HAT-P-30b and below 0.53 on HAT-P-1b.
+- On the ten finished runs [M; corrected values where "Survey: corrected posteriors" has them, else as run]:
+  - S/O is below x3.5 solar on WASP-15b and below x0.43 on WASP-166b, and unconstrained on TOI-1130b, GJ 3470b,
+    HAT-P-30b and NGTS-2b.
+  - On TOI-1130b C/O is below 0.79 and total metals are unconstrained. On GJ 3470b total metals are above x25. C/O is
+    unconstrained there and on NGTS-2b. C/O is below 0.70 on HAT-P-30b and below 0.53 on HAT-P-1b.
   - The rest is measured. For S/O: WASP-96b x0.57 [0.10, 2.07], HD 189733b x4.5 [2.2, 8.8], HAT-P-26b x0.92 [0.36, 2.94], HAT-P-1b
     x4.2 [0.19, 9.8].
 - The cuts are choices. The first six runs' edge densities, as run, are all below 0.17 or above 0.44, so any cut between gives the same
