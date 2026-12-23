@@ -2284,7 +2284,24 @@ HPC
 - Closed column; lnZ / c_o (and s_o from v5) are exact column-ratio directions; a C/O decrease keeps the column's oxygen
   and an increase adds CH4, so neither moves oxygen out of the column. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
   temperature: `T_cross_sp` is empty in every config and vulcan-forward refuses a non-empty list (its per-proposal
-  rebuild does not follow them), as upstream's own default is. The size of this in 700-3000 K gas is not measured.
+  rebuild does not follow them), as upstream's own default is.
+- Size of the room-temperature choice [M; posterior rows solved again with every packaged table at each layer's own
+  temperature, on a patched engine that agrees with vulcan3's own per-layer route to 0.004 dex and 0.05 ppm on one
+  WASP-15b row; hot minus room, in each run's own sigma]:
+
+  | Planet | Rows (effective) | O/H | C/O | S/O | Kzz | T_irr |
+  |---|---|---|---|---|---|---|
+  | WASP-15b | 85 (51) | +0.04 ± 0.08 | +0.15 ± 0.08 | +0.06 ± 0.10 | -0.04 ± 0.10 | +0.34 ± 0.09 |
+  | WASP-96b | 27 (24) | -0.14 ± 0.07 | +0.19 ± 0.06 | +0.24 ± 0.08 | +0.05 ± 0.05 | +0.27 ± 0.07 |
+  | HAT-P-26b | 90 (31) | -0.20 ± 0.15 | +0.06 ± 0.10 | +0.08 ± 0.10 | +0.27 ± 0.09 | +0.27 ± 0.13 |
+  | HD 189733b | 18 (17) | +0.05 ± 0.05 | -0.01 ± 0.05 | -0.09 ± 0.05 | +0.11 ± 0.06 | -0.10 ± 0.06 |
+
+  TOI-1130b moves by 0.02 (9 rows). WASP-166b (43 rows, 16 effective) is not settled. WASP-39b (15 rows, 3 effective)
+  and WASP-107b (9, 1) change too much to reweight and need a fit: WASP-39b's mean spectrum moves by -86 to +102 ppm, the
+  CO2 band at 4.3 um down and the SO2 band at 4.0 um by -32 to +415 ppm in single rows. CO2 photolysis past 200 nm drives
+  the first, H2O photolysis most of the second; SH gives at most 90 ppm in a WASP-39b row, COS, CS2 and NH3 under 3 ppm.
+  The hot H2O table is weak: between 573 and 1540 K it covers only 190-215 nm, and its rate may be off by 2-3 times
+  [E]. Tsai et al. 2021 (VULCAN 2.0) use such tables; Tsai et al. 2023 left them out for the WASP-39b SO2 models.
 - Photolysis grid: every survey case and the survey template bin photolysis at 0.1 nm to 360 nm (`dbin_12trans`), 2 nm
   above, because SH's narrow lines sit at 315-345 nm; `W39b_smoke.yaml` and `W39b_test1.yaml` keep vulcan3's 240 nm on
   purpose. Effect on the finished runs, by solving posterior rows again on both grids and reweighting [M; shift in each
