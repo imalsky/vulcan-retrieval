@@ -91,4 +91,4 @@ config:
   cold_lanes: 528                      # the lanes that run on one GH200
   cold_refill_chunk: 8                 # lanes refilled per pass
   smc_rt_chunk: 16                     # rows per pass through the RT; 0 is one pass
-  walltime_seconds: 57600              # 16 h governor: gpu_normal (24 h) less the 8 h headroom; resume to continue
+  walltime_seconds: 72000              # 20 h governor: gpu_normal (24 h) less the 4 h headroom; resume to continue

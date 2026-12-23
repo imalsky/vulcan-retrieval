@@ -210,4 +210,4 @@ run target. `run_nautilus --resume` refuses a change of any of them.
 These are constants, each with its unit and reason in `constants.py`, not settings. All of them belong to the run
 target (`constants.fixed_values`). Among them: `F_LIVE`, `ENLARGE_PER_DIM`, `N_NETWORKS`, `N_LIVE_PER_UPDATE`,
 `DISCARD_EXPLORATION`, `MIN_REAL_BINS`, `SYNTH_R`, `SYNTH_SIGMA_PPM`, `T_EDGE_INSET_K`, `T_CHEM_MAX_K`,
-`STARTUP_MIN_DRAWS`, `WARM_START_TRIES`, `JOB_HEADROOM_S`.
+`STARTUP_MIN_DRAWS`, `WARM_START_TRIES`, `JOB_HEADROOM_S`, `SPOT_CHECK_END_MARGIN_S`.

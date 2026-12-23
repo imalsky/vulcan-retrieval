@@ -61,8 +61,8 @@ Name a notes section by its heading. Before proposing a solver, sampler or speed
 
 Run these only when the maintainer explicitly asks for NAS work; otherwise give the exact commands to paste.
 
-- Submit from `cghfe01`/`cghfe02` through `submit.py` (`gpu_long`: at most 72 h, so a 64 h governor; or
-  `--queue gpu_normal`: 24 h, so a 16 h governor); never `-q queue@server`. Survey planets go one per job.
+- Submit from `cghfe01`/`cghfe02` through `submit.py` (`gpu_long`: at most 72 h, so a 68 h governor; or
+  `--queue gpu_normal`: 24 h, so a 20 h governor); never `-q queue@server`. Survey planets go one per job.
 - `PROJECT_ROOT` holds `vulcan-retrieval`, `VULCAN-JAX` (the clone name is load-bearing) and `vulcan-forward`. Update
   with `git pull --ff-only` in all three; a version or dependency change needs `tools/bootstrap_nas_env.pbs` again.
 - Submit with `python tools/submit.py runs/<case>/<name>.yaml [more specs] [--nodes N] [--resume] [--dry-run]` from the

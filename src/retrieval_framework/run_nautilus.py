@@ -773,8 +773,9 @@ def main(argv: list[str] | None = None) -> None:
 
         _write_posterior(sampler, pipe, out, want, settings.seed)
         if settings.warm:
-            # The job's wall is the governor plus JOB_HEADROOM_S (tools/submit.py): the check may use half of that.
-            left = budget + constants.JOB_HEADROOM_S / 2 - (time.time() - t_start) if budget > 0 else float("inf")
+            # the job's wall is the governor plus JOB_HEADROOM_S (tools/submit.py)
+            reserve = constants.JOB_HEADROOM_S - constants.SPOT_CHECK_END_MARGIN_S
+            left = budget + reserve - (time.time() - t_start) if budget > 0 else float("inf")
             solve, again = partial(cold_log_l, pipe, cold, n_batch), partial(cold_log_l_at_cap, pipe, n_batch, out)
             cap = int(pipe.fwd.chem.count_max)
             warm_record["spot_check"] = warm_checks.spot_check(out, solve, settings.seed, n_batch, left, cap, again)

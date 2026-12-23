@@ -210,8 +210,8 @@ block carries both checks, and the warm caveat states each warning.
   point, with no limit, and are not solved again. A column frozen at `dt_min` in either cold solve does not stop the
   check, as it stops a run's chunk: it is a row that does not certify, and the frozen rows are counted. The check runs
   only if the run's first cold batch time, per batch of rows, plus `SPOT_CHECK_SECOND_CAP_FACTOR` times that time per
-  batch of posterior rows (the second solve if every posterior row were lost), ends before the governor plus half of
-  `JOB_HEADROOM_S`, and the second solve runs only if the same estimate for the rows actually lost still fits after
+  batch of posterior rows (the second solve if every posterior row were lost), ends `SPOT_CHECK_END_MARGIN_S` before the job's
+  wall (the governor plus `JOB_HEADROOM_S`), and the second solve runs only if the same estimate for the rows actually lost still fits after
   the first; otherwise the check is skipped with the reason, and an error is recorded, not raised. Every weight and
   parameter in the posterior file must be finite, as must each drawn row's log L and unit-cube point, since all enter
   the posterior's moments or the cold solve, and so must the shift and effective-sample share computed. Each check

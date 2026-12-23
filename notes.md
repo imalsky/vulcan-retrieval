@@ -1105,8 +1105,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   same shifts to 0.02 sigma, so the check stays at one batch. Each solved row is
   saved (`spot_check_rows.npz`), so a failed check can be traced without a second job. The check's cost is
   estimated as the run's first cold batch (2035 s on `wasp39b_all`): its 300 rows took 1183 s, 1000 posterior rows
-  on the same 528 lanes took 2301 s [M], so a full batch is about 2850 s [E] and can pass the estimate, inside the
-  other half of `JOB_HEADROOM_S`. `nautilus_report` on a run made before these rules ends with the same error if
+  on the same 528 lanes took 2301 s [M], so a full batch is about 2850 s [E] and can pass the estimate, inside
+  `SPOT_CHECK_END_MARGIN_S`. `nautilus_report` on a run made before these rules ends with the same error if
   its summary holds a warning, a guard since dropped included. The report carries both
   checks; the cold re-solve's 30000-step cap and its effective-sample-size gate went with the check. The
   maintainer then dropped a second guard, warm step-cap rejections against cold: a warm run's cold rows are its first
@@ -1155,15 +1155,15 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   load, so whether the estimate errs high or low is not measured. The second build adds a compile (318-350 s on a
   GH200, "Pipeline speed") and a second copy of the opacity tables in GPU memory, not measured. Both solves must fit
   before the first starts (the second as if every posterior row were lost), and the second must fit again after the
-  first, each against what is left after the time the check has spent. The check may run until half of
-  `JOB_HEADROOM_S` past the governor. On `wasp39b_all` (first cold batch 2035 s [M]) the first gate needs about
+  first, each against what is left after the time the check has spent. The check must end `SPOT_CHECK_END_MARGIN_S` (30 min) before the
+  job's wall, which is `JOB_HEADROOM_S` past the governor. On `wasp39b_all` (first cold batch 2035 s [M]) the first gate needs about
   8141 s; with the saved full batches' first solves of 3349 and 3263 s [M], the second gate needs about 9455 s [E].
-  The job's headroom gives the check 14400 s (`JOB_HEADROOM_S`), so both gates fit; the maintainer closed the
-  question of keeping both gates.
-  With the headroom at 7200 s (3600 s for the check) a run had to end 98 min before its governor. The maintainer
-  decided to give each job that time: the headroom is 28800 s, half of it 14400 s, which covers the check and a
-  run that ends one batch past its governor (nautilus stops only between batches; a cold batch is 2035 s); the
-  job wall was then 46 h + 8 h, inside `gpu_long`'s 120 h (the survey specs now state a 16 h governor). A run that still skips
+  The maintainer closed the question of keeping both gates.
+  The headroom is 4 h (the maintainer decided), cut from 8 h, so a job samples 4 h longer. On the survey's 12 checked runs both solves took
+  2569-7774 s, longest on `hd209458b_all` with 420 rows solved again, against estimates of 7757-9226 s; WASP-107b's first batch asks for the
+  longest estimate, 9409 s. The runs ended at most about 760 s past their governor (nautilus stops only between batches) [M, `spot_check.json`,
+  `batches.jsonl`, run.log]. At 2 h (1 h for the check) a run had to end 98 min before its governor. The posterior is written before the check, and the
+  resume of a finished run makes the check alone: `toi1130b_all`'s second job took 76 min [M]. A run that still skips
   (a slower planet) records the skip; an unfinished run's resume makes the check, while a finished run that skips
   ends with the error and needs a resume, which makes the check with the whole wall budget [I]. Not run: the
   second solve on a real run on the GPU (`todo.md`). The WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
@@ -1215,8 +1215,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
 - Queues: the GH200 queues (`gpu_long` 120 h, `gpu_normal` 24 h, `gpu_devel` 2 h) are served by `pbs05a` and take jobs
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
   submits to `gpu_long` unless `--queue gpu_normal` is given; survey planets go one per job on `gpu_normal` with a
-  16 h governor, resumed until finished (the maintainer decided: no idle GPU in a shared job). A `gpu_normal` job asks for 24 h and a
-  `gpu_long` one for at most 72 h, a 64 h governor (the maintainer decided; `submit.py` refuses more). Limits [M, `qstat -Qf` and `pbsnodes -a` on a front end]:
+  20 h governor, resumed until finished (the maintainer decided: no idle GPU in a shared job). A `gpu_normal` job asks for 24 h and a
+  `gpu_long` one for at most 72 h, a 68 h governor (the maintainer decided; `submit.py` refuses more). Limits [M, `qstat -Qf` and `pbsnodes -a` on a front end]:
   `gpu_long` runs 2 jobs per user and 8 in all, with at most 8 nodes in a job; `gpu_normal` shows no per-user run limit
   and takes 100 nodes in a job; `gpu_devel` takes 2 queued jobs per user and 2 nodes. Every GH200 node holds one GPU and
   72 cores (804 nodes), so a job's GPUs are its nodes, and a node is charged whole whatever the request names [I, the

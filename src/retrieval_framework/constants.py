@@ -34,6 +34,7 @@ __all__ = [
     "REJECT_BELOW",
     "REJECT_LOGL",
     "SLOW_CHUNK_FACTOR",
+    "SPOT_CHECK_END_MARGIN_S",
     "SPOT_CHECK_LOST_WARN_FRAC",
     "SPOT_CHECK_MIN_ESS_FRAC",
     "SPOT_CHECK_POSTERIOR_ROWS",
@@ -109,8 +110,8 @@ ANCHOR_SHORTLIST_FACTOR = 4
 WARM_NONE_WARN_FRAC = 0.005
 # The end-of-run spot-check of a warm run: rows rejected at the step cap, and posterior rows drawn by weight to fill
 # the rest of one batch, solved cold (1484 posterior rows on a GH200 run's 1584). Its cost is estimated as the run's
-# first cold batch; posterior rows cost more per row than prior draws, and the other half of JOB_HEADROOM_S covers
-# that (notes "Warm starts"). The posterior rows are never fewer than this: at 200 rows one two-state row moved the
+# first cold batch; posterior rows cost more per row than prior draws, and SPOT_CHECK_END_MARGIN_S covers that (notes
+# "Warm starts"). The posterior rows are never fewer than this: at 200 rows one two-state row moved the
 # worst shift by 0.5 sigma, and its bootstrap error was 0.22 sigma against the 0.1 limit (notes "Runs", wasp39b_all).
 SPOT_CHECK_POSTERIOR_ROWS = 200
 SPOT_CHECK_REJECTED_ROWS = 100
@@ -137,10 +138,11 @@ SPOT_CHECK_LOST_WARN_FRAC = 0.15
 # batch lasts as long as its slowest row, and these rows ran to the cap.
 SPOT_CHECK_SECOND_CAP_FACTOR = 3
 # s. A PBS job's wall ends this long after the run's governor (tools/submit.py), for the posterior, the summary and
-# the spot-check, which runs only if its estimated end is within half of this. Half is 14400 s: both solves of the
-# check on wasp39b_all need about 9455 s, and nautilus stops only between batches, so a run can end one batch (a cold
-# one is 2035 s) past its governor (the maintainer decided to give each job the time, notes "Warm starts").
-JOB_HEADROOM_S = 28800
+# the spot-check, which runs only if its estimated end is SPOT_CHECK_END_MARGIN_S before that wall. On the survey's runs
+# the estimate is at most 9409 s, the check took at most 7774 s, and nautilus, which stops only between batches, ended
+# at most about 760 s past the governor (the maintainer decided on 4 h; notes "Warm starts").
+JOB_HEADROOM_S = 14400
+SPOT_CHECK_END_MARGIN_S = 1800
 # Trapezoid nodes in log10 b for an integrated noise inflation. On the WASP-39b case's bins the error against brute
 # force falls as h^2: 3.6e-3 nats at 513 nodes in the worst case tried (b piled at its floor), <= 5e-5 on realistic
 # spectra (notes "Design records", the integrated nuisances).
