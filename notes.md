@@ -2295,13 +2295,20 @@ HPC
   | WASP-96b | 27 (24) | -0.14 ± 0.07 | +0.19 ± 0.06 | +0.24 ± 0.08 | +0.05 ± 0.05 | +0.27 ± 0.07 |
   | HAT-P-26b | 90 (31) | -0.20 ± 0.15 | +0.06 ± 0.10 | +0.08 ± 0.10 | +0.27 ± 0.09 | +0.27 ± 0.13 |
   | HD 189733b | 18 (17) | +0.05 ± 0.05 | -0.01 ± 0.05 | -0.09 ± 0.05 | +0.11 ± 0.06 | -0.10 ± 0.06 |
+  | HAT-P-30b | 60 (27) | +0.13 ± 0.15 | -0.06 ± 0.15 | -0.03 ± 0.09 | +0.10 ± 0.06 | -0.31 ± 0.11 |
+  | HD 209458b | 63 (59) | -0.06 ± 0.05 | +0.06 ± 0.04 | +0.10 ± 0.04 | -0.02 ± 0.04 | 0.00 ± 0.05 |
+  | HAT-P-1b | 48 (24) | +0.11 ± 0.13 | +0.30 ± 0.12 | +0.16 ± 0.11 | +0.01 ± 0.11 | +0.03 ± 0.11 |
+  | NGTS-2b | 45 (27) | +0.12 ± 0.12 | -0.24 ± 0.11 | +0.37 ± 0.08 | -0.04 ± 0.13 | -0.15 ± 0.09 |
+  | WASP-80b | 93 (64) | +0.09 ± 0.05 | -0.18 ± 0.14 | -0.17 ± 0.09 | +0.18 ± 0.06 | +0.12 ± 0.12 |
+  | HAT-P-12b (unfinished run) | 55 (27) | -0.12 ± 0.17 | +0.03 ± 0.11 | -0.57 ± 0.14 | -0.59 ± 0.22 | -0.13 ± 0.16 |
 
-  TOI-1130b moves by 0.02 (9 rows). WASP-166b (43 rows, 16 effective) is not settled. WASP-39b (15 rows, 3 effective)
-  and WASP-107b (9, 1) change too much to reweight and need a fit: WASP-39b's mean spectrum moves by -86 to +102 ppm, the
+  TOI-1130b moves by 0.02 (9 rows) and GJ 3470b by 0.01 (14). WASP-166b is not settled (43 rows, 16 effective). WASP-39b
+  (15 rows, 3 effective) and WASP-107b (9, 1) change too much to reweight and need a fit: WASP-39b's mean spectrum moves by -86 to +102 ppm, the
   CO2 band at 4.3 um down and the SO2 band at 4.0 um by -32 to +415 ppm in single rows. CO2 photolysis past 200 nm drives
   the first, H2O photolysis most of the second; SH gives at most 90 ppm in a WASP-39b row, COS, CS2 and NH3 under 3 ppm.
   The hot H2O table is weak: between 573 and 1540 K it covers only 190-215 nm, and its rate may be off by 2-3 times
-  [E]. Tsai et al. 2021 (VULCAN 2.0) use such tables; Tsai et al. 2023 left them out for the WASP-39b SO2 models.
+  [E]. Tsai et al. 2021 (VULCAN 2.0) use such tables; Tsai et al. 2023 left them out for the WASP-39b SO2 models. Open: the maintainer
+  decides whether the engine takes the tables at each layer's temperature.
 - Photolysis grid: every survey case and the survey template bin photolysis at 0.1 nm to 360 nm (`dbin_12trans`), 2 nm
   above, because SH's narrow lines sit at 315-345 nm; `W39b_smoke.yaml` and `W39b_test1.yaml` keep vulcan3's 240 nm on
   purpose. Effect on the finished runs, by solving posterior rows again on both grids and reweighting [M; shift in each
@@ -2317,8 +2324,8 @@ HPC
   | WASP-107b | 99 | not settled: 10 effective rows, spread of log L 2.2 |
 
   WASP-80b and WASP-107b are to be fitted on the new grid, not reweighted. 0.1 nm at every wavelength gives the same
-  spectra as 360 nm from cold starts: 3 rows each of HAT-P-26b, WASP-107b and WASP-39b, at most 3.9 ppm apart [M]. CH4
-  profiles can move by up to 3 dex in single WASP-15b rows, so redraw a published profile on the new grid. Cost: 3727
+  spectra as 360 nm from cold starts: 3 rows each of HAT-P-26b, WASP-107b, WASP-39b and HD 189733b, at most 3.9 ppm
+  apart [M]. CH4 profiles can move by up to 3 dex in single WASP-15b rows, so redraw a published profile on the new grid. Cost: 3727
   bins against 2587, 1.1-1.2 times the time per step and 1.18 times the compiled memory per lane [M].
 - T-P window [220, 2980] K: vulcan-forward's opacity window 200-3000 K (`T_OPA_MIN_K`, `T_OPA_MAX_K`: both CIA tables
   start at 200 K, the H2-H2 table ends at 3000 K) less the 20 K inset (`constants.T_EDGE_INSET_K`); the ExoMolOP tables
