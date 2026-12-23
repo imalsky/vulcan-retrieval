@@ -28,7 +28,7 @@ config:
   rstar_cm: 5.217750e+10
   tp_gravity_cgs: 2202.13                # G Mp / rp_cm^2, Mp 1.15 M_J (Southworth 2010)
   obs_dir: data/survey/hd189b
-  obs_products: {F322W2: [F322W2_NRCALONG_R100.csv], F444W: [F444W_NRCALONG_R100.csv]}
+  obs_products: {F322W2: [F322W2_NRCALONG_R100_total_err.csv], F444W: [F444W_NRCALONG_R100_total_err.csv]}
   combo: [F322W2, F444W]
   offset_reference: F322W2                 # the bluest group
   obs_wl_lo: 1.02                        # um: the blue edge of every survey fit

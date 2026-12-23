@@ -28,7 +28,7 @@ config:
   rstar_cm: 3.805479e+10
   tp_gravity_cgs: 652.44                # G Mp / rp_cm^2, Mp 0.04436 M_J (Fukui et al. 2013)
   obs_dir: data/survey/gj3470b
-  obs_products: {F322W2: [F322W2_NRCALONG_R100.csv], F444W: [F444W_NRCALONG_R100.csv]}
+  obs_products: {F322W2: [F322W2_NRCALONG_R100_total_err.csv], F444W: [F444W_NRCALONG_R100_total_err.csv]}
   combo: [F322W2, F444W]
   offset_reference: F322W2                 # the bluest group
   obs_wl_lo: 1.02                        # um: the blue edge of every survey fit
