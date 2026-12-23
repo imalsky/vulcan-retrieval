@@ -39,13 +39,19 @@ def _log_phi_diff(a: Any, c: Any, xp: ModuleType, log_ndtr: Callable[[Any], Any]
     return lh + xp.log1p(-xp.exp(ll - lh))
 
 
-def make_nuisance_marginal(cfg: C.Config, groups: Iterable[str], group_per_bin: ArrayLike) -> SimpleNamespace:
+def make_nuisance_marginal(
+    cfg: C.Config, groups: Iterable[str], group_per_bin: ArrayLike, correlation: np.ndarray | None = None
+) -> SimpleNamespace:
     """Build the Gaussian likelihood with the offsets and noise inflation(s) integrated out over their priors.
 
     Group g's bins see the offset o_g, uniform on ``prior_offset_ppm`` (none for the reference group or with
     infer_offsets off), and sigma0 b, with b log10-uniform on ``prior_noise_inflation`` (per group, for every bin, or
     b = 1). From R_g = sum r / s0^2 and S_g = sum r^2 / s0^2, the o integral is closed form and the b integral a
     normalized trapezoid over ``constants.NUISANCE_NODES`` nodes in log10 b; the groups multiply.
+
+    With ``correlation`` rho the covariance is b^2 diag(s0) rho diag(s0): an inflation scales the whole matrix and
+    leaves the correlation. With C_g group g's block at b = 1, R_g = 1' C_g^-1 r, S_g = r' C_g^-1 r, the weight sum is
+    1' C_g^-1 1 and the summed log sigma is half of log det C_g; the integrals are the same.
 
     Parameters
     ----------
@@ -55,6 +61,9 @@ def make_nuisance_marginal(cfg: C.Config, groups: Iterable[str], group_per_bin: 
         The ordered groups.
     group_per_bin : array-like [n_bin]
         Each bin's group.
+    correlation : numpy.ndarray [n_bin, n_bin], optional
+        The bins' error correlation, zero between groups (``observations.load_correlation``); None for independent
+        bins.
 
     Returns
     -------
@@ -85,12 +94,17 @@ def make_nuisance_marginal(cfg: C.Config, groups: Iterable[str], group_per_bin: 
     names = [f"offset_{g}" for g, h in zip(groups, has_off, strict=True) if h]
     names += [f"noise_inflation_{g}" for g in groups] if per_group else ["noise_inflation"] if infl else []
     n_off = int(has_off.sum())
+    # rho = L L': L^-1 whitens r / s0, and is block diagonal in the groups as rho is
+    chol = np.linalg.cholesky(np.eye(len(Nm)) if correlation is None else correlation)
+    whiten = np.linalg.solve(chol, np.eye(len(chol)))
+    log_det_half = Nm.T @ np.log(np.diag(chol))
 
     def _consts(sigma0: Any, xp: ModuleType) -> tuple[Any, Any, Any]:
         """Return the per-group weight, bin count and summed log sigma."""
         s0 = xp.asarray(sigma0)
         N = xp.asarray(Nm)
-        return N.T @ (1.0 / s0**2), N.sum(axis=0), N.T @ xp.log(s0)
+        unit = xp.asarray(whiten) @ (N / s0[:, None])
+        return (unit**2).sum(axis=0), N.sum(axis=0), N.T @ xp.log(s0) + xp.asarray(log_det_half)
 
     def _terms(R: Any, S: Any, consts: tuple[Any, Any, Any], xp: ModuleType, log_ndtr: Callable[[Any], Any]) -> Any:
         """Return log of group g's likelihood at node b_k, [..., G, K], integrated over its offset when it has one."""
@@ -113,8 +127,9 @@ def make_nuisance_marginal(cfg: C.Config, groups: Iterable[str], group_per_bin: 
     def stats(mu: Any, depth: Any, sigma0: Any) -> Array:
         """Return the group statistics [R, S], of shape [2 G]."""
         N = jnp.asarray(Nm)
-        r = (depth - mu) / sigma0**2
-        return jnp.concatenate([N.T @ r, N.T @ (r * (depth - mu))])
+        unit = jnp.asarray(whiten) @ (N / sigma0[:, None])
+        z = jnp.asarray(whiten) @ ((depth - mu) / sigma0)
+        return jnp.concatenate([unit.T @ z, N.T @ z**2])
 
     def log_marginal(st: Any, sigma0: Any) -> Array:
         """Return the log marginal likelihood from the group statistics."""

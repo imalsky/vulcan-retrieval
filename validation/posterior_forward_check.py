@@ -121,6 +121,7 @@ def run(args) -> int:
         "names": np.asarray(names),
         "wl": np.asarray(pipe.obs["wl"]),
         "sigma": np.asarray(pipe.obs["sigma"]),
+        "correlation": pipe.obs.get("correlation", np.eye(pipe.n_bin)),
     }
     if args.variant == "twolimb":
         payload.update(_twolimb(pipe, theta, names))
@@ -210,6 +211,7 @@ def compare(args) -> int:
             "the two files hold different draws; run both with the same --draws and --seed on the same run"
         )
     wl, sigma = np.asarray(a["wl"]), np.asarray(a["sigma"])
+    cov = a["correlation"] * np.outer(sigma, sigma)
     ok = np.asarray(a["certified"]) & np.asarray(b["certified"])
     if not ok.any():
         raise RuntimeError("no draw certified in both files")
@@ -219,7 +221,7 @@ def compare(args) -> int:
     for name, (lo, hi) in (("SO2", SO2_BAND_UM), ("CO2", CO2_BAND_UM)):
         m = _band(wl, lo, hi)
         mean_ppm = 1e6 * d[:, m].mean(axis=1)
-        band_sig = np.sqrt(np.sum(sigma[m] ** 2)) / m.sum()  # sigma of the band mean
+        band_sig = np.sqrt(np.sum(cov[np.ix_(m, m)])) / m.sum()  # sigma of the band mean
         rows.append(
             (
                 name,

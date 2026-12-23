@@ -337,7 +337,7 @@ class Pipeline:
         # Any: consumers read it only on a run with integrate_nuisance.
         self.nuisance: Any = None
         if cfg.integrate_nuisance:
-            self.nuisance = make_nuisance_marginal(cfg, self.groups, self.obs["group"])
+            self.nuisance = make_nuisance_marginal(cfg, self.groups, self.obs["group"], self.obs.get("correlation"))
 
         specs = C.specs_from_config(cfg, groups=self.groups)
         self.names = [s.name for s in specs]

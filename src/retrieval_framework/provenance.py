@@ -676,8 +676,8 @@ def target_manifest(cfg: C.Config, pipe: Pipeline) -> dict[str, Any]:
 
     # The likelihood's actual inputs, not the file paths that produced them.
     h = hashlib.sha256()
-    for arr in (pipe.obs["wl"], pipe.obs["wl_lo"], pipe.obs["wl_hi"], pipe.obs_depth, pipe.obs_sigma):
-        h.update(np.ascontiguousarray(np.asarray(arr, np.float64)).tobytes())
+    for a in (*(pipe.obs.get(k, ()) for k in ("wl", "wl_lo", "wl_hi", "correlation")), pipe.obs_depth, pipe.obs_sigma):
+        h.update(np.ascontiguousarray(np.asarray(a, np.float64)).tobytes())
     h.update("\x00".join(map(str, pipe.obs.get("group", []))).encode())
 
     return {

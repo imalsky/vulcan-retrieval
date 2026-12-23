@@ -62,6 +62,7 @@ config:
 
   # ---- data: Carter & May (2024) fixed-limb-darkening products ------------------
   obs_dir: data/cm24_wasp39b           # relative to the repo root
+  obs_correlation: null                # independent bins
   obs_products:                        # group -> CSV files; combo picks the groups to fit
     PRISM: [PRISM_native.csv]
     NIRISS: [NIRISS_O1_R100.csv, NIRISS_O2_R100.csv]

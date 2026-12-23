@@ -107,9 +107,16 @@ the R1000 tables; that admits the native 0.015 um NIRCam bins of Welbanks et al.
 
 ## Likelihood
 
-Diagonal Gaussian with an optional noise inflation: one factor per group that multiplies the errors (Line et al. 2015 add a variance instead). `make_nuisance_marginal` integrates the offsets
+Gaussian, with an optional noise inflation: one factor per group that multiplies the errors (Line et al. 2015 add a variance instead). `make_nuisance_marginal` integrates the offsets
 and the inflation(s) out at the same priors: the offset integral is closed form, the inflation a trapezoid in $\log_{10} b$.
 Every group but `offset_reference` has an offset; the spec names the reference.
+
+The bins of a group may share noise, as in Holmberg & Madhusudhan (2023, section 6.3). With `obs_correlation` naming the
+correlation matrix $\rho$ of the errors, the covariance is $C_{ij} = b^2 \sigma_i \sigma_j \rho_{ij}$: $\rho$ moves no
+bin's own error, and an inflation leaves $\rho$ as it is. $\rho$ is zero between groups, since the likelihood multiplies
+them. The group statistics are then $R_g = \mathbf{1}^T C_g^{-1} r$, $S_g = r^T C_g^{-1} r$ and
+$W_g = \mathbf{1}^T C_g^{-1} \mathbf{1}$ at $b = 1$, and the integrals above are unchanged. `obs_correlation: null` is
+independent bins, $\rho$ the identity. How the survey measures $\rho$ is in the survey's methods; this package only reads it.
 
 ## Stellar heterogeneity
 
@@ -266,8 +273,8 @@ they say the check was not performed and why.
 
 `fit_quality.best_chi2` states how well the model fits at the quoted errors, for a run with integrated nuisances. Each
 certified evaluation logged $R_g$ and $S_g$ in the fit's group order (config.json's `instrument_groups`, the offset
-reference first); with the group weight $W_g = \sum 1/\sigma_0^2$, no inflation and the
-offset $o_g$ at its best value inside its prior, $\chi^2_g = S_g - 2 o_g R_g + o_g^2 W_g$. The certificate's
+reference first); with the group weight $W_g = \sum 1/\sigma_0^2$ (with `obs_correlation`, $\mathbf{1}^T C_g^{-1} \mathbf{1}$), no
+inflation and the offset $o_g$ at its best value inside its prior, $\chi^2_g = S_g - 2 o_g R_g + o_g^2 W_g$. The certificate's
 `fit_quality` block gives the evaluation with the smallest $\sum_g \chi^2_g$: each group's $\chi^2$, bin count,
 probability and offset, and the same over every bin. The bin count is the degrees of freedom: no fitted parameter is
 subtracted, which can only raise the probability. A probability under `fit_quality.WARN_P` adds a warning to the caveat

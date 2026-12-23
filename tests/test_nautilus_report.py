@@ -479,12 +479,13 @@ def test_a_cold_run_has_no_warm_caveat(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("reference", ["NIRISS", "G395H"])
-def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_path, monkeypatch, reference):
+@pytest.mark.parametrize("rho", [0.0, 0.4])
+def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_path, monkeypatch, reference, rho):
     """The fit-quality block is the brute-force chi-square of the best logged evaluation: no inflation, the offset
     minimised inside its prior (a row that fits only with an offset past the edge must not win), each group against
     its bin count. The caveat warns for what lies under the limit and for nothing else, and a run with no logged
     statistics says so. The statistics are in the fit's group order, the reference first, also when the reference
-    is not the bluest group (the WASP-94Ab survey spec).
+    is not the bluest group (the WASP-94Ab survey spec). ``rho`` is the correlation between a group's bins.
     """
     _run_dir(tmp_path)
     monkeypatch.setattr(provenance, "_versions", lambda: {"jax": "0.6.2"})
@@ -496,10 +497,13 @@ def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_pat
     groups = [reference, *({"NIRISS", "G395H"} - {reference})]
     cfgj.update(integrate_nuisance=True, infer_offsets=True, prior_offset_ppm=[-800.0, 800.0], instrument_groups=groups)
     (tmp_path / "config.json").write_text(json.dumps(cfgj))
-    obs = np.load(tmp_path / "observations.npz")
+    obs = dict(np.load(tmp_path / "observations.npz"))
     sigma, group, depth = obs["sigma"], obs["group"], obs["depth"]
-    off = group == groups[1]
-    noise = sigma * np.random.default_rng(3).standard_normal((3, group.size))
+    first, off = group == groups[0], group == groups[1]
+    correlation = np.where(np.eye(group.size, dtype=bool), 1.0, rho * (group[:, None] == group))
+    np.savez(tmp_path / "observations.npz", **obs, **({"correlation": correlation} if rho else {}))
+    inverse = np.linalg.inv(correlation * np.outer(sigma, sigma))  # zero between the groups
+    noise = sigma * (np.random.default_rng(3).standard_normal((3, group.size)) @ np.linalg.cholesky(correlation).T)
     noise[:, ~off] *= 2.5  # the reference group is misfitted in every row
     resid = np.stack(
         [
@@ -508,7 +512,7 @@ def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_pat
             3.0 * noise[2],
         ]
     )
-    nm = make_nuisance_marginal(case_config(integrate_nuisance=True), groups, group)
+    nm = make_nuisance_marginal(case_config(integrate_nuisance=True), groups, group, correlation)
     (tmp_path / "nuisance").mkdir()
     np.savez(
         tmp_path / "nuisance" / "nuisance_00000.npz",
@@ -520,12 +524,12 @@ def test_the_certificate_states_the_best_chi_square_at_the_quoted_errors(tmp_pat
     def brute(r):
         """Return the reference group's chi-square, the other group's minimised over its offset, and that offset."""
         fit = minimize_scalar(
-            lambda o: np.sum(((r[off] - o) / sigma[off]) ** 2),
+            lambda o: ((r - o) * off) @ inverse @ ((r - o) * off),
             bounds=(-800e-6, 800e-6),
             method="bounded",
             options={"xatol": 1e-13},
         )
-        return float(np.sum((r[~off] / sigma[~off]) ** 2)), float(fit.fun), float(fit.x)
+        return float((r * first) @ inverse @ (r * first)), float(fit.fun), float(fit.x)
 
     # The tolerances are those of statistics logged in float32, jax's default in this file; a run logs them in fp64.
     by_row = [brute(r) for r in resid]
@@ -683,7 +687,12 @@ def test_certificate_and_figures(tmp_path, monkeypatch):
 
     assert sorted(p.name for p in (tmp_path / "plots").iterdir()) == ["corner.png", "tp_posterior.png"]
     mu = depth + 2e-5 * np.random.default_rng(1).normal(size=(6, depth.size))
+    obs = dict(np.load(tmp_path / "observations.npz"))
+    np.savez(tmp_path / "observations.npz", **obs, correlation=np.eye(depth.size))
+    replicates, drawn_with = report_figures.predictive_replicates, []
+    monkeypatch.setattr(report_figures, "predictive_replicates", lambda *a: drawn_with.append(a[4]) or replicates(*a))
     paths = report_figures.plot(tmp_path, (theta[:6], mu, np.arange(6) < 5, None))
+    assert np.array_equal(drawn_with, [np.eye(depth.size)])  # the predictive band has the run's correlation
     assert [p.name for p in paths] == ["corner.png", "tp_posterior.png", "spectrum_fit.png"]
     assert all(p.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" for p in paths)
 

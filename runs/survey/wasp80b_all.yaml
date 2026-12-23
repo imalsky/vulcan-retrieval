@@ -28,8 +28,9 @@ config:
   rstar_cm: 4.076802e+10
   tp_gravity_cgs: 1459.19                # G Mp / rp_cm^2, Mp 0.562 M_J (Mancini et al. 2014)
   obs_dir: data/survey/wasp80b
-  obs_products: {F322W2: [F322W2_NRCALONG_R100.csv], F444W: [F444W_NRCALONG_R100.csv], MIRI: [MIRI_LRS_MIRIMAGE_R100.csv]}
+  obs_products: {F322W2: [F322W2_NRCALONG_R100_total_err.csv], F444W: [F444W_NRCALONG_R100_total_err.csv], MIRI: [MIRI_LRS_MIRIMAGE_R100_total_err.csv]}
   combo: [F322W2, F444W, MIRI]
+  obs_correlation: bin_correlation.npz
   offset_reference: F322W2                 # the bluest group
   obs_wl_lo: 1.02                        # um: the blue edge of every survey fit
   prior_Tirr: [459.8, 1609.4]            # [0.4, 1.4] x sqrt(2) Teq (Teq 813 K), as the earlier survey files; inside the ranges of Fu, Mukherjee and Lothringer

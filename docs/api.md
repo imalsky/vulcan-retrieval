@@ -84,7 +84,7 @@ Module `pipeline`. Imports jax.
 
 `Pipeline` attributes: `names`, `kinds`, `labels`, `prior_types` (`[n_dim]` lists); `n_dim`; `n_chem` and
 `n_chem_tp` (the chemistry block, then with the T-P entries); `groups`; `n_bin`; `obs` (`wl`, `wl_lo`, `wl_hi`,
-`depth`, `sigma`, `group`, `groups`); `B` (`[n_bin, nband]`); `param_prior_lo`, `param_prior_hi`, `param_truth`
+`depth`, `sigma`, `group`, `groups`, and `correlation` with `obs_correlation`); `B` (`[n_bin, nband]`); `param_prior_lo`, `param_prior_hi`, `param_truth`
 (`[n_dim]`); `theta_truth`; `fwd` (the `RetrievalForward`); `nuisance` (the integrated-nuisance marginal or None).
 
 | Method | Arguments | Returns |

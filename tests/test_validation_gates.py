@@ -221,6 +221,7 @@ def test_a_forward_check_comparison_keeps_what_solved_each_side(scripts, tmp_pat
         "theta": np.zeros((3, 2)),
         "wl": wl,
         "sigma": np.full(8, 1e-4),
+        "correlation": np.eye(8),
         "certified": np.ones(3, bool),
         "model": np.zeros((3, 8)),
     }

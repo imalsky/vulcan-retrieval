@@ -30,6 +30,7 @@ def best_chi2(
     group_per_bin: ArrayLike,
     groups: list[str],
     offset_ppm: tuple[float, float] | None,
+    correlation: ArrayLike | None,
 ) -> dict[str, Any]:
     """Return the smallest chi-square at the quoted errors among a run's logged evaluations.
 
@@ -52,6 +53,8 @@ def best_chi2(
         first is the reference and has no offset.
     offset_ppm : tuple of float, optional
         The edges of the offset prior, ppm; None for a run that fitted no offsets.
+    correlation : array-like [n_bin, n_bin], optional
+        The bins' error correlation the run fitted with; None for independent bins.
 
     Returns
     -------
@@ -70,7 +73,8 @@ def best_chi2(
         raise RuntimeError(f"the fit's groups {groups} are not the groups of the bins {sorted(set(group.tolist()))}")
     s0 = np.asarray(sigma0, np.float64)
     n = np.array([np.count_nonzero(group == g) for g in groups])
-    W = np.array([np.sum(1.0 / s0[group == g] ** 2) for g in groups])
+    whiten = np.eye(len(s0)) if correlation is None else np.linalg.inv(np.linalg.cholesky(np.asarray(correlation)))
+    W = np.array([np.sum((whiten @ ((group == g) / s0)) ** 2) for g in groups])
     files = sorted(folder.glob("nuisance_*.npz"))
     if not files:
         raise RuntimeError(f"{folder} holds no nuisance_*.npz: the fit's chi-square needs the run's logged statistics")

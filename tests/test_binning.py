@@ -84,6 +84,7 @@ def test_binning_matrix_on_real_cm24_bins():
         combo=("NIRISS", "G395H"),
         infer_offsets=False,
         obs_max_bin_R=0.0,
+        obs_correlation=None,
         obs_wl_lo=2.02,
         obs_wl_hi=5.24,
     )
@@ -154,6 +155,7 @@ def test_bins_narrower_than_the_resolving_cap_are_dropped(monkeypatch):
         obs_wl_lo=1.0,
         obs_wl_hi=9.0,
         obs_max_bin_R=200.0,
+        obs_correlation=None,
     )
     assert OBS.load_real_observations(cfg)["wl"].tolist() == [3.0, 4.0]
     assert (
@@ -190,3 +192,58 @@ def test_a_product_file_says_what_it_lost(tmp_path, caplog):
     with caplog.at_level("INFO", logger=OBS.logger.name):
         OBS.read_rprs_csv(f)
     assert caplog.text == ""
+
+
+def _correlated_case(tmp_path, **change):
+    """A two-group case with a correlation file; ``change`` replaces arrays of that file."""
+    lo = np.array([3.0, 3.1, 4.0, 4.1])
+    group = np.array(["A", "A", "B", "B"])
+    for g in "AB":
+        rows = [f"{i},{a + 0.05},{a},{a + 0.1},0.1,1e-4,1e-4" for i, a in enumerate(lo[group == g])]
+        (tmp_path / f"{g}.csv").write_text("i,wl,lo,hi,rprs,el,eh\n" + "\n".join(rows) + "\n")
+    rho = np.where(group[:, None] == group[None, :], 0.5, 0.0) + 0.5 * np.eye(4)
+    file = {"correlation": rho, "wl_lo": lo, "wl_hi": lo + 0.1, "sigma": np.full(4, 2 * 0.1 * 1e-4), "group": group}
+    np.savez(tmp_path / "c.npz", **{**file, **change})
+    return rho, SimpleNamespace(
+        obs_dir=tmp_path,
+        obs_products={"A": ("A.csv",), "B": ("B.csv",)},
+        combo=("A", "B"),
+        infer_offsets=False,
+        obs_max_bin_R=0.0,
+        obs_correlation="c.npz",
+        obs_wl_lo=1.0,
+        obs_wl_hi=9.0,
+    )
+
+
+def _rho(*entries):
+    """The case's correlation with ``(row, column, value)`` entries changed."""
+    rho = np.array([[1.0, 0.5, 0, 0], [0.5, 1.0, 0, 0], [0, 0, 1.0, 0.5], [0, 0, 0.5, 1.0]])
+    for i, j, x in entries:
+        rho[i, j] = x
+    return rho
+
+
+def test_a_correlation_loads_with_its_observations(tmp_path):
+    rho, cfg = _correlated_case(tmp_path)
+    np.testing.assert_array_equal(OBS.load_real_observations(cfg)["correlation"], rho)
+
+
+@pytest.mark.parametrize(
+    ("change", "match"),
+    [
+        ({"correlation": np.eye(3)}, "shape"),
+        ({"wl_lo": np.array([3.0, 3.1, 4.0, 4.11])}, "not the fitted bins"),
+        ({"group": np.array(["A", "B", "A", "B"])}, "not the fitted bins"),
+        ({"sigma": np.full(4, 1.01 * 2e-5)}, "other errors"),
+        ({"correlation": _rho((0, 1, 0.4))}, "symmetric"),
+        ({"correlation": _rho((0, 0, 1.1))}, "unit diagonal"),
+        ({"correlation": _rho((0, 2, 0.1), (2, 0, 0.1))}, "different groups"),
+        ({"correlation": _rho((0, 1, 1.2), (1, 0, 1.2))}, "positive definite"),
+        ({"correlation": _rho((0, 1, np.nan), (1, 0, np.nan))}, "symmetric"),
+    ],
+)
+def test_a_correlation_of_other_bins_or_no_correlation_is_refused(tmp_path, change, match):
+    _, cfg = _correlated_case(tmp_path, **change)
+    with pytest.raises(ValueError, match=match):
+        OBS.load_real_observations(cfg)

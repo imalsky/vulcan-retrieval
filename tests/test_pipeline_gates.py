@@ -14,6 +14,7 @@ import jax
 import jax.numpy as jnp
 import numpy as np
 import pytest
+from scipy.integrate import trapezoid
 
 jax.config.update("jax_enable_x64", True)
 
@@ -22,7 +23,7 @@ from retrieval_framework import config_schema as C
 from retrieval_framework import constants
 from retrieval_framework import observations as OBS
 from retrieval_framework import pipeline as P
-from retrieval_framework import provenance
+from retrieval_framework import provenance, run_setup
 from conftest import case_config
 
 NZ, NI = 4, 3
@@ -118,7 +119,8 @@ def _build(monkeypatch, **over):
         n = obs["wl"].size
         return {**obs, "group": np.asarray(["A"] * (n // 2) + ["B"] * (n - n // 2)), "groups": ["A", "B"]}, real
 
-    monkeypatch.setattr(OBS, "get_observation_grid", two_groups)
+    if cfg.obs_dir is None:
+        monkeypatch.setattr(OBS, "get_observation_grid", two_groups)
     return P.build_pipeline(cfg)
 
 
@@ -379,3 +381,39 @@ def test_save_npz_leaves_the_old_file_when_the_write_is_cut_short(tmp_path, monk
     monkeypatch.undo()
     with np.load(path) as z:
         np.testing.assert_array_equal(z["theta"], np.arange(3.0))
+
+
+def test_a_correlation_file_reaches_the_likelihood_and_the_saved_run(monkeypatch, tmp_path):
+    """The log L of a run with ``obs_correlation`` is the dense Gaussian's, averaged over the offset prior."""
+    lo, group = np.linspace(3.0, 4.8, 10), np.repeat(["A", "B"], 5)
+    sigma = 2 * 0.14 * 5e-4
+    for g in "AB":
+        rows = [f"{i},{a + 0.05},{a},{a + 0.1},0.14,5e-4,5e-4" for i, a in enumerate(lo[group == g])]
+        (tmp_path / f"{g}.csv").write_text("i,wl,lo,hi,rprs,el,eh\n" + "\n".join(rows) + "\n")
+    rho = np.where(np.eye(10, dtype=bool), 1.0, 0.6 * (group[:, None] == group))
+    np.savez(tmp_path / "c.npz", correlation=rho, wl_lo=lo, wl_hi=lo + 0.1, sigma=np.full(10, sigma), group=group)
+    pipe = _build(
+        monkeypatch,
+        generate_synthetic_data=False,
+        obs_dir=str(tmp_path),
+        obs_products={"A": ("A.csv",), "B": ("B.csv",)},
+        combo=("A", "B"),
+        offset_reference="A",
+        obs_wl_lo=2.9,
+        obs_wl_hi=5.2,
+        obs_correlation="c.npz",
+        integrate_nuisance=True,
+        infer_noise_inflation=False,
+    )
+    saved = run_setup.set_observations(pipe.cfg, pipe, P)
+    assert np.array_equal(saved["correlation"], rho)
+    u = jnp.asarray(_u(pipe, lnZ=-0.2, Tirr=1500.0, lnR0=0.0))[None]
+    log_l = float(pipe._make_batch_eval("cold")(u, *P._blank_state(pipe, 1), jnp.ones(1, bool))[0][0])
+
+    residual = pipe.obs["depth"] - pipe.B @ (BASE_DEPTH * (1.0 + 0.01 * np.asarray(pipe.fwd.wl_um)))
+    offsets = np.linspace(*pipe.cfg.prior_offset_ppm, 20001) * constants.PPM
+    r = residual - offsets[:, None] * (group == "B")
+    chi2 = np.einsum("ki,ij,kj->k", r, np.linalg.inv(rho * sigma**2), r)
+    norm = np.linalg.slogdet(2.0 * math.pi * rho * sigma**2)[1]
+    want = np.log(trapezoid(np.exp(-0.5 * (chi2 - chi2.min())), offsets) / np.ptp(offsets)) - 0.5 * (chi2.min() + norm)
+    assert log_l == pytest.approx(want, abs=1e-6)

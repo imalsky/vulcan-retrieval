@@ -151,6 +151,8 @@ class Config:
     # larger sigma, and come close to the model R, where the binning operator has no
     # LSF (observations._refuse_unresolved_products). 0 disables the cut. Read with a data source.
     obs_max_bin_R: float | None = None
+    # The bins' error correlation, an npz in obs_dir (observations.load_correlation); null is independent bins.
+    obs_correlation: str | None
 
     # ---- T-P profile: exojax's atmprof_Guillot(P, g, kappa, gamma, Tint, Tirr, f), f = constants.GUILLOT_F ----
     tp_gravity_cgs: float  # cm/s^2, at rp_cm
@@ -706,6 +708,13 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
     if cfg.integrate_nuisance and not (cfg.infer_offsets or cfg.infer_noise_inflation):
         raise ValueError(
             "integrate_nuisance=True needs infer_offsets or infer_noise_inflation: there is nothing to integrate"
+        )
+    if cfg.obs_correlation is not None and not (
+        cfg.obs_dir and cfg.integrate_nuisance and not cfg.generate_synthetic_data
+    ):
+        raise ValueError(
+            f"obs_correlation={cfg.obs_correlation!r} needs obs_dir, integrate_nuisance: true and "
+            "generate_synthetic_data: false: only the integrated likelihood of real data reads it"
         )
     if cfg.infer_noise_inflation and not 0 < need(cfg.prior_noise_inflation, "prior_noise_inflation")[0]:
         raise ValueError(f"prior_noise_inflation needs 0 < lo < hi (log10-uniform), got {cfg.prior_noise_inflation}")

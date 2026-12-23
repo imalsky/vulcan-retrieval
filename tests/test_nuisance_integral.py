@@ -286,3 +286,103 @@ def test_smoke_pipeline_scores_the_marginal_of_its_own_spectrum():
         w = np.full(t.size, 1.0 / (t.size - 1))
         w[[0, -1]] *= 0.5
         assert abs(float(L[i]) - logsumexp(ll + np.log(w))) < 1e-4
+
+
+def _correlation(grp, rng):
+    """A shared-noise correlation inside each group: one common factor and a decay with bin distance."""
+    k = np.arange(grp.size)
+    load = rng.uniform(0.3, 0.8, grp.size)
+    rho = np.outer(load, load) + 0.2 * np.exp(-np.abs(k[:, None] - k[None, :]) / 2.0)
+    np.fill_diagonal(rho, 1.0)
+    return np.where(grp[:, None] == grp[None, :], rho, 0.0)
+
+
+@pytest.mark.parametrize("mode", ["offsets", "one_inflation", "per_group"])
+def test_correlated_marginal_is_the_dense_normal_integrated_over_the_nuisances(mode):
+    """The marginal with a correlation against scipy's dense multivariate normal at b^2 diag(s0) rho diag(s0),
+    integrated over each offset by Gauss-Legendre and over b by the same trapezoid; the identity gives the diagonal.
+    """
+    from scipy.stats import multivariate_normal
+
+    rng = np.random.default_rng(4)
+    grp, s0, d, mu = _data("realistic", rng)
+    rho = _correlation(grp, rng)
+    cfg = replace(BASE, infer_noise_inflation=mode != "offsets", noise_inflation_per_group=mode == "per_group")
+
+    def marginal(correlation):
+        nm = make_nuisance_marginal(cfg, GROUPS, grp, correlation)
+        return float(nm.log_marginal(nm.stats(jnp.asarray(mu), jnp.asarray(d), jnp.asarray(s0)), jnp.asarray(s0)))
+
+    lo, hi = (v * constants.PPM for v in cfg.prior_offset_ppm)
+    if mode == "offsets":
+        b, wb = np.ones(1), np.ones(1)
+    else:
+        b = np.logspace(*np.log10(cfg.prior_noise_inflation), constants.NUISANCE_NODES)
+        wb = np.full(b.size, 1.0 / (b.size - 1))
+        wb[[0, -1]] *= 0.5
+    x, wx = np.polynomial.legendre.leggauss(200)
+    table = np.empty((len(GROUPS), b.size))
+    for g, name in enumerate(GROUPS):
+        i = grp == name
+        cov = rho[np.ix_(i, i)] * np.outer(s0[i], s0[i])
+        for k, bk in enumerate(b):
+            dist = multivariate_normal(mu[i], bk**2 * cov)
+            if g == 0:
+                table[g, k] = dist.logpdf(d[i])
+                continue
+            # the quadrature window: 12 conditional sds about the conditional mean, inside the prior
+            u = np.linalg.solve(cov, np.ones(i.sum()))
+            mid, sd = u @ (d - mu)[i] / u.sum(), bk / np.sqrt(u.sum())
+            a, c = max(lo, mid - 12 * sd), min(hi, mid + 12 * sd)
+            o = 0.5 * (c + a) + 0.5 * (c - a) * x
+            table[g, k] = logsumexp(dist.logpdf(d[i] - o[:, None]), b=0.5 * (c - a) * wx) - np.log(hi - lo)
+    if mode == "per_group":
+        want = logsumexp(table + np.log(wb), axis=1).sum()
+    else:
+        want = logsumexp(table.sum(axis=0) + np.log(wb))
+    assert marginal(rho) == pytest.approx(want, rel=1e-11)
+    assert marginal(np.eye(grp.size)) == pytest.approx(marginal(None), rel=1e-14)
+    assert abs(marginal(rho) - marginal(None)) > 1.0
+
+
+def test_best_chi2_with_a_correlation_is_the_dense_chi_square_at_the_best_offset(tmp_path):
+    """best_chi2 from the logged statistics against r' C^-1 r minimised over each offset by a bounded search."""
+    from scipy.optimize import minimize_scalar
+
+    from retrieval_framework.fit_quality import best_chi2
+
+    rng = np.random.default_rng(6)
+    grp, s0, d, mu = _data("realistic", rng)
+    rho = _correlation(grp, rng)
+    nm = make_nuisance_marginal(BASE, GROUPS, grp, rho)
+    st = np.stack([np.asarray(nm.stats(jnp.asarray(m), jnp.asarray(d), jnp.asarray(s0))) for m in (mu, mu + 2e-4)])
+    np.savez(tmp_path / "nuisance_0.npz", stats=st, log_l=np.array([0.0, -1.0]))
+    got = best_chi2(tmp_path, s0, grp, GROUPS, BASE.prior_offset_ppm, rho)
+    ci = np.linalg.inv(rho * np.outer(s0, s0))
+    for g, name in enumerate(GROUPS):
+        i = grp == name
+
+        def chi2(o_ppm, i=i):
+            r = (d - mu)[i] - o_ppm * constants.PPM
+            return r @ ci[np.ix_(i, i)] @ r
+
+        want = minimize_scalar(chi2, bounds=BASE.prior_offset_ppm, method="bounded").fun if g else chi2(0.0)
+        assert got["groups"][name]["chi2"] == pytest.approx(want, rel=1e-8)
+
+
+@pytest.mark.parametrize(
+    "change", [{"obs_dir": None}, {"integrate_nuisance": False}, {"generate_synthetic_data": True}]
+)
+def test_a_correlation_the_run_would_not_read_is_refused(change):
+    from conftest import RUN_DIR
+
+    from retrieval_framework.run_setup import load_spec
+
+    good = replace(load_spec(RUN_DIR / "wasp39_test1.yaml").cfg, obs_correlation="c.npz")
+    C.validate_config(good)
+    if change.get("generate_synthetic_data"):  # a synthetic run states a truth for each parameter
+        names = [s.name for s in C.specs_from_config(replace(good, integrate_nuisance=False), groups=GROUPS)]
+        change = change | {f"truth_{n}": 0.1 for n in names if hasattr(good, f"truth_{n}")}
+        change |= {"truth_offset_ppm": 0.0, "truth_noise_inflation": 1.0}
+    with pytest.raises(ValueError, match="obs_correlation"):
+        C.validate_config(replace(good, **change))

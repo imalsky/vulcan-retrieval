@@ -442,7 +442,9 @@ def certificate(out_dir: str | Path) -> dict[str, Any]:
     if cfg["integrate_nuisance"]:
         with np.load(out / "observations.npz") as obs:
             offsets = cfg["prior_offset_ppm"] if cfg["infer_offsets"] else None
-            fit = fit_quality.best_chi2(out / "nuisance", obs["sigma"], obs["group"], cfg["instrument_groups"], offsets)
+            fit = fit_quality.best_chi2(
+                out / "nuisance", obs["sigma"], obs["group"], cfg["instrument_groups"], offsets, obs.get("correlation")
+            )
     caveats += [fit_quality.caveat(fit), _unmodeled_caveat(out)]
     caveats += _identity_caveats(manifest, manifest_digest, digest, code_now)
 

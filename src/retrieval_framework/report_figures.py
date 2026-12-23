@@ -64,13 +64,17 @@ def _pastel(c: str, keep: float) -> tuple:
 
 
 def predictive_replicates(
-    mu_draws: np.ndarray, obs_sigma: ArrayLike, infl: ArrayLike, rng: np.random.Generator
+    mu_draws: np.ndarray,
+    obs_sigma: ArrayLike,
+    infl: ArrayLike,
+    rng: np.random.Generator,
+    correlation: ArrayLike | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """Return replicated observations under the run's own likelihood.
 
-    The likelihood is diagonal Gaussian with sigma_eff = obs_sigma * noise_inflation and mu already carries the offsets,
-    so a replicate is mu + N(0, sigma_eff^2). The spread of ``mu_draws`` alone is the latent band, not comparable to
-    data.
+    The likelihood is Gaussian with sigma_eff = obs_sigma * noise_inflation, and with the run's correlation between the
+    bins when it has one; mu already carries the offsets, so a replicate is mu + sigma_eff * e, e ~ N(0, correlation).
+    The spread of ``mu_draws`` alone is the latent band, not comparable to data.
 
     Parameters
     ----------
@@ -82,6 +86,8 @@ def predictive_replicates(
         The sigma multiplier.
     rng : numpy.random.Generator
         The generator.
+    correlation : array-like [n_bin, n_bin], optional
+        The bins' error correlation the run fitted with; None for independent bins.
 
     Returns
     -------
@@ -89,7 +95,10 @@ def predictive_replicates(
         ``(y_rep, sigma_eff)``.
     """
     sig_eff = np.asarray(obs_sigma)[None, :] * np.asarray(infl)
-    return mu_draws + rng.normal(size=mu_draws.shape) * sig_eff, sig_eff
+    e = rng.normal(size=mu_draws.shape)
+    if correlation is not None:
+        e = e @ np.linalg.cholesky(np.asarray(correlation)).T
+    return mu_draws + e * sig_eff, sig_eff
 
 
 def _corner_figure(path: Path, theta: np.ndarray, w: np.ndarray, labels: list[str], truth: np.ndarray | None) -> None:
@@ -158,7 +167,7 @@ def _spectrum_figure(path: Path, out: Path, spectra: tuple[Any, ...], names: lis
     sigma = np.asarray(obs["sigma"], np.float64)
     group = np.asarray(obs["group"]).astype(str)
     infl = OBS.noise_scale_per_bin(th_s[ok], names, group) if mult is None else mult[ok]
-    y_rep, _ = predictive_replicates(mu[ok], sigma, infl, np.random.default_rng(4))
+    y_rep, _ = predictive_replicates(mu[ok], sigma, infl, np.random.default_rng(4), obs.get("correlation"))
     o = np.argsort(wl)
     fig, ax = plt.subplots(figsize=(6.5, 6.5))
     pred = _TO_PPM * np.percentile(y_rep, [5, 95], axis=0)[:, o]

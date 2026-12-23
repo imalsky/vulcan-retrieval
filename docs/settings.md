@@ -98,6 +98,7 @@ The `config` block holds fields of `config_schema.Config`. A key belongs to one 
 | `generate_synthetic_data` | bool | Fit a spectrum injected at the `truth_*` values |
 | `allow_condense_inference` | bool | Allow a case with condensation, refused otherwise. No such retrieval is validated. |
 | `obs_dir` | a folder, or `null` | The data source. A relative path is read from the repository root. `null` is the synthetic bin grid, and needs `generate_synthetic_data: true`. |
+| `obs_correlation` | an npz in `obs_dir`, or `null` | The correlation matrix of the bins' errors, `correlation` [n_bin, n_bin], with `wl_lo`, `wl_hi` (um), `sigma` (the depth errors it belongs to) and `group` of its rows: the fitted bins in order of wavelength. It needs real data and `integrate_nuisance: true`. `null` is independent bins ([method.md](method.md), "Likelihood") |
 | `smc_rt_chunk` | integer, 0 or more | Rows per chunk of the RT; 0 is one chunk |
 | `cold_lanes` | integer, 1 or more | Lanes of the chemistry queue |
 | `cold_refill_chunk` | integer, 1 or more | Lanes refilled per pass |

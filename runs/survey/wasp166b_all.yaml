@@ -30,6 +30,7 @@ config:
   obs_dir: data/survey/w166b
   obs_products: {NIRISS: [SOSS_ORDER1_R100.csv], G395M: [G395M_NRS1_R100.csv]}
   combo: [NIRISS, G395M]
+  obs_correlation: bin_correlation.npz
   offset_reference: NIRISS                 # the bluest group
   obs_wl_lo: 1.02                        # um: the blue edge of every survey fit
   prior_Tirr: [721.5, 2525.3]            # [0.4, 1.4] x sqrt(2) Teq (Teq 1275 K), as the earlier survey files; inside the ranges of Fu, Mukherjee and Lothringer

@@ -29,6 +29,7 @@ config:
   obs_dir: data/survey/hatp26b
   obs_products: {NRS1: [G395H_NRS1_R100.csv], NRS2: [G395H_NRS2_R100.csv]}
   combo: [NRS1, NRS2]
+  obs_correlation: bin_correlation.npz
   offset_reference: NRS1                 # the bluest group
   obs_wl_lo: 1.02                        # um: the blue edge of every survey fit
   prior_Tirr: [574.4, 2010.4]            # [0.4, 1.4] x sqrt(2) Teq (Teq 1015 K), as the earlier survey files; inside the ranges of Fu, Mukherjee and Lothringer

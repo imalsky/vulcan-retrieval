@@ -1412,6 +1412,14 @@ HPC
 
 ## Design records
 
+- Shared noise (the maintainer decided, for every survey planet): a spec's `obs_correlation` names the correlation matrix of the bins'
+  errors, after Holmberg & Madhusudhan 2023 (MNRAS 524, 377, section 6.3). The survey's spec builder measures it from light-curve
+  residuals; its reasons, tests and numbers are in the survey's notes.md "Error matrix from the light-curve residuals". Here the matrix is
+  zero between groups, an inflation scales it whole, and it enters the target digest, so a checkpoint of independent bins is not resumed.
+  HAT-P-12b's file still says `null`: it is built again once its MIRI comparison is accepted. An independent review with its own code
+  found the marginal likelihood equal to a brute-force integral to 7e-7 and the matrices of 14 cases equal to its own to 5e-7 [M].
+  Known limit: `validation/e2e_check.py` still sums its `D_sigma` over independent bins, up to 1.42 times too small on HD 209458b [M,
+  the review]; its log L gate uses the run's likelihood.
 - The maintainer decided: capped draws get neither an early-stop rule nor a lower cap. A lower cap would drop
   posterior draws: at batches 2-4 of the GH200 probe checkpoint, 45-55% of the draws that certify after step 2000,
   3000 or 5000 score above the next bound's threshold (nautilus's `shell_log_l_min`), some near the batch's best (log L
@@ -2427,8 +2435,8 @@ HPC
     grey across the two bands.
   - The photochemistry geometry and a limb asymmetry each move the SO2 band by several band sigma: v5's S/O and SO2
     assume one 83 deg terminator column. A fit with either change is a sensitivity run, not done.
-- Clouds parametric; no stellar contamination; diagonal Gaussian likelihood, with per-group inflation in v5 and none in
-  the survey (no covariance in the products).
+- Clouds parametric; no stellar contamination; Gaussian likelihood, with per-group inflation in v5 and none in the survey. Bins are
+  independent in every finished run; the survey's spec files now name a correlation matrix ("Design records", shared noise).
 - WASP-107b may need a spot term, which no survey fit has (the maintainer decided: no spot fit for one planet, a caveat instead). Its
   NIRISS paper finds unocculted spots at 5.2 sigma on the visit the survey fits, and about 40 times too much water without them
   (Krishnamurthy et al., arXiv:2505.20588). So the survey's O/H for it may be too high; the size with NIRSpec, NIRCam and MIRI in the fit is

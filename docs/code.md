@@ -243,7 +243,7 @@ sampler:
 | The chemistry | `vulcan_cfg_name` |
 | The spectrum | `molecules`, `nu_min`, `nu_max`, `art_nlayer`, `art_pbtm_bar`, `cloud_model` |
 | The planet | `rp_cm`, `rstar_cm`, `tp_gravity_cgs`, `p_ref_bar` |
-| The data | `obs_dir`, `obs_products`, `combo`, `obs_wl_lo`, `obs_wl_hi` |
+| The data | `obs_dir`, `obs_products`, `obs_correlation`, `combo`, `obs_wl_lo`, `obs_wl_hi` |
 | The priors | one `prior_*` key for each fitted parameter |
 | The run | `seed`, `cold_lanes`, `walltime_seconds` |
 

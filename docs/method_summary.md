@@ -73,7 +73,8 @@ The fit therefore uses the stated prior without these regions. A run saves every
 
 ## Likelihood and sampler
 
-The likelihood is Gaussian with independent errors. The instrument offsets and noise factors can be integrated out, so
+The likelihood is Gaussian. The errors are independent, or correlated between the bins of a group as the run
+file's `obs_correlation` says. The instrument offsets and noise factors can be integrated out, so
 the sampler does not carry them.
 
 The sampler is nautilus (Lange 2023), a nested sampler that proposes points with neural networks.

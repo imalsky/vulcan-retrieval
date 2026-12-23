@@ -133,6 +133,9 @@ def test_replicates_carry_the_likelihood_sigma(names, b, want_b):
     np.testing.assert_allclose(sig_eff[0], want, rtol=1e-15)
     np.testing.assert_allclose(y_rep.std(axis=0), want, rtol=0.05)
     assert np.allclose(y_rep.mean(axis=0), mu[0], atol=4 * want / np.sqrt(n))
+    rho = np.array([[1.0, 0.6, 0.0], [0.6, 1.0, 0.0], [0.0, 0.0, 1.0]])
+    y_rep, _ = predictive_replicates(mu, sigma, infl, rng, rho)
+    np.testing.assert_allclose(np.cov(y_rep.T) / np.outer(want, want), rho, atol=0.05)
 
 
 @pytest.mark.slow

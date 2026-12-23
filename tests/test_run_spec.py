@@ -33,6 +33,7 @@ MINIMAL = {
     "art_nlayer": 67,
     "rt_integration": "simpson",
     "obs_dir": None,
+    "obs_correlation": None,
     "tp_infer_gamma": True,
     "tp_infer_Tint": False,
     "infer_offsets": True,

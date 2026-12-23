@@ -30,6 +30,7 @@ __all__ = [
     "build_group_design",
     "build_offset_design",
     "get_observation_grid",
+    "load_correlation",
     "load_real_observations",
     "noise_map",
     "noise_scale_per_bin",
@@ -96,6 +97,51 @@ def read_rprs_csv(path: Path) -> tuple[np.ndarray, ...]:
     return wl[good], lo[good], hi[good], depth[good], sigma[good]
 
 
+def load_correlation(path: Path, obs: dict[str, Any]) -> np.ndarray:
+    """Read the bins' error correlation and check it against the observations it belongs to.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        An npz with ``correlation`` [n_bin, n_bin], and ``wl_lo``, ``wl_hi`` (um), ``sigma`` (the depth errors it
+        belongs to) and ``group`` of its rows, in the order of ``obs``.
+    obs : dict
+        The observations, sorted.
+
+    Returns
+    -------
+    numpy.ndarray [n_bin, n_bin]
+        The correlation matrix.
+
+    Raises
+    ------
+    ValueError
+        If the bins or their errors are not the observations', or the matrix is not a correlation matrix, is not
+        positive definite, or correlates two groups.
+    """
+    with np.load(path) as f:
+        rho, group = np.asarray(f["correlation"], np.float64), f["group"].astype(str)
+        lo, hi, sigma = f["wl_lo"], f["wl_hi"], f["sigma"]
+    n = len(obs["wl"])
+    if rho.shape != (n, n) or any(x.shape != (n,) for x in (lo, hi, sigma, group)):
+        raise ValueError(f"{path}: a correlation of shape {rho.shape} for {n} fitted bins")
+    if np.any(group != np.asarray(obs["group"]).astype(str)) or not (
+        np.allclose(lo, obs["wl_lo"], rtol=0, atol=1e-6) and np.allclose(hi, obs["wl_hi"], rtol=0, atol=1e-6)
+    ):
+        raise ValueError(f"{path}: its bins are not the fitted bins, in their order: rebuild it for these products")
+    # an added error is each bin's own, so the correlation of the same bins depends on which errors the products hold
+    if not np.allclose(sigma, obs["sigma"], rtol=1e-6, atol=0):
+        raise ValueError(f"{path}: it belongs to other errors of these bins: rebuild it for these products")
+    if not (np.allclose(rho, rho.T, rtol=0, atol=1e-12) and np.allclose(np.diag(rho), 1.0, rtol=0, atol=1e-12)):
+        raise ValueError(f"{path}: not a correlation matrix: it must be symmetric with a unit diagonal")
+    if np.any(rho[group[:, None] != group[None, :]] != 0.0):
+        raise ValueError(f"{path}: it correlates bins of different groups, which the likelihood multiplies")
+    smallest = float(np.linalg.eigvalsh(rho)[0])
+    if not smallest > 0.0:
+        raise ValueError(f"{path}: not positive definite (smallest eigenvalue {smallest:.3g})")
+    return rho
+
+
 def load_real_observations(cfg: C.Config) -> dict[str, Any]:
     """Concatenate the case's product CSVs into one spectrum, clipped to the fit window.
 
@@ -109,7 +155,7 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
     dict
         Per-bin arrays sorted by wavelength: ``wl``, ``wl_lo``, ``wl_hi`` (um), ``depth``, ``sigma`` (fractional),
         ``group``, and ``groups``, the unique labels in wavelength order, with ``offset_reference`` first when
-        offsets are inferred; the reference is ``groups[0]``.
+        offsets are inferred; the reference is ``groups[0]``. With ``obs_correlation``, ``correlation`` [n, n].
 
     Raises
     ------
@@ -149,7 +195,7 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
         if ref not in groups:
             raise ValueError(f"offset_reference {ref!r} has no bin inside the fit window: groups {groups}")
         groups = [ref, *(g for g in groups if g != ref)]
-    return {
+    obs = {
         "wl": wl[o],
         "wl_lo": lo[o],
         "wl_hi": hi[o],
@@ -158,6 +204,9 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
         "group": group[o],
         "groups": groups,
     }
+    if cfg.obs_correlation is not None:
+        obs["correlation"] = load_correlation(obs_dir / cfg.obs_correlation, obs)
+    return obs
 
 
 def _synthetic_bin_grid(

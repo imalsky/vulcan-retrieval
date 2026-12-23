@@ -10,6 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 
+import numpy as np
 import pytest
 
 from retrieval_framework import provenance
@@ -146,6 +147,9 @@ def test_target_digest_binds_each_runtime_input_and_fixed_number_alone(digest_pi
     assert digest() != d0, "composition table content not bound"
     table.write_text("a\n")
     assert digest() == d0
+    digest_pipe.obs["correlation"] = np.eye(2)
+    assert digest() != d0, "the bins' error correlation not bound"
+    del digest_pipe.obs["correlation"]
     for var, value in (("XLA_FLAGS", "--xla_gpu_enable_command_buffer="), ("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.5")):
         with monkeypatch.context() as mp:
             mp.setenv(var, value)
@@ -505,8 +509,6 @@ def test_a_case_file_reads_the_same_numbers_as_vulcan3_does(tmp_path, monkeypatc
 
 def test_the_posterior_read_gives_the_hash_of_the_bytes_it_read(tmp_path):
     """A file rewritten after the read must not change what the stamp says the arrays came from."""
-    import numpy as np
-
     path = tmp_path / "p.npz"
     np.savez(path, theta=np.arange(3.0))
     want = provenance._sha256(path)

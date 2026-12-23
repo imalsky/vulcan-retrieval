@@ -30,6 +30,7 @@ config:
   obs_dir: data/survey/hd189b
   obs_products: {F322W2: [F322W2_NRCALONG_R100_total_err.csv], F444W: [F444W_NRCALONG_R100_total_err.csv]}
   combo: [F322W2, F444W]
+  obs_correlation: bin_correlation.npz
   offset_reference: F322W2                 # the bluest group
   obs_wl_lo: 1.02                        # um: the blue edge of every survey fit
   prior_Tirr: [678.8, 2375.8]            # [0.4, 1.4] x sqrt(2) Teq (Teq 1200 K), as the earlier survey files; inside the ranges of Fu, Mukherjee and Lothringer

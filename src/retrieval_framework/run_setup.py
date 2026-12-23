@@ -755,6 +755,8 @@ def set_observations(cfg: C.Config, pipe: Pipeline, P: ModuleType) -> dict[str, 
             "group": np.asarray(pipe.obs["group"], dtype=str),
             "synthetic": np.asarray(0, np.int32),
         }
+        if "correlation" in pipe.obs:
+            obs_save["correlation"] = pipe.obs["correlation"]
         log.info("Using REAL observed spectrum: %s bins (%s)", pipe.n_bin, ", ".join(pipe.groups))
     return obs_save
 

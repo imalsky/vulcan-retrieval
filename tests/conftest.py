@@ -51,6 +51,7 @@ CASE = {
     "rt_integration": "simpson",
     "obs_dir": None,  # the synthetic grid; a test that names a source states obs_products too
     "obs_max_bin_R": 0.0,
+    "obs_correlation": None,
     "tp_infer_gamma": True,
     "tp_infer_Tint": False,
     "tp_deep_param": "Tint",
