@@ -445,6 +445,8 @@ certificates do not quote it.
   An outside review of the same files, asked without these results, finds the same shifts (O/H +0.28 sd, S/O -0.25) and
   asks for a rerun under 0-12 before publication. With the field-star wavelengths cut (1.3-1.7 and 2.05-2.21 um, 35
   bins) slope 6 beats 4 by 0.8 instead of 2.9 and lnZ moves +0.37 sd, s_o -0.29 [M, `mask.py` on the same grid].
+  The maintainer decided: every survey planet has the same priors, so the limit is 6 for all now, with these shifts stated, and 12 for
+  all 15 at the next full rerun.
 - Published slope priors, gamma = -cloud_alpha [M, the papers' text]: uniform -20 to 2 in MacDonald & Madhusudhan 2017
   (arXiv:1701.01113), Pinhas et al. 2019 (arXiv:1811.00011) and Dubey et al. 2026 (arXiv:2611.26548; there only on
   HAT-P-18b, K2-18b and WASP-39b, a grey deck on most others); on WASP-96b -5 to 5 (Radica et al. 2026,
