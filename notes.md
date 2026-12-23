@@ -2224,7 +2224,8 @@ HPC
     on an outside review saved in the survey folder's `records/retrieval_method_checks/spots/`): every planet
     also gets a spot sensitivity test beside its main fit, reported as the change in each result; its form
     (`stellar_contamination`, one `f_het` per visit) was never built into the survey specs. Dropped since (the
-    maintainer decided): no spot term is fitted or tested for any planet. A planet whose own JWST paper needs a spot term
+    maintainer decided): no spot term is fitted for any planet (WASP-107b is back by the survey's sulfur rule, with a caveat:
+    "Physics assumptions and limitations"). A planet whose own JWST paper needs a spot term
     on the data used is dropped: WASP-107b (Krishnamurthy et al. 2025, spots at 5.2 sigma on NIRISS; at their spot
     parameters the signal a per-group offset cannot absorb on the survey's WASP-107b bins is chi-square 125 over 318
     bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). WASP-107b's survey spectra, configs and run files are deleted (the maintainer decided; the last commit with `data/survey/w107b/` and `runs/survey/wasp107b*.yaml` is `0ee7e38`). The earlier campaigns' run files are deleted too (the maintainer decided): every `runs/survey/` spec but the fourteen `*_all.yaml`, with the vulcan3 configs, `Kzz` atmospheres and published UV files only they used; the last commit with them is `d17be33`. No H- continuum in any fit: the maintainer
@@ -2385,6 +2386,10 @@ HPC
     assume one 83 deg terminator column. A fit with either change is a sensitivity run, not done.
 - Clouds parametric; no stellar contamination; diagonal Gaussian likelihood, with per-group inflation in v5 and none in
   the survey (no covariance in the products).
+- WASP-107b may need a spot term, which no survey fit has (the maintainer decided: no spot fit for one planet, a caveat instead). Its
+  NIRISS paper finds unocculted spots at 5.2 sigma on the visit the survey fits, and about 40 times too much water without them
+  (Krishnamurthy et al., arXiv:2505.20588). So the survey's O/H for it may be too high; the size with NIRSpec, NIRCam and MIRI in the fit is
+  not known. State this beside any WASP-107b abundance. Reasons: the survey's extensive_methods.md "Starspots".
 - Data of v5: Carter & May 2024 fixed-LD NIRISS SOSS + G395H, 150 bins in 1.02-5.24 um after `obs_max_bin_R = 200` drops two
   truncation remnants (0.069% of the weight); sigma 37-436 ppm (median 70); trapezoidal binning, no LSF (bins near the
   model R refused).
