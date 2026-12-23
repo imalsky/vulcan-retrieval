@@ -35,7 +35,7 @@ config:
   prior_lnM_sigma: 0.1186             # the mass's fractional error: sigma of the normal prior on M / M0
   cloud_model: powerlaw
   prior_log10kappa_cloud: [-7.0, 1.0]    # cm^2/g at 3.5 um, as the WASP-39b case
-  prior_cloud_alpha: [0.0, 6.0]          # 0 grey, 4 Rayleigh-like; as the WASP-39b case
+  prior_cloud_alpha: [0.0, 12.0]         # 0 grey, 4 Rayleigh-like; 12 as one posterior presses 6, the limit of earlier runs
 
   seed: 20261209
 

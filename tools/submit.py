@@ -40,6 +40,20 @@ NODE = "ncpus=72:ngpus=1:mem=400gb:model=gh200"  # one GH200 node: one run
 # infrastructure knobs the job script reads; passed through when set in the caller's shell
 PASS_THROUGH = ("CONDA_ENV", "VULCAN_SCRATCH", "NVCC", "NVCC_ARCH")
 ACTIVE_STATES = {"Q", "R", "H", "W", "S", "E", "B"}
+# the survey's cloud priors, the same for every planet; the Mie cloud is in the fits with MIRI
+SURVEY_SPECS = REPO / "runs" / "survey"
+SURVEY_CLOUD = {
+    "cloud_model": "powerlaw",
+    "infer_cloud_fraction": False,
+    "prior_log10kappa_cloud": (-7.0, 1.0),
+    "prior_cloud_alpha": (0.0, 12.0),
+}
+SURVEY_MIE_CLOUD = SURVEY_CLOUD | {
+    "cloud_model": "powerlaw_mie",
+    "mie_ln_sigma": 0.5,
+    "prior_log10X_mie": (-11.0, 0.0),
+    "prior_log10r_mie": (-3.0, 1.0),
+}
 
 
 def _safe(value: str, what: str) -> str:
@@ -129,6 +143,19 @@ def _check_aerosol_table(spec: Spec) -> None:
         )
 
 
+def _check_survey_cloud(folder: Path) -> None:
+    """Refuse a survey launch unless every spec of the folder has the survey's cloud priors."""
+    from retrieval_framework.run_setup import load_spec
+
+    wrong = []
+    for path in sorted(folder.glob("*.yaml")):
+        cfg = load_spec(path).cfg
+        want = SURVEY_MIE_CLOUD if "MIRI" in (cfg.combo or ()) else SURVEY_CLOUD
+        wrong += [f"{path.name}: {k} {getattr(cfg, k)}, not {v}" for k, v in want.items() if getattr(cfg, k) != v]
+    if wrong:
+        sys.exit("the survey's planets share one set of cloud priors (SURVEY_CLOUD):\n  " + "\n  ".join(wrong))
+
+
 def _check_run(spec: Spec, outs: list[Path], resume: bool) -> None:
     """Refuse a spec whose run the job would refuse: its inputs, its governor and its output directory."""
     from retrieval_framework.run_setup import check_inputs, check_run_dir
@@ -184,6 +211,8 @@ def main(argv: list[str] | None = None) -> None:
     outs = [spec.cfg.out_dir for spec in specs]
     for spec in specs:
         _check_run(spec, outs, args.resume)
+    if any(path.parent == SURVEY_SPECS for path in paths):
+        _check_survey_cloud(SURVEY_SPECS)
     # the job script deals the runs the same way: the i-th to node i modulo the node count
     per_node = [specs[node :: args.nodes] for node in range(args.nodes)]
     walltime = _walltime([[spec.cfg.walltime_seconds for spec in node] for node in per_node], args.queue)

@@ -29,6 +29,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 - The final sulfur survey: 15 specs, `runs/survey/*_all.yaml` with inputs under `data/survey/`, built from the
   in-house spectra by the paper folder's spec builder (`649e0d2`). Eleven have finished in their current
   form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
+  The files now hold settings of the coming full rerun (cloud slope to 12, a 20 h governor): a finished run's settings are its own `spec.yaml`.
   The numbers to quote are the corrected ones ("Runs", "Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
@@ -1165,8 +1166,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   `batches.jsonl`, run.log]. At 2 h (1 h for the check) a run had to end 98 min before its governor. The posterior is written before the check, and the
   resume of a finished run makes the check alone: `toi1130b_all`'s second job took 76 min [M]. A run that still skips
   (a slower planet) records the skip; an unfinished run's resume makes the check, while a finished run that skips
-  ends with the error and needs a resume, which makes the check with the whole wall budget [I]. Not run: the
-  second solve on a real run on the GPU (`todo.md`). The WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
+  ends with the error and needs a resume, which makes the check with the whole wall budget [I]. The
+  WASP-96b cold twin (`runs/survey/wasp96b_cold.yaml`, one comparison of the whole posterior run both ways) is dropped.
   The draws a warm run rejects at the step cap are a stated limit, not solved cold per run beyond the spot-check's
   sample: in three first-campaign runs, solved cold and put back, they moved no 16th, 50th or 84th percentile by more
   than 0.08 sigma and the lower Kzz edge by 0.07 dex at most (log10 Kzz at 1 mbar; they lie at 10^10-10^11, inside the
