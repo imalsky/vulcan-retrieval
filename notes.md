@@ -2254,6 +2254,24 @@ HPC
   and an increase adds CH4, so neither moves oxygen out of the column. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
   temperature: `T_cross_sp` is empty in every config and vulcan-forward refuses a non-empty list (its per-proposal
   rebuild does not follow them), as upstream's own default is. The size of this in 700-3000 K gas is not measured.
+- Photolysis grid: every survey case and the survey template bin photolysis at 0.1 nm to 360 nm (`dbin_12trans`), 2 nm
+  above, because SH's narrow lines sit at 315-345 nm; `W39b_smoke.yaml` and `W39b_test1.yaml` keep vulcan3's 240 nm on
+  purpose. Effect on the finished runs, by solving posterior rows again on both grids and reweighting [M; shift in each
+  run's own sigma, over O/H, C/O, S/O, Kzz and T_irr]:
+
+  | Planet | Rows | Largest shift |
+  |---|---|---|
+  | WASP-15b, WASP-96b, TOI-1130b, WASP-166b, HD 189733b, GJ 3470b, WASP-39b, HAT-P-30b | 48, 21, 15, 12, 18, 3, 45, 24 | 0.05 |
+  | HAT-P-26b | 57 | 0.07 (its error 0.11) |
+  | HAT-P-12b | 11 | 0.10 |
+  | HD 209458b | 6 | 0.13 ± 0.10 |
+  | WASP-80b | 81 | S/O -0.38 ± 0.17 |
+  | WASP-107b | 99 | not settled: 10 effective rows, spread of log L 2.2 |
+
+  WASP-80b and WASP-107b are to be fitted on the new grid, not reweighted. 0.1 nm at every wavelength gives the same
+  spectra as 360 nm from cold starts: 3 rows each of HAT-P-26b, WASP-107b and WASP-39b, at most 3.9 ppm apart [M]. CH4
+  profiles can move by up to 3 dex in single WASP-15b rows, so redraw a published profile on the new grid. Cost: 3727
+  bins against 2587, 1.1-1.2 times the time per step and 1.18 times the compiled memory per lane [M].
 - T-P window [220, 2980] K: vulcan-forward's opacity window 200-3000 K (`T_OPA_MIN_K`, `T_OPA_MAX_K`: both CIA tables
   start at 200 K, the H2-H2 table ends at 3000 K) less the 20 K inset (`constants.T_EDGE_INSET_K`); the ExoMolOP tables
   span 100-3400 K. Every run so far had the [320, 2980] K window. The new floor bounds the RT only: vulcan3's
