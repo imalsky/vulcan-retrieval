@@ -7,11 +7,11 @@ One job holds ``--nodes`` GH200 nodes (1 unless given, at most ``QUEUE_NODES``),
 at a time: the i-th spec goes to node i modulo the node count, and a node's specs run in the order given. Every node is
 charged until the job ends, so give the nodes loads of similar length. Every spec and its input files are checked before
 anything is queued. The qsub line charges $PBS_GROUP and sets the walltime to the longest node's sum of each governor
-plus ``JOB_HEADROOM_S``; an unset group or governor, or a walltime past the queue's limit (``--queue``, gpu_long unless
-given), is refused. The job receives, per run, the spec file, its digest (it refuses a spec or vulcan3 config edited
-after submission) and the output directory, and the resume flag for all. A fresh submit into a directory that holds a
-run, or that a job still queued or running writes to, is refused; ``--resume`` needs each run's checkpoint and tally,
-and chains after that job. Each submission is one line of every run's ``<out_dir>/jobs/jobs.txt``.
+plus ``JOB_HEADROOM_S``; an unset group or governor, or a walltime past the queue's ``QUEUE_WALL_H`` (``--queue``,
+gpu_long unless given), is refused. The job receives, per run, the spec file, its digest (it refuses a spec or vulcan3
+config edited after submission) and the output directory, and the resume flag for all. A fresh submit into a directory
+that holds a run, or that a job still queued or running writes to, is refused; ``--resume`` needs each run's checkpoint
+and tally, and chains after that job. Each submission is one line of every run's ``<out_dir>/jobs/jobs.txt``.
 """
 
 from __future__ import annotations
@@ -34,7 +34,7 @@ if TYPE_CHECKING:
 REPO = Path(__file__).resolve().parents[1]
 PBS_SCRIPT = REPO / "tools" / "run_nas.pbs"
 # the NAS job every submission asks for; the allocation is the submitter's ($PBS_GROUP)
-QUEUE_WALL_H = {"gpu_long": 120, "gpu_normal": 24}  # each GH200 queue's walltime limit, h
+QUEUE_WALL_H = {"gpu_long": 72, "gpu_normal": 24}  # longest walltime a job asks for, h (gpu_long itself allows 120)
 QUEUE_NODES = 8  # the queue's most nodes in one job
 NODE = "ncpus=72:ngpus=1:mem=400gb:model=gh200"  # one GH200 node: one run
 # infrastructure knobs the job script reads; passed through when set in the caller's shell

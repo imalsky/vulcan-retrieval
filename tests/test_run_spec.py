@@ -369,7 +369,7 @@ def test_submit_charges_pbs_group_and_walls_past_the_governor(tmp_path, monkeypa
     Path(spec).write_text(Path(spec).read_text() + "# edited after submission\n")
     with pytest.raises(SystemExit, match="changed after it was submitted"):
         R.main([spec, "--digest", digest])
-    with pytest.raises(SystemExit, match="past gpu_long"):  # 120 h + the headroom > the 120 h queue
+    with pytest.raises(SystemExit, match="past gpu_long"):  # 120 h + the headroom > 72 h
         main([str(_write(tmp_path / "u.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=432000.0)})), "--dry-run"])
     with pytest.raises(SystemExit, match="walltime_seconds"):
         main([str(_write(tmp_path / "t.yaml", {"config": SUBMITTABLE})), "--dry-run"])
@@ -424,7 +424,7 @@ def test_submit_deals_the_specs_over_the_nodes_asked_for(tmp_path, monkeypatch, 
         main([long, short, long, "--nodes", "3", "--dry-run"])
     another = str(_write(tmp_path / "another.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
     third = str(_write(tmp_path / "third.yaml", {"config": dict(SUBMITTABLE, walltime_seconds=165600.0)}))
-    with pytest.raises(SystemExit, match=r"walltime 162:00:00 .* past gpu_long's 120 h: use more nodes \(--nodes"):
+    with pytest.raises(SystemExit, match=r"walltime 162:00:00 .* past gpu_long's 72 h: use more nodes \(--nodes"):
         main([long, another, third, "--dry-run"])
 
 
