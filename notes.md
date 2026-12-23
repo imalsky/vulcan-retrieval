@@ -483,7 +483,8 @@ certificates do not quote it.
   logZ_box 496.091, T-P out 7.4 %, in-window rejected 5.3 % (none stalled or non-finite); 41 % of cold draws certified.
   Posterior (16/50/84 %, `derived`): O/H 16.1 [8.6, 39.5] x solar, total metals 15.2 [8.2, 36.2], C/O 0.470 [0.244,
   0.634], S/O x0.28 [0.04, 1.36] solar, log10 Kzz at 1 mbar 9.43 [8.20, 10.94], T(1 bar) 1339 [1048, 1877] K, Tint 313
-  [157, 572] K, NRS2 offset 32 [12, 54] ppm. Best fit at the quoted errors: chi-square 39.1 for 60 bins (p 0.98; NRS1
+  [157, 572] K, NRS2 offset 32 [12, 54] ppm. S/O is an upper limit, not a measurement: below x2.9 (95 %) here and x3.3
+  in the later run ("Survey: measured, limit or unconstrained"). Best fit at the quoted errors: chi-square 39.1 for 60 bins (p 0.98; NRS1
   18.2 / 30, NRS2 20.9 / 30). Lowest Kzz bin: 31.6 % rejected, 0.019 of the weight.
 - Spot-check [M]: 1473 of 1484 posterior rows certify cold (0.7 % of the weight not; 14 of 25 more certify at 30000
   steps), |dlog L| median 0.0021 and max 4.06, worst shift -0.027 sigma (log10kappa q16), worst chemistry mean -0.003
@@ -517,6 +518,20 @@ certificates do not quote it.
   median 0.0015 and max 5.47, worst shift +0.066 sigma (Tirr q84), worst chemistry mean +0.022 sigma (c_o); of 100 rejected rows 21
   certify cold, 10 above the posterior's 1 % point. No warning. The corrected gas overlap and SOSS wavelengths move O/H, C/O, S/O
   and Kzz by at most 0.03 sigma [M, `scratch/survey_checks/`].
+- The run is kept, with no refit and no wider metallicity prior. Only C/O is reported, below about 0.8 (95 %).
+
+### Survey: measured, limit or unconstrained
+- One rule for every planet in the figure of our values against published ones, on C/O, total metals and S/O. Take the
+  posterior density in the first and last twentieth of the prior range, over its peak (C/O linear, the others in the log).
+  - Above 0.25 at neither end: measured, drawn as the median with its 16-84 % range.
+  - At one end only: a one-sided 95 % limit, if it rules out at least a third of the prior range.
+  - Otherwise unconstrained: the 16-84 % range, dashed, with no median.
+- On the six finished runs of the current specs [M, from each `nautilus_posterior.npz`; the certificates agree]:
+  - S/O is below x3.3 solar on WASP-15b and below x0.43 on WASP-166b, and unconstrained on TOI-1130b.
+  - On TOI-1130b C/O is below 0.79 and total metals are unconstrained.
+  - The rest is measured. For S/O: WASP-96b x0.57 [0.10, 2.07], HD 189733b x4.5 [2.5, 7.9], HAT-P-26b x0.92 [0.37, 2.88].
+- The cuts are choices. The six runs' edge densities are all below 0.17 or above 0.44, so any cut between gives the same
+  figure. Two calls are close: WASP-96b's S/O (0.15 at the low end) and TOI-1130b's C/O (rules out 35 % of the prior).
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
