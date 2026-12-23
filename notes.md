@@ -661,9 +661,9 @@ certificates do not quote it.
   Pareto-smoothed. No chemistry is solved again. The run's files stay as they were; the corrected set is a folder of its own
   (`<case>_corrected/run/`, readable by `nautilus_report`'s readers, with `correction.json` in place of the certificate).
 - Corrected so far [M; 16/50/84 %; ESS is the effective rows, before and after]. The photolysis grid is the runs' own, 2 nm above
-  240 nm; the finer grid, 2 nm from 360 nm, is not in these numbers and moves them by at most 0.1 sigma. Nor are UV cross sections at the
-  layers' temperature: at most 0.33 sigma on these planets, and each still passes the rule with them, except HAT-P-1b, whose few rows that
-  survive them ask for a new fit (the survey's notes, "What the corrected code and spectra do to the runs").
+  240 nm; the finer grid, 2 nm from 360 nm, is not in these numbers and moves them by at most 0.1 sigma. The UV cross sections are the
+  room-temperature ones (decided by the maintainer). Hot ones would move nine of these planets by at most 0.33 sigma; HAT-P-1b keeps too few rows
+  under them to say (the survey's notes, "What the corrected code and spectra do to the runs").
 
   | Run | O/H, x solar | Total metals, x solar | C/O | S/O, x solar | log10 Kzz | Offset, ppm | Best chi-square / bins | ESS |
   |---|---|---|---|---|---|---|---|---|
