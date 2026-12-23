@@ -544,10 +544,9 @@ certificates do not quote it.
   rejected rows 29 certify cold, 10 above the posterior's 1 % point. No warning.
 
 ### Survey: wasp166b_all
-- Values as run, from before the gas-overlap fix (vulcan-forward 0.42.0) and the SOSS wavelength repair. To be corrected by
-  reweighting when the repaired SOSS spectrum exists; estimated shifts in posterior sigma [M/E, the survey's notes]: S/O -0.02,
-  C/O -0.35, O/H -0.10, Kzz -0.03.
-- `runs/survey/wasp166b_all.yaml`: NIRISS SOSS order 1 (101 bins) and G395M NRS1 (58), 1.02-5.12 um, the power-law cloud, the
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0) and the
+  SOSS wavelength repair, and with the helium bin at 1.0806-1.0914 um.
+- `runs/survey/wasp166b_all.yaml` as of retrieval `624654b`: NIRISS SOSS order 1 (101 bins) and G395M NRS1 (58), 1.02-5.12 um, the power-law cloud, the
   mass sampled, the G395M offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b` (src clean; the checkout carried uncommitted non-source
   files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`. Two jobs, the second resumed from the checkpoint: 19.7 h of sampling,
   then the spot-check (1.28 h).
@@ -663,11 +662,13 @@ certificates do not quote it.
   (`<case>_corrected/run/`, readable by `nautilus_report`'s readers, with `correction.json` in place of the certificate).
 - Corrected so far [M; 16/50/84 %; ESS is the effective rows, before and after]. The photolysis grid is the runs' own, 2 nm above
   240 nm; the finer grid, 2 nm from 360 nm, is not in these numbers and moves them by at most 0.1 sigma. Nor are UV cross sections at the
-  layers' temperature, at most 0.37 sigma on these planets ("Physics assumptions and limitations").
+  layers' temperature, at most 0.37 sigma on these planets ("Physics assumptions and limitations"), WASP-166b excepted: its shift is not
+  settled.
 
   | Run | O/H, x solar | Total metals, x solar | C/O | S/O, x solar | log10 Kzz | Offset, ppm | Best chi-square / bins | ESS |
   |---|---|---|---|---|---|---|---|---|
   | wasp96b_all | 17.3 [10.7, 28.5] | 16.2 [9.9, 26.7] | 0.439 [0.265, 0.600] | 0.52 [0.10, 1.95] | 10.81 [9.45, 11.52] | NRS1 56 [19, 93], NRS2 40 [-14, 98] | 165.1 / 158 | 2797, 2522 |
+  | wasp166b_all | 66.0 [32.2, 104.3] | 51.4 [25.5, 83.0] | 0.192 [0.120, 0.319] | below 0.29 (95 %) | 10.91 [9.59, 11.61] | G395M 46 [37, 55] | 158.4 / 158 | 2542, 1658 |
   | hd189733b_all | 4.86 [3.60, 7.27] | 4.23 [3.10, 6.58] | 0.197 [0.122, 0.298] | 4.49 [2.17, 8.82] | 9.41 [7.86, 11.13] | F444W 69 [54, 85] | 42.7 / 71 | 3815, 2108 |
   | hatp26b_all | 30.1 [10.5, 65.5] | 26.7 [10.1, 57.6] | 0.371 [0.212, 0.527] | 0.92 [0.36, 2.94] | 9.93 [8.67, 10.94] | NRS2 -81 [-108, -51] | 67.5 / 60 | 1813, 1190 |
   | wasp15b_all | 16.2 [8.4, 39.6] | 16.3 [8.1, 39.9] | 0.558 [0.276, 0.785] | below 3.5 (95 %) | 9.49 [8.20, 11.06] | NRS2 28 [8, 51] | 38.8 / 60 | 2409, 2389 |
@@ -685,7 +686,7 @@ certificates do not quote it.
   - At one end only: a one-sided 95 % limit, if it rules out at least a third of the prior range.
   - Otherwise unconstrained: the 16-84 % range, dashed, with no median.
 - On the ten finished runs that are not to be fitted again [M; corrected values where "Survey: corrected posteriors" has them, else as run]:
-  - S/O is below x3.5 solar on WASP-15b and below x0.43 on WASP-166b, and unconstrained on TOI-1130b, GJ 3470b,
+  - S/O is below x3.5 solar on WASP-15b and below x0.29 on WASP-166b, and unconstrained on TOI-1130b, GJ 3470b,
     HAT-P-30b and NGTS-2b.
   - On TOI-1130b C/O is below 0.79 and total metals are unconstrained. On GJ 3470b total metals are above x25. C/O is
     unconstrained there and on NGTS-2b. C/O is below 0.70 on HAT-P-30b and below 0.53 on HAT-P-1b.
