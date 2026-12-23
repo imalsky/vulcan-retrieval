@@ -2286,8 +2286,8 @@ HPC
   survey rules) are not included.
 - Closed column; lnZ / c_o (and s_o from v5) are exact column-ratio directions; a C/O decrease keeps the column's oxygen
   and an increase adds CH4, so neither moves oxygen out of the column. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
-  temperature: `T_cross_sp` is empty in every config and vulcan-forward refuses a non-empty list (its per-proposal
-  rebuild does not follow them), as upstream's own default is.
+  temperature: `T_cross_sp` is empty in every config, as upstream's own default is. A list turns the hot files on
+  (vulcan-forward 0.43.0).
 - Size of the room-temperature choice [M; posterior rows solved again with every packaged table at each layer's own
   temperature, on a patched engine that agrees with vulcan3's own per-layer route to 0.004 dex and 0.05 ppm on one
   WASP-15b row; hot minus room, in each run's own sigma]:
