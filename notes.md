@@ -2334,9 +2334,9 @@ HPC
   1.0 dex of SO2 near 3e-4 bar with hot H2O; with the retrieved Kzz instead, 0.37 and 0.2. The H2O and CO2 effects on SO2 in one
   row are the same after 1e11 s of integration.
 - Tsai et al. 2021 (VULCAN 2.0) use such files; Tsai et al. 2023 and Powell et al. 2024 left them out of the WASP-39b SO2 models for
-  simplicity (Powell: less than 50 % of the SO2 abundance), and de Gruijter et al. 2024 use room temperature. Decided: the survey moves to hot
-  cross sections. The setting is `T_cross_sp`; the survey cases still leave it empty. Open: the list. Proposed: CO2, H2O, SH,
-  H2S, COS and CS2, with SO2 and NH3 at room temperature; that list has not been run. Cost of all eight: 26 % more CPU time a row [M]; memory in vulcan-forward notes "Hot cross sections", so a
+  simplicity (Powell: less than 50 % of the SO2 abundance), and de Gruijter et al. 2024 use room temperature. The maintainer decided: room
+  temperature for every gas in the survey (`T_cross_sp` empty), the simplest defensible rule and the better data for SO2. It is a stated
+  limitation, not a claim that every hot file is worse. Cost of all eight: 26 % more CPU time a row [M]; memory in vulcan-forward notes "Hot cross sections", so a
   GH200 would hold 396 lanes, not 528 [E].
 - Photolysis grid: every survey case and the survey template bin photolysis at 0.1 nm to 360 nm (`dbin_12trans`), 2 nm
   above, because SH's narrow lines sit at 315-345 nm; `W39b_smoke.yaml` and `W39b_test1.yaml` keep vulcan3's 240 nm on
