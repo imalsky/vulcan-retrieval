@@ -2131,8 +2131,9 @@ HPC
     configs' comments and the files]: the host's own MUSCLES spectrum, else the MUSCLES star nearest in Teff, so
     HD 189733 reads MUSCLES HAT-P-26 and WASP-39 reads MUSCLES TOI-193. That later rule stands (the maintainer decided): no composites.
     Likewise the cloud: the specs give every planet the power law and add one Mie condensate (`powerlaw_mie`) on the
-    five with MIRI data, WASP-39b, HAT-P-12b, WASP-80b and WASP-107b (MgSiO3) and HD 209458b (Mg2SiO4), not the rule
-    above. Against vulcan3's packaged
+    five with MIRI data, MgSiO3 on all of them (the maintainer decided; the survey repository's extensive_methods.md
+    "Clouds" holds the reasons and what Mg2SiO4 does instead). The HD 209458b runs so far used Mg2SiO4. This replaces the
+    rule above. Against vulcan3's packaged
     files (Moses+2011 at r_star 0.805, Tsai+2023 at 0.932), at each case's own stellar radius, the band-integrated
     surface flux is, for HD 189733, 0.18x at 10-121 nm, 0.15x at Lyman alpha, 0.26x at 122-200 nm, 0.63x at
     200-300 nm and 1.27x at 300-400 nm; for WASP-39, 2.4x, 0.65x, 0.65x, 0.69x and 0.72x. The sample was then seventeen planets with data;

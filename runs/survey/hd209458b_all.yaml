@@ -1,4 +1,4 @@
-# HD209458b: groups F322W2, F444W, MIRI, 2.46-9.88 um, under the power-law cloud plus Mg2SiO4_amorph_sol-gel Mie.
+# HD209458b: groups F322W2, F444W, MIRI, 2.46-9.88 um, under the power-law cloud plus MgSiO3_amorph_sol-gel Mie.
 # Groups reduced in house: F322W2, F444W, MIRI.
 # F322W2 cut over 3.90-3.90 um (1 bins), where F444W has the smaller error per unit wavelength
 # MIRI bin at 7.8750 um is more than 5 sigma from its neighbours (kept)
@@ -38,7 +38,7 @@ config:
   cloud_model: powerlaw_mie
   prior_log10kappa_cloud: [-7.0, 1.0]    # cm^2/g at 3.5 um, as the WASP-39b case
   prior_cloud_alpha: [0.0, 12.0]         # 0 grey, 4 Rayleigh-like; 12 as one posterior presses 6, the limit of earlier runs
-  mie_species: Mg2SiO4_amorph_sol-gel                # amorphous forsterite, the material of Chubb et al. 2026
+  mie_species: MgSiO3_amorph_sol-gel                # a silicate cloud, Mg2SiO4 or a mix (Chubb et al. 2026): MgSiO3, the default
   mie_ln_sigma: 0.5                      # the log-normal width of Mullens et al. 2024
   prior_log10X_mie: [-11.0, 0.0]         # log10 mass fraction of the condensate, the range of Dubey et al. 2026
   prior_log10r_mie: [-3.0, 1.0]          # log10 median radius, um: the table's whole range
