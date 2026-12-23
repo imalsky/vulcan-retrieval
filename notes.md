@@ -9,13 +9,13 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
 - Version 0.28.0: the v5 model options (T at a deep level in place of Tint, which v5 used and the survey does not, the
   window on the chemistry grid, `s_o`, a
   free `lnM` and the grey deck; "Design records"), the rejected-draw log and the certificate's derived quantities.
-  pyproject floors: vulcan-forward>=0.41.0 (a warm carbon increase goes in as CH4, so the survey's C/O prior passes 1;
-  0.40.0 took the planet mass as the chemistry's entry `lnM`; 0.39.0 passed the
+  pyproject floors: vulcan-forward>=0.42.0 (overlapping gases are mixed exactly; every run before it carries the older
+  mixing, "Survey: corrected posteriors"; 0.41.0 put a warm carbon increase in as CH4, so the survey's C/O prior passes 1; 0.40.0 took the planet mass as the chemistry's entry `lnM`; 0.39.0 passed the
   k-tables to the evaluators' jit as an argument, so the
   compiled program fits the persistent cache; 0.38.0 is the engine without the H- continuum, which the maintainer decided to remove
   from both repos; 0.37.0 brought the column composition shift of the stage-2 starts, 0.36.0 the aerosol continuum that
-  `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `61d49b6` (0.21.0, not yet
-  released) and vulcan-forward `2dfe7af` (0.41.0, not yet released), jax
+  `cloud_model: mie` passes), vulcan3>=0.21.0. `requirements-hpc.txt` pins vulcan3 `067284d` (0.21.0, not yet
+  released) and vulcan-forward `172e3b8` (0.42.0, not yet released), jax
   0.6.2, exojax 2.6.0 and the stock nautilus-sampler 1.0.6. Latest on TestPyPI [M]:
   vulcan3 0.20.0, vulcan-forward 0.34.0, this repo 0.28.0, jwst-transit-authority 0.73.0.
 - Production: `run_nautilus`, the only sampler, warm starts from a growing anchor set, solver `ffi` (the spec's
@@ -27,8 +27,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
 - The final sulfur survey: 15 specs, `runs/survey/*_all.yaml` with inputs under `data/survey/`, built from the
-  in-house spectra by the paper folder's spec builder (`649e0d2`). Six have finished in their current
-  form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b), all before the gas-overlap fix. The WASP-39b and HD 189733b
+  in-house spectra by the paper folder's spec builder (`649e0d2`). Nine have finished in their current
+  form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b), all before the gas-overlap fix.
+  The numbers to quote are the corrected ones ("Runs", "Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
   withdrew its eight fits under the grey deck (the six planets, `hd189733b_so_wide` and `wasp39b_soss`; "Superseded
@@ -378,6 +379,8 @@ certificates do not quote it.
   done: the report job (species with no opacity table are unchecked) and the forward checks.
 
 ### Survey: hd189733b_all (jobs 143998, 144271)
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0)
+  and without the added NIRCam column error.
 - `runs/survey/hd189733b_all.yaml`: NIRCam F322W2 (46 bins) and F444W (25), the power-law cloud, the mass sampled,
   the F444W offset integrated out (F322W2 the reference), no noise inflation, warm starts, seed 20261209. Code:
   retrieval `624654b` (src clean; the checkout carried uncommitted non-source files), vulcan3 `97a26ed`,
@@ -411,6 +414,9 @@ certificates do not quote it.
   Kzz: this does not explain them.
 
 ### Survey: wasp96b_all (jobs 143996, 144269)
+- Values as run, from before the gas-overlap fix (vulcan-forward 0.42.0) and the SOSS wavelength repair. To be corrected by
+  reweighting when the repaired SOSS spectrum exists; estimated shifts in posterior sigma [M/E, the survey's notes]: S/O +0.01,
+  C/O -0.07, O/H -0.14, Kzz -0.02.
 - `runs/survey/wasp96b_all.yaml`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the
   power-law cloud, the mass sampled, the NRS1 and NRS2 offsets integrated out (NIRISS the reference), no noise
   inflation, warm starts, seed 20261209. Code: retrieval `624654b` (src clean; the checkout carried uncommitted
@@ -506,8 +512,7 @@ certificates do not quote it.
   in the lowest lnKzz decade is partly this rejection.
 
 ### Survey: hatp26b_all, current spec
-- Numbers from before the gas-overlap fix (vulcan-forward 0.42.0). Corrected values are to be added here; the shifts estimated by
-  reweighting, in posterior sigma [M/E, the survey's notes]: S/O -0.07, C/O -0.18, O/H and Kzz 0.0.
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0).
 - `runs/survey/hatp26b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), 2.78-5.13 um, the power-law cloud, the mass sampled, the
   NRS2 offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b` (src clean; the checkout carried uncommitted non-source
   files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`. Two jobs, the second resumed from the checkpoint: 19.7 h of sampling,
@@ -522,8 +527,7 @@ certificates do not quote it.
   rows 27 certify cold, 9 above the posterior's 1 % point. No warning.
 
 ### Survey: wasp15b_all, current spec
-- Numbers from before the gas-overlap fix (vulcan-forward 0.42.0). Corrected values are to be added here; the shifts estimated by
-  reweighting, in posterior sigma [M/E, the survey's notes]: S/O +0.02, C/O -0.08, O/H -0.12, Kzz -0.02.
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0).
 - `runs/survey/wasp15b_all.yaml`: G395H NRS1 (30 bins) and NRS2 (30), 2.78-5.13 um, the power-law cloud, the mass sampled, the
   NRS2 offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b` (src clean; the checkout carried uncommitted non-source
   files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`. Two jobs, the second resumed from the checkpoint: 17.7 h of sampling,
@@ -539,9 +543,9 @@ certificates do not quote it.
   rejected rows 29 certify cold, 10 above the posterior's 1 % point. No warning.
 
 ### Survey: wasp166b_all
-- Numbers from before the gas-overlap fix (vulcan-forward 0.42.0) and the SOSS wavelength
-  repair. Corrected values are to be added here; the shifts estimated by
-  reweighting, in posterior sigma [M/E, the survey's notes]: S/O -0.02, C/O -0.35, O/H -0.10, Kzz -0.03.
+- Values as run, from before the gas-overlap fix (vulcan-forward 0.42.0) and the SOSS wavelength repair. To be corrected by
+  reweighting when the repaired SOSS spectrum exists; estimated shifts in posterior sigma [M/E, the survey's notes]: S/O -0.02,
+  C/O -0.35, O/H -0.10, Kzz -0.03.
 - `runs/survey/wasp166b_all.yaml`: NIRISS SOSS order 1 (101 bins) and G395M NRS1 (58), 1.02-5.12 um, the power-law cloud, the
   mass sampled, the G395M offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b` (src clean; the checkout carried uncommitted non-source
   files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`. Two jobs, the second resumed from the checkpoint: 19.7 h of sampling,
@@ -557,6 +561,8 @@ certificates do not quote it.
   rows 41 certify cold, 16 above the posterior's 1 % point. No warning.
 
 ### Survey: toi1130b_all
+- Values as run, from before the gas-overlap fix (vulcan-forward 0.42.0) and the SOSS wavelength repair. To be corrected by
+  reweighting when the repaired SOSS spectrum exists; estimated shifts in posterior sigma [M/E, the survey's notes]: at most 0.03.
 - `runs/survey/toi1130b_all.yaml`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the power-law
   cloud, the mass sampled, both NIRSpec offsets integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval
   `624654b` (src clean; the checkout carried uncommitted non-source files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`.
@@ -570,9 +576,74 @@ certificates do not quote it.
   the finished runs"].
 - Spot-check [M]: 1460 of 1484 posterior rows certify cold (1.6 % of the weight not; 52 of 76 more certify at 30000 steps), |dlog L|
   median 0.0015 and max 5.47, worst shift +0.066 sigma (Tirr q84), worst chemistry mean +0.022 sigma (c_o); of 100 rejected rows 21
-  certify cold, 10 above the posterior's 1 % point. No warning. The corrected gas overlap and SOSS wavelengths move O/H, C/O, S/O
-  and Kzz by at most 0.03 sigma [M, `scratch/survey_checks/`].
+  certify cold, 10 above the posterior's 1 % point. No warning.
 - The run is kept, with no refit and no wider metallicity prior. Only C/O is reported, below about 0.8 (95 %).
+
+### Survey: gj3470b_all
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0)
+  and without the added NIRCam column error.
+- `runs/survey/gj3470b_all.yaml` as of retrieval `624654b`: NIRCam F322W2 (46 bins) and F444W (25), the power-law cloud, the
+  mass sampled, the F444W offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b` (src
+  clean; the checkout carried uncommitted non-source files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`.
+- Result [M, its certificate]: 91,872 calls, n_eff 3201, logZ_box 595.290, T-P out 2.3 %, in-window rejected 5.2 % (0.02 %
+  stalled, none non-finite); 56 % of cold draws certified. Posterior (16/50/84 %, `derived`): O/H 180 [85, 258] x solar, total
+  metals 162 [81, 239], C/O 0.426 [0.185, 0.728], S/O x0.45 [0.05, 2.25] solar, log10 Kzz 10.05 [8.83, 11.36], Tint 322
+  [178, 461] K, F444W offset -45 [-65, -26] ppm. Best fit at the quoted errors: chi-square 43.2 for 71 bins (p 0.996; F322W2
+  30.9 / 46, F444W 12.3 / 25). Lowest Kzz bin: 60.9 % rejected, 1e-4 of the weight.
+- O/H piles up at the 300 x ceiling: a soft lower limit, never a value (the survey's notes "Weight at extreme sulfur").
+- Spot-check [M]: 1480 of 1484 posterior rows certify cold (18 of them at 30000 steps; 0.3 % of the weight does not), |dlog L|
+  median 0.0061 and max 17.9, worst shift +0.007 sigma (log10kappa_cloud q50), worst chemistry mean +0.008 sigma (c_o); of 100
+  rejected rows 34 certify cold, 14 above the posterior's 1 % point. No warning.
+
+### Survey: hatp30b_all
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0).
+- `runs/survey/hatp30b_all.yaml` as of retrieval `624654b`: G395H NRS1 (30 bins) and NRS2 (30), the power-law cloud, the mass sampled,
+  the NRS2 offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b`, vulcan3 `97a26ed`,
+  vulcan-forward `dbcb1fe`.
+- Result [M, its certificate]: 101,376 calls, n_eff 3064, logZ_box 479.030, T-P out 4.9 %, in-window rejected 4.7 %; 43 % of cold
+  draws certified. Posterior (16/50/84 %, `derived`): O/H 2.70 [0.67, 45.9] x solar, total metals 2.46 [0.55, 38.7], C/O 0.201
+  [0.057, 0.540], S/O x0.88 [0.06, 9.6] solar, log10 Kzz 10.04 [8.06, 11.49], Tint 358 [177, 588] K, NRS2 offset -20 [-88, 21]
+  ppm. Best fit at the quoted errors: chi-square 50.8 for 60 bins (p 0.80; NRS1 29.1 / 30, NRS2 21.7 / 30). Lowest Kzz bin:
+  16.0 % rejected, 0.075 of the weight.
+- O/H has a second mode near 120 x solar, so its upper bound is set by how much weight that mode holds.
+- Spot-check [M]: 1476 of 1484 posterior rows certify cold (28 of them at 30000 steps; 0.5 % of the weight does not), |dlog L|
+  median 0.0015 and max 1.00, worst shift +0.015 sigma (lnZ q84), worst chemistry mean +0.004 sigma (lnZ); of 100 rejected rows 41
+  certify cold, 13 above the posterior's 1 % point. No warning.
+
+### Survey: hatp1b_all
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0).
+- `runs/survey/hatp1b_all.yaml` as of retrieval `624654b`: G395H NRS1 (30 bins) and NRS2 (30), the power-law cloud, the mass sampled,
+  the NRS2 offset integrated out, no noise inflation, warm starts, seed 20261209. Code: retrieval `624654b`, vulcan3 `97a26ed`,
+  vulcan-forward `dbcb1fe`.
+- Result [M, its certificate]: 110,880 calls, n_eff 3306, logZ_box 498.131, T-P out 4.4 %, in-window rejected 4.1 %; 48 % of cold
+  draws certified. Posterior (16/50/84 %, `derived`): O/H 3.81 [2.82, 6.55] x solar, total metals 3.60 [2.63, 5.74], C/O 0.282
+  [0.138, 0.450], S/O x4.73 [0.30, 10.3] solar, log10 Kzz 9.58 [7.60, 11.26], Tint 353 [187, 558] K, NRS2 offset +13 [-14, 42]
+  ppm. Best fit at the quoted errors: chi-square 43.0 for 60 bins (p 0.95; NRS1 24.1 / 30, NRS2 18.9 / 30). Lowest Kzz bin:
+  18.2 % rejected, 0.129 of the weight.
+- Spot-check [M]: 1405 of 1484 posterior rows certify cold (28 of them at 30000 steps; 5.3 % of the weight does not), |dlog L|
+  median 0.0027 and max 3.20, worst shift +0.014 sigma (cloud_alpha q84), worst chemistry mean -0.005 sigma (lnKzz); of 100 rejected
+  rows 44 certify cold, 17 above the posterior's 1 % point. No warning.
+
+### Survey: corrected posteriors
+- A finished run is corrected, not refitted, when it passes the rule in the survey's notes ("What the corrected code and spectra do
+  to the runs"): every saved row gets its spectrum again from its saved chemistry with vulcan-forward 0.42.0, and its likelihood
+  with the current spec's spectra; the row keeps the sampler's weight times the ratio of the two likelihoods, the largest ratios
+  Pareto-smoothed. No chemistry is solved again. The run's files stay as they were; the corrected set is a folder of its own
+  (`<case>_corrected/run/`, readable by `nautilus_report`'s readers, with `correction.json` in place of the certificate).
+- Corrected so far [M; 16/50/84 %; ESS is the effective rows, before and after]. The photolysis grid is the runs' own, 2 nm above
+  240 nm; the finer grid, 2 nm from 360 nm, is not in these numbers and moves them by at most 0.1 sigma. Nor are UV cross sections at the
+  layers' temperature.
+
+  | Run | O/H, x solar | Total metals, x solar | C/O | S/O, x solar | log10 Kzz | Offset, ppm | Best chi-square / bins | ESS |
+  |---|---|---|---|---|---|---|---|---|
+  | hd189733b_all | 4.86 [3.60, 7.27] | 4.23 [3.10, 6.58] | 0.197 [0.122, 0.298] | 4.49 [2.17, 8.82] | 9.41 [7.86, 11.13] | F444W 69 [54, 85] | 42.7 / 71 | 3815, 2108 |
+  | hatp26b_all | 30.1 [10.5, 65.5] | 26.7 [10.1, 57.6] | 0.371 [0.212, 0.527] | 0.92 [0.36, 2.94] | 9.93 [8.67, 10.94] | NRS2 -81 [-108, -51] | 67.5 / 60 | 1813, 1190 |
+  | wasp15b_all | 16.2 [8.4, 39.6] | 16.3 [8.1, 39.9] | 0.558 [0.276, 0.785] | below 3.5 (95 %) | 9.49 [8.20, 11.06] | NRS2 28 [8, 51] | 38.8 / 60 | 2409, 2389 |
+  | gj3470b_all | 169 [69, 253] | 156 [71, 239]; quote above 25 (95 %) | 0.484 [0.210, 0.762], unconstrained | 0.55 [0.06, 2.49], unconstrained | 10.05 [8.86, 11.33] | F444W -47 [-66, -26] | 43.1 / 71 | 1402, 1135 |
+  | hatp30b_all | 2.62 [0.74, 15.8] | 2.36 [0.62, 14.0] | below 0.70 (95 %) | 1.23 [0.07, 10.8], unconstrained | 10.06 [7.95, 11.51] | NRS2 -21 [-80, 20] | 49.0 / 60 | 2227, 2100 |
+  | hatp1b_all | 3.61 [2.65, 6.81] | 3.34 [2.46, 5.65] | 0.263 [0.123, 0.428], quote below 0.53 (95 %) | 4.16 [0.19, 9.82] | 9.61 [7.54, 11.30] | NRS2 11 [-16, 41] | 44.5 / 60 | 2287, 1900 |
+- The best chi-square is the best saved row with its radius and offsets refitted. HD 189733b's fell from 54.0 because its F322W2 and
+  F444W errors now hold the detector-column part [I].
 
 ### Survey: measured, limit or unconstrained
 - One rule for every planet in the figure of our values against published ones, on C/O, total metals and S/O. Take the
@@ -580,11 +651,14 @@ certificates do not quote it.
   - Above 0.25 at neither end: measured, drawn as the median with its 16-84 % range.
   - At one end only: a one-sided 95 % limit, if it rules out at least a third of the prior range.
   - Otherwise unconstrained: the 16-84 % range, dashed, with no median.
-- On the six finished runs of the current specs, before the gas-overlap fix [M, from each `nautilus_posterior.npz`; the certificates agree]:
-  - S/O is below x3.3 solar on WASP-15b and below x0.43 on WASP-166b, and unconstrained on TOI-1130b.
-  - On TOI-1130b C/O is below 0.79 and total metals are unconstrained.
-  - The rest is measured. For S/O: WASP-96b x0.57 [0.10, 2.07], HD 189733b x4.5 [2.5, 7.9], HAT-P-26b x0.92 [0.37, 2.88].
-- The cuts are choices. The six runs' edge densities are all below 0.17 or above 0.44, so any cut between gives the same
+- On the nine finished runs [M; corrected values where "Survey: corrected posteriors" has them, else as run]:
+  - S/O is below x3.5 solar on WASP-15b and below x0.43 on WASP-166b, and unconstrained on TOI-1130b, GJ 3470b and
+    HAT-P-30b.
+  - On TOI-1130b C/O is below 0.79 and total metals are unconstrained. On GJ 3470b total metals are above x25 and C/O is
+    unconstrained. C/O is below 0.70 on HAT-P-30b and below 0.53 on HAT-P-1b.
+  - The rest is measured. For S/O: WASP-96b x0.57 [0.10, 2.07], HD 189733b x4.5 [2.2, 8.8], HAT-P-26b x0.92 [0.36, 2.94], HAT-P-1b
+    x4.2 [0.19, 9.8].
+- The cuts are choices. The first six runs' edge densities, as run, are all below 0.17 or above 0.44, so any cut between gives the same
   figure. Two calls are close: WASP-96b's S/O (0.15 at the low end) and TOI-1130b's C/O (rules out 35 % of the prior).
 
 ### Survey: the grey-deck fits (withdrawn)
