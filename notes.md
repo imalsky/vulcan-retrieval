@@ -662,8 +662,8 @@ certificates do not quote it.
   (`<case>_corrected/run/`, readable by `nautilus_report`'s readers, with `correction.json` in place of the certificate).
 - Corrected so far [M; 16/50/84 %; ESS is the effective rows, before and after]. The photolysis grid is the runs' own, 2 nm above
   240 nm; the finer grid, 2 nm from 360 nm, is not in these numbers and moves them by at most 0.1 sigma. Nor are UV cross sections at the
-  layers' temperature, at most 0.37 sigma on these planets ("Physics assumptions and limitations"), WASP-166b excepted: its shift is not
-  settled.
+  layers' temperature: at most 0.33 sigma on these planets, and each still passes the rule with them, except HAT-P-1b, whose few rows that
+  survive them ask for a new fit (the survey's notes, "What the corrected code and spectra do to the runs").
 
   | Run | O/H, x solar | Total metals, x solar | C/O | S/O, x solar | log10 Kzz | Offset, ppm | Best chi-square / bins | ESS |
   |---|---|---|---|---|---|---|---|---|
@@ -2290,31 +2290,45 @@ HPC
   and an increase adds CH4, so neither moves oxygen out of the column. Everything is rebuilt per proposal. The UV cross sections are the room-temperature files at every
   temperature: `T_cross_sp` is empty in every config, as upstream's own default is. A list turns the hot files on
   (vulcan-forward 0.43.0).
-- Size of the room-temperature choice [M; posterior rows solved again with every packaged table at each layer's own
-  temperature, on a patched engine that agrees with vulcan3's own per-layer route to 0.004 dex and 0.05 ppm on one
-  WASP-15b row; hot minus room, in each run's own sigma]:
+- Size of the room-temperature choice [M; posterior rows solved again at both settings, `T_cross_sp` empty and with all eight gases
+  that have hot files (CO2, H2O, SH, H2S, SO2, COS, CS2, NH3); hot minus room, in each run's own sigma; k is the Pareto
+  shape of the largest weights]:
 
-  | Planet | Rows (effective) | O/H | C/O | S/O | Kzz | T_irr |
-  |---|---|---|---|---|---|---|
-  | WASP-15b | 85 (51) | +0.04 ± 0.08 | +0.15 ± 0.08 | +0.06 ± 0.10 | -0.04 ± 0.10 | +0.34 ± 0.09 |
-  | WASP-96b | 27 (24) | -0.14 ± 0.07 | +0.19 ± 0.06 | +0.24 ± 0.08 | +0.05 ± 0.05 | +0.27 ± 0.07 |
-  | HAT-P-26b | 90 (31) | -0.20 ± 0.15 | +0.06 ± 0.10 | +0.08 ± 0.10 | +0.27 ± 0.09 | +0.27 ± 0.13 |
-  | HD 189733b | 18 (17) | +0.05 ± 0.05 | -0.01 ± 0.05 | -0.09 ± 0.05 | +0.11 ± 0.06 | -0.10 ± 0.06 |
-  | HAT-P-30b | 60 (27) | +0.13 ± 0.15 | -0.06 ± 0.15 | -0.03 ± 0.09 | +0.10 ± 0.06 | -0.31 ± 0.11 |
-  | HD 209458b | 63 (59) | -0.06 ± 0.05 | +0.06 ± 0.04 | +0.10 ± 0.04 | -0.02 ± 0.04 | 0.00 ± 0.05 |
-  | HAT-P-1b | 48 (24) | +0.11 ± 0.13 | +0.30 ± 0.12 | +0.16 ± 0.11 | +0.01 ± 0.11 | +0.03 ± 0.11 |
-  | NGTS-2b | 45 (27) | +0.12 ± 0.12 | -0.24 ± 0.11 | +0.37 ± 0.08 | -0.04 ± 0.13 | -0.15 ± 0.09 |
-  | WASP-80b | 93 (64) | +0.09 ± 0.05 | -0.18 ± 0.14 | -0.17 ± 0.09 | +0.18 ± 0.06 | +0.12 ± 0.12 |
-  | HAT-P-12b (unfinished run) | 55 (27) | -0.12 ± 0.17 | +0.03 ± 0.11 | -0.57 ± 0.14 | -0.59 ± 0.22 | -0.13 ± 0.16 |
+  | Planet | Rows (effective) | k | O/H | C/O | S/O | Kzz | T_irr |
+  |---|---|---|---|---|---|---|---|
+  | HAT-P-12b (stand-in rows) | 410 (201) | 0.87 | -0.14 ± 0.07 | -0.07 ± 0.05 | -0.58 ± 0.08 | -0.34 ± 0.08 | +0.03 ± 0.05 |
+  | WASP-166b | 382 (80) | 0.64 | -0.08 ± 0.07 | +0.33 ± 0.10 | +0.04 ± 0.06 | -0.08 ± 0.08 | +0.11 ± 0.08 |
+  | WASP-15b | 211 (126) | 0.32 | -0.02 ± 0.05 | +0.16 ± 0.05 | +0.12 ± 0.06 | -0.07 ± 0.05 | +0.33 ± 0.05 |
+  | HAT-P-30b | 188 (89) | 0.61 | +0.17 ± 0.09 | -0.14 ± 0.07 | -0.03 ± 0.07 | +0.09 ± 0.06 | -0.27 ± 0.06 |
+  | NGTS-2b | 164 (83) | 0.47 | +0.11 ± 0.09 | -0.12 ± 0.07 | +0.24 ± 0.05 | -0.06 ± 0.07 | -0.18 ± 0.05 |
+  | WASP-96b | 154 (137) | 0.38 | -0.06 ± 0.03 | +0.12 ± 0.03 | +0.18 ± 0.03 | -0.05 ± 0.03 | +0.24 ± 0.03 |
+  | HD 209458b (unfinished run) | 186 (131) | 0.73 | -0.21 ± 0.07 | +0.11 ± 0.03 | +0.20 ± 0.06 | -0.06 ± 0.03 | -0.06 ± 0.03 |
+  | HAT-P-26b | 221 (70) | 0.49 | -0.19 ± 0.10 | -0.08 ± 0.10 | -0.04 ± 0.07 | +0.17 ± 0.06 | +0.17 ± 0.08 |
+  | WASP-80b | 219 (165) | 0.58 | +0.11 ± 0.03 | -0.05 ± 0.05 | -0.07 ± 0.05 | +0.15 ± 0.03 | +0.07 ± 0.06 |
+  | HD 189733b | 153 (139) | 0.25 | -0.02 ± 0.03 | 0.00 ± 0.02 | -0.07 ± 0.03 | +0.09 ± 0.03 | -0.06 ± 0.03 |
+  | GJ 3470b | 42 (41) | 0.50 | +0.04 ± 0.05 | 0.00 ± 0.01 | -0.01 ± 0.02 | 0.00 ± 0.02 | -0.01 ± 0.02 |
+  | TOI-1130b | 37 (37) | 0.58 | +0.02 ± 0.01 | -0.02 ± 0.01 | -0.04 ± 0.02 | 0.00 ± 0.02 | -0.01 ± 0.02 |
 
-  TOI-1130b moves by 0.02 (9 rows) and GJ 3470b by 0.01 (14). WASP-166b is not settled (43 rows, 16 effective). WASP-39b
-  (15 rows, 3 effective) and WASP-107b (9, 1) change too much to reweight and need a fit: WASP-39b's mean spectrum moves by -86 to +102 ppm, the
-  CO2 band at 4.3 um down and the SO2 band at 4.0 um by -32 to +415 ppm in single rows. CO2 photolysis past 200 nm drives
-  the first, H2O photolysis most of the second; SH gives at most 90 ppm in a WASP-39b row, COS, CS2 and NH3 under 3 ppm.
-  The hot H2O table is weak: between 573 and 1540 K it covers only 190-215 nm, and its rate may be off by 2-3 times
-  [E]. Tsai et al. 2021 (VULCAN 2.0) use such tables; Tsai et al. 2023 left them out for the WASP-39b SO2 models. Decided: the
-  survey moves CO2, H2O and SH to each layer's temperature. The engine's setting for it is `T_cross_sp`; the survey
-  cases still leave it empty, until the comparison of all 15 planets has been read.
+  WASP-39b (359 rows, 11 effective, k 1.35), WASP-107b (307, 2, k 2.35) and HAT-P-1b (314, 2, k 1.01) cannot be reweighted and
+  need a fit. On HAT-P-1b one row of 314 holds 74 % of the weight: hot data favors a corner of the posterior with high O/H and
+  Kzz that the rows barely sample. WASP-39b's mean spectrum moves by -104 to +56 ppm, up to 491 ppm in single rows.
+- Which hot gases matter [M; largest change of a row's spectrum, median over the rows solved at all three settings]: CO2, H2O and
+  SH alone change it by 117 ppm on WASP-39b, 10 on WASP-107b, 11 on HAT-P-12b and 13 on HAT-P-26b; the other five add 29, 24, 30
+  and 32. One gas at a time, SO2 is most of that on HAT-P-26b and WASP-107b, H2S on HAT-P-12b. So the three-gas list
+  is not enough on the cooler planets. On WASP-39b CO2 lowers its own band at 4.3 um and H2O raises SO2.
+- Limits of the hot files. SO2 has one, at 800 K, with 12 points 10 to 20 nm apart from 190 nm (Hippler 1988). H2O between 573 and
+  1540 K covers only 190-215 nm, and its rate may be off by 2-3 times [E]; reading only the cooler or only the hotter side of that
+  gap moves a WASP-39b row by 9 or 22 ppm (median; at most 117 and 291), WASP-107b's by 4 or 1, WASP-15b's by about 1 [M].
+- Why WASP-39b reacts more than the published models [M, native vulcan3 solves with single ingredients exchanged]. Its retrieved
+  upper atmosphere is at 610-650 K at 1e-5 bar, against 784 K in the 2023 model intercomparison's evening profile. Hot CO2 files raise the
+  CO2 photolysis rate there by 500 times or more in both. At 784 K, OH + CO remakes CO2 about ten times faster than that; at 620 K it is far slower,
+  so CO2 falls. The published model with the retrieved temperatures loses 0.69 dex of CO2 near 1e-6 bar and gains
+  1.0 dex of SO2 near 3e-4 bar with hot H2O; with the retrieved Kzz instead, 0.37 and 0.2. The H2O and CO2 effects on SO2 in one
+  row are the same after 1e11 s of integration.
+- Tsai et al. 2021 (VULCAN 2.0) use such files; Tsai et al. 2023 left them out for the WASP-39b SO2 models. Decided: the survey moves to hot
+  cross sections. The setting is `T_cross_sp`; the survey cases still leave it empty. Open: whether the list is CO2, H2O and
+  SH or all eight. Cost of all eight: 26 % more CPU time a row [M]; memory in vulcan-forward notes "Hot cross sections", so a
+  GH200 would hold 396 lanes, not 528 [E].
 - Photolysis grid: every survey case and the survey template bin photolysis at 0.1 nm to 360 nm (`dbin_12trans`), 2 nm
   above, because SH's narrow lines sit at 315-345 nm; `W39b_smoke.yaml` and `W39b_test1.yaml` keep vulcan3's 240 nm on
   purpose. Effect on the finished runs, by solving posterior rows again on both grids and reweighting [M; shift in each
