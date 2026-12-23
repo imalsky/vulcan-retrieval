@@ -414,10 +414,9 @@ certificates do not quote it.
   Kzz: this does not explain them.
 
 ### Survey: wasp96b_all (jobs 143996, 144269)
-- Values as run, from before the gas-overlap fix (vulcan-forward 0.42.0) and the SOSS wavelength repair. To be corrected by
-  reweighting when the repaired SOSS spectrum exists; estimated shifts in posterior sigma [M/E, the survey's notes]: S/O +0.01,
-  C/O -0.07, O/H -0.14, Kzz -0.02.
-- `runs/survey/wasp96b_all.yaml`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the
+- Values as run, superseded by "Survey: corrected posteriors": from before the gas-overlap fix (vulcan-forward 0.42.0) and the
+  SOSS wavelength repair, and with the helium bin at 1.0806-1.0914 um.
+- `runs/survey/wasp96b_all.yaml` as of retrieval `624654b`: NIRISS SOSS order 1 (99 bins), G395H NRS1 (30) and NRS2 (30), 1.02-5.13 um, the
   power-law cloud, the mass sampled, the NRS1 and NRS2 offsets integrated out (NIRISS the reference), no noise
   inflation, warm starts, seed 20261209. Code: retrieval `624654b` (src clean; the checkout carried uncommitted
   non-source files), vulcan3 `97a26ed`, vulcan-forward `dbcb1fe`. Two jobs, the second resumed from the checkpoint;
@@ -668,6 +667,7 @@ certificates do not quote it.
 
   | Run | O/H, x solar | Total metals, x solar | C/O | S/O, x solar | log10 Kzz | Offset, ppm | Best chi-square / bins | ESS |
   |---|---|---|---|---|---|---|---|---|
+  | wasp96b_all | 17.3 [10.7, 28.5] | 16.2 [9.9, 26.7] | 0.439 [0.265, 0.600] | 0.52 [0.10, 1.95] | 10.81 [9.45, 11.52] | NRS1 56 [19, 93], NRS2 40 [-14, 98] | 165.1 / 158 | 2797, 2522 |
   | hd189733b_all | 4.86 [3.60, 7.27] | 4.23 [3.10, 6.58] | 0.197 [0.122, 0.298] | 4.49 [2.17, 8.82] | 9.41 [7.86, 11.13] | F444W 69 [54, 85] | 42.7 / 71 | 3815, 2108 |
   | hatp26b_all | 30.1 [10.5, 65.5] | 26.7 [10.1, 57.6] | 0.371 [0.212, 0.527] | 0.92 [0.36, 2.94] | 9.93 [8.67, 10.94] | NRS2 -81 [-108, -51] | 67.5 / 60 | 1813, 1190 |
   | wasp15b_all | 16.2 [8.4, 39.6] | 16.3 [8.1, 39.9] | 0.558 [0.276, 0.785] | below 3.5 (95 %) | 9.49 [8.20, 11.06] | NRS2 28 [8, 51] | 38.8 / 60 | 2409, 2389 |
@@ -689,10 +689,10 @@ certificates do not quote it.
     HAT-P-30b and NGTS-2b.
   - On TOI-1130b C/O is below 0.79 and total metals are unconstrained. On GJ 3470b total metals are above x25. C/O is
     unconstrained there and on NGTS-2b. C/O is below 0.70 on HAT-P-30b and below 0.53 on HAT-P-1b.
-  - The rest is measured. For S/O: WASP-96b x0.57 [0.10, 2.07], HD 189733b x4.5 [2.2, 8.8], HAT-P-26b x0.92 [0.36, 2.94], HAT-P-1b
+  - The rest is measured. For S/O: WASP-96b x0.52 [0.10, 1.95], HD 189733b x4.5 [2.2, 8.8], HAT-P-26b x0.92 [0.36, 2.94], HAT-P-1b
     x4.2 [0.19, 9.8].
 - The cuts are choices. The first six runs' edge densities, as run, are all below 0.17 or above 0.44, so any cut between gives the same
-  figure. Two calls are close: WASP-96b's S/O (0.15 at the low end) and TOI-1130b's C/O (rules out 35 % of the prior).
+  figure. Two calls are close: WASP-96b's S/O (0.15 at the low end, 0.17 corrected) and TOI-1130b's C/O (rules out 35 % of the prior).
 
 ### Survey: the grey-deck fits (withdrawn)
 - Eight fits of the second campaign's model, 10 sampled parameters, at vulcan3 `9f75015` and vulcan-forward `f7aca28`,
