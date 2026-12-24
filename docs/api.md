@@ -28,7 +28,7 @@ Run every command from the repository root.
 | `python -m retrieval_framework.validate_env <project_root>` | `--require-gpu`: fail unless JAX runs on a GPU. `--spec <file>`: the spec whose inputs to check, default `runs/w39b_smc_retrieval/wasp39_test1.yaml`. | Checks the environment and prints one line per check. Exit 0 when all pass, 1 otherwise. `<project_root>` holds `vulcan-retrieval`, `vulcan-forward` and the vulcan3 checkout, named `VULCAN3` or `VULCAN-JAX`. |
 | `python -m retrieval_framework.run_setup <spec>` | `--digest D`: refuse a spec whose `spec_digest` is no longer `D`. | Prints the runtime block as shell `export` and `unset` lines. The NAS job runs it. |
 | `python -m retrieval_framework.stellar --cdbs <dir>` | `--out <file>`: default `data/stellar/` of the data tree. | Builds the stellar grid from the reference atlases' `grid/phoenix` folder, once. |
-| `python tools/submit.py <spec> [<spec> ...]` | `--nodes N`: nodes in the job, 1 to `QUEUE_NODES`, at most one per spec. `--resume`. `--dry-run`: print the qsub line and submit nothing. | NAS only. Checks every spec and its inputs, builds the qsub line, submits and records it in each `<out_dir>/jobs/jobs.txt`. Needs `PBS_GROUP`. |
+| `python tools/submit.py <spec> [<spec> ...]` | `--nodes N`: nodes in the job, 1 to `QUEUE_NODES`, at most one per spec. `--queue gpu_long` or `gpu_normal`: the GH200 queue, `gpu_long` unless given. `--resume`. `--dry-run`: print the qsub line and submit nothing. | NAS only. Checks every spec and its inputs, builds the qsub line, submits and records it in each `<out_dir>/jobs/jobs.txt`. Needs `PBS_GROUP`. |
 
 ## Load a spec
 

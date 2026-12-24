@@ -27,24 +27,14 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   wasp39_test1). WASP-107b ("Design records"): three finished runs ("Runs", w107b), specs and inputs removed; their
   certificates lack the report's fixed Kzz block, so the "Runs" Kzz numbers are hand-derived.
 - The final sulfur survey: 15 specs, `runs/survey/*_all.yaml` with inputs under `data/survey/`, built from the
-  in-house spectra by the paper folder's spec builder (`649e0d2`). Eleven have finished in their current
-  form ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
-  The files now hold settings of the coming full rerun (cloud slope to 12, a 20 h governor): a finished run's settings are its own `spec.yaml`.
+  in-house spectra by the paper folder's spec builder. Eleven fits have finished, on the
+  in-house spectra before the full rerun and earlier versions of the files ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
+  A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
+  20 h governor (68 h for HAT-P-12b and WASP-107b), and 12 carry the spectra of the full rerun of the reductions (`adfe894`); HD 189733b,
+  HAT-P-1b and HD 209458b still carry the earlier ones. No fit has run on the new spectra.
   The numbers to quote are the corrected ones ("Runs", "Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
-- The sulfur survey (`runs/survey/`; "Design records", sulfur survey case): one fit of it stands. The maintainer
-  withdrew its eight fits under the grey deck (the six planets, `hd189733b_so_wide` and `wasp39b_soss`; "Superseded
-  designs", the grey-deck survey fits): the deck has no slope, and on the one planet fitted under both clouds the cloud
-  law alone moved S/O from x0.17 to x2.70 ("Runs", wasp39b_soss_powerlaw). That sloped-cloud fit of WASP-39b is the one
-  that stands; its report job and forward checks are owed. The HD 189733b fit under the power-law cloud
-  (`runs/survey/hd189733b_so_wide_powerlaw.yaml`, NAS job 132749; "Design records", the HD 189733b cloud test) was
-  stopped after 17 min, inside its first batch, and has no result [M, `qstat`, its run.log]; its output folder (1.4 MB)
-  is still on the NAS. The withdrawn runs' posterior, certificate, logs and checkpoint are kept on the NAS without their
-  `anchors/`, so a report rebuilt there has no conditioning map. The maintainer's later design, the sulfur census
-  ("Design records"), has started: its HD 189733b run finished and its WASP-39b run stopped at the wall budget, unfinished ("Runs", job
-  140338), both from one NAS checkout that is behind main. A `--resume` of the WASP-39b run needs that checkout as
-  it is: the target digest changed after it (`manifest_version` 14).
-  The measurement owed on their posteriors is in todo (two steady states).
+- The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
 - Network: the case's vulcan3 config names it (`network`, `atom_list`; no default), and every shipped case names the
   2025 SNCHO file (93 species). Every run up to v5 and the three WASP-107b runs solved the 2021
   `SNCHO_photo_network.txt` (89). Their config.json holds chemistry settings the run file set then, so the report and
@@ -445,8 +435,8 @@ certificates do not quote it.
   An outside review of the same files, asked without these results, finds the same shifts (O/H +0.28 sd, S/O -0.25) and
   asks for a rerun under 0-12 before publication. With the field-star wavelengths cut (1.3-1.7 and 2.05-2.21 um, 35
   bins) slope 6 beats 4 by 0.8 instead of 2.9 and lnZ moves +0.37 sd, s_o -0.29 [M, `mask.py` on the same grid].
-  The maintainer decided: every survey planet has the same priors, so the limit is 6 for all now, with these shifts stated, and 12 for
-  all 15 at the next full rerun.
+  The maintainer decided: every survey planet has the same priors, so the finished runs keep the limit of 6, with these shifts stated, and
+  all 15 files now take 12 (`7aaaeb9`).
 - Published slope priors, gamma = -cloud_alpha [M, the papers' text]: uniform -20 to 2 in MacDonald & Madhusudhan 2017
   (arXiv:1701.01113), Pinhas et al. 2019 (arXiv:1811.00011) and Dubey et al. 2026 (arXiv:2611.26548; there only on
   HAT-P-18b, K2-18b and WASP-39b, a grey deck on most others); on WASP-96b -5 to 5 (Radica et al. 2026,
@@ -658,7 +648,7 @@ certificates do not quote it.
 ### Survey: corrected posteriors
 - A finished run is corrected, not refitted, when it passes the rule in the survey's notes ("What the corrected code and spectra do
   to the runs"): every saved row gets its spectrum again from its saved chemistry with vulcan-forward 0.42.0, and its likelihood
-  with the current spec's spectra; the row keeps the sampler's weight times the ratio of the two likelihoods, the largest ratios
+  with the spec's spectra at the time of the correction (the reductions before the full rerun); the row keeps the sampler's weight times the ratio of the two likelihoods, the largest ratios
   Pareto-smoothed. No chemistry is solved again. The run's files stay as they were; the corrected set is a folder of its own
   (`<case>_corrected/run/`, readable by `nautilus_report`'s readers, with `correction.json` in place of the certificate).
 - Corrected so far [M; 16/50/84 %; ESS is the effective rows, before and after]. The photolysis grid is the runs' own, 2 nm above
@@ -1065,7 +1055,7 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   reference either: of the rows the warm run kept and the cold solve lost, 69 and 14 ended cold at step zero and 104 and
   51 at the cap, at a warm log L like the others'.
 - Decided by the maintainer: the survey runs warm, 1000 live points, cap 10000 and n_eff 3000 ("Sampler"; the first
-  campaign ran at cap 5000 and n_eff 5000), one 46 h job per planet; a
+  campaign ran at cap 5000 and n_eff 5000), one job per planet ("HPC (NAS GH200) and daw", Queues); a
   run the wall budget stops once every shell is sampled again after exploration writes the posterior it has (`finished:
   false`), which at the first campaign's rates is WASP-39b near n_eff 3,700. A warm solve starts from the nearest anchor
   whose start is physical. The maintainer replaced the post-run warm-against-cold check (`e2e_check.py warmcold`, which
@@ -1220,7 +1210,7 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   `scratch/two_state/`]: each column continued at its own theta for 8,000-10,000 more accepted steps (7-25x its model
   time, to 1e8-4e10 s) recertifies and moves at most 0.02 dex in any cell above 1e-8 of the gas, and the largest gap
   between the pair stays 4.66, 2.80, 0.80 and 8.38 dex; the depth gap stays 38.8, 54.0, 69.4 and 54.1 ppm (each column's
-  depth moves 0.01-0.19 ppm). Which state a draw gets depends on its start (todo, two steady states). Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
+  depth moves 0.01-0.19 ppm). Which state a draw gets depends on its start. Among the 8 rows with cold log L above -3000: median 0.23, max 1.49. Not
   like-for-like with the posterior-weighted figures above; a comparison on posterior-like rows is not done.
 
 ## HPC (NAS GH200) and daw
@@ -1231,7 +1221,7 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
   submits to `gpu_long` unless `--queue gpu_normal` is given; survey planets go one per job on `gpu_normal` with a
   20 h governor, resumed until finished (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
-  WASP-107b on `gpu_long`; each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
+  WASP-107b on `gpu_long` (set in their files, to be confirmed at launch); each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
   `gpu_long` one for at most 72 h, a 68 h governor (the maintainer decided; `submit.py` refuses more). Limits [M, `qstat -Qf` and `pbsnodes -a` on a front end]:
   `gpu_long` runs 2 jobs per user and 8 in all, with at most 8 nodes in a job; `gpu_normal` shows no per-user run limit
   and takes 100 nodes in a job; `gpu_devel` takes 2 queued jobs per user and 2 nodes. Every GH200 node holds one GPU and
@@ -1431,7 +1421,7 @@ HPC
   errors, after Holmberg & Madhusudhan 2023 (MNRAS 524, 377, section 6.3). The survey's spec builder measures it from light-curve
   residuals; its reasons, tests and numbers are in the survey's notes.md "Error matrix from the light-curve residuals". Here the matrix is
   zero between groups, an inflation scales it whole, and it enters the target digest, so a checkpoint of independent bins is not resumed.
-  HAT-P-12b's file still says `null`: it is built again once its MIRI comparison is accepted. An independent review with its own code
+  All 15 files name their matrix. An independent review with its own code
   found the marginal likelihood equal to a brute-force integral to 7e-7 and the matrices of 14 cases equal to its own to 5e-7 [M].
   Known limit: `validation/e2e_check.py` still sums its `D_sigma` over independent bins, up to 1.42 times too small on HD 209458b [M,
   the review]; its log L gate uses the run's likelihood.
@@ -2128,7 +2118,7 @@ HPC
     et al. 2024, arXiv:2311.12515, its supplementary table 3); WASP-39b no known aerosol
     feature ("Literature (WASP-39b comparison set)" [I]). The feature
     overlaps SO2's 8.7 um band, and under the power-law cloud the model left a +300 to +630 ppm excess at 6.5-11 um
-    on WASP-107b ("Design records", WASP-107b case). The cloud rule (the maintainer decided): the power-law cloud
+    on WASP-107b ("Design records", WASP-107b case). The first cloud rule (the maintainer decided; replaced below): the power-law cloud
     for every planet, and `mie` in its place only where the planet's own MIRI paper reports a silicate feature, with
     that paper's material: WASP-17b SiO2 (since dropped), HD 209458b Mg2SiO4, and WASP-107b MgSiO3, the best-ranked material with a
     table here, with its MIRI data in (Dubey et al. leave them out); WASP-39b and HAT-P-12b keep the power law.
@@ -2160,7 +2150,7 @@ HPC
     files (Moses+2011 at r_star 0.805, Tsai+2023 at 0.932), at each case's own stellar radius, the band-integrated
     surface flux is, for HD 189733, 0.18x at 10-121 nm, 0.15x at Lyman alpha, 0.26x at 122-200 nm, 0.63x at
     200-300 nm and 1.27x at 300-400 nm; for WASP-39, 2.4x, 0.65x, 0.65x, 0.69x and 0.72x. The sample was then seventeen planets with data;
-    after TrES-4b, WASP-107b and WASP-17b were dropped it is fourteen.
+    it is fifteen now ("Current state").
     The band is the spec's `nu_min`/`nu_max`, not the engine's: vulcan-forward accepts 1-15 um
     (`constants.check_band`). In the code [M, the tests named]: the spec states `mie_species`, `mie_ln_sigma` and the
     two priors; a radius prior outside the table is refused at load and at the build (`tests/test_run_nautilus.py`,
@@ -2180,7 +2170,7 @@ HPC
     cloudy draw and under 2 ppm in the other [M, retrieval `3b66f33`, vulcan-forward `feb075d`, before the amount
     prior changed; about 745 s each]. Not run: any GPU batch at this band, the RT ladder gates past 5.26 um.
     The whole survey, built (the maintainer asked for it ready to go): one spec per planet, `runs/survey/<planet>_all.yaml`
-    (seventeen then, fourteen now, WASP-39b's above among them), each passing `--dry-run` and loading its bins on the model grid [M]. The
+    (seventeen then, fifteen now, WASP-39b's above among them), each passing `--dry-run` and loading its bins on the model grid [M]. The
     inputs come from `scratch/survey_build/` (git-ignored; the planet table is `planets.py`). Its nominal atmosphere
     recipe rebuilds five of the six earlier atmosphere files byte for byte and their 1 bar radii to 1e-4 to 4e-4, not
     the 1e-6 the lost script reached [M]. Shared choices beyond the rules above (the maintainer asked for the minimum
@@ -2258,13 +2248,14 @@ HPC
     "Physics assumptions and limitations"). A planet whose own JWST paper needs a spot term
     on the data used is dropped: WASP-107b (Krishnamurthy et al. 2025, spots at 5.2 sigma on NIRISS; at their spot
     parameters the signal a per-group offset cannot absorb on the survey's WASP-107b bins is chi-square 125 over 318
-    bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). WASP-107b's survey spectra, configs and run files are deleted (the maintainer decided; the last commit with `data/survey/w107b/` and `runs/survey/wasp107b*.yaml` is `0ee7e38`). The earlier campaigns' run files are deleted too (the maintainer decided): every `runs/survey/` spec but the fourteen `*_all.yaml`, with the vulcan3 configs, `Kzz` atmospheres and published UV files only they used; the last commit with them is `d17be33`. No H- continuum in any fit: the maintainer
+    bins [M, PHOENIX grid of `stellar.py`]) and WASP-52b (Pan et al. 2026). WASP-107b's survey spectra, configs and run files are deleted (the maintainer decided; the last commit with `data/survey/w107b/` and `runs/survey/wasp107b*.yaml` is `0ee7e38`); it came back on its in-house reductions (`07591fb`). The earlier campaigns' run files are deleted too (the maintainer decided): every `runs/survey/` spec but the fourteen `*_all.yaml`, with the vulcan3 configs, `Kzz` atmospheres and published UV files only they used; the last commit with them is `d17be33`. No H- continuum in any fit: the maintainer
     decided to remove it from both repos (vulcan-forward notes "Superseded designs"), which ends the earlier rule of H-
     only on a planet whose own JWST paper detected it (Dubey et al.'s rule). WASP-17b, the one planet that rule gave H-,
     is dropped from the survey with it (the maintainer decided), and no planet replaces it, also not as the second
-    planet of the injection tests, which keep WASP-39b alone (the maintainer decided), so the sample is fourteen planets: HAT-P-12b,
+    planet of the injection tests, which keep WASP-39b alone (the maintainer decided), so the sample was then fourteen planets: HAT-P-12b,
     HAT-P-26b, HAT-P-30b, HD 189733b, HD 209458b, Kepler-12b, NGTS-2b, TOI-1130b, WASP-15b, WASP-39b, WASP-94Ab,
-    WASP-96b, WASP-127b and WASP-166b (`runs/survey/*_all.yaml`). A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
+    WASP-96b, WASP-127b and WASP-166b. WASP-94Ab, Kepler-12b and WASP-127b were removed later (`81d9036`), and HAT-P-1b, WASP-80b,
+    WASP-107b and GJ 3470b added (`07591fb`): fifteen planets (`runs/survey/*_all.yaml`). A Saha estimate puts equilibrium log10 X(H-) near -14 at 1500 K and
     -20 at 1000 K, against about -12 for a 3 ppm effect [E]. C/O uniform in the ratio (`c_o_prior_shape: linear`), as
     Ahrer et al. 2026; edge 0.70, raised to 1.20 with the CH4 carbon step ("Evidence behind the rules"). Metallicity 0.1-300x solar (Ahrer et al. use 0.1-100x; room for the Neptune-mass
     planets) and Tint 200-700 K, later 100-700 K (200 K was the floor of the 1D-RCPE grid of Welbanks et al. 2024,
@@ -2288,7 +2279,7 @@ HPC
     detectors is absorbed by the free radius, so nothing changes. The two bins that moved under a jwst 1.12.2 rerun
     (3.596 um 3.1 sigma, 4.736 um 1.0 sigma) are one hot pixel per detector that the older bad-pixel reference file
     (CRDS pmap 1253) leaves unflagged; the current context (pmap 1535) flags it, and our bins match the published ones
-    (0.12 / 0.17 sigma) [M, `scratch/reductions/HAT-P-30b_checks/testA_offset/`, `testB_version_bins/`].
+    (0.12 / 0.17 sigma) [M, the survey repository's `records/reduction_checks/HAT-P-30b_checks/`: `testA_offset/`, `testB_version_bins/`].
 
 ## Physics assumptions and limitations (read before publishing a number)
 

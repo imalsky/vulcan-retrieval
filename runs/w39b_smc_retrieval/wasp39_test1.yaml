@@ -8,7 +8,7 @@
 #   python -m retrieval_framework.run_nautilus runs/w39b_smc_retrieval/wasp39_test1.yaml --dry-run
 #                                                                   # the resolved settings
 # The PBS job is not part of the run: tools/submit.py sets the queue, the node and a
-# walltime 2 h past walltime_seconds, and charges the allocation in $PBS_GROUP.
+# walltime 4 h past walltime_seconds, and charges the allocation in $PBS_GROUP.
 # A variant is a copy of this file under another name, with its values changed. Every key under
 # config: is a field of config_schema.Config, and none has a default: a file states the keys every
 # spec states (case_keys.CASE_KEYS) and those its mode reads (case_keys.required_keys).
@@ -134,4 +134,4 @@ config:
   cold_lanes: 528                      # the lanes that run on one GH200; 64.4 GiB peak at nz 100
   cold_refill_chunk: 8                 # lanes refilled per pass
   smc_rt_chunk: 16                     # rows per pass through the RT; 0 is one pass
-  walltime_seconds: 165600             # the governor, 46 h: the run checkpoints and exits 0 here (PBS wall 48 h)
+  walltime_seconds: 165600             # the governor, 46 h: the run checkpoints and exits 0 here (PBS wall 50 h)
