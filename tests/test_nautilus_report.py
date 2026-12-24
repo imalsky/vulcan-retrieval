@@ -373,12 +373,16 @@ SPOT = {
     "rejected_certified_cold": 61,
     "rejected_above_posterior_1pct": 9,
     "second_count_max": 30000,
+    "second_atol": 1.0e4,
     "second_rows_sent": 7,
     "second_rows_certified": 3,
+    "second_median_dlog_l": -0.04,
+    "second_max_abs_dlog_l": 0.31,
     "second_frozen_rows": 2,
     "warnings": [SPOT_WARNING],
 }
-_BEFORE_SECOND_SOLVE = ("second_count_max", "second_rows_sent", "second_rows_certified", "second_frozen_rows")
+_BEFORE_SECOND_SOLVE = tuple(k for k in SPOT if k.startswith("second_"))
+_WITH_THE_FLOOR = ("second_atol", "second_median_dlog_l", "second_max_abs_dlog_l")
 
 
 @pytest.mark.parametrize(
@@ -393,7 +397,9 @@ _BEFORE_SECOND_SOLVE = ("second_count_max", "second_rows_sent", "second_rows_cer
                 "61 certified cold, 9 above",
                 (
                     "Of the 7 posterior rows that did not certify cold at the run's step cap, 3 certified in a second "
-                    "cold solve at 30000 steps and count above as certified cold, in the shift; 2 froze at dt_min."
+                    "cold solve at 30000 steps, gases below 10000 cm^-3 left out of the step control and the "
+                    "certificate, and count above as certified cold, in the shift; their log L is -0.04 from the "
+                    "run's at the median and 0.31 at most; 2 froze at dt_min."
                 ),
                 "1 of the rows solved cold at the run's step cap froze at dt_min",
                 "percentile shift is -0.160 sigma (lnKzz q16), and the worst shift of a chemistry mean",
@@ -410,6 +416,10 @@ _BEFORE_SECOND_SOLVE = ("second_count_max", "second_rows_sent", "second_rows_cer
                 }
             },
             ["percentile shift is -0.160 sigma (lnKzz q16). Of 100 draws", "200 draws). Over the rows certified"],
+        ),
+        (  # a record made before the second solve's looser floor
+            {"spot_check": {k: v for k, v in SPOT.items() if k not in _WITH_THE_FLOOR}},
+            ["3 certified in a second cold solve at 30000 steps and count above as certified cold, in the shift; 2"],
         ),
         (  # no row lost at the run's step cap, so no second solve
             {

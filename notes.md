@@ -1125,13 +1125,13 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   HD 209458b, 17 certify at cap 30000, solved one per process on CPU, so the cap is not separated from the batch and
   the GPU solver (the "lost rows are real" entry above). Built (`warm_checks`, `chunks.cold_log_l_at_cap`): the
   posterior rows lost at the run's cap, frozen ones included, are solved cold again at `SPOT_CHECK_SECOND_CAP_FACTOR`
-  (3) times the case's `count_max`, on a second build in the run's process from the run's copy of its vulcan3 config
-  with `count_max` alone changed (`spot_check_vulcan_cfg.yaml`), given the run's own observations; nothing is built
+  (3) times the case's `count_max` and at the looser floor of the next entry, on a second build in the run's process from the run's
+  copy of its vulcan3 config with those two keys alone changed (`spot_check_vulcan_cfg.yaml`), given the run's own observations; nothing is built
   when no row was lost. The factor gives 30000 at the survey's cap of 10000, the cap of the rechecks above; those runs
   were at cap 5000, so they did not measure how many rows lost at 10000 certify by 30000 (17 of 51 on
   `hd189733b_all`, "Runs", jobs 143998 and 144271). The second build must be the
-  run's in all but the cap: before it, the run's case files and its config copy are checked against its manifest
-  (`provenance.check_case_file`), and the second config must parse to that copy with `count_max` alone changed;
+  run's in all but the cap and the floor: before it, the run's case files and its config copy are checked against its manifest
+  (`provenance.check_case_file`), and the second config must parse to that copy with those two keys alone changed;
   after it, the config it loaded must have the sha256 checked, its cap must be the one asked for, and its target
   manifest must equal the run's but for the config's name, path and sha256 (those three keys alone, so a key added
   under `case_inputs.config` later is compared); a difference refuses the check, naming the keys. The code state stays
@@ -1173,6 +1173,18 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   than 0.08 sigma and the lower Kzz edge by 0.07 dex at most (log10 Kzz at 1 mbar; they lie at 10^10-10^11, inside the
   posterior), against 0.20-0.37 dex for the step-zero draws the start choice removes
   (`scratch/warm_cold/deferred/kzz_values.py`).
+- The spot-check's second solve takes `atol` 1e4 cm^-3 (`SPOT_CHECK_SECOND_ATOL`) in place of the case's 0.1 (the
+  maintainer decided). At 0.1 the check of `hd209458b_all`, a run stopped by the governor, failed: 19.3 % of the weight was lost
+  (287 of 1484 rows; 420 sent to the second solve, 133 certified), against at most 5.3 % on the eleven finished runs [M,
+  `spot_check.json`]. Cause: at Kzz near 1e7 cm^2/s trace gases near the photochemical front hold a cold start at tiny
+  steps, so it meets the cap far from steady state. Carried on at the looser floor, 12 such cold columns came to within
+  0.32 in ln L of the run's own columns, so the run's columns hold [M]. Tested cold on daw's GPU at cap 30000 against
+  the run's own columns, on rows that the first solve had lost [M]: 100 of 102 certify on `hd209458b_all` (mean ln L difference
+  -0.09, largest 0.90; no trend toward low Kzz), 38 of 38 on `hatp1b_all` (+0.05, 0.65), 18 of 18 on `wasp15b_all`
+  (+0.01, 0.17). The check on `hd209458b_all` would lose about 1 % with a judged shift near 0.03 sigma [E, resampled from
+  the 102 rows]. The floor stays out of the first solve and of the run: of 18 `hd209458b_all` rows that certify at 0.1,
+  4 moved by 1.1 to 2.5 in ln L at 1e4 [M]. A checkpoint made before this change refuses `--resume`, since the constant
+  is part of the target. Record: the survey folder's `records/retrieval_method_checks/starts/hd209458b_end_check/`.
 - WASP-107b's spot-check rows solved cold at a 30000-step cap [M, NAS job 131536, one GH200, 45 min;
   `scratch/w107b_recheck/`, the run's code and spec with `count_max` 30000]. The survey run (job 128287) warned twice:
   44 of its 200 spot-check rows did not certify cold at 5000 (limit 15 %), and the 156 that did moved lnZ's 16th

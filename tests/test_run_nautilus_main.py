@@ -241,10 +241,10 @@ def test_a_finished_warm_run_spot_checks_its_rows_cold(job, monkeypatch, caplog,
         assert spot["warnings"][0] in str(err.value)
 
 
-def test_rows_a_warm_run_loses_cold_are_solved_again_on_a_second_build_at_the_higher_cap(job, monkeypatch):
+def test_rows_a_warm_run_loses_cold_are_solved_again_at_a_higher_cap_and_a_looser_floor(job, monkeypatch):
     """The run's cold evaluator loses the rows of lnZ above 0.5, which its warm solves keep. The second build is made
-    from the run's vulcan3 config with count_max alone raised, written beside the run once its case files are checked
-    against the run's, and given the run's own observations; it certifies those rows, so none is lost.
+    from the run's vulcan3 config with count_max and atol alone raised, written beside the run once its case files are
+    checked against the run's, and given the run's own observations; it certifies those rows, so none is lost.
     """
     make = job.pipe._make_batch_eval
 
@@ -289,9 +289,10 @@ def test_rows_a_warm_run_loses_cold_are_solved_again_on_a_second_build_at_the_hi
     assert checked == [(job.out, builds[0].vulcan_cfg_name)]
     assert builds[1] == replace(builds[0], vulcan_cfg_name=str(case))
     ran = provenance.case_config(str(job.out / provenance.CASE_FILE))[1]
-    assert provenance.case_config(str(case))[1] == {**ran, "count_max": cap}
+    assert constants.SPOT_CHECK_SECOND_ATOL > ran["atol"]
+    assert provenance.case_config(str(case))[1] == {**ran, "count_max": cap, "atol": constants.SPOT_CHECK_SECOND_ATOL}
     assert given == [(job.pipe.obs_depth, job.pipe.obs_sigma)]
-    assert spot["second_count_max"] == cap
+    assert (spot["second_count_max"], spot["second_atol"]) == (cap, constants.SPOT_CHECK_SECOND_ATOL)
     assert spot["second_rows_sent"] == spot["second_rows_certified"] > 0
     assert (spot["posterior_not_certified_cold"], spot["warnings"]) == (0, [])
 

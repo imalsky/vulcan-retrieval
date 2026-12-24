@@ -187,11 +187,12 @@ def cold_log_l(pipe: Pipeline, cold: Callable[..., Any], n_batch: int, Z: np.nda
 def cold_log_l_at_cap(
     pipe: Pipeline, n_batch: int, out: Path, count_max: int
 ) -> Callable[[np.ndarray], tuple[np.ndarray, np.ndarray]]:
-    """Return ``cold_log_l`` on a second build of a finished run's pipeline, at another step cap.
+    """Return ``cold_log_l`` on a second build of a finished run's pipeline, at another step cap and a looser floor.
 
-    The step cap is a constant of a build, so the end-of-run spot-check's second cold solve needs one. Its vulcan3
-    config is the run's copy with ``count_max`` changed, written to ``out``; the run's own observations go in as they
-    are, so the build differs from the run's in the cap alone. The run's network is the same, which one process allows.
+    Both are constants of a build, so the end-of-run spot-check's second cold solve needs one. Its vulcan3 config is
+    the run's copy with ``count_max`` and ``atol`` (``constants.SPOT_CHECK_SECOND_ATOL``) changed, written to ``out``;
+    the run's own observations go in as they are, so the build differs from the run's in those two alone. The run's
+    network is the same, which one process allows.
 
     Parameters
     ----------
@@ -213,7 +214,7 @@ def cold_log_l_at_cap(
     ------
     RuntimeError
         If the run's pipeline has no observations, a case file is not the one the run solved with, the second config
-        differs from the run's copy beyond ``count_max`` or is not the file the build loaded, the second build did not
+        differs from the run's copy beyond the two keys or is not the file the build loaded, the second build did not
         take the cap, or its target differs from the run's beyond the config's name and bytes.
     """
     import hashlib
@@ -225,15 +226,16 @@ def cold_log_l_at_cap(
     if pipe.obs_depth is None or pipe.obs_sigma is None:
         raise RuntimeError("the run's pipeline has no observations: set them before building its second evaluator")
     provenance.check_case_file(out, pipe.cfg.vulcan_cfg_name)  # the files the run solved with, by its manifest
-    want = {**provenance.case_config(str(out / provenance.CASE_FILE))[1], "count_max": count_max}
-    case = provenance.write_case_variant(str(out / provenance.CASE_FILE), out / SPOT_CASE_FILE, count_max=count_max)
+    changes = {"count_max": count_max, "atol": constants.SPOT_CHECK_SECOND_ATOL}
+    want = {**provenance.case_config(str(out / provenance.CASE_FILE))[1], **changes}
+    case = provenance.write_case_variant(str(out / provenance.CASE_FILE), out / SPOT_CASE_FILE, **changes)
     sha = hashlib.sha256(case.read_bytes()).hexdigest()
     got = provenance.case_config(str(case))[1]
     if got != want:
         keys = sorted(k for k in set(got) | set(want) if got.get(k) != want.get(k))
         raise RuntimeError(
-            f"the spot-check's second config {case} differs from the run's copy in {keys}, not in count_max alone: "
-            "provenance.write_case_variant must change only the keys it is given"
+            f"the spot-check's second config {case} differs from the run's copy in {keys}, not in "
+            f"{sorted(changes)} alone: provenance.write_case_variant must change only the keys it is given"
         )
     second = P.build_pipeline(replace(pipe.cfg, vulcan_cfg_name=str(case)))
     if int(second.fwd.chem.count_max) != int(count_max):
@@ -251,8 +253,8 @@ def cold_log_l_at_cap(
     changed = [k for k in differing_keys(pipe.target_manifest, second.target_manifest) if k not in ordinary]
     if changed:
         raise RuntimeError(
-            f"the spot-check's second build differs from the run in {changed}, beyond its step cap: a file the run "
-            "read, data or source under a repository's src/, has changed since it started. Restore it, then resume "
+            f"the spot-check's second build differs from the run in {changed}, beyond its vulcan3 config: a file the "
+            "run read, data or source under a repository's src/, has changed since it started. Restore it, then resume "
             "the run to make the check again."
         )
     return partial(cold_log_l, second, second.fwd.rt.jit(second._make_batch_eval("cold")), n_batch)

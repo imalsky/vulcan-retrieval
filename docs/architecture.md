@@ -63,9 +63,9 @@ spec YAML -> load_spec -> Spec(cfg: Config, sampler: Sampler, runtime: Runtime)
    cube. It runs until `n_eff` or the walltime governor, and checkpoints every iteration.
 10. **End of run.** The posterior and summary are written. A warm run's spot-check solves rows again with
     `chunks.cold_log_l`, and the posterior rows it lost once more with `chunks.cold_log_l_at_cap`, a second build of
-    the pipeline at a higher step cap in the same process; the check fails if that build's case files or target differ
-    from the run's beyond the cap. `nautilus_report.write_certificate` writes the certificate. A guard past its
-    limit, or a spot-check that crashed, passed a limit or was skipped by a finished run, then ends the run with
+    the pipeline at a higher step cap and a looser trace-gas floor in the same process; the check fails if that
+    build's case files or target differ from the run's beyond those two. `nautilus_report.write_certificate` writes
+    the certificate. A guard past its limit, or a spot-check that crashed, passed a limit or was skipped by a finished run, then ends the run with
     `warm_checks.WarmCheckError`.
 11. **Report.** `python -m retrieval_framework.nautilus_report` is a separate command. It rebuilds the `Config` from
     `config.json` (`nautilus_report.config_from_json`), re-solves `--spectra N` posterior draws cold
@@ -102,8 +102,8 @@ A problem is refused at the first of these points that can see it. The message n
   `export_network`. It also calls `hardware.choose_solver`, which sets `VULCAN3_SOLVER` when it is unset.
 - `Pipeline.set_observations` bakes the observations into the compiled likelihood, once. A second call raises. Another
   dataset needs another pipeline.
-- A step cap is a constant of a build. The spot-check's second solve builds a second pipeline in the run's process,
-  on the same network, and both stay in memory, the opacity tables and compiled programs included.
+- A step cap and `atol` are constants of a build. The spot-check's second solve builds a second pipeline in the run's
+  process, on the same network, and both stay in memory, the opacity tables and compiled programs included.
 - The chemistry is float64.
 - The modules log to the `retrieval` logger. Only the commands set up handlers (`run_setup.setup_logging`).
 

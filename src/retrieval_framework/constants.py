@@ -39,6 +39,7 @@ __all__ = [
     "SPOT_CHECK_MIN_ESS_FRAC",
     "SPOT_CHECK_POSTERIOR_ROWS",
     "SPOT_CHECK_REJECTED_ROWS",
+    "SPOT_CHECK_SECOND_ATOL",
     "SPOT_CHECK_SECOND_CAP_FACTOR",
     "SPOT_CHECK_SHIFT_PARAMS",
     "SPOT_CHECK_SHIFT_SIGMA",
@@ -137,6 +138,11 @@ SPOT_CHECK_LOST_WARN_FRAC = 0.15
 # starts"). Its cost is estimated, not measured, as this many times the run's first cold batch per batch of rows: a
 # batch lasts as long as its slowest row, and these rows ran to the cap.
 SPOT_CHECK_SECOND_CAP_FACTOR = 3
+# cm^-3. The density below which a gas sets neither the step nor the certificate in that second solve (vulcan3's
+# ``atol``, 0.1 in the survey's configs). At low Kzz trace gases near the photochemical front hold a fresh start at tiny
+# steps, so it reaches the step cap far from steady state. At this floor 156 of 158 such rows of three planets certify,
+# on the run's own column (notes "Warm starts"). It is 2e-8 of the gas at 1e-7 bar and 1500 K, and less below.
+SPOT_CHECK_SECOND_ATOL = 1.0e4
 # s. A PBS job's wall ends this long after the run's governor (tools/submit.py), for the posterior, the summary and
 # the spot-check, which runs only if its estimated end is SPOT_CHECK_END_MARGIN_S before that wall. On the survey's runs
 # the estimate is at most 9409 s, the check took at most 7774 s, and nautilus, which stops only between batches, ended

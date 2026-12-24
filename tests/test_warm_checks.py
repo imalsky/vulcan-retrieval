@@ -242,7 +242,8 @@ def test_a_row_counts_as_lost_only_if_the_second_cold_solve_loses_it_too(tmp_pat
     )
     msg = (
         f"the shift was measured on only {n - left} of {n} posterior rows: ~{left / n:.1%} of the posterior weight "
-        f"(estimated) did not certify cold, at the run's step cap or at {SECOND_CAP} steps (limit 15%)."
+        f"(estimated) did not certify cold, at the run's step cap or at {SECOND_CAP} steps with gases below "
+        f"{constants.SPOT_CHECK_SECOND_ATOL:g} cm^-3 left out of the step control and the certificate (limit 15%)."
     )
     assert spot["warnings"] == ([] if left <= 30 else [msg])
 
@@ -273,7 +274,7 @@ def test_rows_certified_only_in_the_second_solve_join_the_shift_and_are_saved(tm
     assert spot["second_rows_sent"] == spot["second_rows_certified"] == high.sum() > 0
     assert (spot["posterior_certified_cold"], spot["posterior_not_certified_cold"]) == (len(idx), 0)
     assert spot["worst_mean_shift_sigma"] == pytest.approx(want, rel=1e-9)
-    assert spot["max_abs_dlog_l"] == 2.0
+    assert spot["max_abs_dlog_l"] == spot["second_median_dlog_l"] == spot["second_max_abs_dlog_l"] == 2.0
     with np.load(tmp_path / warm_checks.SPOT_ROWS_FILE) as rows:
         assert np.isneginf(rows["log_l_cold"][high]).all()
         np.testing.assert_array_equal(rows["log_l_cold_second"], np.where(high, 2.0, np.nan))
@@ -434,9 +435,9 @@ class _Cfg:
         "the cap",
     ],
 )
-def test_the_second_build_differs_from_the_run_in_its_step_cap_alone(tmp_path, monkeypatch, change):
+def test_the_second_build_differs_from_the_run_in_its_step_cap_and_floor_alone(tmp_path, monkeypatch, change):
     """The second build is refused before it is made when a case file is not the one the run solved with, or when its
-    config differs from the run's copy beyond count_max (here yconv_cri, the cap as asked); after, when the config it
+    config differs from the run's copy beyond count_max and atol (here yconv_cri); after, when the config it
     loaded is not the one checked, when it did not take the cap, or when its target differs from the run's beyond its
     vulcan3 config's name and bytes: the observations, or the code state, which binds the data packaged under a
     repository's src/.
@@ -490,14 +491,15 @@ def test_the_second_build_differs_from_the_run_in_its_step_cap_alone(tmp_path, m
         assert provenance.case_config(str(variant))[1] == {
             **provenance.case_config(SMOKE_CASE)[1],
             "count_max": SECOND_CAP,
+            "atol": constants.SPOT_CHECK_SECOND_ATOL,
         }
         return
     want = {
         "the run's config copy": "is not the vulcan3 config the run in",
-        "the variant as written": "differs from the run's copy in ['yconv_cri'], not in count_max alone",
+        "the variant as written": "differs from the run's copy in ['yconv_cri'], not in ['atol', 'count_max'] alone",
         "the variant before it was loaded": "changed between its check and the second build",
-        "the observations": "differs from the run in ['observations_sha256'], beyond its step cap",
-        "the source": "differs from the run in ['code.vulcan-retrieval.src_diff'], beyond its step cap",
+        "the observations": "differs from the run in ['observations_sha256'], beyond its vulcan3 config",
+        "the source": "differs from the run in ['code.vulcan-retrieval.src_diff'], beyond its vulcan3 config",
         "the cap": f"has step cap {RUN_CAP}, not {SECOND_CAP}",
     }[change]
     with pytest.raises(RuntimeError, match=re.escape(want)):

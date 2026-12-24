@@ -37,7 +37,7 @@ log = logging.getLogger("retrieval")
 
 SPOT_CHECK_FILE = "spot_check.json"
 SPOT_ROWS_FILE = "spot_check_rows.npz"  # each row the spot-check solved, so a failed check can be traced to its rows
-SPOT_CASE_FILE = "spot_check_vulcan_cfg.yaml"  # the run's vulcan3 config at the second solve's step cap
+SPOT_CASE_FILE = "spot_check_vulcan_cfg.yaml"  # the run's vulcan3 config with the second solve's cap and floor
 
 
 class WarmCheckError(RuntimeError):
@@ -210,7 +210,8 @@ def _spot_check(
     }
     atomic_savez(out / SPOT_ROWS_FILE, **rows)  # before the second solve, so a crash in it leaves these rows
     # A posterior row lost at the run's step cap, by the cap, a stall or a freeze, counts as lost only if a second
-    # cold solve at a higher cap does not certify it either (the maintainer decided; notes "Warm starts").
+    # cold solve, at a higher cap and a looser floor for trace gases, does not certify it either (the maintainer
+    # decided both; notes "Warm starts").
     sent = ~np.isfinite(l_cold)
     estimate2 = constants.SPOT_CHECK_SECOND_CAP_FACTOR * first_cold * math.ceil(sent.sum() / n_batch)
     left = seconds_left - (time.perf_counter() - t0)
@@ -226,19 +227,25 @@ def _spot_check(
     if sent.any():
         l_second[sent], frozen_second[sent] = cold_log_l_at_cap(cap)(z_post[sent])
         rows.update(log_l_cold_second=l_second, frozen_second=frozen_second, second_count_max=np.int64(cap))
+        rows["second_atol"] = np.float64(constants.SPOT_CHECK_SECOND_ATOL)
         atomic_savez(out / SPOT_ROWS_FILE, **rows)
     seconds2 = round(time.perf_counter() - t2, 1)
     # A row certified only in the second solve joins the shift: the lost-row limit exists because the shift is then
     # measured on few rows, and the rows lost at the run's cap sit low in Kzz (notes "Warm starts").
     judged = _judge(idx, l_run, np.where(sent, l_second, l_cold), l_capped, (theta, w, names, log_l), cap)
+    # Kept apart from all the rows' difference, which the few rows of the second solve hardly move.
+    dl_second = (l_second - l_run)[np.isfinite(l_second)]
     return {
         "status": "done",
         "estimate_seconds": round(estimate, 1),
         **judged,
         "frozen_rows": int(frozen.sum()),
         "second_count_max": cap,
+        "second_atol": constants.SPOT_CHECK_SECOND_ATOL,
         "second_rows_sent": int(sent.sum()),
-        "second_rows_certified": int(np.isfinite(l_second[sent]).sum()),
+        "second_rows_certified": len(dl_second),
+        "second_median_dlog_l": float(np.median(dl_second)) if dl_second.size else None,
+        "second_max_abs_dlog_l": float(np.abs(dl_second).max()) if dl_second.size else None,
         "second_frozen_rows": int(frozen_second.sum()),
         "second_estimate_seconds": round(estimate2, 1),
         "second_seconds": seconds2,
@@ -324,8 +331,9 @@ def _judge(
     elif (~ok).mean() > constants.SPOT_CHECK_LOST_WARN_FRAC:
         rec["warnings"].append(
             f"the shift was measured on only {int(ok.sum())} of {len(idx)} posterior rows: ~{(~ok).mean():.1%} of the "
-            f"posterior weight (estimated) did not certify cold, at the run's step cap or at {cap} steps (limit "
-            f"{constants.SPOT_CHECK_LOST_WARN_FRAC:.0%})."
+            f"posterior weight (estimated) did not certify cold, at the run's step cap or at {cap} steps with gases "
+            f"below {constants.SPOT_CHECK_SECOND_ATOL:g} cm^-3 left out of the step control and the "
+            f"certificate (limit {constants.SPOT_CHECK_LOST_WARN_FRAC:.0%})."
         )
     if worst_mean is not None and abs(mean_shifts[worst_mean]) > constants.SPOT_CHECK_SHIFT_SIGMA:
         rec["warnings"].append(
@@ -354,13 +362,15 @@ def spot_check(
 
     Each solved row goes to ``spot_check_rows.npz``: the posterior rows' indices in ``nautilus_posterior.npz``, their
     run and cold log L and whether they froze, the rejected rows' unit-cube points and cold log L, and, when a second
-    solve ran, each posterior row's second cold log L (NaN for a row not sent), whether it froze, and its step cap.
+    solve ran, each posterior row's second cold log L (NaN for a row not sent), whether it froze, its step cap and its
+    floor.
 
     Up to ``constants.SPOT_CHECK_REJECTED_ROWS`` rows drawn uniformly from the warm rows the run rejected at the step
     cap, and posterior rows drawn by weight to fill the rest of one batch (at least
     ``constants.SPOT_CHECK_POSTERIOR_ROWS``), are solved together through ``cold_log_l``. The posterior rows that do
     not certify, frozen ones included, are solved cold again at ``constants.SPOT_CHECK_SECOND_CAP_FACTOR`` times
-    ``count_max``, through the evaluator ``cold_log_l_at_cap`` builds, which is built only when such a row exists; a
+    ``count_max``, with gases below ``constants.SPOT_CHECK_SECOND_ATOL`` left out of the step control and the
+    certificate, through the evaluator ``cold_log_l_at_cap`` builds, which is built only when such a row exists; a
     row certified there counts as certified cold, with its second cold log L. Over the posterior rows that
     certify cold, they give |L_cold - L_run| and, when those rows are reweighted by exp(L_cold - L_run), the largest
     shift of the mean of a chemistry parameter (``constants.SPOT_CHECK_SHIFT_PARAMS``), in posterior sigma, which is
@@ -389,7 +399,7 @@ def spot_check(
     count_max : int
         The run's step cap, its vulcan3 config's ``count_max``.
     cold_log_l_at_cap : callable
-        From a step cap to an evaluator like ``cold_log_l`` at that cap (``chunks.cold_log_l_at_cap``).
+        From a step cap to an evaluator like ``cold_log_l`` at that cap and floor (``chunks.cold_log_l_at_cap``).
 
     Returns
     -------
@@ -434,12 +444,19 @@ def _spot_line(spot: dict | None) -> str:
     if spot.get("worst_mean") is not None:  # a record made before the mean shift was judged holds only percentiles
         shift += f", and the worst shift of a chemistry mean (the judged one) is {spot['worst_mean_shift_sigma']:+.3f}"
         shift += f" sigma ({spot['worst_mean']})"
+    # A record made before the second solve's looser floor holds no second_atol: it solved at the run's own.
+    floor = moved = ""
+    if "second_atol" in spot:
+        floor = f", gases below {spot['second_atol']:g} cm^-3 left out of the step control and the certificate,"
+    if spot.get("second_median_dlog_l") is not None:
+        moved = f"; their log L is {spot['second_median_dlog_l']:+.2f} from the run's at the median and "
+        moved += f"{spot['second_max_abs_dlog_l']:.2f} at most"
     second = (
         ""  # none lost at the run's cap, or a record made before the second solve: every row was solved once
         if not spot.get("second_rows_sent")
         else f" Of the {spot['second_rows_sent']} posterior rows that did not certify cold at the run's step cap, "
-        f"{spot['second_rows_certified']} certified in a second cold solve at {spot['second_count_max']} steps and "
-        f"count above as certified cold, in the shift; {spot['second_frozen_rows']} froze at dt_min."
+        f"{spot['second_rows_certified']} certified in a second cold solve at {spot['second_count_max']} steps{floor} "
+        f"and count above as certified cold, in the shift{moved}; {spot['second_frozen_rows']} froze at dt_min."
     )
     return (
         f"Spot-check: {spot['posterior_certified_cold']} of {spot['posterior_rows']} weighted posterior rows certified "

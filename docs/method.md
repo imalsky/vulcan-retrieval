@@ -200,16 +200,21 @@ block carries both checks, and the warm caveat states each warning.
   judge. The share of the rows the reweighting effectively keeps, $(\sum r)^2 / (n \sum r^2)$, fails the check below
   `SPOT_CHECK_MIN_ESS_FRAC`, where a few rows carry the comparison. The check finds a bias of 0.2 sigma in most runs
   and one of 0.1 sigma in few (notes "Warm starts"). The posterior rows that do not certify cold at the run's
-  `count_max`, frozen ones included, are solved cold once more at `SPOT_CHECK_SECOND_CAP_FACTOR` times it (the
-  maintainer decided), on a second build of the run's pipeline (`chunks.cold_log_l_at_cap`): the step cap is a constant
-  of a build, so the run's vulcan3 config is copied into the run directory as `spot_check_vulcan_cfg.yaml` with
-  `count_max` alone changed, and the build gets the run's own observations. It is built only when a row was lost, and
-  it is refused unless the run's case files are the ones its manifest names (`provenance.check_case_file`), its
-  config parses to the run's copy with `count_max` alone changed and is the file it loaded (by sha256), its cap is
+  `count_max`, frozen ones included, are solved cold once more at `SPOT_CHECK_SECOND_CAP_FACTOR` times it and with
+  `atol` at `SPOT_CHECK_SECOND_ATOL` (the maintainer decided both), on a second build of the run's pipeline
+  (`chunks.cold_log_l_at_cap`). `atol` is the density below which vulcan3 drops a gas from the step-size error and from
+  the certificate. At low Kzz, trace gases near the photochemical front hold a cold start at tiny steps until the cap;
+  with the looser floor the same start takes normal steps and ends on the column the run found (notes "Warm starts").
+  Both are constants of a build, so the run's vulcan3 config is copied into the run directory as
+  `spot_check_vulcan_cfg.yaml` with `count_max` and `atol` alone changed, and the build gets the run's own
+  observations. It is built only when a row was lost, and it is refused unless the run's case files are the ones its manifest names (`provenance.check_case_file`), its
+  config parses to the run's copy with those two keys alone changed and is the file it loaded (by sha256), its cap is
   the one asked for, and its target manifest is the run's but for the config's name, path and sha256. A row
   certified in this second solve counts as certified cold and enters the comparison above with its second cold log L,
   since the limit below exists because a shift on fewer rows rests on few rows, and the rows lost at the run's cap
-  are not a random subset (they sit low in Kzz). The posterior rows that do not certify in either solve are lost:
+  are not a random subset (they sit low in Kzz). `spot_check.json` and the report give how many rows were sent to the
+  second solve, how many it certified and how far their log L is from the run's. The posterior rows that do not
+  certify in either solve are lost:
   counted apart, with their share of the posterior weight, estimated from the draws (each row drawn by weight, with
   replacement, carries an equal share). Left in the comparison at weight 0, they would shift the quantiles by their
   absence alone. A share above `SPOT_CHECK_LOST_WARN_FRAC` fails the check, since the shift then rests on few rows.
