@@ -7,7 +7,7 @@ transfer through the shared
 
 The sampler is nested sampling with nautilus (`run_nautilus`, which the NAS
 job script runs). The repository contains a WASP-39 b case (the production
-run specification and a small synthetic one), a fourteen-planet sulfur survey
+run specification and a small synthetic one), a fifteen-planet sulfur survey
 (`runs/survey/`), validation scripts, and a run report (`nautilus_report`)
 that writes a certificate and figures.
 
@@ -97,7 +97,9 @@ measurements, are summarized in `notes.md` ("Low-Kzz hole", "Design records").
 
 ## Limits
 
-- The likelihood is diagonal Gaussian.
+- The likelihood is Gaussian. Errors are independent between detectors; a run
+  can give the noise that the bins of one detector share as a correlation
+  matrix, as the survey's runs do.
 - Spectral binning uses trapezoidal integration. No instrument line-spread
   function is applied, so a product whose resolution approaches the model band
   R is refused rather than modelled without it.
