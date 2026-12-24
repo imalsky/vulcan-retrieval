@@ -1702,6 +1702,10 @@ HPC
   of the best (the good fits of the |dlogL| gate); both comparisons pass under it. The W39b
   and HD189 configs through the CLI under ffi + grouped against the CPU port (daw, vulcan3 `3c8cf6e`, which differs
   from `a146609` in input checks and a log line only): W39b 1.4e-7 dex, HD189 2.2e-7 dex.
+  Before the survey was launched at `79bfa4f` (vulcan3 `b009c44`, vulcan-forward `2e3bd68`), the production rung alone ran
+  on the five specs with MIRI, the largest models (1584 in-window prior draws each, cold, NAS GH200) [M]: 1338 certify on
+  WASP-39b, 1339 on HD 209458b, 1337 on HAT-P-12b, 1279 on WASP-107b and 1306 on WASP-80b, every certified draw with a
+  finite log L; 47-52 min each, and at most 72.3 GB of the 91.9 GB the process may use. The other ten were not run.
 - Cold certification of in-window v5 prior draws at count_max 5000 [M], measured before vulcan3 `e32dc86` and not
   remeasured since: 57% (885-908 of 1584); every failure is a cap exit, worst where the column is cool and metal-rich
   and weakly mixed (lowest T1bar quintile 21%, highest lnZ quintile 24%, lowest lnKzz quintile 36%, against 81-86% at
