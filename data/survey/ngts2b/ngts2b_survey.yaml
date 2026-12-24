@@ -65,7 +65,7 @@ fastchem_newton_max_iter: 450
 # ====== Setting up photochemistry ======
 use_photo: true  # include photochemistry
 r_star: 1.702  # stellar radius, solar radii
-# Rp: the radius at 1 bar, hydrostatic below the 1 mbar transit radius (1.1720e+10 cm,
+# Rp: the radius at 1 bar, hydrostatic below the 1 mbar transit radius (1.1721e+10 cm,
 # Rp/Rs 0.09898) on the nominal profile
 Rp: 1.1168e+10
 # planet mass, g; used to compute gravity

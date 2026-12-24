@@ -1228,7 +1228,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
 - Queues: the GH200 queues (`gpu_long` 120 h, `gpu_normal` 24 h, `gpu_devel` 2 h) are served by `pbs05a` and take jobs
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
   submits to `gpu_long` unless `--queue gpu_normal` is given; survey planets go one per job on `gpu_normal` with a
-  20 h governor, resumed until finished (the maintainer decided: no idle GPU in a shared job). A `gpu_normal` job asks for 24 h and a
+  20 h governor, resumed until finished (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
+  WASP-107b on `gpu_long`; each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
   `gpu_long` one for at most 72 h, a 68 h governor (the maintainer decided; `submit.py` refuses more). Limits [M, `qstat -Qf` and `pbsnodes -a` on a front end]:
   `gpu_long` runs 2 jobs per user and 8 in all, with at most 8 nodes in a job; `gpu_normal` shows no per-user run limit
   and takes 100 nodes in a job; `gpu_devel` takes 2 queued jobs per user and 2 nodes. Every GH200 node holds one GPU and
