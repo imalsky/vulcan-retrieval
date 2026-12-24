@@ -2408,6 +2408,9 @@ HPC
   sections), so a fit carries none of its absorption. On `wasp15b_all` it passes 1e-4 only in the high-S/O, low-Kzz
   part of the posterior ("Survey: wasp15b_all, first run"). The check for species with no table runs only when `nautilus_report`
   is run on a planet; it is not automatic (the maintainer decided).
+- The 2025 sulfur network has few reactions that destroy HSO: thermal breakup, and the reverses of four that make it, of which only O + HSO is fast.
+  It may therefore hold sulfur that should be in SO2. The network is unchanged (the maintainer decided; oracle.md asks for a published upstream
+  network). Sizes: the survey's extensive_methods.md "Limitations to state in the paper".
 - RT bottom [M] (the survey WASP-39b planet at its nominal state: its own T-P, every chemistry entry 0, no cloud; one
   cold CPU solve, certified, 1680 steps; 53 G395H bins in 2.87-5.10 um; a scratch script
   (`scratch/rt_bottom/`) with its own binning and log-P interpolation, not the pipeline's): 67 layers to 10.0 bar
