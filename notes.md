@@ -1183,7 +1183,9 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   -0.09, largest 0.90; no trend toward low Kzz), 38 of 38 on `hatp1b_all` (+0.05, 0.65), 18 of 18 on `wasp15b_all`
   (+0.01, 0.17). The check on `hd209458b_all` would lose about 1 % with a judged shift near 0.03 sigma [E, resampled from
   the 102 rows]. The floor stays out of the first solve and of the run: of 18 `hd209458b_all` rows that certify at 0.1,
-  4 moved by 1.1 to 2.5 in ln L at 1e4 [M]. A checkpoint made before this change refuses `--resume`, since the constant
+  4 moved by 1.1 to 2.5 in ln L at 1e4 [M]. Rows rescued by the second solve join the judged shift and can dilute a
+  shift of the others, so read the shift over the first solve's rows alone beside it (`log_l_cold` and
+  `log_l_cold_second` are apart in `spot_check_rows.npz`). A checkpoint made before this change refuses `--resume`, since the constant
   is part of the target. Record: the survey folder's `records/retrieval_method_checks/starts/hd209458b_end_check/`.
 - WASP-107b's spot-check rows solved cold at a 30000-step cap [M, NAS job 131536, one GH200, 45 min;
   `scratch/w107b_recheck/`, the run's code and spec with `count_max` 30000]. The survey run (job 128287) warned twice:
@@ -2474,6 +2476,9 @@ HPC
     uniform in the ratio (`exp_uniform`) is audited on draws uniform in its log.
   - Anchors and tallies are written before nautilus checkpoints the batch: a crash between them redraws that batch,
     which starts from its own columns, and the tally counts it twice (`docs/method.md`, "Warm starts").
+  - A full checkpoint write of nautilus 1.0.6 deletes the old file before it writes the new one, and an update writes
+    into the file in place (`Sampler.write`, `write_shell_update`): a job killed in that moment can lose the run. Copy the
+    checkpoint, `anchors/`, `nuisance/` and the tally after each clean governor stop, before `--resume`.
   - `opacity_leave_one_out.py` reads an archived run through the current names and priors: use it on the run it came
     from. The ladder scripts build the RT inputs by hand (no `gas_mask`, `_artifact.bin_trapz`).
   - Rebuilding an archived run (`nautilus_report.config_from_json`) fills no key: a Config key its config.json lacks
