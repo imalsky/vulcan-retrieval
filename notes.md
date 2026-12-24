@@ -30,8 +30,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   in-house spectra by the paper folder's spec builder. Eleven fits have finished, on the
   in-house spectra before the full rerun and earlier versions of the files ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
-  20 h governor (68 h for HAT-P-12b and WASP-107b), and 13 carry the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`);
-  HAT-P-1b and HD 209458b still carry the earlier ones. No fit has run on the new spectra.
+  20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
+  `9da86e1`, `79bfa4f`). No fit has run on the new spectra.
   The numbers to quote are the corrected ones ("Runs", "Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
