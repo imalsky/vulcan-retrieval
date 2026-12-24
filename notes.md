@@ -31,7 +31,7 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   in-house spectra before the full rerun and earlier versions of the files ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
   20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
-  `9da86e1`, `79bfa4f`). No fit has run on the new spectra.
+  `9da86e1`, `79bfa4f`). The 15 fits on the new spectra have been running since 2026-12-24 (the survey's notes "Current state").
   The numbers to quote are the corrected ones ("Runs", "Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
@@ -1221,7 +1221,7 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
   submits to `gpu_long` unless `--queue gpu_normal` is given; survey planets go one per job on `gpu_normal` with a
   20 h governor (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
-  WASP-107b on `gpu_long`, as their files say. The 15 go in together once the GPU tests on the NAS pass; a resume job needs its own approval (decided). Each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
+  WASP-107b on `gpu_long`, as their files say. The 15 run at the same time, since 2026-12-24; a resume job needs its own approval (decided). Each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
   `gpu_long` one for at most 72 h, a 68 h governor (the maintainer decided; `submit.py` refuses more). Limits [M, `qstat -Qf` and `pbsnodes -a` on a front end]:
   `gpu_long` runs 2 jobs per user and 8 in all, with at most 8 nodes in a job; `gpu_normal` shows no per-user run limit
   and takes 100 nodes in a job; `gpu_devel` takes 2 queued jobs per user and 2 nodes. Every GH200 node holds one GPU and
