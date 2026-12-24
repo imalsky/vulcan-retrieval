@@ -1220,8 +1220,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
 - Queues: the GH200 queues (`gpu_long` 120 h, `gpu_normal` 24 h, `gpu_devel` 2 h) are served by `pbs05a` and take jobs
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
   submits to `gpu_long` unless `--queue gpu_normal` is given; survey planets go one per job on `gpu_normal` with a
-  20 h governor, resumed until finished (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
-  WASP-107b on `gpu_long` (set in their files, to be confirmed at launch); each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
+  20 h governor (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
+  WASP-107b on `gpu_long`, as their files say. The 15 go in together once the GPU tests on the NAS pass; a resume job needs its own approval (decided). Each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
   `gpu_long` one for at most 72 h, a 68 h governor (the maintainer decided; `submit.py` refuses more). Limits [M, `qstat -Qf` and `pbsnodes -a` on a front end]:
   `gpu_long` runs 2 jobs per user and 8 in all, with at most 8 nodes in a job; `gpu_normal` shows no per-user run limit
   and takes 100 nodes in a job; `gpu_devel` takes 2 queued jobs per user and 2 nodes. Every GH200 node holds one GPU and
@@ -2403,7 +2403,7 @@ HPC
 - The metastable helium triplet at 1.0833 um, made by escaping gas, is not in the RT. The survey's builder leaves out the one bin that
   holds it, NIRISS at 1.0806-1.0914 um (the maintainer decided; the reasons are in the survey's extensive_methods.md "Building the
   fit input"). The finished runs had it: without it no parameter of WASP-96b, WASP-166b or TOI-1130b moves by more than 0.14 sigma [M].
-  The specs and spectra of the six planets with NIRISS data still hold it, on their old spectra, until the builder rebuilds them.
+  The five run files that fit NIRISS no longer hold it since they carry the spectra of the full rerun (WASP-107b's NIRISS spectrum is not fitted).
 - Absorbers the RT leaves out: HSO, which the 2025 sulfur network makes, has no opacity in the RT (no k-table or cross
   sections), so a fit carries none of its absorption. On `wasp15b_all` it passes 1e-4 only in the high-S/O, low-Kzz
   part of the posterior ("Survey: wasp15b_all, first run"). The check for species with no table runs only when `nautilus_report`
