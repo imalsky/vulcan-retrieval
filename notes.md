@@ -701,6 +701,17 @@ certificates do not quote it.
   0.8 % of the weight not); worst chemistry mean 0.033 sigma (WASP-166b, lnKzz); no warning. On the first cold solve's rows alone the
   chemistry means move by at most 0.034 sigma.
 
+### Survey: sulfur that one mixing ratio per gas would miss
+- Provisional until all 15 runs are in. In 28-36 solved posterior atmospheres a planet, the SO2 profile, then the H2S profile, was replaced
+  by the constant whose spectrum is nearest the full one (chi-square in the data's errors; no fit was run). Total sulfur (mean over
+  0.1-10 mbar) over the sulfur read that way [M, `scratch/visible_sulfur/`, runs of "Survey: the fits on the full-rerun spectra"]:
+  WASP-166b 2.2, HAT-P-26b 2.7, HD 189733b 2.8, WASP-96b 3.8, HAT-P-1b 5.9, WASP-15b 7.5, and WASP-80b 2.0 with CS2 counted by its
+  share of the sulfur (4.8 without). Median 3.1 [2.7, 3.6], 2.9-3.5 with any one planet left out. The rest is mainly S2 and atomic S.
+- Verdict: inconclusive. The unseen part is the chemistry's prediction, and no S2 is seen. On WASP-96b and WASP-15b the median draw needs
+  neither SO2 nor H2S (chi-square under 3), so a free fit would read little there. Not yet varied: the HSO reactions, the network, the UV.
+- HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
+  (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
+
 ### Survey: corrected posteriors
 - Superseded for WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, HAT-P-26b and GJ 3470b by "Survey: the fits on the full-rerun spectra".
 - A finished run is corrected, not refitted, when it passes the rule in the survey's notes ("What the corrected code and spectra do
