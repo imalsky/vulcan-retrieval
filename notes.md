@@ -31,8 +31,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   in-house spectra before the full rerun and earlier versions of the files ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
   20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
-  `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b and HD 189733b have finished and passed the end check;
-  the other 11 were running at 05:16 PT on 2026-12-25. The numbers to quote are the new ones for these four ("Runs", "Survey: the fits on the full-rerun
+  `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b and WASP-80b have finished and passed the end check;
+  the other seven were running at 09:01 PT on 2026-12-25. The numbers to quote are the new ones for these eight ("Runs", "Survey: the fits on the full-rerun
   spectra") and the corrected ones for the rest ("Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
@@ -648,8 +648,8 @@ certificates do not quote it.
 
 ### Survey: the fits on the full-rerun spectra
 - The final fits, all 15 started 2026-12-24 at retrieval `79bfa4f`, vulcan3 `b009c44` and vulcan-forward `2e3bd68`, each from its
-  `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Four had
-  finished and passed the end check at 05:16 PT on 2026-12-25; the other 11 were running. For these four the values below
+  `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Eight had
+  finished and passed the end check at 09:01 PT on 2026-12-25; the other seven were running. For these eight the values below
   replace the ones in "Survey: corrected posteriors". Files: `output/survey/<case>_all_nautilus/`.
 - Results [M; 16/50/84 %, each certificate's `derived`; a limit is 95 % by the rule in "Survey: measured, limit or unconstrained", on the saved posterior]:
 
@@ -659,13 +659,22 @@ certificates do not quote it.
   | toi1130b_all (145450) | above 1.6 (95 %); 80 [7, 217] | above 1.3 (95 %); 72 [7, 189] | below 0.78 (95 %); 0.258 [0.081, 0.605] | 0.35 [0.03, 5.30], unconstrained | 9.90 [8.31, 11.39] | NRS1 -23 [-43, -4], NRS2 -12 [-31, 9] | 149.3 / 158 (0.68) | 3274 |
   | wasp15b_all (145452) | 17.1 [8.7, 43.2] | 17.1 [8.5, 41.3] | 0.555 [0.276, 0.791] | below 3.7 (95 %); 0.39 [0.05, 1.77] | 9.56 [8.21, 11.01] | NRS2 27 [3, 52] | 39.8 / 60 (0.98) | 3351 |
   | hd189733b_all (145447) | 3.89 [2.74, 6.07] | 3.33 [2.41, 5.22] | below 0.49 (95 %); 0.219 [0.122, 0.371] | 2.88 [1.19, 5.75] | 9.22 [7.77, 11.07] | F444W 81 [59, 103] | 57.0 / 71 (0.89) | 5833 |
+  | ngts2b_all (145449) | 3.44 [1.55, 8.78] | 3.46 [1.47, 9.47] | 0.460 [0.179, 0.770], unconstrained | 1.33 [0.07, 11.7], unconstrained | 9.35 [7.78, 11.1] | NRS2 -42 [-79, 1] | 66.5 / 60 (0.26) | 3006 |
+  | wasp166b_all (145453) | 72.3 [35.9, 112] | 57.7 [29.0, 90.9] | 0.223 [0.132, 0.370] | below 0.39 (95 %); 0.05 [0.02, 0.13] | 10.9 [9.77, 11.6] | G395M 49 [38, 60] | 160.2 / 158 (0.44) | 3251 |
+  | hatp1b_all (145444) | 3.27 [2.47, 5.30] | 3.12 [2.37, 4.83] | below 0.58 (95 %); 0.279 [0.145, 0.453] | 6.13 [1.11, 12.2] | 8.97 [7.47, 11.1] | NRS2 -18 [-47, 12] | 45.0 / 60 (0.93) | 3051 |
+  | wasp80b_all (145455) | 2.25 [1.26, 5.59] | 1.99 [1.10, 4.63] | 0.211 [0.120, 0.393] | 1.78 [0.83, 5.73] | 9.78 [8.77, 10.3] | F444W 14 [-33, 61], MIRI -182 [-226, -137] | 113.8 / 91 (0.053) | 3082 |
 - An upper limit depends on the prior's lower edge: S/O 0.01 x solar, C/O 0.025. TOI-1130b's lower limits depend on the 300 x solar ceiling of O/H.
 - Three calls differ from the corrected posteriors', all near a cut of the rule [M; the spread is from 400 resamples at each run's n_eff].
   Density at the low end over the peak, cut 0.25: WASP-96b S/O 0.26 +- 0.02 (was measured), HD 189733b C/O 0.27 +- 0.02 (was measured);
   WASP-15b S/O, a limit before and now, 0.31 +- 0.03. TOI-1130b's metals were unconstrained; the lower limit rules out 0.344 +- 0.006 of the prior range, cut 1/3.
+- Against the first fits as run, in their own error bars [M]: six of the eight move by at most 0.35, and HD 189733b's
+  S/O by -0.9 and O/H by -0.4. WASP-80b moves far: C/O -2.4 (0.751 to 0.211), S/O -1.4 (6.8 to 1.8), O/H -0.3. Its first fit had sky light
+  under the MIRI trace; MIRI's chi-square falls from 43.8 to 21.5 for 20 bins, and Tint no longer presses its floor (6 % of the weight
+  below 130 K against 22 %; a flat posterior has 5 %).
 - Cloud slope, prior 0-12 [M]: WASP-96b 4.8 [3.4, 6.8], 26 % of the weight above 6 and none in the last twentieth. The other three do not measure it.
-- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481 and 1484 in the table's order (at most 0.6 % of the weight
-  not); worst percentile shift 0.019 sigma, worst chemistry mean 0.010 sigma; no warning.
+- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472 and 1484 in the table's order (at most
+  0.8 % of the weight not); worst chemistry mean 0.033 sigma (WASP-166b, lnKzz); no warning. On the first cold solve's rows alone the
+  chemistry means move by at most 0.034 sigma.
 
 ### Survey: corrected posteriors
 - Superseded for WASP-96b, TOI-1130b, WASP-15b and HD 189733b by "Survey: the fits on the full-rerun spectra".
