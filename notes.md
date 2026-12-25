@@ -671,6 +671,23 @@ certificates do not quote it.
   S/O by -0.9 and O/H by -0.4. WASP-80b moves far: C/O -2.4 (0.751 to 0.211), S/O -1.4 (6.8 to 1.8), O/H -0.3. Its first fit had sky light
   under the MIRI trace; MIRI's chi-square falls from 43.8 to 21.5 for 20 bins, and Tint no longer presses its floor (6 % of the weight
   below 130 K against 22 %; a flat posterior has 5 %).
+- What moved WASP-80b [M, the first fit's 9,818 rows rescored with one change at a time, no chemistry solved again; the survey repo's
+  `records/retrieval_method_checks/reweighting/` (`scripts/wasp80b_split.py`, `results/wasp80b_split.log`)]:
+
+  | Rows scored with | C/O | S/O, x solar | Effective rows |
+  |---|---|---|---|
+  | the first fit as run | 0.75 [0.51, 0.87] | 6.8 [2.5, 13.7] | 2161 |
+  | exact gas mixing | 0.58 [0.28, 0.81] | 5.1 [2.2, 12.9] | 906 |
+  | exact mixing, final MIRI | 0.34 [0.18, 0.58] | 2.1 [1.2, 5.6] | 146 |
+  | exact mixing, final NIRCam | 0.32 [0.15, 0.64] | 3.4 [1.8, 10.6] | 473 |
+  | exact mixing, all final spectra | 0.21 [0.14, 0.40] | 1.7 [1.0, 3.4] | 96 |
+  | the same with the matrix of shared noise | 0.22 [0.14, 0.45] | 2.1 [1.0, 8.9] | 188 |
+  | the new fit | 0.21 [0.12, 0.39] | 1.8 [0.8, 5.7] | 3082 |
+
+  The mixing fix, the MIRI spectrum and the NIRCam spectra each lower C/O by a similar amount, and MIRI lowers S/O most. In
+  NIRCam it is F444W: its depths tilt from +22 ppm at 3.95 um to -59 ppm at 4.97 um, under 0.6 of a bin error each but all in line. The
+  removal of row-by-row detector noise gives most of that tilt (-53 +- 30 ppm/um on this visit; the survey notes' NIRCam row-noise entry).
+  The cloud slope's wider prior does nothing here: below a slope of 6 the new fit gives the same C/O and S/O.
 - Cloud slope, prior 0-12 [M]: WASP-96b 4.8 [3.4, 6.8], 26 % of the weight above 6 and none in the last twentieth. The other three do not measure it.
 - End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472 and 1484 in the table's order (at most
   0.8 % of the weight not); worst chemistry mean 0.033 sigma (WASP-166b, lnKzz); no warning. On the first cold solve's rows alone the
