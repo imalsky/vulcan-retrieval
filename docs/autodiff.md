@@ -41,12 +41,14 @@ linear system at the steady state. By default it solves the system three times a
 ```python
 from vulcan3.steady_state_grad import steady_state_reaction_sensitivity
 
-dL_dlnk = steady_state_reaction_sensitivity(loss_fn, y_star, k_arr, atm, net, compo_array=compo, dz=dz)
+dL_dlnk = steady_state_reaction_sensitivity(
+    loss_fn, y_star, k_arr, atm, net, compo_array=compo, dz=dz, body_dt=float(final.dt)
+)
 ```
 
 `loss_fn` maps the converged abundances to the one number. With photochemistry on, also pass `photo_recompute_k`, so
-that the photolysis rates follow the abundances. The `body_dt` argument is a step size of the method. Its best value
-depends on the atmosphere, so try the values in `BODY_MAP_DT_CANDIDATES` on a new case.
+that the photolysis rates follow the abundances. `final` is the state the runner returned. `body_dt` is required: pass
+the run's final time step, `float(final.dt)`, because the steady state depends on the step.
 
 `steady_state_input_sensitivity` does the same for the temperature profile or the eddy-diffusion profile. You give it
 a function that rebuilds the atmosphere from the input.
