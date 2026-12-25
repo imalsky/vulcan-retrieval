@@ -31,8 +31,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   in-house spectra before the full rerun and earlier versions of the files ("Runs": WASP-96b, HD 189733b, WASP-15b, HAT-P-26b, WASP-166b, TOI-1130b, GJ 3470b, HAT-P-30b, HAT-P-1b, NGTS-2b, WASP-80b), all before the gas-overlap fix.
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
   20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
-  `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, WASP-80b, HAT-P-26b
-  and GJ 3470b have finished and passed the end check; the other five run ("HPC (NAS GH200) and daw"). The new values ("Survey: the fits on the full-rerun
+  `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, WASP-80b, HAT-P-26b,
+  GJ 3470b and HD 209458b have finished and passed the end check; the other four run ("HPC (NAS GH200) and daw"). The new values ("Survey: the fits on the full-rerun
   spectra") are provisional until all 15 are in; for the rest there are the corrected ones ("Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
@@ -650,8 +650,8 @@ certificates do not quote it.
 ### Survey: the fits on the full-rerun spectra
 - Provisional until all 15 runs are in. Which values are measurements, limits or unconstrained is decided then.
 - The final fits, all 15 started 2026-12-24 at retrieval `79bfa4f`, vulcan3 `b009c44` and vulcan-forward `2e3bd68`, each from its
-  `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Ten had
-  finished and passed the end check at 10:02 PT on 2026-12-25 ("HPC (NAS GH200) and daw" has the other five). For these ten the values
+  `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Eleven had
+  finished and passed the end check at 12:18 PT on 2026-12-25 ("HPC (NAS GH200) and daw" has the other four). For these eleven the values
   below replace the earlier ones. Files: `output/survey/<case>_all_nautilus/`.
 - Results [M; median and 16-84 %, each certificate's `derived`]. Where the density in the last twentieth of the prior range at one end is
   over a quarter of its peak, the 95 % bound from that end is added (from the saved posterior). Priors: C/O 0.025-1.20, O/H 0.1-300 x solar,
@@ -669,6 +669,7 @@ certificates do not quote it.
   | wasp80b_all (145455) | 2.25 [1.26, 5.59] | 1.99 [1.10, 4.63] | 0.211 [0.120, 0.393] | 1.78 [0.83, 5.73] | 9.78 [8.77, 10.3] | F444W 14 [-33, 61], MIRI -182 [-226, -137] | 113.8 / 91 (0.053) | 3082 |
   | hatp26b_all (145445) | 33.2 [12.2, 69.0] | 29.7 [11.3, 61.1] | 0.374 [0.217, 0.563] | 0.89 [0.36, 2.65] | 9.94 [8.63, 10.9] | NRS2 -96 [-126, -63] | 70.0 / 60 (0.18) | 3123 |
   | gj3470b_all (145442) | 172 [73, 254]; 95 % above 21 | 161 [71, 244]; 95 % above 25 | 0.488 [0.219, 0.759]; 95 % below 0.88 | 0.82 [0.12, 3.35] | 9.96 [8.84, 11.2] | F444W -37 [-67, -5] | 73.2 / 71 (0.41) | 3049 |
+  | hd209458b_all (145448, 145637) | 5.25 [3.19, 9.16] | 3.86 [2.47, 6.36] | 0.056 [0.033, 0.109]; 95 % below 0.19 | 1.13 [0.18, 3.63] | 9.48 [7.82, 10.7] | F444W -49 [-70, -27], MIRI -375 [-408, -337] | 92.9 / 91 (0.42) | 3051 |
 - What moved WASP-80b [M, the first fit's 9,818 rows rescored with one change at a time, no chemistry solved again; the survey repo's
   `records/retrieval_method_checks/reweighting/` (`scripts/wasp80b_split.py`, `results/wasp80b_split.log`)]:
 
@@ -686,8 +687,17 @@ certificates do not quote it.
   NIRCam it is F444W: its depths tilt from +22 ppm at 3.95 um to -59 ppm at 4.97 um, under 0.6 of a bin error each but all in line. The
   removal of row-by-row detector noise gives most of that tilt (-53 +- 30 ppm/um on this visit; the survey notes' NIRCam row-noise entry).
   The cloud slope's wider prior does nothing here: below a slope of 6 the new fit gives the same C/O and S/O.
+- HD 209458b against its first fit, which stopped unfinished and failed its end check [M; in that fit's error bars]: O/H -1.4, the
+  irradiation temperature -1.5, the enstatite amount -2.0, S/O -0.6, C/O -0.3. The first fit's rows rescored with the final spectra and the
+  matrix of shared noise move the same way (O/H -0.9, S/O -0.7, C/O -0.1, temperature -0.9, enstatite -1.6; 82 effective rows, first
+  engine's gas mixing; same record, `hd209458b_split`). The MIRI errors, 1.5 times larger now, give most of the enstatite and
+  temperature shifts and the noise matrix most of O/H's; the mixing fix adds about -0.4 to the temperature.
+- HD 209458b's MIRI misfit: chi-square 29.5 for 20 bins (p 0.08), against 105 in the first fit. What is left is 8.0-8.75 um,
+  three bins 1.4 to 2.3 errors high.
+- HD 209458b's end check has 12 of 1484 rows whose cold log L is more than 5 lower (worst 20.7), probably the second steady state of
+  the chemistry ("Low-Kzz hole") [I]. They move no chemistry mean by more than 0.025 sigma.
 - Cloud slope, prior 0-12 [M]: WASP-96b 4.8 [3.4, 6.8], 26 % of the weight above 6 and none in the last twentieth.
-- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472, 1484, 1481 and 1479 in the table's order (at most
+- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472, 1484, 1481, 1479 and 1484 in the table's order (at most
   0.8 % of the weight not); worst chemistry mean 0.033 sigma (WASP-166b, lnKzz); no warning. On the first cold solve's rows alone the
   chemistry means move by at most 0.034 sigma.
 
@@ -1268,9 +1278,9 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
   submits to `gpu_long` unless `--queue gpu_normal` is given; survey planets go one per job on `gpu_normal` with a
   20 h governor (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
-  WASP-107b on `gpu_long`, as their files say. The 15 were started together on 2026-12-24. At 10:02 PT on 2026-12-25 ten had
-  finished. HD 209458b and WASP-39b had reached their time limits and were restarted automatically (09:31, from 1426 effective samples; 09:47, from 1).
-  HAT-P-30b has also reached its limit, its restart due about 11:00. HAT-P-12b and WASP-107b are in their first jobs, with a limit on 2026-12-27.
+  WASP-107b on `gpu_long`, as their files say. The 15 were started together on 2026-12-24. At 12:18 PT on 2026-12-25 eleven had
+  finished, HD 209458b among them after its restart. HD 209458b and WASP-39b had reached their time limits and were restarted automatically (09:31, from 1426 effective samples; 09:47, from 1).
+  HAT-P-30b was restarted at 10:33, from 1331. HAT-P-12b and WASP-107b are in their first jobs, with a limit on 2026-12-27.
   A run its governor stops before n_eff 3000 is resumed on `gpu_normal`, at most twice, once its checkpoint, anchors,
   nuisance files and tally are copied; a run that crashed, failed its end check or needs `gpu_long` again waits for the
   maintainer (decided). Each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
