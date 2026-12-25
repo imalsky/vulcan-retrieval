@@ -2653,7 +2653,7 @@ Convergence and solver
 
 Gradients, adjoints and precision
 - A direct steady-state (IFT) derivative or a tangent tail as the gradient: 50-500x off the re-converged FD even at yconv 1e-3; at production tolerance the slowest mode (tau ~3e10 s) is frozen at ~2e7 s, so FD and IFT differentiate different states.
-- Adjoint-solver variants (residual-IFT custom_vjp, the Krylov families, `body_dt` outside [3e6, 1e8], `solver_map` "bare", `renorm_td`, frozen photolysis): recorded in VULCAN3's notes, which owns the adjoint; deflated LGMRES is the only bounded solver, host-side, ~27 min per gradient.
+- Adjoint-solver variants (residual-IFT custom_vjp, the Krylov families, a fixed `body_dt` in place of the run's final step, `solver_map` "bare", `renorm_td`, frozen photolysis): recorded in VULCAN3's notes, which owns the adjoint; deflated LGMRES is the only bounded solver, host-side, ~27 min per gradient.
 - JAX compilation cache for the ~20-min adjoint step-vjp compile: no help, broke the warm in-process path.
 - All-particles vmap gradient in one program: 1.52 TiB request, then 120.9 GiB at 4-particle chunks and launch-bound (63886-63997); the staged evaluator (at `397d8bb`).
 - Two-call chemistry gradient (dir-0 + n-1 lanes): ~2x wall when latency-bound; one vmapped jvp.
