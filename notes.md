@@ -722,6 +722,18 @@ certificates do not quote it.
   the same thermodynamic data, mixing and one-column model. On HD 209458b (factor 28), WASP-96b and WASP-15b the median draw needs little or no SO2
   or H2S, so the factor there is mostly the data's insensitivity. WASP-80b loses 21 in ln L (median) under photochem's rates, not refitted: its CS2
   is gone there.
+- Simple fits of the same spectra [M, `scratch/free_fit/`; constant log-uniform amounts (1e-12 to 0.3) of H2O, CO2, CO, CH4, NH3, HCN, SO2
+  and H2S in place of the chemistry, every other parameter and prior the survey's; nautilus, 1000 live, n_eff over 3000, one seed; limits set
+  before the runs in `criteria.md`]. S/O x solar; total sulfur of the full fit over SO2 + H2S of the simple one, medians; best ln L simple / full:
+
+  | Planet | S/O simple | S/O full | Total / counted sulfur (read test) | Best ln L |
+  |---|---|---|---|---|
+  | HAT-P-26b | 0.09 [0.04, 0.34] | 0.89 [0.36, 2.65] | 5.7 (2.7) | 490.6 / 490.2 |
+  | HAT-P-1b | 0.65 [0.20, 1.42] | 6.13 [1.11, 12.2] | 1.8 (5.9) | 518.4 / 517.0 |
+  | HD 189733b | 1.01 [0.45, 2.08] | 2.88 [1.19, 5.75] | 1.4 (2.8) | 643.8 / 641.5 |
+- Verdict: mixed. The median sulfur factor is 1.8 (above 2 was the limit for "holds"). S/O is low on all three, by 6 [2, 15] together (87 % above
+  2). The read test does not predict a refit: the simple fits go 90-210 K cooler in irradiation temperature and higher in H2O (by 0.4-1.0 dex),
+  and in H2S on HAT-P-1b and HD 189733b, which recovers part of the sulfur and overcounts oxygen.
 - HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
 
