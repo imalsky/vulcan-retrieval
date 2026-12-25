@@ -708,8 +708,20 @@ certificates do not quote it.
   0.1-10 mbar) over the sulfur read that way [M, `scratch/visible_sulfur/`, runs of "Survey: the fits on the full-rerun spectra"]:
   WASP-166b 2.2, HAT-P-26b 2.7, HD 189733b 2.8, WASP-96b 3.8, HAT-P-1b 5.9, WASP-15b 7.5, and WASP-80b 2.0 with CS2 counted by its
   share of the sulfur (4.8 without). Median 3.1 [2.7, 3.6], 2.9-3.5 with any one planet left out. The rest is mainly S2 and atomic S.
-- Verdict: inconclusive. The unseen part is the chemistry's prediction, and no S2 is seen. On WASP-96b and WASP-15b the median draw needs
-  neither SO2 nor H2S (chi-square under 3), so a free fit would read little there. Not yet varied: the HSO reactions, the network, the UV.
+- Changed chemistry [M, `scratch/visible_sulfur/variant.py`, `compare.py`; 6 draws a planet, HD 209458b added, parameters kept at the draw, all
+  192 re-solves certified; limits set before the runs in `criteria.md`]. Median over 8 planets, and its lowest value with any one left out:
+
+  | Chemistry | Total / read | One planet out | Without the three planets below |
+  |---|---|---|---|
+  | the survey's | 3.7 | 3.2 | 2.7 |
+  | 8 missing HSO reactions added | 3.5 | 3.2 | 2.6 |
+  | photochem's rates for 63 shared sulfur reactions, its 26 others added | 3.5 | 3.2 | 2.6 |
+  | UV below 320 nm raised (x10 to x1.5) | 3.6 | 3.0 | 2.7 |
+  | UV lowered by the same factors | 3.7 | 3.4 | 2.6 |
+- Verdict: it survives these changes (limits: above 2 everywhere, moved by less than x1.5). Not settled: S2 is not seen, and every case shares
+  the same thermodynamic data, mixing and one-column model. On HD 209458b (factor 28), WASP-96b and WASP-15b the median draw needs little or no SO2
+  or H2S, so the factor there is mostly the data's insensitivity. WASP-80b loses 21 in ln L (median) under photochem's rates, not refitted: its CS2
+  is gone there.
 - HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
 
