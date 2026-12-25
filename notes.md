@@ -32,7 +32,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
   20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
   `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, WASP-80b, HAT-P-26b,
-  GJ 3470b and HD 209458b have finished and passed the end check; the other four run ("HPC (NAS GH200) and daw"). The new values ("Survey: the fits on the full-rerun
+  GJ 3470b and HD 209458b have finished and passed the end check; that is 11 of 15. HAT-P-30b and WASP-39b (both restarted), HAT-P-12b
+  and WASP-107b still run ("HPC (NAS GH200) and daw"). The new values ("Survey: the fits on the full-rerun
   spectra") are provisional until all 15 are in; for the rest there are the corrected ones ("Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
