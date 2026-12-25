@@ -713,6 +713,17 @@ certificates do not quote it.
 - HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
 
+### Survey: S2 in near-UV Hubble spectra (feasibility)
+- No near-UV data were reduced. Solved columns through a 200-600 nm transit calculation (`scratch/nuv_s2/`): the network's cross sections, S2 from the
+  Leiden table extended to hot gas by a Franck-Condon model [E], a power-law haze, the depth offset and the other sulfur gases free.
+- Expected significance of S2 in 200-600 nm WFC3 G280 spectra, clear / moderate / thick haze [E; errors scaled from the published WASP-127b
+  spectrum by stellar flux and exposure]: WASP-39b 11 / 4.4 / 1.2, HAT-P-1b 3.5 / 1.1 / 0.2, HAT-P-12b 2.5 / 1.5 / 0.5, HAT-P-26b 2.5 / 0.9 / 0.2,
+  WASP-166b 1.1 / 0.3 / 0. WASP-39b and HAT-P-12b rest on one 10x solar column each, the others on 9 or 10 posterior draws. A tenth of the S2 leaves
+  WASP-39b at 3.0 in moderate haze. SO2 hides much of the S2 below 330 nm, so 330-400 nm carries the test.
+- Published spectra cannot decide [E]: with haze free, chi-square with all gases / without sulfur is 10.1 / 8.1 on HD 209458b (5 bins, depth tied to
+  JWST within 100 ppm), 0.3 / 0.6 on HD 189733b (5 bins), 2.9 / 2.9 on HAT-P-1b (5 bins) and 46 / 47 on WASP-127b (40 bins).
+- Verdict: inconclusive. Only WASP-39b is worth a reduction. Metals and starspots were not simulated.
+
 ### Survey: corrected posteriors
 - Superseded for WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, HAT-P-26b and GJ 3470b by "Survey: the fits on the full-rerun spectra".
 - A finished run is corrected, not refitted, when it passes the rule in the survey's notes ("What the corrected code and spectra do
