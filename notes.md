@@ -32,8 +32,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
   20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
   `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, WASP-80b, HAT-P-26b,
-  GJ 3470b, HD 209458b and HAT-P-30b have finished and passed the end check; that is 12 of 15. WASP-39b (restarted), HAT-P-12b
-  and WASP-107b still run ("HPC (NAS GH200) and daw"). HD 209458b and WASP-80b are being fitted again with the shared MIRI errors. The new values ("Survey: the fits on the full-rerun
+  GJ 3470b, HD 209458b, HAT-P-30b and HAT-P-12b have finished and passed the end check; that is 13 of 15. WASP-39b and WASP-107b
+  still run ("HPC (NAS GH200) and daw"). HD 209458b, WASP-80b and WASP-107b are being fitted again with the shared MIRI errors. The new values ("Survey: the fits on the full-rerun
   spectra") are provisional until all 15 are in; for the rest there are the corrected ones ("Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
@@ -652,7 +652,7 @@ certificates do not quote it.
 - Provisional until all 15 runs are in. Which values are measurements, limits or unconstrained is decided then.
 - The final fits, all 15 started 2026-12-24 at retrieval `79bfa4f`, vulcan3 `b009c44` and vulcan-forward `2e3bd68`, each from its
   `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Twelve had
-  finished and passed the end check at 16:34 PT on 2026-12-25 ("HPC (NAS GH200) and daw" has the other three). For these twelve the values
+  finished and passed the end check at 16:34 PT on 2026-12-25, and HAT-P-12b at 04:35 PT on 2026-12-26 ("HPC (NAS GH200) and daw" has the other two). For these thirteen the values
   below replace the earlier ones. Files: `output/survey/<case>_all_nautilus/`.
 - Results [M; median and 16-84 %, each certificate's `derived`]. Where the density in the last twentieth of the prior range at one end is
   over a quarter of its peak, the 95 % bound from that end is added (from the saved posterior). Priors: C/O 0.025-1.20, O/H 0.1-300 x solar,
@@ -672,13 +672,14 @@ certificates do not quote it.
   | gj3470b_all (145442) | 172 [73, 254]; 95 % above 21 | 161 [71, 244]; 95 % above 25 | 0.488 [0.219, 0.759]; 95 % below 0.88 | 0.82 [0.12, 3.35] | 9.96 [8.84, 11.2] | F444W -37 [-67, -5] | 73.2 / 71 (0.41) | 3049 |
   | hd209458b_all (145448, 145637; old MIRI errors, to be replaced) | 5.25 [3.19, 9.16] | 3.86 [2.47, 6.36] | 0.056 [0.033, 0.109]; 95 % below 0.19 | 1.13 [0.18, 3.63] | 9.48 [7.82, 10.7] | F444W -49 [-70, -27], MIRI -375 [-408, -337] | 92.9 / 91 (0.42) | 3051 |
   | hatp30b_all (145446, 145639) | 3.88 [0.76, 58.1] | 3.71 [0.64, 48.9] | 0.176 [0.054, 0.500]; 95 % below 0.70 | 2.42 [0.11, 17.7]; 95 % below 43, 95 % above 0.03 | 9.72 [8.07, 11.3] | NRS2 -34 [-92, 14] | 47.7 / 60 (0.87) | 3007 |
+  | hatp12b_all (145443; MIRI errors without the shared count errors, which change nothing here) | 30.1 [16.1, 52.7] | 30.2 [17.4, 49.8] | 0.479 [0.317, 0.644] | 3.38 [1.20, 6.21] | 10.7 [10.1, 11.3] | G395M -28 [-67, 14], MIRI -230 [-293, -170] | 160.1 / 177 (0.81) | 3038 |
 - MIRI's shared errors [M, `sulfur_survey_paper/notes.md` "MIRI counts that depend on brightness"; logs `miri_shared_<case>.log` in that repo's `records/retrieval_method_checks/reweighting/results/`]: every fit in the table has the MIRI errors from before them. Two shifts that all MIRI bins of a visit share are
   now in the matrix (together 228 ppm at 5.1 um on HD 209458b, 129 on WASP-80b). Reweighted to it, the finished fits keep 91 of 1,492 (HD 209458b) and 29 of 1,222 effective rows (WASP-80b), under the rule's 500 and 20 %, so both are
   fitted again from `runs/survey/<case>_all.yaml` with the new `data/survey/` files (retrieval `3c6296e`, vulcan3 and vulcan-forward as above; started 2026-12-25 at 16:10 PT from a second NAS
   checkout, `VULCAN_miri`, with its own environment; a run its governor stops is resumed once). Until they are in, the table keeps the old rows. Shifts by reweighting, in posterior widths, too few rows to trust [E]: HD 209458b O/H -0.4, C/O 0.0, S/O -0.55, enstatite -1.2; WASP-80b O/H -0.1, C/O 0.0,
   S/O -0.35, log Kzz -0.5, enstatite -2.9. WASP-39b, HAT-P-12b and WASP-107b run on the old errors and were checked the same way before their ends, on about 1,440 rows each
-  from their checkpoints [M, `miri_shared_early_<case>.log`, same folder]. WASP-39b and HAT-P-12b keep all their effective rows and no parameter moves by more than 0.07 widths, so they need no new fit; the check is repeated on their finished rows. WASP-107b keeps 29 of 777
-  (4 %), so it is fitted again from `runs/survey/wasp107b_all.yaml` with the new `data/survey/w107b` files (retrieval `0846e80`, vulcan3 and vulcan-forward as above; job 145807 on gpu_long, submitted 2026-12-25 at 23:29 PT from a third NAS checkout, `VULCAN_miri2`, with its own
+  from their checkpoints [M, `miri_shared_early_<case>.log`, same folder]. WASP-39b and HAT-P-12b keep all their effective rows and no parameter moves by more than 0.07 widths, so they need no new fit. HAT-P-12b passes on its finished rows too (1,197 of 1,193 effective rows, no shift above 0.01 widths; `miri_shared_hatp12b.log`); WASP-39b's get the same check. WASP-107b keeps 29 of 777
+  (4 %), so it is fitted again from `runs/survey/wasp107b_all.yaml` with the new `data/survey/w107b` files (retrieval `0846e80`, vulcan3 and vulcan-forward as above; job 145807 on gpu_long, started 2026-12-26 at 04:36 PT from a third NAS checkout, `VULCAN_miri2`, with its own
   environment). Its shifts by reweighting, too few rows to trust [E]: O/H -1.3, C/O -0.3, S/O +0.4, enstatite +0.9. Its run on the old errors goes on and is superseded.
 - What moved WASP-80b [M, the first fit's 9,818 rows rescored with one change at a time, no chemistry solved again; the survey repo's
   `records/retrieval_method_checks/reweighting/` (`scripts/wasp80b_split.py`, `results/wasp80b_split.log`)]:
@@ -708,7 +709,7 @@ certificates do not quote it.
 - HD 209458b's end check has 12 of 1484 rows whose cold log L is more than 5 lower (worst 20.7), probably the second steady state of
   the chemistry ("Low-Kzz hole") [I]. They move no chemistry mean by more than 0.025 sigma.
 - Cloud slope, prior 0-12 [M]: WASP-96b 4.8 [3.4, 6.8], 26 % of the weight above 6 and none in the last twentieth.
-- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472, 1484, 1481, 1479, 1484 and 1483 in the table's order (at most
+- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472, 1484, 1481, 1479, 1484, 1483 and 1484 in the table's order (at most
   0.8 % of the weight not); worst chemistry mean 0.033 sigma (WASP-166b, lnKzz); no warning. On the first cold solve's rows alone the
   chemistry means move by at most 0.034 sigma.
 
@@ -1407,7 +1408,7 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   20 h governor (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
   WASP-107b on `gpu_long`, as their files say. The 15 were started together on 2026-12-24. At 16:34 PT on 2026-12-25 twelve had
   finished, HD 209458b and HAT-P-30b among them after a restart each. HD 209458b and WASP-39b had reached their time limits and were restarted automatically (09:31, from 1426 effective samples; 09:47, from 1).
-  HAT-P-30b was restarted at 10:33, from 1331. HAT-P-12b and WASP-107b are in their first jobs, with a limit on 2026-12-27.
+  HAT-P-30b was restarted at 10:33, from 1331. HAT-P-12b finished in its first job at 04:35 on 2026-12-26 (37.8 h of sampling, 3038 effective samples). WASP-107b (first job) and WASP-39b (restarted) had enough samples by then and were in their end checks.
   A run its governor stops before n_eff 3000 is resumed on `gpu_normal`, at most twice, once its checkpoint, anchors,
   nuisance files and tally are copied; a run that crashed, failed its end check or needs `gpu_long` again waits for the
   maintainer (decided). Each spec's header gives its command. A `gpu_normal` job asks for 24 h and a
