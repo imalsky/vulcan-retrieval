@@ -815,6 +815,15 @@ certificates do not quote it.
   2.2 [1.5, 3.2] (0.95) with the other eight C/O also doubled. The five below give 0.62 [0.32, 1.14], and all 15 give 2.2 [1.3, 3.4] (0.94). The
   0.2 cut was chosen after the values were seen. Slope of log S/C with log mass: 0.8 [0.5, 1.2] (0.98 above zero), 0.5 [0.1, 0.8] (0.89) without
   WASP-107b and WASP-166b.
+- Against the host stars' own values [M, `scratch/rock_idea/forecast.py`; [S/C] of WASP-39, WASP-96, HAT-P-1, HD 189733 and HD 209458 from Sun et al. 2024
+  (arXiv:2402.08292, Table 3), 0 +- 0.15 dex for the five without both elements]: the ten-planet mean goes from 4.6 to 4.0 [2.7, 5.9] (0.994 above).
+  Fixing every S/O to 0.15 dex, or every C/O to 0.06, leaves the error of the mean at 0.16-0.17 dex: scatter between planets sets it, so more planets
+  shrink it and sharper spectra of the same ones do not.
+- Prior art for S/C. No paper found claims it for giants as a group. Single planets: HD 189733b, "low oxygen-to-sulfur and carbon-to-sulfur ratios"
+  (arXiv:2407.06163); AF Lep b, S/H 4.7 against C/H 2.9 x solar (arXiv:2608.10068). HR 8799 c, d and e have C/S of 1-3 x stellar (arXiv:2601.08227). WASP-121b has Si/C 3 x
+  stellar (arXiv:2606.21855). Theory: pebbles give C/S of 3-20 x solar and planetesimals "nearly Solar" (arXiv:2303.17622), so 4.6 is above both.
+  Rock evaporating within 0.3 au can enrich the gas in sulfur, 3-30 x solar (arXiv:2506.16060): a rival to swallowed rock.
+- A cross-correlation fit of WASP-39b's G395H transit gives C/O 0.68 +0.10 -0.14 (arXiv:2607.18409) against our 0.39, which would lower its S/C from 4.3 to 2.5.
 - Verdict: our C/O may be low by about 2, not established: each tension is mild and the two WASP-80b analyses disagree. It weakens a high mean
   S/C and does not remove it. HD 209458b has no JWST eclipse C/O; ground-based pre-eclipse spectra give below 1e-3 (arXiv:2508.09448).
 - arXiv:2611.26548 (20 planets, transit) tests trends with temperature, not the mean S/C, and finds C/O to depend strongly on the retrieval.
