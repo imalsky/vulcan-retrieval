@@ -673,7 +673,8 @@ certificates do not quote it.
   | hd209458b_all (145448, 145637) | 5.25 [3.19, 9.16] | 3.86 [2.47, 6.36] | 0.056 [0.033, 0.109]; 95 % below 0.19 | 1.13 [0.18, 3.63] | 9.48 [7.82, 10.7] | F444W -49 [-70, -27], MIRI -375 [-408, -337] | 92.9 / 91 (0.42) | 3051 |
 - MIRI's shared errors [M, `sulfur_survey_paper/notes.md` "MIRI counts that depend on brightness"]: every fit in the table has the MIRI errors from before them. Two shifts that all MIRI bins of a visit share are
   now in the matrix (together 228 ppm at 5.1 um on HD 209458b, 129 on WASP-80b). Reweighted to it, the finished fits keep 91 of 1,492 (HD 209458b) and 29 of 1,222 effective rows (WASP-80b), under the rule's 500 and 20 %, so both are
-  fitted again from `runs/survey/<case>_all.yaml` with the new `data/survey/` files. Shifts by reweighting, in posterior widths, too few rows to trust [E]: HD 209458b O/H -0.4, C/O 0.0, S/O -0.55, enstatite -1.2; WASP-80b O/H -0.1, C/O 0.0,
+  fitted again from `runs/survey/<case>_all.yaml` with the new `data/survey/` files (retrieval `3c6296e`, vulcan3 and vulcan-forward as above; started 2026-12-25 at 16:10 PT from a second NAS
+  checkout, `VULCAN_miri`, with its own environment; a run its governor stops is resumed once). Until they are in, the table keeps the old rows. Shifts by reweighting, in posterior widths, too few rows to trust [E]: HD 209458b O/H -0.4, C/O 0.0, S/O -0.55, enstatite -1.2; WASP-80b O/H -0.1, C/O 0.0,
   S/O -0.35, log Kzz -0.5, enstatite -2.9. WASP-39b, HAT-P-12b and WASP-107b run on the old errors and are checked the same way when they finish.
 - What moved WASP-80b [M, the first fit's 9,818 rows rescored with one change at a time, no chemistry solved again; the survey repo's
   `records/retrieval_method_checks/reweighting/` (`scripts/wasp80b_split.py`, `results/wasp80b_split.log`)]:
