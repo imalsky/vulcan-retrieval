@@ -14,6 +14,8 @@ def test_submit_refuses_a_survey_launch_when_one_planet_has_other_cloud_priors(t
     shipped, main = submit["SURVEY_SPECS"], submit["main"]
     monkeypatch.chdir(REPO)
     monkeypatch.setenv("PBS_GROUP", "g0")
+    # a finished run copied into output/ names its job, and only the NAS has qstat
+    monkeypatch.setitem(main.__globals__, "_last_active_job", lambda _jobs_txt: None)
     assert len(list(shipped.glob("*.yaml"))) == 15
     main([str(shipped / "hatp26b_all.yaml"), "--dry-run"])
     assert "hatp26b_all" in capsys.readouterr().out
