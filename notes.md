@@ -741,7 +741,10 @@ certificates do not quote it.
   | HAT-P-26b | 0.09 [0.04, 0.34] | 0.89 [0.36, 2.65] | 5.7 (2.7) | 490.6 / 490.2 |
   | HAT-P-1b | 0.65 [0.20, 1.42] | 6.13 [1.11, 12.2] | 1.8 (5.9) | 518.4 / 517.0 |
   | HD 189733b | 1.01 [0.45, 2.08] | 2.88 [1.19, 5.75] | 1.4 (2.8) | 643.8 / 641.5 |
-- Verdict: mixed. The median sulfur factor is 1.8 (above 2 was the limit for "holds"). S/O is low on all three, by 6 [2, 15] together (87 % above
+- Seven more simple fits [M, `free_fit/compare10.py`]: HAT-P-30b, GJ 3470b, WASP-96b, WASP-15b, WASP-166b, NGTS-2b and TOI-1130b. None needs SO2 or H2S: both
+  amounts sit below 1e-9 in 0.04-0.12 of the weight, against 0.07 in the prior. Their low sulfur is the prior's, so they do not test the counting. WASP-80b and
+  HD 209458b were fitted with the shared MIRI errors and wait for full fits on the same data.
+- Verdict: mixed. On the three planets that test it the median sulfur factor is 1.8 (above 2 was the limit for "holds"). S/O is low on all three, by 6 [2, 15] together (87 % above
   2). The read test does not predict a refit: the simple fits go 90-210 K cooler in irradiation temperature and higher in H2O (by 0.4-1.0 dex),
   and in H2S on HAT-P-1b and HD 189733b, which recovers part of the sulfur and overcounts oxygen.
 - HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
@@ -757,8 +760,12 @@ certificates do not quote it.
   draw). The fast value is an estimate for 10-300 K from barrier-free ab-initio surfaces; "There is no experimental determination for this
   reaction" (arXiv:1201.4256, section 2.2.4).
 - One steady state [M, `twostates.py`]: six draws started from the other network's converged column return to their own cold solution.
-- Under photochem's rates the ln L loss at fixed parameters is all CH4 (24 of 21 median), 0.7 to 67 over the draws, and 9 on the best draw with the
-  one rate slowed. Not refitted, so the data are not shown to prefer either value.
+- The data do not tell the two rates apart [M, `slowall.py`: 36 posterior draws solved again with the slow rate alone, 35 certified]. The ln L falls by
+  under 2 in 16 draws and by over 10 in 11; the mean ratio of likelihoods, slow over fast, is 0.60 [0.40, 0.80], so the fast rate is favoured by
+  at most about 1.7 to 1. In the 16, hydrogen atoms destroy the CH4 under either rate [I]. All of the loss is CH4.
+- Sulfur itself is needed on WASP-80b [M]: with S/O held at 0.01 a local search over every other parameter stops at ln L 703.7, and the run's own
+  points with S/O below 0.05 reach 712.7, against 729.5 for the best fit. About 20 of the loss at fixed parameters is CS2. These use the run made
+  before the shared MIRI errors.
 - Prior art: sulfur lowering CH4 on hot Jupiters (arXiv:2108.01790, arXiv:2101.08327).
 
 ### Survey: S2 in near-UV Hubble spectra
@@ -793,9 +800,33 @@ certificates do not quote it.
   | WASP-80b | 0.21 [0.12, 0.40] | 0.48 +0.06 -0.07, grid with mixing (arXiv:2506.01800); 0.14 +0.06 -0.03, equilibrium (arXiv:2511.13483) | 0.11; 0.72 |
 - Mean S/C of the giants, x solar, with the S/C prior divided out: 4.7 [2.4, 8.3] with our C/O (0.97 above solar); 3.2 [1.6, 6.2] with the
   higher eclipse C/O for those two (0.94); 2.2 [1.1, 4.0] with the other six C/O also doubled (0.87) [M; S/O held at our fits, not refitted].
+- The mean S/C keeping only draws with a cloud slope below 1 is 3.0 [1.2, 5.9] (0.89 above solar) [M, reweighting; not refitted]. Simulated with the present
+  widths, 15 planets show a trend of S/O of 1 dex per decade of planet mass at 95 % in 87 % of trials and of 0.5 in 34 %, and a scatter of 0.6 dex in 80 %
+  [E, `scratch/sulfur_power/power.py`].
 - Verdict: our C/O may be low by about 2, not established: each tension is mild and the two WASP-80b analyses disagree. It weakens a high mean
   S/C and does not remove it. HD 209458b has no JWST eclipse C/O; ground-based pre-eclipse spectra give below 1e-3 (arXiv:2508.09448).
 - arXiv:2611.26548 (20 planets, transit) tests trends with temperature, not the mean S/C, and finds C/O to depend strongly on the retrieval.
+
+### Survey: does fitting one edge bias carbon or sulfur?
+- Provisional until all 15 runs are in. Equilibrium gases with free S/O, power-law cloud, the survey's priors; limits set before the runs [M,
+  `scratch/two_edge/`, `criteria.md`; nautilus, n_eff over 1000, one seed]. Two edges share composition; the morning is 0-700 K cooler with its own cloud.
+
+  | Planet | Fit | C/O | S/C, x solar |
+  |---|---|---|---|
+  | HD 189733b | one edge | 0.17 [0.06, 0.38] | 9.4 [4.1, 21] |
+  | HD 189733b | two edges | 0.20 [0.08, 0.40] | 9.1 [3.7, 20] |
+  | HD 209458b | one edge | 0.050 [0.032, 0.088] | 0.64 [0.18, 3.2] |
+  | HD 209458b | two edges, average spectrum | 0.051 [0.031, 0.088] | 0.89 [0.20, 4.7] |
+  | HD 209458b | two edges, morning and evening spectra, errors correlated | 0.051 [0.032, 0.093] | 0.73 [0.19, 4.2] |
+  | HD 209458b | two edges, the same, errors independent | 0.063 [0.033, 0.202] | 14 [0.3, 300] |
+  | HD 209458b | one edge, the same, errors independent | 0.177 [0.057, 0.435] | 1.1 [0.1, 14] |
+- Verdict: one edge does not bias carbon low (ratio 1.03 on HD 209458b, 1.13 on HD 189733b; the limit was 1.5). The published shift of HD 209458b, 0.12 to
+  0.39 (arXiv:2609.16834), is not recovered (0.050 to 0.063).
+- The mean of the published morning and evening spectra matches the average spectrum to 1 ppm, where independent errors would give 73 ppm: their errors
+  are anticorrelated, and treating them as independent loses precision.
+- Fake planets, noiseless, with solar S/O and C/O 0.55, fitted with one edge [M, `fake.py`, `fake2.py`]. S/C read back, x solar: HD 189733b 1.3 [0.6, 2.5]
+  when its two edges are alike, 1.3 [0.6, 2.5] when they differ as fitted, 0.4 [0.05, 1.8] when the morning is 500 K cooler; HD 209458b 1.4, 1.4 and 1.0.
+  C/O reads 0.41-0.48. Unlike edges do not invent a high S/C or the low C/O; a much cooler morning lowers S/C. Limits: equilibrium gases, and NIRCam wavelengths only.
 
 ### Survey: corrected posteriors
 - Superseded for WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, HAT-P-26b and GJ 3470b by "Survey: the fits on the full-rerun spectra".
