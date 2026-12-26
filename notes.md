@@ -676,7 +676,10 @@ certificates do not quote it.
   now in the matrix (together 228 ppm at 5.1 um on HD 209458b, 129 on WASP-80b). Reweighted to it, the finished fits keep 91 of 1,492 (HD 209458b) and 29 of 1,222 effective rows (WASP-80b), under the rule's 500 and 20 %, so both are
   fitted again from `runs/survey/<case>_all.yaml` with the new `data/survey/` files (retrieval `3c6296e`, vulcan3 and vulcan-forward as above; started 2026-12-25 at 16:10 PT from a second NAS
   checkout, `VULCAN_miri`, with its own environment; a run its governor stops is resumed once). Until they are in, the table keeps the old rows. Shifts by reweighting, in posterior widths, too few rows to trust [E]: HD 209458b O/H -0.4, C/O 0.0, S/O -0.55, enstatite -1.2; WASP-80b O/H -0.1, C/O 0.0,
-  S/O -0.35, log Kzz -0.5, enstatite -2.9. WASP-39b, HAT-P-12b and WASP-107b run on the old errors and are checked the same way when they finish.
+  S/O -0.35, log Kzz -0.5, enstatite -2.9. WASP-39b, HAT-P-12b and WASP-107b run on the old errors and were checked the same way before their ends, on about 1,440 rows each
+  from their checkpoints [M, `miri_shared_early_<case>.log`, same folder]. WASP-39b and HAT-P-12b keep all their effective rows and no parameter moves by more than 0.07 widths, so they need no new fit; the check is repeated on their finished rows. WASP-107b keeps 29 of 777
+  (4 %), so it is fitted again from `runs/survey/wasp107b_all.yaml` with the new `data/survey/w107b` files (retrieval `0846e80`, vulcan3 and vulcan-forward as above; job 145807 on gpu_long, submitted 2026-12-25 at 23:29 PT from a third NAS checkout, `VULCAN_miri2`, with its own
+  environment). Its shifts by reweighting, too few rows to trust [E]: O/H -1.3, C/O -0.3, S/O +0.4, enstatite +0.9. Its run on the old errors goes on and is superseded.
 - What moved WASP-80b [M, the first fit's 9,818 rows rescored with one change at a time, no chemistry solved again; the survey repo's
   `records/retrieval_method_checks/reweighting/` (`scripts/wasp80b_split.py`, `results/wasp80b_split.log`)]:
 
