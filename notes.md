@@ -826,7 +826,36 @@ certificates do not quote it.
 - A cross-correlation fit of WASP-39b's G395H transit gives C/O 0.68 +0.10 -0.14 (arXiv:2607.18409) against our 0.39, which would lower its S/C from 4.3 to 2.5.
 - Verdict: our C/O may be low by about 2, not established: each tension is mild and the two WASP-80b analyses disagree. It weakens a high mean
   S/C and does not remove it. HD 209458b has no JWST eclipse C/O; ground-based pre-eclipse spectra give below 1e-3 (arXiv:2508.09448).
-- arXiv:2611.26548 (20 planets, transit) tests trends with temperature, not the mean S/C, and finds C/O to depend strongly on the retrieval.
+- arXiv:2611.26548 (20 planets, transit) shows C/S and O/S against temperature, finds no significant trend, gives no mean S/C, and finds C/O to depend strongly on the retrieval.
+
+### Survey: tests of the giants' mean S/C
+- Provisional until the three refits are in. Pass marks were written before the fits, `scratch/rock_idea/today/criteria.md`. "Giants" are the ten planets above 0.2
+  Jupiter masses, a cut chosen after the values were seen. x solar throughout; [M] unless tagged. Quantiles are now read at cell centres, so the mean is 4.6 [3.1, 6.8].
+- With no cut, all 15 give 2.2 [1.4, 3.5] (0.94 above solar) and 3.0 [1.8, 4.7] (0.97) without the two planets added for their SO2 (WASP-107b, GJ 3470b). These are the
+  numbers to lead with: the evidence for two groups is weak (ln B 0.8 averaged over the cuts, about 0 without WASP-107b and WASP-166b), and no published reason for a cut
+  at 0.2 was found. S/O alone gives the ten 2.6 [1.9, 3.5] (0.985).
+- Passed: leaving any one planet out (4.0 to 5.7, all above 0.98); the mass split against 50,000 shuffled masses with the cut scanned (p 0.035 to 0.037); a second set of sulfur
+  reactions (mean 4.1, a factor 1.15 lower; under 10 effective draws on five planets, so weak).
+- Which gas carries the sulfur: ln L lost when a gas is taken out of the light of the posterior's own draws, nothing refitted (`gastable.py`). HD 189733b H2S 27, HAT-P-1b H2S 32,
+  WASP-39b H2S 47 and SO2 28 (one draw), WASP-80b CS2 25. All sulfur gases together: 2 or less on HD 209458b, WASP-15b, WASP-96b (2.3) and NGTS-2b, 1 to 6 on
+  HAT-P-30b. The last five add width, not evidence. The H2S loss falls to 0.2 (HAT-P-1b) and 4 (HD 189733b) if each instrument also gets a free quadratic trend.
+- A second model (equilibrium gases with a quench pressure, free H2S scale, free SO2; petitRADTRANS) agrees within 0.5 sigma on six of the seven planets done and gives 0.08
+  [0.02, 0.45] on WASP-80b against 5.0 [2.3, 12.9]. HD 209458b, not finished, gives 0.5 [0.2, 3.0] against 12 [1.6, 29], 1.2 sigma apart. The WASP-80b cause: carbon disulfide, which the second model
+  lacked. Refitted with a free, constant CS2 amount and a free pressure above which CH4 is gone, its best ln L rises from 700.2 to 727.3 (the full fit: 726 to 729.5) and its S/C,
+  CS2 counted, to 12 [5, 26]. Refitted without CS2 it falls back to 702.2; without the CH4 loss it stays at 724.1. So CS2 carries the difference and the CH4 loss adds 3.
+  CS2 is also reported in this planet's transit by another team (arXiv:2604.13168, which does not see it in eclipse). The second model's S/C above counts H2S and OCS only.
+- HD 189733b's eclipse gives C/O 0.52 [0.40, 0.61] from NIRCam alone and 0.21 [0.14, 0.28] with MIRI at 5-8 um. With 5-6 um alone added it is 0.49, with 6-8 um alone 0.47, and
+  with an offset of their own for each half 0.46 [0.39, 0.53]: the low value comes from the two halves of MIRI, which sit 168 [142, 189] ppm apart from any clear-sky model. Adding
+  only that misfit to a fake spectrum of C/O 0.5 returns 0.2. A free temperature profile, a two-temperature dayside, a quartz cloud, extra water and SO2 do not remove it.
+  It is not saturation: from the raw reads, the first two reads never saturate and the misfit there is about 285 ppm. The detector does act below 5.5 um, where the depth changes by
+  164 +- 43 ppm between the first two pairs of reads. Detector or planet above 5.5 um is open. Use the NIRCam value; it agrees with the published 0.43 +0.06 -0.05
+  (arXiv:2410.22398), and MIRI's authors state errors underestimated "by a factor of ∼2 − 3" (arXiv:2409.11395).
+- Transit and NIRCam eclipse of HD 189733b combined: C/O 0.41, S/C 3.1 [1.7, 5.2] (86 effective draws, below the 200 asked for); the ten-planet mean becomes 3.9 [2.7, 5.8] (0.994).
+- Carbon: with C/O 0.55 on all ten the mean is 2.7 [1.9, 3.6] (0.986), and with the highest published C/O of each 2.4 (0.97). So above solar holds and the size, 2.4 to 5, does not.
+  For WASP-39b other teams give S/C 0.74 (arXiv:2403.04825) and 0.25 (arXiv:2504.18815) against 4.3 here, unexplained.
+- Rock is not shown. Gas enriched by iron sulfide evaporating from drifting grains inside about 0.3 au (arXiv:2506.16060) fits O, C and S about as well as accreted rock. Silicon,
+  magnesium or iron beside sulfur would tell them apart.
+- The sheet of ingredients used for the rock test had rock holding 0.23 of the oxygen; 0.48 is right (Turrini et al. 2021, Table 2). The verdict does not change.
 
 ### Survey: does fitting one edge bias carbon or sulfur?
 - Provisional until all 15 runs are in. Equilibrium gases with free S/O, power-law cloud, the survey's priors; limits set before the runs [M,
