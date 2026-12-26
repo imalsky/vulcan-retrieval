@@ -766,6 +766,20 @@ certificates do not quote it.
   HAT-P-26b 2.5 / 0.9 / 0.2, WASP-166b 1.1 / 0.3 / 0. Published blue spectra of HD 209458b, HD 189733b, HAT-P-1b and WASP-127b fit as well without
   sulfur as with it once haze is free.
 
+### Survey: C/O against published eclipse spectra
+- Provisional until all 15 runs are in. Of the eight giants with a finished fit, only two were found to have a published C/O from a JWST eclipse
+  [M for ours, `scratch/eclipse_carbon/compare.py`; the rest from the papers]:
+
+  | Planet | C/O, this survey | C/O, eclipse | Fraction of our draws above the eclipse value |
+  |---|---|---|---|
+  | HD 189733b | 0.22 [0.13, 0.36] | 0.43 +0.06 -0.05, equilibrium (arXiv:2410.22398; its transit 0.41 +0.13 -0.12) | 0.09 |
+  | WASP-80b | 0.21 [0.12, 0.40] | 0.48 +0.06 -0.07, grid with mixing (arXiv:2506.01800); 0.14 +0.06 -0.03, equilibrium (arXiv:2511.13483) | 0.11; 0.72 |
+- Mean S/C of the giants, x solar, with the S/C prior divided out: 4.7 [2.4, 8.3] with our C/O (0.97 above solar); 3.2 [1.6, 6.2] with the
+  higher eclipse C/O for those two (0.94); 2.2 [1.1, 4.0] with the other six C/O also doubled (0.87) [M; S/O held at our fits, not refitted].
+- Verdict: our C/O may be low by about 2, not established: each tension is mild and the two WASP-80b analyses disagree. It weakens a high mean
+  S/C and does not remove it. HD 209458b has no JWST eclipse C/O; ground-based pre-eclipse spectra give below 1e-3 (arXiv:2508.09448).
+- arXiv:2611.26548 (20 planets, transit) tests trends with temperature, not the mean S/C, and finds C/O to depend strongly on the retrieval.
+
 ### Survey: corrected posteriors
 - Superseded for WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, HAT-P-26b and GJ 3470b by "Survey: the fits on the full-rerun spectra".
 - A finished run is corrected, not refitted, when it passes the rule in the survey's notes ("What the corrected code and spectra do
