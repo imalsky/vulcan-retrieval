@@ -32,8 +32,8 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
   20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
   `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, WASP-80b, HAT-P-26b,
-  GJ 3470b and HD 209458b have finished and passed the end check; that is 11 of 15. HAT-P-30b and WASP-39b (both restarted), HAT-P-12b
-  and WASP-107b still run ("HPC (NAS GH200) and daw"). The new values ("Survey: the fits on the full-rerun
+  GJ 3470b, HD 209458b and HAT-P-30b have finished and passed the end check; that is 12 of 15. WASP-39b (restarted), HAT-P-12b
+  and WASP-107b still run ("HPC (NAS GH200) and daw"). HD 209458b and WASP-80b are being fitted again with the shared MIRI errors. The new values ("Survey: the fits on the full-rerun
   spectra") are provisional until all 15 are in; for the rest there are the corrected ones ("Survey: corrected posteriors"). The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
@@ -667,10 +667,10 @@ certificates do not quote it.
   | ngts2b_all (145449) | 3.44 [1.55, 8.78] | 3.46 [1.47, 9.47] | 0.460 [0.179, 0.770]; 95 % below 0.90 | 1.33 [0.07, 11.7]; 95 % below 28 | 9.35 [7.78, 11.1] | NRS2 -42 [-79, 1] | 66.5 / 60 (0.26) | 3006 |
   | wasp166b_all (145453) | 72.3 [35.9, 112] | 57.7 [29.0, 90.9] | 0.223 [0.132, 0.370] | 0.05 [0.02, 0.13]; 95 % below 0.39 | 10.9 [9.77, 11.6] | G395M 49 [38, 60] | 160.2 / 158 (0.44) | 3251 |
   | hatp1b_all (145444) | 3.27 [2.47, 5.30] | 3.12 [2.37, 4.83] | 0.279 [0.145, 0.453]; 95 % below 0.58 | 6.13 [1.11, 12.2] | 8.97 [7.47, 11.1] | NRS2 -18 [-47, 12] | 45.0 / 60 (0.93) | 3051 |
-  | wasp80b_all (145455) | 2.25 [1.26, 5.59] | 1.99 [1.10, 4.63] | 0.211 [0.120, 0.393] | 1.78 [0.83, 5.73] | 9.78 [8.77, 10.3] | F444W 14 [-33, 61], MIRI -182 [-226, -137] | 113.8 / 91 (0.053) | 3082 |
+  | wasp80b_all (145455; old MIRI errors, to be replaced) | 2.25 [1.26, 5.59] | 1.99 [1.10, 4.63] | 0.211 [0.120, 0.393] | 1.78 [0.83, 5.73] | 9.78 [8.77, 10.3] | F444W 14 [-33, 61], MIRI -182 [-226, -137] | 113.8 / 91 (0.053) | 3082 |
   | hatp26b_all (145445) | 33.2 [12.2, 69.0] | 29.7 [11.3, 61.1] | 0.374 [0.217, 0.563] | 0.89 [0.36, 2.65] | 9.94 [8.63, 10.9] | NRS2 -96 [-126, -63] | 70.0 / 60 (0.18) | 3123 |
   | gj3470b_all (145442) | 172 [73, 254]; 95 % above 21 | 161 [71, 244]; 95 % above 25 | 0.488 [0.219, 0.759]; 95 % below 0.88 | 0.82 [0.12, 3.35] | 9.96 [8.84, 11.2] | F444W -37 [-67, -5] | 73.2 / 71 (0.41) | 3049 |
-  | hd209458b_all (145448, 145637) | 5.25 [3.19, 9.16] | 3.86 [2.47, 6.36] | 0.056 [0.033, 0.109]; 95 % below 0.19 | 1.13 [0.18, 3.63] | 9.48 [7.82, 10.7] | F444W -49 [-70, -27], MIRI -375 [-408, -337] | 92.9 / 91 (0.42) | 3051 |
+  | hd209458b_all (145448, 145637; old MIRI errors, to be replaced) | 5.25 [3.19, 9.16] | 3.86 [2.47, 6.36] | 0.056 [0.033, 0.109]; 95 % below 0.19 | 1.13 [0.18, 3.63] | 9.48 [7.82, 10.7] | F444W -49 [-70, -27], MIRI -375 [-408, -337] | 92.9 / 91 (0.42) | 3051 |
   | hatp30b_all (145446, 145639) | 3.88 [0.76, 58.1] | 3.71 [0.64, 48.9] | 0.176 [0.054, 0.500]; 95 % below 0.70 | 2.42 [0.11, 17.7]; 95 % below 43, 95 % above 0.03 | 9.72 [8.07, 11.3] | NRS2 -34 [-92, 14] | 47.7 / 60 (0.87) | 3007 |
 - MIRI's shared errors [M, `sulfur_survey_paper/notes.md` "MIRI counts that depend on brightness"]: every fit in the table has the MIRI errors from before them. Two shifts that all MIRI bins of a visit share are
   now in the matrix (together 228 ppm at 5.1 um on HD 209458b, 129 on WASP-80b). Reweighted to it, the finished fits keep 91 of 1,492 (HD 209458b) and 29 of 1,222 effective rows (WASP-80b), under the rule's 500 and 20 %, so both are
