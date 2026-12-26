@@ -750,9 +750,9 @@ certificates do not quote it.
 - WASP-39b [M]: 36 bins of 10 nm from 240 to 600 nm, errors 180-350 ppm above 330 nm except 570 and 390 ppm at 385 and 395 nm. The shape agrees with the published STIS spectrum
   (chi-square 21.8 for 21 bins after an offset of -364 +- 74 ppm). One frame with 35 % of the light was dropped from visit 306.
 - The test compares the evidence with and without S2 (published hot S2 line list, line saturation kept) with these free: a power-law haze, SO2 and SH,
-  neutral metals, Na and K, SiO, spots or faculae, scale height, depth offset. ln B = +0.24 [M]; the seven checks (halves of the visits, apertures, first
+  neutral metals, Na and K, SiO, spots or faculae, scale height, depth offset. ln B = +0.24, and +0.19 +- 0.20 by nested sampling [M]; the seven checks (halves of the visits, apertures, first
   frames, one order, above 300 nm) give -0.15 to +0.52. "Seen" needed 5, and this column's S2 "disfavoured" needed -3; it gives +0.38. With an
-  aerosol that has an absorption edge at 330-420 nm also free, ln B = +0.12. Models with and without S2 both fit (chi-square 36 and 37, 36 bins).
+  aerosol that has an absorption edge at 330-420 nm also free, ln B = +0.12. Models with and without S2 both fit (best chi-square 33 and 34, 36 bins).
 - Why it cannot decide: the spectrum rises to the blue as haze does (haze opacity 10^-1.6 cm2/g at 400 nm, 16-84 % range 10^-2.2 to 10^-1.2, without S2),
   and such a haze hides most of the S2. Simulated with this haze and these errors, S2 at 0.5 to 2 times the predicted amount gives a median ln B of 0.1 with 6
   transits, 0.8 with 24 and about 2.4 with 48 [E; few effective samples at 48]. More transits of this kind do not settle it.
