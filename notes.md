@@ -727,8 +727,8 @@ certificates do not quote it.
   | UV lowered by the same factors | 3.7 | 3.4 | 2.6 |
 - Verdict: it survives these changes (limits: above 2 everywhere, moved by less than x1.5). Not settled: S2 is not seen, and every case shares
   the same thermodynamic data, mixing and one-column model. On HD 209458b (factor 28), WASP-96b and WASP-15b the median draw needs little or no SO2
-  or H2S, so the factor there is mostly the data's insensitivity. WASP-80b loses 21 in ln L (median) under photochem's rates, not refitted: its CS2
-  is gone there.
+  or H2S, so the factor there is mostly the data's insensitivity. WASP-80b loses 21 in ln L (median) under photochem's rates, not refitted:
+  its CH4 survives higher up there ("Survey: sulfur and the methane of WASP-80b"); its CS2 hardly changes the fit (0.5).
 - Simple fits of the same spectra [M, `scratch/free_fit/`; constant log-uniform amounts (1e-12 to 0.3) of H2O, CO2, CO, CH4, NH3, HCN, SO2
   and H2S in place of the chemistry, every other parameter and prior the survey's; nautilus, 1000 live, n_eff over 3000, one seed; limits set
   before the runs in `criteria.md`]. S/O x solar; total sulfur of the full fit over SO2 + H2S of the simple one, medians; best ln L simple / full:
@@ -743,6 +743,20 @@ certificates do not quote it.
   and in H2S on HAT-P-1b and HD 189733b, which recovers part of the sulfur and overcounts oxygen.
 - HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
+
+### Survey: sulfur and the methane of WASP-80b
+- Provisional until all 15 runs are in. Posterior atmospheres solved again, cold, with a hundredth of their S/O, all else kept [M,
+  `scratch/sulfur_methane/nosulfur.py`; 6 draws a planet, 4 on HAT-P-1b and 3 on GJ 3470b, all certified]. WASP-80b: at 1e-5 bar
+  log CH4 is -11 to -19 with sulfur and -3.1 to -4.6 without. The sulfur-free CH4 profile alone moves the spectrum by 262-481 ppm and lowers ln L
+  by 71 (median). On the other six planets it moves the spectrum by at most 55 ppm (HAT-P-26b, where sulfur keeps CH4 instead).
+- One reaction decides it [M, `swap.py`, two draws]: CS + OH -> COS + H, 1.7e-10 cm3/s in the 2025 network and 2e-13 in photochem's. With the slow
+  value alone CH4 stays at -3.2 and -4.4 at 1e-5 bar. Swapping the CH3 + SH, HCS or CS2 groups does nothing; the H2S/SH group also keeps the CH4 (one
+  draw). The fast value is an estimate for 10-300 K from barrier-free ab-initio surfaces; "There is no experimental determination for this
+  reaction" (arXiv:1201.4256, section 2.2.4).
+- One steady state [M, `twostates.py`]: six draws started from the other network's converged column return to their own cold solution.
+- Under photochem's rates the ln L loss at fixed parameters is all CH4 (24 of 21 median), 0.7 to 67 over the draws, and 9 on the best draw with the
+  one rate slowed. Not refitted, so the data are not shown to prefer either value.
+- Prior art: sulfur lowering CH4 on hot Jupiters (arXiv:2108.01790, arXiv:2101.08327).
 
 ### Survey: S2 in near-UV Hubble spectra
 - Tried on the six public WFC3 G280 transits of WASP-39b (program 17162), which no published spectrum was found for. Verdict: inconclusive, neither
