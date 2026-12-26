@@ -741,16 +741,27 @@ certificates do not quote it.
 - HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
 
-### Survey: S2 in near-UV Hubble spectra (feasibility)
-- No near-UV data were reduced. Solved columns through a 200-600 nm transit calculation (`scratch/nuv_s2/`): the network's cross sections, S2 from the
-  Leiden table extended to hot gas by a Franck-Condon model [E], a power-law haze, the depth offset and the other sulfur gases free.
-- Expected significance of S2 in 200-600 nm WFC3 G280 spectra, clear / moderate / thick haze [E; errors scaled from the published WASP-127b
-  spectrum by stellar flux and exposure]: WASP-39b 11 / 4.4 / 1.2, HAT-P-1b 3.5 / 1.1 / 0.2, HAT-P-12b 2.5 / 1.5 / 0.5, HAT-P-26b 2.5 / 0.9 / 0.2,
-  WASP-166b 1.1 / 0.3 / 0. WASP-39b and HAT-P-12b rest on one 10x solar column each, the others on 9 or 10 posterior draws. A tenth of the S2 leaves
-  WASP-39b at 3.0 in moderate haze. SO2 hides much of the S2 below 330 nm, so 330-400 nm carries the test.
-- Published spectra cannot decide [E]: with haze free, chi-square with all gases / without sulfur is 10.1 / 8.1 on HD 209458b (5 bins, depth tied to
-  JWST within 100 ppm), 0.3 / 0.6 on HD 189733b (5 bins), 2.9 / 2.9 on HAT-P-1b (5 bins) and 46 / 47 on WASP-127b (40 bins).
-- Verdict: inconclusive. Only WASP-39b is worth a reduction. Metals and starspots were not simulated.
+### Survey: S2 in near-UV Hubble spectra
+- Tried on the six public WFC3 G280 transits of WASP-39b (program 17162), which no published spectrum was found for. Verdict: inconclusive, neither
+  seen nor ruled out. The code, the plan fixed before the spectrum was seen, the spectrum and the figure are in `scratch/nuv_s2/g280/`.
+- The reduction recovers the published G280 spectrum of WASP-127b [M]: 59 bins of 10 nm, mean offset 39 ppm, chi-square 28 for 58 degrees of
+  freedom (the same photons, so below 1 per bin is expected), median error 250 ppm against 240.
+- WASP-39b [M]: 36 bins of 10 nm from 240 to 600 nm, errors 180-350 ppm above 330 nm except 570 and 390 ppm at 385 and 395 nm. The shape agrees with the published STIS spectrum
+  (chi-square 21.8 for 21 bins after an offset of -364 +- 74 ppm). One frame with 35 % of the light was dropped from visit 306.
+- The test compares the evidence with and without S2 (published hot S2 line list, line saturation kept) with these free: a power-law haze, SO2 and SH,
+  neutral metals, Na and K, SiO, spots or faculae, scale height, depth offset. ln B = +0.24 [M]; the seven checks (halves of the visits, apertures, first
+  frames, one order, above 300 nm) give -0.15 to +0.52. "Seen" needed 5, and this column's S2 "disfavoured" needed -3; it gives +0.38. With an
+  aerosol that has an absorption edge at 330-420 nm also free, ln B = +0.12. Models with and without S2 both fit (chi-square 36 and 37, 36 bins).
+- Why it cannot decide: the spectrum rises to the blue as haze does (haze opacity 10^-1.6 cm2/g at 400 nm, 16-84 % range 10^-2.2 to 10^-1.2, without S2),
+  and such a haze hides most of the S2. Simulated with this haze and these errors, S2 at 0.5 to 2 times the predicted amount gives a median ln B of 0.1 with 6
+  transits, 0.8 with 24 and about 2.4 with 48 [E; few effective samples at 48]. More transits of this kind do not settle it.
+- An aerosol edge near 385-400 nm (as small TiO2 or MnS grains have) passes for S2 in simulations at ln B of 5 to 9, so a high ln B
+  without that alternative would not have identified S2.
+- The first forecast here, 4.4 sigma in moderate haze, was too optimistic, for these reasons [I; not separated]: it left out metals, spots and the scale height, held the other sulfur gases to
+  one common scale, used 1 nm mean cross sections (which overstate saturated S2 lines), and quoted best-fit chi-square, not evidence.
+- Other targets are weaker [E, same forecast]: HAT-P-1b 3.5 / 1.1 / 0.2 sigma for clear / moderate / thick haze, HAT-P-12b 2.5 / 1.5 / 0.5,
+  HAT-P-26b 2.5 / 0.9 / 0.2, WASP-166b 1.1 / 0.3 / 0. Published blue spectra of HD 209458b, HD 189733b, HAT-P-1b and WASP-127b fit as well without
+  sulfur as with it once haze is free.
 
 ### Survey: corrected posteriors
 - Superseded for WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, HAT-P-26b and GJ 3470b by "Survey: the fits on the full-rerun spectra".
