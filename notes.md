@@ -810,6 +810,11 @@ certificates do not quote it.
 - The mean S/C keeping only draws with a cloud slope below 1 is 3.0 [1.2, 5.9] (0.89 above solar) [M, reweighting; not refitted]. Simulated with the present
   widths, 15 planets show a trend of S/O of 1 dex per decade of planet mass at 95 % in 87 % of trials and of 0.5 in 34 %, and a scatter of 0.6 dex in 80 %
   [E, `scratch/sulfur_power/power.py`].
+- With the first fits of all 15 planets [M, `scratch/rock_idea/population.py`, same method; HD 209458b, WASP-80b and WASP-107b on the old MIRI errors]:
+  the ten planets above 0.2 Jupiter masses give a mean S/C of 4.6 [3.1, 6.6] (0.995 above solar), 3.7 [2.4, 5.6] with the eclipse C/O for two and
+  2.2 [1.5, 3.2] (0.95) with the other eight C/O also doubled. The five below give 0.62 [0.32, 1.14], and all 15 give 2.2 [1.3, 3.4] (0.94). The
+  0.2 cut was chosen after the values were seen. Slope of log S/C with log mass: 0.8 [0.5, 1.2] (0.98 above zero), 0.5 [0.1, 0.8] (0.89) without
+  WASP-107b and WASP-166b.
 - Verdict: our C/O may be low by about 2, not established: each tension is mild and the two WASP-80b analyses disagree. It weakens a high mean
   S/C and does not remove it. HD 209458b has no JWST eclipse C/O; ground-based pre-eclipse spectra give below 1e-3 (arXiv:2508.09448).
 - arXiv:2611.26548 (20 planets, transit) tests trends with temperature, not the mean S/C, and finds C/O to depend strongly on the retrieval.
