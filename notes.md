@@ -651,8 +651,8 @@ certificates do not quote it.
 ### Survey: the fits on the full-rerun spectra
 - Provisional until all 15 runs are in. Which values are measurements, limits or unconstrained is decided then.
 - The final fits, all 15 started 2026-12-24 at retrieval `79bfa4f`, vulcan3 `b009c44` and vulcan-forward `2e3bd68`, each from its
-  `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Eleven had
-  finished and passed the end check at 12:18 PT on 2026-12-25 ("HPC (NAS GH200) and daw" has the other four). For these eleven the values
+  `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Twelve had
+  finished and passed the end check at 16:34 PT on 2026-12-25 ("HPC (NAS GH200) and daw" has the other three). For these twelve the values
   below replace the earlier ones. Files: `output/survey/<case>_all_nautilus/`.
 - Results [M; median and 16-84 %, each certificate's `derived`]. Where the density in the last twentieth of the prior range at one end is
   over a quarter of its peak, the 95 % bound from that end is added (from the saved posterior). Priors: C/O 0.025-1.20, O/H 0.1-300 x solar,
@@ -671,6 +671,7 @@ certificates do not quote it.
   | hatp26b_all (145445) | 33.2 [12.2, 69.0] | 29.7 [11.3, 61.1] | 0.374 [0.217, 0.563] | 0.89 [0.36, 2.65] | 9.94 [8.63, 10.9] | NRS2 -96 [-126, -63] | 70.0 / 60 (0.18) | 3123 |
   | gj3470b_all (145442) | 172 [73, 254]; 95 % above 21 | 161 [71, 244]; 95 % above 25 | 0.488 [0.219, 0.759]; 95 % below 0.88 | 0.82 [0.12, 3.35] | 9.96 [8.84, 11.2] | F444W -37 [-67, -5] | 73.2 / 71 (0.41) | 3049 |
   | hd209458b_all (145448, 145637) | 5.25 [3.19, 9.16] | 3.86 [2.47, 6.36] | 0.056 [0.033, 0.109]; 95 % below 0.19 | 1.13 [0.18, 3.63] | 9.48 [7.82, 10.7] | F444W -49 [-70, -27], MIRI -375 [-408, -337] | 92.9 / 91 (0.42) | 3051 |
+  | hatp30b_all (145446, 145639) | 3.88 [0.76, 58.1] | 3.71 [0.64, 48.9] | 0.176 [0.054, 0.500]; 95 % below 0.70 | 2.42 [0.11, 17.7]; 95 % below 43, 95 % above 0.03 | 9.72 [8.07, 11.3] | NRS2 -34 [-92, 14] | 47.7 / 60 (0.87) | 3007 |
 - MIRI's shared errors [M, `sulfur_survey_paper/notes.md` "MIRI counts that depend on brightness"]: every fit in the table has the MIRI errors from before them. Two shifts that all MIRI bins of a visit share are
   now in the matrix (together 228 ppm at 5.1 um on HD 209458b, 129 on WASP-80b). Reweighted to it, the finished fits keep 91 of 1,492 (HD 209458b) and 29 of 1,222 effective rows (WASP-80b), under the rule's 500 and 20 %, so both are
   fitted again from `runs/survey/<case>_all.yaml` with the new `data/survey/` files (retrieval `3c6296e`, vulcan3 and vulcan-forward as above; started 2026-12-25 at 16:10 PT from a second NAS
@@ -693,6 +694,7 @@ certificates do not quote it.
   NIRCam it is F444W: its depths tilt from +22 ppm at 3.95 um to -59 ppm at 4.97 um, under 0.6 of a bin error each but all in line. The
   removal of row-by-row detector noise gives most of that tilt (-53 +- 30 ppm/um on this visit; the survey notes' NIRCam row-noise entry).
   The cloud slope's wider prior does nothing here: below a slope of 6 the new fit gives the same C/O and S/O.
+- HAT-P-30b against its first fit [M; in that fit's error bars]: O/H +0.25 (its 84 % point from 16 to 58 x solar), S/O +0.24, C/O 0.0, log10 Kzz -0.1.
 - HD 209458b against its first fit, which stopped unfinished and failed its end check [M; in that fit's error bars]: O/H -1.4, the
   irradiation temperature -1.5, the enstatite amount -2.0, S/O -0.6, C/O -0.3. The first fit's rows rescored with the final spectra and the
   matrix of shared noise move the same way (O/H -0.9, S/O -0.7, C/O -0.1, temperature -0.9, enstatite -1.6; 82 effective rows, first
@@ -703,7 +705,7 @@ certificates do not quote it.
 - HD 209458b's end check has 12 of 1484 rows whose cold log L is more than 5 lower (worst 20.7), probably the second steady state of
   the chemistry ("Low-Kzz hole") [I]. They move no chemistry mean by more than 0.025 sigma.
 - Cloud slope, prior 0-12 [M]: WASP-96b 4.8 [3.4, 6.8], 26 % of the weight above 6 and none in the last twentieth.
-- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472, 1484, 1481, 1479 and 1484 in the table's order (at most
+- End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472, 1484, 1481, 1479, 1484 and 1483 in the table's order (at most
   0.8 % of the weight not); worst chemistry mean 0.033 sigma (WASP-166b, lnKzz); no warning. On the first cold solve's rows alone the
   chemistry means move by at most 0.034 sigma.
 
@@ -1341,8 +1343,8 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   only from `cghfe01`/`cghfe02`; `cfe` answers `Unknown queue`; `qsub -q gpu_long@pbs05a` is rejected; `submit.py`
   submits to `gpu_long` unless `--queue gpu_normal` is given; survey planets go one per job on `gpu_normal` with a
   20 h governor (the maintainer decided: no idle GPU in a shared job), but HAT-P-12b and
-  WASP-107b on `gpu_long`, as their files say. The 15 were started together on 2026-12-24. At 12:18 PT on 2026-12-25 eleven had
-  finished, HD 209458b among them after its restart. HD 209458b and WASP-39b had reached their time limits and were restarted automatically (09:31, from 1426 effective samples; 09:47, from 1).
+  WASP-107b on `gpu_long`, as their files say. The 15 were started together on 2026-12-24. At 16:34 PT on 2026-12-25 twelve had
+  finished, HD 209458b and HAT-P-30b among them after a restart each. HD 209458b and WASP-39b had reached their time limits and were restarted automatically (09:31, from 1426 effective samples; 09:47, from 1).
   HAT-P-30b was restarted at 10:33, from 1331. HAT-P-12b and WASP-107b are in their first jobs, with a limit on 2026-12-27.
   A run its governor stops before n_eff 3000 is resumed on `gpu_normal`, at most twice, once its checkpoint, anchors,
   nuisance files and tally are copied; a run that crashed, failed its end check or needs `gpu_long` again waits for the
