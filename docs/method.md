@@ -118,6 +118,21 @@ them. The group statistics are then $R_g = \mathbf{1}^T C_g^{-1} r$, $S_g = r^T 
 $W_g = \mathbf{1}^T C_g^{-1} \mathbf{1}$ at $b = 1$, and the integrals above are unchanged. `obs_correlation: null` is
 independent bins, $\rho$ the identity. How the survey measures $\rho$ is in the survey's methods; this package only reads it.
 
+## Eclipse depths
+
+With `eclipse: true` the data are secondary-eclipse depths, and the model is the dayside's thermal emission:
+
+$$D_\nu = \frac{F_{p,\nu}}{F_{\star,\nu}} \left(\frac{R_{\rm em}}{R_\star}\right)^2,$$
+
+with $F_{p,\nu}$ the engine's `eclipse_flux_tau` (pure absorption, each wavelength at its own photospheric radius relative
+to $R_{\rm em}$; vulcan-forward docs/method.md) and $F_{\star,\nu}$ the host's mean surface flux in each RT band
+(`stellar.band_flux`: the grid of "Stellar heterogeneity" at `star_teff_k` and `star_logg_cgs`). One column stands for the
+whole dayside. `lnR0` scales the emitting area alone, by $e^{2\,{\rm lnR0}}$, for a dayside whose hot part covers less than
+the disk; the column keeps `rp_cm` and its gravity. A bin is the ratio of the planet's photons to the star's, so its
+average weighs each band by the star's photons. The chemistry is the transit fit's, on the dayside's own T-P profile, with the case's vulcan3
+config for the dayside's stellar angle. The mass, a patchy cloud, a Mie cloud and the stellar heterogeneity are transit
+terms, and `config_schema` refuses each. A product CSV holds an eclipse depth as its square root in the `rp/rs` column.
+
 ## Stellar heterogeneity
 
 With `stellar_contamination`, unocculted spots or faculae scale the planet's depth by the transit light source factor

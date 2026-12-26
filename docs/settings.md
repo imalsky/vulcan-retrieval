@@ -120,10 +120,11 @@ The `config` block holds fields of `config_schema.Config`. A key belongs to one 
 | a data source (`obs_dir`) | `obs_max_bin_R` | 0 or more | Drop product bins finer than this R; 0 drops none |
 | `cloud_model: mie` or `powerlaw_mie` | `mie_species` | a name in the engine's `AEROSOL_DENSITY_G_CM3` | The condensate |
 | `cloud_model: mie` or `powerlaw_mie` | `mie_ln_sigma` | (0, `AEROSOL_LN_SIGMA_MAX`] | The width in ln r of the size distribution |
-| `stellar_contamination: true` | `star_teff_k` | K | The host's effective temperature |
-| `stellar_contamination: true` | `star_logg_cgs` | log10 cm s^-2, inside the stellar grid | The host's gravity |
+| `stellar_contamination: true` or `eclipse: true` | `star_teff_k` | K, inside the stellar grid | The host's effective temperature |
+| `stellar_contamination: true` or `eclipse: true` | `star_logg_cgs` | log10 cm s^-2, inside the stellar grid | The host's gravity |
 | `stellar_contamination: true` | `het_visits` | list of lists of groups | The visits, each with its own covering fraction. Every fitted group is in one visit. |
 | `infer_offsets` with a data source | `offset_reference` | a `combo` group | The group with no offset |
+| an eclipse spectrum | `eclipse` | `true` | The data are secondary-eclipse depths ([method.md](method.md), "Eclipse depths"). A transit spec leaves the key out. |
 
 ### Priors and truths
 

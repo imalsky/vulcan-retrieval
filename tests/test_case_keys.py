@@ -94,7 +94,9 @@ def test_the_condensate_and_its_width_are_stated_with_the_mie_cloud_only():
         assert keys <= set(K.refused_keys(cfg))
 
 
-def test_the_hosts_temperature_and_gravity_are_stated_with_the_stellar_term_only():
+def test_the_hosts_temperature_and_gravity_are_stated_with_the_stellar_term_or_an_eclipse_only():
     keys = {"star_teff_k", "star_logg_cgs", "het_visits"}
     assert keys <= K.required_keys(case_config(stellar_contamination=True))
     assert keys <= set(K.refused_keys(case_config(stellar_contamination=False)))
+    assert keys & K.required_keys(case_config(eclipse=True)) == {"star_teff_k", "star_logg_cgs"}
+    assert keys & set(K.refused_keys(case_config(eclipse=True))) == {"het_visits"}

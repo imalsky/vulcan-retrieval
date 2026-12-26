@@ -68,6 +68,7 @@ def _stub_forward(n_tp, n_chem):
     return SimpleNamespace(
         wl_um=1e4 / np.linspace(1923.0, 3450.0, 400),
         nu_edges=np.linspace(1923.0, 3450.0, 401),  # cm^-1: edges of the stub's bands, as the RT reports them
+        band_weight=None,  # a transit bin averages its bands evenly
         n_tp=n_tp,
         n_chem=n_chem,
         p_art_bar=P_ART,

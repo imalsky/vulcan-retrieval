@@ -1,4 +1,4 @@
-"""The retrieval forward: chemistry and T-P parameters plus lnR0 to the native transit spectrum.
+"""The retrieval forward: chemistry and T-P parameters plus lnR0 to the native transit or eclipse spectrum.
 
 ``chem_theta = [lnZ, dln(C/O), lnKzz, <extras>, <T-P>]``, the extras ``s_o`` and ``lnM`` in that order; one T(P) drives
 the chemistry on the VULCAN grid and the RT on the ART grid, and the RT takes the chemistry's ``lnM`` again. Pure JAX
@@ -24,7 +24,7 @@ from vulcan_forward import vulcan_chem  # must precede exojax
 import jax
 import jax.numpy as jnp
 
-from retrieval_framework import tp_profile
+from retrieval_framework import stellar, tp_profile
 from vulcan3.state import TERM_DT_MIN_FROZEN
 from vulcan_forward import exojax_rt
 from vulcan_forward import interp_map
@@ -140,6 +140,15 @@ class RetrievalForward:
         self.nu_edges = np.asarray(rt.nu_edges, dtype=np.float64)  # cm^-1, one more than the bands
         self.p_art_bar = np.asarray(rt.p_art_bar, dtype=np.float64)
         self.p_chem_bar = np.asarray(chem.p_bar, dtype=np.float64)
+        self._emis: Any = None
+        self.band_weight: np.ndarray | None = None  # [nband], how the observed bins weigh the bands; None is evenly
+        if cfg.eclipse:
+            self._emis = exojax_rt.build_emis_model(rt, cfg.profile())
+            teff, logg = C.need(cfg.star_teff_k, "star_teff_k"), C.need(cfg.star_logg_cgs, "star_logg_cgs")
+            star = stellar.band_flux(stellar.load_grid(stellar.grid_path()), self.nu_edges, float(teff), float(logg))
+            self._star_flux = jnp.asarray(star)
+            # an eclipse bin is the ratio of the photons of planet and star: per um, F_nu / (h c nu) x nu^2
+            self.band_weight = star / self.wl_um
 
     def _baseline_composition(self, C_: Array, axis: int) -> Array:
         """Return ``C_`` with the composition knobs set to 0 along ``axis`` (0: one chem_theta; 1: a stack)."""
@@ -316,7 +325,11 @@ class RetrievalForward:
     def rt_depth(
         self, aux: tuple[Any, ...], lnR0: Array | float, cloud: Array | None = None, lnM: Array | float = 0.0
     ) -> Array:
-        """Return the RT-only depth at frozen chemistry and T-P profiles.
+        """Return the RT-only transit depth, or with ``eclipse`` the eclipse's, at frozen chemistry and T-P profiles.
+
+        The eclipse depth is F_p / F_star (R_em / R_star)^2, each wavelength's own photospheric radius in F_p
+        (``eclipse_flux_tau``). There ``lnR0`` scales only the emitting area, by e^(2 lnR0): the column keeps ``rp_cm``
+        and its gravity.
 
         Parameters
         ----------
@@ -332,9 +345,15 @@ class RetrievalForward:
         Returns
         -------
         jax.Array [nband]
-            The transit depth on the native bands.
+            The depth on the native bands.
         """
         vmr, vmr_h2, vmr_he, T_art, mmw_art = aux
+        if self._emis is not None:
+            kw = self.rt_kwargs(cloud, lnM)
+            del kw["lnM"]  # the mass is fixed in an eclipse fit (config_schema._check_eclipse)
+            flux, _ = self._emis.eclipse_flux_tau(vmr, vmr_h2, T_art, mmw_art, vmr_he=vmr_he, **kw)
+            r_em = self._emis.emission_radius(T_art, mmw_art) * jnp.exp(lnR0)
+            return flux / self._star_flux * (r_em / self._cfg.rstar_cm) ** 2
         frac = None
         if self._cfg.infer_cloud_fraction and cloud is not None:  # the fraction is the block's last entry
             cloud = jnp.asarray(cloud)

@@ -247,3 +247,15 @@ def test_a_correlation_of_other_bins_or_no_correlation_is_refused(tmp_path, chan
     _, cfg = _correlated_case(tmp_path, **change)
     with pytest.raises(ValueError, match=match):
         OBS.load_real_observations(cfg)
+
+
+def test_an_eclipse_bin_is_the_ratio_of_the_summed_photons():
+    """With the star's photons as weights, a bin of the depth is sum(planet) / sum(star)."""
+    wl = np.linspace(2.0, 3.0, 2001)
+    obs = {"wl_lo": np.array([2.2, 2.5]), "wl_hi": np.array([2.4, 2.8])}
+    star, depth = np.exp(-3.0 * wl), wl**2
+    even = OBS.build_binning_matrix(wl, obs)
+    np.testing.assert_allclose(
+        OBS.build_binning_matrix(wl, obs, star) @ depth, (even @ (star * depth)) / (even @ star), rtol=1e-12
+    )
+    np.testing.assert_allclose(OBS.build_binning_matrix(wl, obs, np.full(wl.size, 7.0)), even, rtol=1e-12)

@@ -151,6 +151,8 @@ class Config:
     # larger sigma, and come close to the model R, where the binning operator has no
     # LSF (observations._refuse_unresolved_products). 0 disables the cut. Read with a data source.
     obs_max_bin_R: float | None = None
+    # true: the data are secondary-eclipse depths, fitted with the dayside's emission. Transit spectra leave it out.
+    eclipse: bool | None = None
     # The bins' error correlation, an npz in obs_dir (observations.load_correlation); null is independent bins.
     obs_correlation: str | None
 
@@ -190,7 +192,8 @@ class Config:
     # ---- unocculted stellar heterogeneity (stellar.py): a fraction f_het of the disk at T_het, the rest at
     #      T_phot = star_teff_k + delta_T_phot; f_het = 0 is the unspotted star ----
     stellar_contamination: bool
-    star_teff_k: float | None = None  # K: the host's effective temperature, the photosphere prior's centre
+    # K: the host's effective temperature, the photosphere prior's centre; an eclipse divides by the star's flux at it
+    star_teff_k: float | None = None
     star_logg_cgs: float | None = None  # log10 cm s^-2: the host's gravity, where the stellar grid is read
     # The groups of each visit that has its own covering fraction f_het_<first group>; T_het and T_phot are shared.
     # Every fitted group is in exactly one visit (the synthetic grid's one group is SYNTH).
@@ -615,6 +618,13 @@ def _check_mie(cfg: Config) -> None:
         )
 
 
+def _check_star_gravity(cfg: Config) -> None:
+    """Refuse a host gravity outside the stellar grid."""
+    g_lo, g_hi = constants.STELLAR_GRID_LOGG
+    if not g_lo <= float(need(cfg.star_logg_cgs, "star_logg_cgs")) <= g_hi:
+        raise ValueError(f"star_logg_cgs={cfg.star_logg_cgs} is outside the stellar grid's [{g_lo}, {g_hi}]")
+
+
 def _check_stellar(cfg: Config) -> None:
     """Refuse a heterogeneity prior that reaches outside the stellar grid or past a whole-disk covering fraction."""
     t_lo, t_hi = constants.STELLAR_GRID_TEFF_K
@@ -631,15 +641,33 @@ def _check_stellar(cfg: Config) -> None:
             f"star_teff_k={teff} K +- {constants.STELLAR_PRIOR_REACH_SIGMA} x prior_delta_T_phot={sigma} K leaves the "
             f"stellar grid's [{t_lo}, {t_hi}] K"
         )
-    g_lo, g_hi = constants.STELLAR_GRID_LOGG
-    if not g_lo <= float(need(cfg.star_logg_cgs, "star_logg_cgs")) <= g_hi:
-        raise ValueError(f"star_logg_cgs={cfg.star_logg_cgs} is outside the stellar grid's [{g_lo}, {g_hi}]")
+    _check_star_gravity(cfg)
     if not all(need(cfg.het_visits, "het_visits")):
         raise ValueError(f"het_visits={cfg.het_visits} holds an empty visit: each visit names its groups")
     visits = [g for v in need(cfg.het_visits, "het_visits") for g in v]
     fitted = list(need(cfg.combo, "combo")) if cfg.obs_dir else ["SYNTH"]
     if sorted(visits) != sorted(fitted):
         raise ValueError(f"het_visits={cfg.het_visits} must hold every fitted group {fitted} exactly once")
+
+
+def _check_eclipse(cfg: Config) -> None:
+    """Refuse an eclipse fit with a term only the transit model has, or a host outside the stellar grid."""
+    if cfg.eclipse is None:
+        return
+    if not cfg.eclipse:
+        raise ValueError("eclipse=False: leave the key out of a transit spec")
+    transit_only = {
+        "stellar_contamination": cfg.stellar_contamination,
+        "infer_cloud_fraction": cfg.infer_cloud_fraction,
+        "infer_lnM": cfg.infer_lnM,
+        f"cloud_model: {cfg.cloud_model}": has_mie(cfg),
+    }
+    if any(transit_only.values()):
+        raise ValueError(f"eclipse=True cannot use {[k for k, on in transit_only.items() if on]}: turn each off")
+    t_lo, t_hi = constants.STELLAR_GRID_TEFF_K
+    if not t_lo <= float(need(cfg.star_teff_k, "star_teff_k")) <= t_hi:
+        raise ValueError(f"star_teff_k={cfg.star_teff_k} K is outside the stellar grid's [{t_lo}, {t_hi}] K")
+    _check_star_gravity(cfg)
 
 
 def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
@@ -734,6 +762,7 @@ def validate_config(cfg: Config) -> None:  # noqa: C901  # one refusal per knob
         _check_mie(cfg)
     if cfg.stellar_contamination:
         _check_stellar(cfg)
+    _check_eclipse(cfg)
     if cfg.generate_synthetic_data and not (
         math.isfinite(need(cfg.truth_noise_inflation, "truth_noise_inflation"))
         and need(cfg.truth_noise_inflation, "truth_noise_inflation") > 0.0

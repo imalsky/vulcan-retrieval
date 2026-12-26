@@ -23,6 +23,38 @@ def test_band_means_are_the_flux_averaged_over_each_band_at_the_hosts_gravity():
         stellar.band_log_flux(grid, 1.0e4 / edges_um, 5.5)
 
 
+def test_the_band_flux_of_a_black_body_is_pi_b_per_wavenumber():
+    """The eclipse divides the engine's flux, per cm^-1, by it: a black-body grid gives pi B_nu at the host's T."""
+    h, c, k = 6.62607015e-27, 2.99792458e10, 1.380649e-16  # cgs
+    wl_cm = np.linspace(1.0, 10.0, 90001) * 1.0e-4
+    teff = np.asarray([4900.0, 5000.0, 5100.0])
+    lam = np.pi * 2 * h * c**2 / wl_cm**5 / np.expm1(h * c / (wl_cm * k * teff[:, None])) * 1.0e-8  # per angstrom
+    grid = stellar.StellarGrid(teff, np.asarray([4.0, 5.0]), wl_cm * 1.0e4, np.stack([lam, lam], axis=1))
+    nu_edges = np.asarray([2000.0, 2002.0, 4000.0, 4004.0])
+    nu = np.asarray([2001.0, 4002.0])
+    want = np.pi * 2 * h * c**2 * nu**3 / np.expm1(h * c * nu / (k * 5050.0))
+    np.testing.assert_allclose(stellar.band_flux(grid, nu_edges, 5050.0, 4.5)[[0, 2]], want, rtol=2e-4)
+
+
+ECLIPSE = {"eclipse": True, "star_teff_k": 5000.0, "star_logg_cgs": 4.5, "infer_lnM": False}
+
+
+@pytest.mark.parametrize(
+    ("over", "match"),
+    [
+        ({"eclipse": False}, "leave the key out"),
+        ({"infer_lnM": True}, "infer_lnM"),
+        ({"cloud_model": "mie"}, "cloud_model: mie"),
+        ({"star_teff_k": 9000.0}, "outside the stellar grid"),
+        ({"star_logg_cgs": 5.5}, "star_logg_cgs"),
+    ],
+)
+def test_an_eclipse_fit_refuses_what_only_the_transit_model_has(over, match):
+    C.validate_config(case_config(**ECLIPSE))
+    with pytest.raises(ValueError, match=match):
+        C.validate_config(case_config(**{**ECLIPSE, **over}))
+
+
 @pytest.mark.parametrize(
     ("over", "match"),
     [

@@ -317,7 +317,7 @@ class Pipeline:
         self._T_hi_j = jnp.asarray(T_hi, dtype)  # K, the ceiling of each layer of _p_check_j
 
         self.obs, self.real_bins = OBS.get_observation_grid(cfg, fwd.wl_um)  # bins inside the model band
-        self.B = OBS.build_binning_matrix(fwd.wl_um, self.obs)
+        self.B = OBS.build_binning_matrix(fwd.wl_um, self.obs, fwd.band_weight)
         O_np = OBS.build_offset_design(self.obs)
         self.groups = list(self.obs["groups"])
         self.n_bin = int(self.B.shape[0])

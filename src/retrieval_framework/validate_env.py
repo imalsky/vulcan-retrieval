@@ -178,8 +178,8 @@ def _check_aerosol_table(cfg: C.Config) -> None:
 
 
 def _check_stellar_grid(cfg: C.Config) -> None:
-    """Check that the heterogeneity term's stellar grid is installed; after ``_check_data_tree``."""
-    if not cfg.stellar_contamination:
+    """Check that the stellar grid a heterogeneity term or an eclipse reads is installed; after ``_check_data_tree``."""
+    if not (cfg.stellar_contamination or cfg.eclipse):
         return
     from retrieval_framework import stellar
 

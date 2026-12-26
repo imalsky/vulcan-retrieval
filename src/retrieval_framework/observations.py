@@ -344,7 +344,9 @@ def _refuse_unresolved_products(wl_model_um: np.ndarray, obs: dict[str, Any]) ->
         )
 
 
-def build_binning_matrix(wl_model_um: np.ndarray, obs: dict[str, Any]) -> np.ndarray:
+def build_binning_matrix(
+    wl_model_um: np.ndarray, obs: dict[str, Any], band_weight: np.ndarray | None = None
+) -> np.ndarray:
     """Return the bin-averaging matrix for bins already inside the model span.
 
     Its rows dotted with the native depth give the d(lambda)-weighted trapezoidal bin average. No instrument line-spread
@@ -357,6 +359,8 @@ def build_binning_matrix(wl_model_um: np.ndarray, obs: dict[str, Any]) -> np.nda
         The model wavelengths, um.
     obs : dict
         Reads ``wl_lo`` and ``wl_hi``.
+    band_weight : numpy.ndarray [n_native], optional
+        The weight of each model wavelength in a bin's average: an eclipse's stellar photons per um. None is even.
 
     Returns
     -------
@@ -404,7 +408,13 @@ def build_binning_matrix(wl_model_um: np.ndarray, obs: dict[str, Any]) -> np.nda
             row[order[jj - 1]] += wend * (1.0 - t)
             row[order[jj]] += wend * t
         rows.append(row)
-    return np.asarray(rows) if rows else np.zeros((0, n_native))
+    if not rows:
+        return np.zeros((0, n_native))
+    B = np.asarray(rows)
+    if band_weight is None:
+        return B
+    B = B * band_weight
+    return B / B.sum(axis=1, keepdims=True)
 
 
 def build_offset_design(obs: dict[str, Any]) -> np.ndarray:

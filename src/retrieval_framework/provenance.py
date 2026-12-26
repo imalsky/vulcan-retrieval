@@ -206,8 +206,8 @@ def _aerosol_identity(cfg: C.Config) -> dict[str, str]:
 
 
 def _stellar_identity(cfg: C.Config) -> str | None:
-    """Return the sha256 of the stellar grid the heterogeneity term reads; None without the term."""
-    if not cfg.stellar_contamination:
+    """Return the sha256 of the stellar grid, which the heterogeneity term and an eclipse read; None without either."""
+    if not (cfg.stellar_contamination or cfg.eclipse):
         return None
     from retrieval_framework import stellar
 

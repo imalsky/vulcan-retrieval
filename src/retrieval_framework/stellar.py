@@ -20,7 +20,7 @@ import numpy as np
 
 from retrieval_framework import constants
 
-__all__ = ["StellarGrid", "band_log_flux", "build_grid", "grid_path", "load_grid", "tls_factor"]
+__all__ = ["StellarGrid", "band_flux", "band_log_flux", "build_grid", "grid_path", "load_grid", "tls_factor"]
 
 GRID_NAME = "phoenix_bt_settl_m00.npz"
 
@@ -58,7 +58,7 @@ def load_grid(path: Path) -> StellarGrid:
     """Load a grid ``build_grid`` wrote; an absent file raises with the command that builds it."""
     if not path.is_file():
         raise FileNotFoundError(
-            f"stellar grid {path} is missing, which stellar_contamination reads. Build it once with: "
+            f"stellar grid {path} is missing, which stellar_contamination and eclipse read. Build it once with: "
             "python -m retrieval_framework.stellar --cdbs <the reference atlases' grid/phoenix folder>"
         )
     with np.load(path) as z:
@@ -105,6 +105,32 @@ def band_log_flux(grid: StellarGrid, nu_edges_cm: np.ndarray, logg: float) -> np
     if not np.all(mean > 0.0):
         raise ValueError("the stellar grid has a band with no flux: rebuild it on a finer wavelength grid")
     return np.log(mean)
+
+
+def band_flux(grid: StellarGrid, nu_edges_cm: np.ndarray, teff_k: float, logg: float) -> np.ndarray:
+    """Return the host's surface flux in each band, in the units of the engine's emission flux.
+
+    Parameters
+    ----------
+    grid : StellarGrid
+        The model grid.
+    nu_edges_cm : numpy.ndarray [nband + 1]
+        Band edges, cm^-1, monotonic.
+    teff_k : float
+        The host's effective temperature, K, inside the grid.
+    logg : float
+        Its log10 gravity, cgs, inside the grid.
+
+    Returns
+    -------
+    numpy.ndarray [nband]
+        erg s^-1 cm^-2 per cm^-1.
+    """
+    log_s = band_log_flux(grid, nu_edges_cm, logg)
+    at = np.array([np.interp(teff_k, grid.teff_k, col) for col in log_s.T])
+    edges_cm = 1.0 / np.asarray(nu_edges_cm, np.float64)
+    # the band's energy per angstrom times its width in angstrom, over its width in cm^-1
+    return np.exp(at) * np.abs(np.diff(edges_cm)) * constants.ANGSTROM_PER_CM / np.abs(np.diff(nu_edges_cm))
 
 
 def tls_factor(f_het: Any, t_het: Any, t_phot: Any, teff_k: Any, log_s: Any) -> Any:

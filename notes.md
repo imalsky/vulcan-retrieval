@@ -2494,6 +2494,11 @@ HPC
     (3.596 um 3.1 sigma, 4.736 um 1.0 sigma) are one hot pixel per detector that the older bad-pixel reference file
     (CRDS pmap 1253) leaves unflagged; the current context (pmap 1535) flags it, and our bins match the published ones
     (0.12 / 0.17 sigma) [M, the survey repository's `records/reduction_checks/HAT-P-30b_checks/`: `testA_offset/`, `testB_version_bins/`].
+- Eclipse mode (`eclipse: true`): the engine's dayside flux over the star's PHOENIX flux times the area ratio. `lnR0` scales the emitting
+  area only, not gravity, and bins are photon-weighted (at most 6.4 ppm from flat weights) [M]. It refuses a patchy cloud, starlight
+  contamination, a free mean weight and the Mie cloud. Against a separate petitRADTRANS model of HD 189733b at one parameter set the ratio
+  is 1.010 in the median with 0.7 % scatter [M]. The same 1-D profile stands for the whole dayside. HD 189733b's two MIRI visits are
+  separate groups: they disagree beyond their errors (chi-square 27.7 for 12 bins, 21.3 after an offset) [M].
 
 ## Physics assumptions and limitations (read before publishing a number)
 

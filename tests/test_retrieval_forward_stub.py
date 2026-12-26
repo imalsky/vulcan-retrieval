@@ -200,6 +200,26 @@ def test_a_patchy_cloud_mixes_the_cloudy_and_the_clear_depth(monkeypatch):
         C.validate_config(case_config(cloud_model="none", **over))
 
 
+def test_an_eclipse_depth_is_the_planets_flux_over_the_stars_times_the_area_ratio(monkeypatch):
+    """D = F_p / F_star (R_em / R_star)^2, with the cloud passed on; lnR0 scales the area alone."""
+    seen = {}
+
+    def eclipse_flux_tau(*_profiles, vmr_he, cloud):
+        seen.update(vmr_he=vmr_he, cloud=cloud)
+        return jnp.asarray([6.0, 8.0]), None
+
+    emis = SimpleNamespace(eclipse_flux_tau=eclipse_flux_tau, emission_radius=lambda _t, _mmw: 2.0)
+    monkeypatch.setattr(RF.exojax_rt, "build_emis_model", lambda _rt, _profile: emis)
+    monkeypatch.setattr(RF.stellar, "load_grid", lambda _path: None)
+    monkeypatch.setattr(RF.stellar, "band_flux", lambda *_args: np.asarray([3.0, 2.0]))
+    fwd, _ = _forward(monkeypatch, eclipse=True, star_teff_k=5000.0, star_logg_cgs=4.5, infer_lnM=False)
+    d = fwd.rt_depth((None, None, "he", None, None), 0.5, jnp.asarray([-2.0, 0.5]), 0.0)
+    np.testing.assert_allclose(np.asarray(d), np.asarray([2.0, 4.0]) * 0.2**2 * np.e, rtol=1e-12)
+    assert seen["vmr_he"] == "he"
+    np.testing.assert_allclose(fwd.band_weight, [3.0 / 3.0, 2.0 / 4.0])  # the star's photons per um
+    np.testing.assert_array_equal(np.asarray(seen["cloud"]), [-2.0, 0.5])
+
+
 def test_a_radius_prior_wider_than_the_installed_table_is_refused(monkeypatch):
     """The RT gives NaN outside the table, so a prior that reaches there would lose draws silently.
 

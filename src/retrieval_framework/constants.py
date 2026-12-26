@@ -11,6 +11,7 @@ from __future__ import annotations
 __all__ = [
     "ANCHOR_SHORTLIST_FACTOR",
     "ANCHOR_SHORTLIST_MARGIN",
+    "ANGSTROM_PER_CM",
     "BASELINE_METALLICITY_RTOL",
     "COLD_BOTTOM_T_K",
     "COND_BINS",
@@ -70,6 +71,7 @@ __all__ = [
 
 # One part per million of the transit depth (offsets, sigmas).
 PPM = 1.0e-6
+ANGSTROM_PER_CM = 1.0e8
 # Lodders (2020) present-day photospheric log eps (the vulcan3 .dat header cites its Table 8); the total-metals factor
 # weighs C and S by their knobs.
 LODDERS2020_LOG_EPS = {"C": 8.47, "N": 7.85, "O": 8.73, "S": 7.15}
@@ -203,9 +205,10 @@ NOT_A_TABLE_ABSORBER = (
 SLOW_CHUNK_FACTOR = 5.0
 # Floor for a denominator or log argument that may be exactly zero.
 UNDERFLOW_DENOM = 1e-300
-# The stellar grid of the heterogeneity term (stellar.py): 100 K steps over the survey's photosphere and heterogeneity
-# priors (hosts 4300-6500 K, heterogeneities 0.5-1.2 times that), log g 3.5-5.0 cgs in steps of 0.5 (every host's
-# gravity inside), 0.6-14 um (the RT bands with margin), at resolving power 3000, three times the RT's band grid.
+# The stellar grid of the heterogeneity term and of an eclipse (stellar.py): 100 K steps over the survey's photosphere
+# and heterogeneity priors (hosts 4300-6500 K, heterogeneities 0.5-1.2 times that), log g 3.5-5.0 cgs in steps of 0.5
+# (every host's gravity inside), 0.6-14 um (the RT bands with margin), at resolving power 3000, three times the RT's
+# band grid.
 STELLAR_GRID_TEFF_K = (2300, 8000)
 STELLAR_GRID_LOGG = (3.5, 5.0)
 STELLAR_GRID_WL_UM = (0.6, 14.0)

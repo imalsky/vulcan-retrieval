@@ -54,8 +54,11 @@ MODE_KEYS = (
     ModeKey(_DATA_KEYS, lambda c: bool(c.obs_dir), "a data source (obs_dir)"),
     ModeKey(("mie_species", "mie_ln_sigma"), C.has_mie, "cloud_model: mie or powerlaw_mie"),
     ModeKey(
-        ("star_teff_k", "star_logg_cgs", "het_visits"), lambda c: c.stellar_contamination, "stellar_contamination: true"
+        ("star_teff_k", "star_logg_cgs"),
+        lambda c: c.stellar_contamination or bool(c.eclipse),
+        "stellar_contamination: true or eclipse: true",
     ),
+    ModeKey(("het_visits",), lambda c: c.stellar_contamination, "stellar_contamination: true"),
     ModeKey(("offset_reference",), lambda c: c.infer_offsets and bool(c.obs_dir), "infer_offsets with a data source"),
 )
 

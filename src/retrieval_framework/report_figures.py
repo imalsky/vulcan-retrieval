@@ -202,7 +202,7 @@ def _spectrum_figure(path: Path, out: Path, spectra: tuple[Any, ...], names: lis
             zorder=5,
         )
     ax.set_xlabel("wavelength ($\\mu$m)")
-    ax.set_ylabel("transit depth (ppm)")
+    ax.set_ylabel("depth (ppm)")
     ax.legend(loc="best")
     fig.savefig(path, dpi=DPI)
     plt.close(fig)

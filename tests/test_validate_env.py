@@ -79,7 +79,7 @@ def test_the_stellar_grid_is_checked_with_the_heterogeneity_term_only(tmp_path, 
     grid = tmp_path / "grid.npz"
     monkeypatch.setattr(stellar, "grid_path", lambda: grid)
     _reset()
-    V._check_stellar_grid(SimpleNamespace(stellar_contamination=False))
+    V._check_stellar_grid(SimpleNamespace(stellar_contamination=False, eclipse=None))
     assert V._ERRORS == []
     V._check_stellar_grid(SimpleNamespace(stellar_contamination=True))
     assert len(V._ERRORS) == 1
