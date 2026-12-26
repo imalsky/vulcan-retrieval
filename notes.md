@@ -32,9 +32,9 @@ estimated or modelled, [I] inferred. sigma = posterior standard deviation, L = l
   A finished run's settings are its own `spec.yaml`. Since then all 15 files take a cloud slope to 12, the matrix of shared noise and a
   20 h governor (68 h for HAT-P-12b and WASP-107b), and the spectra of the full rerun of the reductions (`adfe894`, `0a8a4ff`,
   `9da86e1`, `79bfa4f`). The 15 fits on the new spectra started on 2026-12-24. WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, WASP-80b, HAT-P-26b,
-  GJ 3470b, HD 209458b, HAT-P-30b, HAT-P-12b, WASP-39b and WASP-107b have finished and passed the end check: all 15. HD 209458b, WASP-80b and
-  WASP-107b are being fitted again with the shared MIRI errors ("HPC (NAS GH200) and daw"). The new values ("Survey: the fits on the full-rerun
-  spectra") are provisional until those three are in. The WASP-39b and HD 189733b
+  GJ 3470b, HD 209458b, HAT-P-30b, HAT-P-12b, WASP-39b and WASP-107b have finished and passed the end check: all 15. WASP-80b's new fit with the
+  shared MIRI errors has finished and passed too; HD 209458b and WASP-107b are still being fitted again with them ("HPC (NAS GH200) and daw"). The new values
+  ("Survey: the fits on the full-rerun spectra") are provisional until those two are in. The WASP-39b and HD 189733b
   specs keep the names of the interim runs below, whose NAS folders are moved aside before the suite.
 - The survey's grey-deck fits are withdrawn ("Survey: the grey-deck fits (withdrawn)"; "Superseded designs").
 - Network: the case's vulcan3 config names it (`network`, `atom_list`; no default), and every shipped case names the
@@ -649,7 +649,7 @@ certificates do not quote it.
   rows 33 certify cold, 6 above the posterior's 1 % point.
 
 ### Survey: the fits on the full-rerun spectra
-- Provisional until the three refits with the shared MIRI errors are in. Which values are measurements, limits or unconstrained is decided then.
+- Provisional until the two refits still running with the shared MIRI errors (HD 209458b, WASP-107b) are in. Which values are measurements, limits or unconstrained is decided then.
 - The final fits, all 15 started 2026-12-24 at retrieval `79bfa4f`, vulcan3 `b009c44` and vulcan-forward `2e3bd68`, each from its
   `runs/survey/<case>_all.yaml`: the spectra of the full rerun with the matrix of shared noise, and a cloud slope to 12. Twelve had
   finished and passed the end check at 16:34 PT on 2026-12-25, HAT-P-12b, WASP-39b and WASP-107b by 05:57 PT on 2026-12-26. The values
@@ -667,7 +667,7 @@ certificates do not quote it.
   | ngts2b_all (145449) | 3.44 [1.55, 8.78] | 3.46 [1.47, 9.47] | 0.460 [0.179, 0.770]; 95 % below 0.90 | 1.33 [0.07, 11.7]; 95 % below 28 | 9.35 [7.78, 11.1] | NRS2 -42 [-79, 1] | 66.5 / 60 (0.26) | 3006 |
   | wasp166b_all (145453) | 72.3 [35.9, 112] | 57.7 [29.0, 90.9] | 0.223 [0.132, 0.370] | 0.05 [0.02, 0.13]; 95 % below 0.39 | 10.9 [9.77, 11.6] | G395M 49 [38, 60] | 160.2 / 158 (0.44) | 3251 |
   | hatp1b_all (145444) | 3.27 [2.47, 5.30] | 3.12 [2.37, 4.83] | 0.279 [0.145, 0.453]; 95 % below 0.58 | 6.13 [1.11, 12.2] | 8.97 [7.47, 11.1] | NRS2 -18 [-47, 12] | 45.0 / 60 (0.93) | 3051 |
-  | wasp80b_all (145455; old MIRI errors, to be replaced) | 2.25 [1.26, 5.59] | 1.99 [1.10, 4.63] | 0.211 [0.120, 0.393] | 1.78 [0.83, 5.73] | 9.78 [8.77, 10.3] | F444W 14 [-33, 61], MIRI -182 [-226, -137] | 113.8 / 91 (0.053) | 3082 |
+  | wasp80b_all (145704, 145942; shared MIRI errors) | 2.01 [1.16, 4.67] | 1.74 [1.02, 3.84] | 0.205 [0.110, 0.408] | 1.55 [0.69, 4.84] | 9.47 [8.33, 10.1] | F444W 10 [-39, 58], MIRI -46 [-195, 31] | 112.1 / 91 (0.066) | 3140 |
   | hatp26b_all (145445) | 33.2 [12.2, 69.0] | 29.7 [11.3, 61.1] | 0.374 [0.217, 0.563] | 0.89 [0.36, 2.65] | 9.94 [8.63, 10.9] | NRS2 -96 [-126, -63] | 70.0 / 60 (0.18) | 3123 |
   | gj3470b_all (145442) | 172 [73, 254]; 95 % above 21 | 161 [71, 244]; 95 % above 25 | 0.488 [0.219, 0.759]; 95 % below 0.88 | 0.82 [0.12, 3.35] | 9.96 [8.84, 11.2] | F444W -37 [-67, -5] | 73.2 / 71 (0.41) | 3049 |
   | hd209458b_all (145448, 145637; old MIRI errors, to be replaced) | 5.25 [3.19, 9.16] | 3.86 [2.47, 6.36] | 0.056 [0.033, 0.109]; 95 % below 0.19 | 1.13 [0.18, 3.63] | 9.48 [7.82, 10.7] | F444W -49 [-70, -27], MIRI -375 [-408, -337] | 92.9 / 91 (0.42) | 3051 |
@@ -675,14 +675,20 @@ certificates do not quote it.
   | hatp12b_all (145443; MIRI errors without the shared count errors, which change nothing here) | 30.1 [16.1, 52.7] | 30.2 [17.4, 49.8] | 0.479 [0.317, 0.644] | 3.38 [1.20, 6.21] | 10.7 [10.1, 11.3] | G395M -28 [-67, 14], MIRI -230 [-293, -170] | 160.1 / 177 (0.81) | 3038 |
   | wasp39b_all (145454, 145638; MIRI errors as HAT-P-12b's) | 5.83 [4.79, 7.14] | 5.45 [4.53, 6.74] | 0.392 [0.300, 0.486] | 3.05 [1.93, 4.52] | 8.85 [8.12, 9.69] | F322W2 -38 [-87, 11], NRS1 125 [97, 152], NRS2 91 [49, 132], MIRI -131 [-190, -75] | 169.5 / 179 (0.68) | 3005 |
   | wasp107b_all (145451; old MIRI errors, to be replaced) | 106 [89.1, 124] | 81.7 [67.9, 95.7] | 0.170 [0.132, 0.218] | 0.19 [0.13, 0.30] | 8.95 [8.57, 9.23] | NRS1 167 [140, 196], F444W -116 [-153, -80], MIRI -413 [-456, -370] | 152.7 / 91 (5.5e-05) | 3155 |
-- MIRI's shared errors [M, `sulfur_survey_paper/notes.md` "MIRI counts that depend on brightness"; logs `miri_shared_<case>.log` in that repo's `records/retrieval_method_checks/reweighting/results/`]: every fit in the table has the MIRI errors from before them, and its values are as fitted, not reweighted. Two shifts that all MIRI bins of a visit share are
+- MIRI's shared errors [M, `sulfur_survey_paper/notes.md` "MIRI counts that depend on brightness"; logs `miri_shared_<case>.log` in that repo's `records/retrieval_method_checks/reweighting/results/`]: every fit in the table except WASP-80b's has the MIRI errors from before them, and its values are as fitted, not reweighted. Two shifts that all MIRI bins of a visit share are
   now in the matrix (together 228 ppm at 5.1 um on HD 209458b, 129 on WASP-80b). Reweighted to it, the finished fits keep 91 of 1,492 (HD 209458b) and 29 of 1,222 effective rows (WASP-80b), under the rule's 500 and 20 %, so both are
   fitted again from `runs/survey/<case>_all.yaml` with the new `data/survey/` files (retrieval `3c6296e`, vulcan3 and vulcan-forward as above; started 2026-12-25 at 16:10 PT from a second NAS
-  checkout, `VULCAN_miri`, with its own environment; a run its governor stops is resumed once). Until they are in, the table keeps the old rows. Shifts by reweighting, in posterior widths, too few rows to trust [E]: HD 209458b O/H -0.4, C/O 0.0, S/O -0.55, enstatite -1.2; WASP-80b O/H -0.1, C/O 0.0,
+  checkout, `VULCAN_miri`, with its own environment; a run its governor stops is resumed once). WASP-80b's is in (next entry); until HD 209458b's is, the table keeps its old row. Shifts by reweighting, in posterior widths, too few rows to trust [E]: HD 209458b O/H -0.4, C/O 0.0, S/O -0.55, enstatite -1.2; WASP-80b O/H -0.1, C/O 0.0,
   S/O -0.35, log Kzz -0.5, enstatite -2.9. WASP-39b, HAT-P-12b and WASP-107b ran on the old errors and were checked the same way before their ends, on about 1,440 rows each
   from their checkpoints [M, `miri_shared_early_<case>.log`, same folder]. WASP-39b and HAT-P-12b keep all their effective rows and no parameter moves by more than 0.07 widths, so they need no new fit. Both pass on their finished rows too [M, `miri_shared_<case>.log`]: HAT-P-12b keeps 1,197 of 1,193 effective rows and moves by at most 0.01 widths, WASP-39b 1,471 of 1,552 and at most 0.08 (enstatite; O/H, C/O, S/O and Kzz at most 0.04). WASP-107b keeps 29 of 777
   (4 %), so it is fitted again from `runs/survey/wasp107b_all.yaml` with the new `data/survey/w107b` files (retrieval `0846e80`, vulcan3 and vulcan-forward as above; job 145807 on gpu_long, started 2026-12-26 at 04:36 PT from a third NAS checkout, `VULCAN_miri2`, with its own
   environment). Its shifts by reweighting, too few rows to trust [E]: O/H -1.3, C/O -0.3, S/O +0.4, enstatite +0.9. Its finished fit on the old errors is superseded.
+- WASP-80b with the shared MIRI errors [M; jobs 145704 and 145942, 22.2 h of sampling, 153,648 calls, n_eff 3140, logZ_box 707.028, against 706.506 before]. The spec and the depths are the first fit's; only
+  the MIRI error matrix differs. The end check passes: all 1,484 rows certify cold, 10 of them on the second solve, and no judged mean moves by more than 0.008 sigma. Best chi-square 58.1 / 47 on F322W2, 33.6 / 24 on
+  F444W and 20.5 / 20 on MIRI. Against the fit on the old errors (145455: O/H 2.25 [1.26, 5.59], C/O 0.211 [0.120, 0.393], S/O 1.78 [0.83, 5.73], log10 Kzz 9.78 [8.77, 10.3], MIRI offset -182 [-226, -137] ppm, chi-square
+  113.8 / 91), the means move by -0.15 (O/H), -0.05 (C/O), -0.16 (S/O) and -0.37 (Kzz) of the old widths, and those widths change by at most 13 %. The mineral cloud and the MIRI offset are what
+  loosen: log10 of the enstatite mass fraction goes from -4.39 [-4.79, -3.91] to -5.6 [-8.9, -4.3] with 31 % of the weight below -7, where the old fit had 0.03 %, and the offset's range is 2.5 times wider. In the rows below -7
+  the best log L is 1.2 lower, and S/O is 1.30 [0.59, 4.10] against 1.70 [0.77, 5.14] in the others.
 - What moved WASP-80b [M, the first fit's 9,818 rows rescored with one change at a time, no chemistry solved again; the survey repo's
   `records/retrieval_method_checks/reweighting/` (`scripts/wasp80b_split.py`, `results/wasp80b_split.log`)]:
 
