@@ -716,8 +716,10 @@ certificates do not quote it.
   chemistry means move by at most 0.040 sigma.
 - WASP-107b's MIRI misfit, the one warning on the 15 certificates [M]: MIRI chi-square 50.8 for 20 bins (p 1.7e-4). Three bins are 2.6 to 3.6 errors above the best row, at 6.62,
   7.62 and 7.88 um (+390, +181 and +241 ppm). The shared MIRI errors do not remove it (48.8 to 47.1 on the best row), so the new fit will
-  probably show it too [I]. The four published reductions have the same three bins high, so it is not our reduction. In fits with free gases, 10^-6.6 to 10^-5.4 of CS2 fills
-  the 6.62 um bin; this fit's chemistry makes 10^-9.9 to 10^-8.4 of it at 10-0.1 mbar. The other two bins have no believable gas: of 12 tried only CS and H2O2 fill them. The tests are in the survey repo's `notes.md`, "WASP-107b's three missed MIRI bins".
+  probably show it too [I]. The four published reductions have the same three bins high, so it is not our reduction. In fits with free gases 10^-5.6 of CS2 fills the
+  6.62 um bin and the near infrared asks for the same amount alone; this fit's chemistry makes 10^-9.9 to 10^-8.4 of it at 10-0.1 mbar. The other two bins are not settled: a mineral cloud with
+  a top near 0.1 mbar (here it reaches the top of the atmosphere) explains part of them, and noise is not ruled out. Without these features in the data O/H would be up to 50 % higher and S/O 10 to 35 % lower,
+  at most 2.3 and 1.1 of their errors [E]. The tests are in the survey repo's `notes.md`, "WASP-107b's three high MIRI bins".
 
 ### Survey: sulfur that one mixing ratio per gas would miss
 - Provisional until all 15 runs are in. In 28-36 solved posterior atmospheres a planet, the SO2 profile, then the H2S profile, was replaced
