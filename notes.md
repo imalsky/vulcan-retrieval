@@ -807,7 +807,21 @@ certificates do not quote it.
 - Only O/H and C/H against mass stand out. O/H: slope -1.26 [-1.48, -1.03] dex per decade of mass, chance of so large a gain in ln L anywhere in the search 0.007. The direction is known (arXiv:2501.02081).
 - S/H does not follow: slope -0.36 [-0.76, 0.00]. Means x solar, five planets below 0.2 Jupiter masses against the ten above: O/H 97 [67, 129] and 6.1 [4.5, 8.6], S/H 19 [10, 40] and 15 [9, 24], S/O 0.25
   [0.13, 0.55] and 2.5 [1.7, 3.6]. Verdict: inconclusive. S/O rises with mass at 0.92, the split's local p is 0.07 and about 0.9 after all sulfur tests; without WASP-107b and WASP-166b the slope falls from 0.7 to 0.2.
-- Prediction written before the fits of HAT-P-11b and LTT 9779b were read: if the split is real both give O/H above 30 and S/O below 1 x solar.
+- Prediction for three added planets, fixed 2026-12-27 08:53 PST, before any of their fits was read [M, `scratch/angles/predict.py`; x solar, 68 % range for one new planet, mean and scatter both free]:
+
+  | | O/H | S/H | S/O | Chance S/O is below solar |
+  |---|---|---|---|---|
+  | HAT-P-11b and LTT 9779b if the split is real (as the five small planets) | 97 [52, 160] | 19 [5, 75] | 0.25 [0.07, 1.0] | 0.84 |
+  | the same two if S/O does not depend on mass (as all 15) | - | 17 [9, 30] | 1.0 [0.26, 3.7] | 0.49 |
+  | TrES-4b (as the ten above 0.2 Jupiter masses) | 6 [3, 13] | 16 [6, 33] | 2.5 [1.4, 4.4] | 0.10 |
+
+  - A planet counts only if its S/O is measured: 68 % range narrower than a factor of 10. Otherwise it says nothing either way, and is reported as such.
+  - Score: how much better the first row predicts the S/O draws than the second (ratio of likelihoods, prior divided out), the two planets multiplied. Supported above 3, failed below 1/3, open between.
+  - Also failed, whatever the score: a measured S/O above solar at 0.95 on either planet, or a measured O/H below 12 on both (the 2.5 % point of the first row).
+  - The 0.2 Jupiter-mass cut stays where it is. No other cut is tried on the new planets. Neither planet is dropped after its fit.
+  - Not blind: the published spectrum of HAT-P-11b shows CO2 and no SO2, and its forward models prefer clouds and under 50 x solar (arXiv:2612.27513), which leans toward low sulfur already. The same paper
+    could not fix the composition from these two visits alone, so "says nothing" is a likely outcome. LTT 9779b's published spectrum is muted by clouds (arXiv:2609.36206).
+  - Known bias: HAT-P-11 is an active star, and its spots could make the planet's sulfur read too high. A high S/O there is first tested with starspots in the fit; a low S/O is not explained by that bias.
 - No total-sulfur ratio follows Teq (local p 0.19 to 0.63). The share of the sulfur in H2S and SO2 at 0.1-10 mbar does: 0.99 at 681 K, 0.5 near 1000-1275 K, 0.2-0.3 above 1350 K (rank correlation -0.85, 11 planets,
   7-36 draws each; WASP-107b, HAT-P-12b, WASP-39b and HAT-P-30b have no saved columns; `where.py`). It is a property of the chemistry model, not a measurement.
 
