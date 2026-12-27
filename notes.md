@@ -879,8 +879,10 @@ certificates do not quote it.
 - Verdict: worked for WASP-39b, inconclusive for the other five. It finds no sign that the survey's C/O is wrong by 2, and one real cause, the star's lines, for its being too low by about 1.3.
 
 ### Survey: tests of the giants' mean S/C
-- Provisional until the HD 209458b and WASP-107b refits are in. WASP-80b's final fit gives S/C 4.3 [2.1, 10.8] (5.0 before)
-  and moves the ten-planet mean from 4.6 to 4.5 [3.0, 6.7] (0.996); all 15 stay at 2.2. The numbers below are from before it. Pass marks were written before the fits, `scratch/rock_idea/today/criteria.md`. "Giants" are the ten planets above 0.2
+- Provisional until the WASP-107b refit is in. With the final fits of WASP-80b (S/C 4.3 [2.1, 10.8]) and HD 209458b (1.3 [0.18, 11.4]; 12.4 [1.6, 29] before its larger MIRI
+  errors) the ten-planet mean is 4.0 [2.6, 5.9] (0.993), nine without WASP-80b 3.9 [2.35, 6.1] (0.98), nine without HD 209458b 4.2 [2.7, 6.2] (0.99), all 15 1.9 [1.2, 3.0]
+  (0.91), 13 without the two SO2-added 2.65 [1.55, 4.1] (0.95), the ten at C/O 0.55 2.4 [1.6, 3.4] (0.97). The lower limit of the S/O prior (0.01 x solar) hardly matters: with the
+  likelihood held flat below it the ten-planet mean moves by less than 0.05 and its chance above solar by 0.003 or less. The numbers below are from before these two fits. Pass marks were written before the fits, `scratch/rock_idea/today/criteria.md`. "Giants" are the ten planets above 0.2
   Jupiter masses, a cut chosen after the values were seen. x solar throughout; [M] unless tagged. Quantiles are now read at cell centres, so the mean is 4.6 [3.1,
   6.8].
 - With no cut, all 15 give 2.2 [1.4, 3.5] (0.94 above solar) and 3.0 [1.8, 4.7] (0.97) without the two planets added for their SO2 (WASP-107b, GJ 3470b). These are
@@ -893,13 +895,14 @@ certificates do not quote it.
   1 to 6 on HAT-P-30b. The last five add width, not evidence. The H2S loss falls to 0.2 (HAT-P-1b) and 4 (HD 189733b) if each instrument also gets a free quadratic
   trend.
 - A second model (equilibrium gases with a quench pressure, free H2S scale, free SO2; petitRADTRANS) agrees within 0.5 sigma on six of the seven planets done and
-  gives 0.08 [0.02, 0.45] on WASP-80b against 5.0 [2.3, 12.9]. HD 209458b gives 0.5 [0.14, 2.7] against 12 [1.6, 29], 1.2 sigma apart. Cause there: the
+  gives 0.08 [0.02, 0.45] on WASP-80b against 5.0 [2.3, 12.9]. HD 209458b gives 0.5 [0.14, 2.7] against 12 [1.6, 29], 1.2 sigma apart, both with its earlier MIRI errors; the full fit's
+  final value is 1.3 [0.18, 11.4]. Cause there: the
   second model keeps H2S to the top. Raising its draws to S/C 12 costs 2.6 in ln L (median), and 0 once H2S is gone above 1 mbar, as photolysis leaves it; S/C 0.5,
   12 and 30 then fit equally well, so this planet hardly constrains S/C. The WASP-80b cause: carbon disulfide, which the second model lacked. Refitted with a free,
   constant CS2 amount and a free pressure above which CH4 is gone, its best ln L rises from 700.2 to 727.3 (the full fit: 726 to 729.5) and its S/C, CS2 counted, to
   12 [5, 26]. Refitted without CS2 it falls back to 702.2; without the CH4 loss it stays at 724.1. So CS2 carries the difference and the CH4 loss adds 3. CS2 is also
   reported in this planet's transit by another team (arXiv:2604.13168, which does not see it in eclipse). The second model's S/C above counts H2S and OCS only.
-- Mean S/C of the second model over the ten giants: 1.8 [0.85, 3.2] (0.79 above solar) as first run, against 4.5 [3.0, 6.7] for the full fits. With WASP-80b's CS2 fit, its
+- Mean S/C of the second model over the ten giants: 1.8 [0.85, 3.2] (0.79 above solar) as first run, against 4.0 [2.6, 5.9] for the full fits. With WASP-80b's CS2 fit, its
   CS2 counted and each planet divided by its own prior on S/C, 3.2 [1.85, 4.9] (0.96); also without HD 209458b 3.5 [2.1, 5.4] (0.97). So as first run it does not support an
   above-solar mean by itself, and two known gaps in it make most of the difference. Both were found after the disagreement was seen and only those two planets were
   changed, so the corrected values are the weaker evidence. HAT-P-12b gives 1.75 [0.7, 4.05].
