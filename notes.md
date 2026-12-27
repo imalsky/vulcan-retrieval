@@ -794,6 +794,7 @@ certificates do not quote it.
 - Prior art: sulfur lowering CH4 on hot Jupiters (arXiv:2108.01790, arXiv:2101.08327).
 
 ### Survey: S2 in near-UV Hubble spectra
+- The G280 spectrum of WASP-39b below is a test only and is not used in the survey paper, which rests on published data [decided].
 - Tried on the six public WFC3 G280 transits of WASP-39b (program 17162), which no published spectrum was found for. Verdict: inconclusive, neither
   seen nor ruled out. The code, the plan fixed before the spectrum was seen, the spectrum and the figure are in `scratch/nuv_s2/g280/`.
 - The reduction recovers the published G280 spectrum of WASP-127b [M]: 59 bins of 10 nm, mean offset 39 ppm, chi-square 28 for 58 degrees of
