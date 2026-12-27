@@ -716,14 +716,14 @@ certificates do not quote it.
   removal of row-by-row detector noise gives most of that tilt (-53 +- 30 ppm/um on this visit; the survey notes' NIRCam row-noise entry).
   The cloud slope's wider prior does nothing here: below a slope of 6 the new fit gives the same C/O and S/O.
 - HAT-P-30b against its first fit [M; in that fit's error bars]: O/H +0.25 (its 84 % point from 16 to 58 x solar), S/O +0.24, C/O 0.0, log10 Kzz -0.1.
-- HD 209458b against its first fit, which stopped unfinished and failed its end check [M; in that fit's error bars]: O/H -1.4, the
+- HD 209458b's fit on the old MIRI errors (145448, 145637) against its first fit, which stopped unfinished and failed its end check [M; in that fit's error bars]: O/H -1.4, the
   irradiation temperature -1.5, the enstatite amount -2.0, S/O -0.6, C/O -0.3. The first fit's rows rescored with the final spectra and the
   matrix of shared noise move the same way (O/H -0.9, S/O -0.7, C/O -0.1, temperature -0.9, enstatite -1.6; 82 effective rows, first
   engine's gas mixing; same record, `hd209458b_split`). The MIRI errors, 1.5 times larger now, give most of the enstatite and
   temperature shifts and the noise matrix most of O/H's; the mixing fix adds about -0.4 to the temperature.
-- HD 209458b's MIRI misfit: chi-square 29.5 for 20 bins (p 0.08), against 105 in the first fit. What is left is 8.0-8.75 um,
+- HD 209458b's MIRI misfit in the same fit: chi-square 29.5 for 20 bins (p 0.08), against 105 in the first fit (23.6 with the shared MIRI errors). What is left is 8.0-8.75 um,
   three bins 1.4 to 2.3 errors high.
-- HD 209458b's end check has 12 of 1484 rows whose cold log L is more than 5 lower (worst 20.7), probably the second steady state of
+- That fit's end check has 12 of 1484 rows whose cold log L is more than 5 lower (worst 20.7), probably the second steady state of
   the chemistry ("Low-Kzz hole") [I]. They move no chemistry mean by more than 0.025 sigma.
 - Cloud slope, prior 0-12 [M]: WASP-96b 4.8 [3.4, 6.8], 26 % of the weight above 6 and none in the last twentieth.
 - End check [M, 1484 posterior rows each solved cold]: certified 1484, 1475, 1481, 1484, 1484, 1481, 1472, 1484, 1481, 1479, 1484, 1483, 1484, 1484 and 1484 in the table's order (at most
@@ -737,7 +737,7 @@ certificates do not quote it.
   at most 2.3 and 1.1 of their errors [E]. The tests are in the survey repo's `notes.md`, "WASP-107b's three high MIRI bins".
 
 ### Survey: sulfur that one mixing ratio per gas would miss
-- Provisional until all 15 runs are in. In 28-36 solved posterior atmospheres a planet, the SO2 profile, then the H2S profile, was replaced
+- Provisional until WASP-107b's new fit is in. In 28-36 solved posterior atmospheres a planet, the SO2 profile, then the H2S profile, was replaced
   by the constant whose spectrum is nearest the full one (chi-square in the data's errors; no fit was run). Total sulfur (mean over
   0.1-10 mbar) over the sulfur read that way [M, `scratch/visible_sulfur/`, runs of "Survey: the fits on the full-rerun spectra"]:
   WASP-166b 2.2, HAT-P-26b 2.7, HD 189733b 2.8, WASP-96b 3.8, HAT-P-1b 5.9, WASP-15b 7.5, and WASP-80b 2.0 with CS2 counted by its
@@ -775,7 +775,7 @@ certificates do not quote it.
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
 
 ### Survey: sulfur and the methane of WASP-80b
-- Provisional until all 15 runs are in. Posterior atmospheres solved again, cold, with a hundredth of their S/O, all else kept [M,
+- Provisional until WASP-107b's new fit is in. Posterior atmospheres solved again, cold, with a hundredth of their S/O, all else kept [M,
   `scratch/sulfur_methane/nosulfur.py`; 6 draws a planet, 4 on HAT-P-1b and 3 on GJ 3470b, all certified]. WASP-80b: at 1e-5 bar
   log CH4 is -11 to -19 with sulfur and -3.1 to -4.6 without. The sulfur-free CH4 profile alone moves the spectrum by 262-481 ppm and lowers ln L
   by 71 (median). On the other six planets it moves the spectrum by at most 55 ppm (HAT-P-26b, where sulfur keeps CH4 instead).
@@ -815,7 +815,7 @@ certificates do not quote it.
   sulfur as with it once haze is free.
 
 ### Survey: C/O against published eclipse spectra
-- Provisional until all 15 runs are in. Of the eight giants with a finished fit, only two were found to have a published C/O from a JWST eclipse
+- Provisional until WASP-107b's new fit is in. Of the eight giants with a finished fit, only two were found to have a published C/O from a JWST eclipse
   [M for ours, `scratch/eclipse_carbon/compare.py`; the rest from the papers]:
 
   | Planet | C/O, this survey | C/O, eclipse | Fraction of our draws above the eclipse value |
@@ -955,7 +955,7 @@ certificates do not quote it.
 - The sheet of ingredients used for the rock test had rock holding 0.23 of the oxygen; 0.48 is right (Turrini et al. 2021, Table 2). The verdict does not change.
 
 ### Survey: does fitting one edge bias carbon or sulfur?
-- Provisional until all 15 runs are in. Equilibrium gases with free S/O, power-law cloud, the survey's priors; limits set before the runs [M,
+- Provisional until WASP-107b's new fit is in. Equilibrium gases with free S/O, power-law cloud, the survey's priors; limits set before the runs [M,
   `scratch/two_edge/`, `criteria.md`; nautilus, n_eff over 1000, one seed]. Two edges share composition; the morning is 0-700 K cooler with its own cloud.
 
   | Planet | Fit | C/O | S/C, x solar |
