@@ -921,7 +921,9 @@ certificates do not quote it.
   10 [4, 23], HAT-P-30b 2.0 [0.1, 20], NGTS-2b 1.9 [0.1, 22], HD 209458b 1.7 [0.3, 114], WASP-15b 0.27 [0.03, 2.3], WASP-80b 2.5 [0.3, 15], HAT-P-1b 24 [5, 100], WASP-96b 0.83 [0.1, 6.3],
   HAT-P-12b 6.8 [1.6, 34], WASP-39b 9.3 [5.6, 16.5]. Mean of the ten 7.3 [3.3, 16.4], 0.987 above solar, 5.3 to 9.2 and at least 0.96 with any one left out. That meets the mark set
   beforehand (0.95), and so does the control: the three fakes at solar S/C read 0.71 [0.12, 7.0] (HD 189733b), 2.6 [0.25, 47] (HD 209458b) and 0.78 [0.21, 3.7] (WASP-80b), mean 0.87 [0.23, 4.7],
-  0.46 above solar; the same three real planets 9 [1.8, 38], 0.91. The size is loose: an independent repeat on eight planets moves between 4 and 8 with how the prior is divided out. With CS2
+  0.46 above solar; the same three real planets 9 [1.8, 38], 0.91. An independent repeat gives 7.5 [3.3, 17.2] (0.986). Counting the atoms in the model's gases instead, whose prior the free SO2 widens,
+  gives 4.8 [2.1, 10.9] (0.963), and 0.90 to 0.98 with one planet left out, so the size is loose. The model does not recover the rest of the fakes' composition: O/H is 3, 6 and 80 times too high and
+  C/O 0.045 against 0.35 on WASP-80b, and C/O sits on its lower bound of 0.025 on HD 209458b and WASP-80b. So it checks S/C on average, not planet by planet. With CS2
   counted the version fails its control on WASP-80b: do not quote it. This model shares the assumption that the gases follow chemistry, so it does not answer the constant-gas objection on WASP-39b.
 - HD 189733b's eclipse gives C/O 0.52 [0.40, 0.61] from NIRCam alone and 0.21 [0.14, 0.28] with MIRI at 5-8 um. With 5-6 um alone added it is 0.49, with 6-8 um alone
   0.47, and with an offset of their own for each half 0.46 [0.39, 0.53]: the low value comes from the two halves of MIRI, which sit 168 [142, 189] ppm apart from any
