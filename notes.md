@@ -800,6 +800,17 @@ certificates do not quote it.
 - Arrived sulfur-poor in pebbles (S/C below 1/3 solar; arXiv:2303.17622 gives C/S and O/S of 3-20 x solar for pebble models, about stellar for planetesimals): under 0.001 with full chemistry, 0.08 with
   constant gases. Pebbles whose sulfur evaporated, and swallowed rock, are not ruled out [I].
 
+### Survey: trends across the 15 planets
+- Provisional until WASP-107b's new fit is in. Nine fitted quantities (O/H, C/H, S/H, C/O, S/O, S/C, Kzz, Tint, Tirr/Teq) against 13 planet and star properties, a line and the best two-group split each:
+  234 tests, each planet's own prior divided out, intrinsic scatter free, 1000 shuffles of the planets [M, `scratch/angles/scan.py`, `look.py`, `extra.py`]. A second search of the table of medians and
+  68 % ranges alone (3807 tests) agrees.
+- Only O/H and C/H against mass stand out. O/H: slope -1.26 [-1.48, -1.03] dex per decade of mass, chance of so large a gain in ln L anywhere in the search 0.007. The direction is known (arXiv:2501.02081).
+- S/H does not follow: slope -0.36 [-0.76, 0.00]. Means x solar, five planets below 0.2 Jupiter masses against the ten above: O/H 97 [67, 129] and 6.1 [4.5, 8.6], S/H 19 [10, 40] and 15 [9, 24], S/O 0.25
+  [0.13, 0.55] and 2.5 [1.7, 3.6]. Verdict: inconclusive. S/O rises with mass at 0.92, the split's local p is 0.07 and about 0.9 after all sulfur tests; without WASP-107b and WASP-166b the slope falls from 0.7 to 0.2.
+- Prediction written before the fits of HAT-P-11b and LTT 9779b were read: if the split is real both give O/H above 30 and S/O below 1 x solar.
+- No total-sulfur ratio follows Teq (local p 0.19 to 0.63). The share of the sulfur in H2S and SO2 at 0.1-10 mbar does: 0.99 at 681 K, 0.5 near 1000-1275 K, 0.2-0.3 above 1350 K (rank correlation -0.85, 11 planets,
+  7-36 draws each; WASP-107b, HAT-P-12b, WASP-39b and HAT-P-30b have no saved columns; `where.py`). It is a property of the chemistry model, not a measurement.
+
 ### Survey: sulfur and the methane of WASP-80b
 - Provisional until WASP-107b's new fit is in. Posterior atmospheres solved again, cold, with a hundredth of their S/O, all else kept [M,
   `scratch/sulfur_methane/nosulfur.py`; 6 draws a planet, 4 on HAT-P-1b and 3 on GJ 3470b, all certified]. WASP-80b: at 1e-5 bar
