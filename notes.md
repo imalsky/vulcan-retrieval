@@ -737,6 +737,17 @@ certificates do not quote it.
   a top near 0.1 mbar (here it reaches the top of the atmosphere) explains part of them, and noise is not ruled out. Without these features in the data O/H would be up to 50 % higher and S/O 10 to 35 % lower,
   at most 2.3 and 1.1 of their errors [E]. The tests are in the survey repo's `notes.md`, "WASP-107b's three high MIRI bins".
 
+### Survey: tres4b_all (job 146091), an added planet
+- A planet added after the 15, reported apart from them and in none of their averages. Spec `runs/survey/tres4b_all.yaml`, data `data/survey/tres4b/` (NRS1 and NRS2, 60 bins), retrieval `052eddf`, vulcan3
+  `b009c44`, vulcan-forward `2e3bd68`; from the `VULCAN_miri` checkout. Files: `output/survey/tres4b_all_nautilus/` (the run's `anchors/` only on the NAS).
+- 12.35 h of sampling, 74,448 calls, n_eff 4983 (target 3000), logZ_box 461.331 [M, certificate]. 97.9 % of the calls warm; T-P out of the window 6.6 %, 3.1 % of the in-window draws rejected, all at the step cap.
+- The end check passes [M]: all 1,484 posterior rows certify cold, 73 of them on the second solve; no judged mean moves by more than 0.001 sigma; no warning. Best chi-square 27.1 / 30 on NRS1 and 33.7 / 30 on NRS2, 60.8 / 60 together
+  (p 0.45).
+- Posterior [M; median and 16-84 %, bounds as in the table above]: O/H 0.87 [0.51, 1.45] x solar, total metals 0.78 [0.45, 1.32], C/O 0.375 [0.181, 0.591], 95 % below 0.71; S/O 0.44 [0.06, 1.52] x solar, 95 % below 2.7; log10 Kzz 9.80
+  [7.91, 11.48], close to flat over its prior; Tint 383 [192, 588] K, flat over its prior; Tirr 2080 [1890, 2282] K; offset NRS2 -8 [-47, 30] ppm.
+- Against the prediction fixed before the fit ("Survey: trends across the 15 planets"): S/O's 68 % range spans a factor of 26, more than the 10 the rule allows, so its S/O counts neither way. O/H was predicted at 6 [3, 13]; the fit's
+  95 % upper bound is 2.1.
+
 ### Survey: sulfur that one mixing ratio per gas would miss
 - Provisional until WASP-107b's new fit is in. In 28-36 solved posterior atmospheres a planet, the SO2 profile, then the H2S profile, was replaced
   by the constant whose spectrum is nearest the full one (chi-square in the data's errors; no fit was run). Total sulfur (mean over
