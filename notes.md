@@ -854,7 +854,7 @@ certificates do not quote it.
   | Planet | ln B | C/O | C/O, survey |
   |---|---|---|---|
   | WASP-39b, star's lines ignored | 8.3 | 0.45 [0.27, 0.61] | 0.39 [0.30, 0.49] |
-  | WASP-39b, star's lines included | 8.5 | 0.59 [0.41, 0.72] (repeat 0.52 [0.35, 0.65]) | |
+  | WASP-39b, star's lines and the planet's motion included | 8.1 | 0.49 [0.31, 0.64] | |
   | WASP-15b | 2.0 (repeat 2.7) | 0.72 [0.29, 0.92] | 0.55 [0.28, 0.79] |
   | HAT-P-1b | 1.1 | no measurement | 0.28 [0.14, 0.45] |
   | NGTS-2b | 0.3 | no measurement | 0.46 [0.18, 0.77] |
@@ -862,11 +862,16 @@ certificates do not quote it.
   | HAT-P-30b | -0.4 | no measurement | 0.18 [0.05, 0.50] |
 - Only WASP-39b passes the mark of ln B 5. The other five neither confirm nor contradict the survey's carbon: the CO their survey fits imply is
   allowed in all of them, least in WASP-96b (ln L 1.4 below no CO, repeat about 2).
-- The star's own CO lines [M]: a column's depth is weighted by the starlight in it, and the star's CO lines sit on the planet's. Leaving this out, as the survey's
-  forward model does, makes the R = 100 depths of WASP-39b 10-28 ppm too low for that model from 4.4 to 5.1 um (errors about 100 ppm), 17 % of CO's band, and the
-  retrieved C/O too low: 0.39 against 0.50 at R = 100, 0.45 against 0.59 in the columns. A 4900 K star gives 1.3 times the ppm of a 5500 K one. Neither
-  form fits better. If every one of the ten giants had WASP-39b's factor of 1.28, their mean S/C would go from 4.6 to 3.6 [2.4, 5.3] (0.99 above solar) [E: the factor is measured
-  for one planet, with constant gases; not refitted with the survey's model].
+- The star's own CO lines [M, `star_effect.py`, `star_shift.py`, `star_carry.py`]: a column's or a bin's depth is weighted by the starlight in it, and the star's CO lines sit on the
+  planet's, so the planet's CO looks weaker. The survey's forward model leaves this out. The planet's motion through the transit (up to 11 to 19 km/s either way) slides its lines off the star's
+  and removes about two thirds of the effect. Mean change of the R = 100 depths over 4.45-5.0 um at log CO -2.5, planet still / moving, ppm: HAT-P-12b -36 / -16, WASP-39b -30 / -11,
+  WASP-80b -12 / -7.5, WASP-96b -11.5 / -4, HD 189733b -8 / -3, HAT-P-1b -5.5 / -2, HD 209458b -4 / -1, and under 1 moving on HAT-P-30b, WASP-15b and NGTS-2b. An independent repeat
+  on three planets gives -36 / -15, -30 / -10 and -10 / -3 (HAT-P-12b, WASP-39b, HD 189733b).
+- What that does to the survey [E: saved draws reweighted, not refitted; where the present fit is newer than its saved spectra, a quadratic fit of the change in ln L carries it over]: C/O
+  rises by 7 % on HAT-P-12b, 6 % on HD 189733b, 3 % on HD 209458b, 2 % on WASP-39b and HAT-P-1b, 0.5 % or less on the other four and falls by 2 % on WASP-80b; S/C changes by 7 % at
+  most. The ten-planet mean S/C falls by 3 % (4.16 to 4.05 in the same code), and by 6 % if the effect were twice as large. Left out: the change of the star's lines from centre to limb,
+  perhaps 10-30 % of the effect, and an error of 100 K in the star's temperature, about 10 %. In the columns WASP-39b's C/O goes from 0.45 to 0.49, at R = 100 from 0.39 to 0.41. With the planet
+  held still it would be 0.59 and 0.50, which overstates it.
 - The fine lines alone (each column minus the mean of its R = 100 bin), used to reweight the survey's draws, leave every planet's S/C within its error and the ten-planet mean at 4.6
   [M, `combine.py`, star's lines ignored, all carbon taken as CO].
 - The method of arXiv:2607.18409, the Brogi & Line likelihood on each exposure of the baseline-divided light curves: ln B 31 (repeat 19) on our reduction. Its errors on the CO signal are 1.4
@@ -876,7 +881,7 @@ certificates do not quote it.
   At R = 100 CO is still preferred, by ln B 4.7 (repeat 3.7), where the paper finds 0.2; the cause of that difference is not known.
 - Wavelength zero points [M, `pointing.py`]: WASP-15b and HAT-P-30b sit 0.9 and 2.7 columns from their published velocities because the target acquisition used a neighbour star
   whose assumed position was wrong, which left the planet's star 0.09 and 0.28 arcsec off the slit centre along the spectrum. The other four are within 0.02. Harmless at R = 100.
-- Verdict: worked for WASP-39b, inconclusive for the other five. It finds no sign that the survey's C/O is wrong by 2, and one real cause, the star's lines, for its being too low by about 1.3.
+- Verdict: worked for WASP-39b, inconclusive for the other five. It finds no sign that the survey's C/O is wrong by 2. The star's lines make it too low, by 7 % at most.
 
 ### Survey: tests of the giants' mean S/C
 - Provisional until the WASP-107b refit is in. With the final fits of WASP-80b (S/C 4.3 [2.1, 10.8]) and HD 209458b (1.3 [0.18, 11.4]; 12.4 [1.6, 29] before its larger MIRI
