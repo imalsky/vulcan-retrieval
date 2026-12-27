@@ -914,6 +914,9 @@ certificates do not quote it.
   value; it agrees with the published 0.43 +0.06 -0.05 (arXiv:2410.22398), and MIRI's authors state errors underestimated "by a factor of ∼2 − 3" (arXiv:2409.11395).
 - Transit and NIRCam eclipse of HD 189733b combined: C/O 0.41, S/C 3.1 [1.7, 5.2] (86 effective draws, below the 200 asked for); the ten-planet mean becomes 3.9
   [2.7, 5.8] (0.994).
+- WASP-80b's eclipse, all NIRCam and MIRI data to 11.9 um (second model, 281 effective draws, stopped early): C/O 0.155 [0.10, 0.21], O/H 5.7 [4.4, 7.6], S/C not constrained. It
+  agrees with the transit's 0.20 [0.11, 0.41] and with the 0.14 of arXiv:2511.13483, not with the 0.48 of arXiv:2506.01800. MIRI pulled HD 189733b's value low, so this one stays open
+  until a NIRCam-only fit. Transit and eclipse combined: C/O 0.14, S/C 5.3 [3.0, 8.9]. With NIRCam's eclipse of HD 189733b as well, the ten-planet mean is 3.7 [2.55, 5.1] (0.993).
 - Carbon: with C/O 0.55 on all ten the mean is 2.7 [1.9, 3.6] (0.986), and with the highest published C/O of each 2.4 (0.97). So above solar holds and the size, 2.4
   to 5, does not.
 - WASP-39b against published fits, x Lodders 2020: S/H agrees (17.6 [12.6, 23.5] here; 13 to 30 over the five set-ups of arXiv:2403.04825, 5 to 36 over the eight of
@@ -924,6 +927,11 @@ certificates do not quote it.
   58], C/H 25 [13, 44], S/H 21 [11, 37], S/C 0.83 [0.40, 1.67]. Draws with the true O/H and C/H fit nearly as well (1.3 below the best ln L, few draws), so those two
   are set by the log-uniform priors on each gas; the true S/C fits 6.2 worse, and the best free-gas fit is 7.9 below the true model. One fake; it assumes the full
   chemistry is right.
+- The reverse test misses the other way by about the same factor. Truth: the noiseless spectrum of one constant-gas draw that fits WASP-39b (row 476690; `free_truth.py`), S/C 1.11.
+  Fitted with the second model, whose gases follow equilibrium chemistry: S/C 4.75 [2.5, 8.7], O/H 38 [25, 56], C/O 0.09 [0.06, 0.125] (283 effective draws, stopped early). The true S/C
+  fits 5 worse in ln L, and the best fit misses the fake by chi-square 7.9 over 179 bins. So on one spectrum constant gases give a solar S/C and equilibrium gases about 4, whichever
+  made it: WASP-39b's S/C rests on the gases following chemistry. The real spectrum favours the full chemistry (best ln L 1425.7 against 1419.6 for constant gases in the same
+  pipeline, ln Z higher by 11, one seed), and gases made by sunlight are not expected to be constant with height [I].
 - The second model on WASP-39b (finished) gives S/C 4.9 [3.1, 7.8] with O/H 32 [22, 48] and C/O 0.11 [0.08, 0.16]: the S/C agrees with the full fit's 4.3, the O/H
   (5.8) does not.
 - The same model on the published NIRISS and PRISM spectra of WASP-39b (Carter et al. 2024, PRISM above 2 um) gives S/C 0.53 [0.31, 0.85]. Cause: the two bluest PRISM
@@ -941,6 +949,8 @@ certificates do not quote it.
   rock. Silicon, magnesium or iron beside sulfur would tell them apart. No exoplanet found in the literature has sulfur and any of the three each known to a factor
   of 3: published sulfur is on planets below about 1,400 K, and published gaseous rock elements above about 2,300 K [I, a search, not exhaustive]. Published sodium
   and potassium point both ways: towards rock on HD 189733b, towards vapor on HAT-P-1b, split on WASP-39b.
+- Our own fit of potassium, sodium and sulfur on WASP-39b (second model, published NIRISS from 0.63 um and G395H, `w39k.py`, 306 effective draws, stopped early) does not decide it: K/H 7.5
+  [1.3, 23], S/H 19 [9, 34], K/S 0.46 [0.07, 1.3] x solar, no useful limit on sodium.
 - The sheet of ingredients used for the rock test had rock holding 0.23 of the oxygen; 0.48 is right (Turrini et al. 2021, Table 2). The verdict does not change.
 
 ### Survey: does fitting one edge bias carbon or sulfur?
