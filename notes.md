@@ -979,6 +979,11 @@ certificates do not quote it.
 - Fake planets, noiseless, with solar S/O and C/O 0.55, fitted with one edge [M, `fake.py`, `fake2.py`]. S/C read back, x solar: HD 189733b 1.3 [0.6, 2.5]
   when its two edges are alike, 1.3 [0.6, 2.5] when they differ as fitted, 0.4 [0.05, 1.8] when the morning is 500 K cooler; HD 209458b 1.4, 1.4 and 1.0.
   C/O reads 0.41-0.48. Unlike edges do not invent a high S/C or the low C/O; a much cooler morning lowers S/C. Limits: equilibrium gases, and NIRCam wavelengths only.
+- The same test for two planets outside the survey's limb cut (300 K), clear evening and cloudy, cooler morning at the published contrasts [M, `scratch/more_giants/fake.py`,
+  one seed, pass limit set beforehand: median S/C within a factor 1.5 of the input]. S/C read back over the input: WASP-94A b (449 K apart, 13x solar, NIRISS + G395H) 0.53
+  [0.17, 2.0] with unlike edges, 0.89 [0.46, 2.0] with two evening edges; Kepler-12b (664 K, PRISM) 0.43 [0.12, 1.7] and 0.82 [0.22, 1.9]. C/O 0.55 reads 0.06 and 0.07
+  with unlike edges, 0.52 and 0.50 with matching ones, and WASP-94A b's metallicity reads 113x solar. Verdict: failed, and the matching-edge controls pass, so the edges are
+  the cause: a one-edge fit is not used for either planet.
   These fakes and their read-back S/C share the gas table's units (1.13 times the Lodders 2020 ones used in the table above).
 
 ### Survey: corrected posteriors
