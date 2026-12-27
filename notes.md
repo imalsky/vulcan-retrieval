@@ -895,28 +895,29 @@ certificates do not quote it.
   1 to 6 on HAT-P-30b. The last five add width, not evidence. The H2S loss falls to 0.2 (HAT-P-1b) and 4 (HD 189733b) if each instrument also gets a free quadratic
   trend.
 - A second model (equilibrium gases with a quench pressure, free H2S scale, free SO2; petitRADTRANS) agrees within 0.5 sigma on six of the seven planets done and
-  gives 0.08 [0.02, 0.45] on WASP-80b against 5.0 [2.3, 12.9]. HD 209458b gives 0.5 [0.14, 2.7] against 12 [1.6, 29], 1.2 sigma apart, both with its earlier MIRI errors; the full fit's
+  gives 0.07 [0.02, 0.4] on WASP-80b against 5.0 [2.3, 12.9]. HD 209458b gives 0.44 [0.13, 2.4] against 12 [1.6, 29], 1.2 sigma apart, both with its earlier MIRI errors; the full fit's
   final value is 1.3 [0.18, 11.4]. Cause there: the
   second model keeps H2S to the top. Raising its draws to S/C 12 costs 2.6 in ln L (median), and 0 once H2S is gone above 1 mbar, as photolysis leaves it; S/C 0.5,
   12 and 30 then fit equally well, so this planet hardly constrains S/C. The WASP-80b cause: carbon disulfide, which the second model lacked. Refitted with a free,
   constant CS2 amount and a free pressure above which CH4 is gone, its best ln L rises from 700.2 to 727.3 (the full fit: 726 to 729.5) and its S/C, CS2 counted, to
-  12 [5, 26]. Refitted without CS2 it falls back to 702.2; without the CH4 loss it stays at 724.1. So CS2 carries the difference and the CH4 loss adds 3. CS2 is also
+  9 [4, 21]. Refitted without CS2 it falls back to 702.2; without the CH4 loss it stays at 724.1. So CS2 carries the difference and the CH4 loss adds 3. CS2 is also
   reported in this planet's transit by another team (arXiv:2604.13168, which does not see it in eclipse). The second model's S/C above counts H2S and OCS only.
-- Mean S/C of the second model over the ten giants: 1.8 [0.85, 3.2] (0.79 above solar) as first run, against 4.0 [2.6, 5.9] for the full fits. With WASP-80b's CS2 fit, its
-  CS2 counted and each planet divided by its own prior on S/C, 3.2 [1.85, 4.9] (0.96); also without HD 209458b 3.5 [2.1, 5.4] (0.97). So as first run it does not support an
+  Units: its gas table counts O/H from 8.7826 (the shipped preset) and the full fits from Lodders 2020's 8.73, with the same S/H. So S/C x solar is 10**log_s_o x 0.4867 / (C/O), not
+  0.549 / (C/O), and O/H x solar is 1.13 times its log_z. Every second-model value here is on that basis; the best ln L quoted at set S/C values keep their physical S/C, relabelled.
+- Mean S/C of the second model over the ten giants: 1.6 [0.8, 2.8] (0.74 above solar) as first run, against 4.0 [2.6, 5.9] for the full fits. With WASP-80b's CS2 fit, its
+  CS2 counted and each planet divided by its own prior on S/C, 2.8 [1.6, 4.3] (0.95); also without HD 209458b 3.0 [1.8, 4.7] (0.96). So as first run it does not support an
   above-solar mean by itself, and two known gaps in it make most of the difference. Both were found after the disagreement was seen and only those two planets were
-  changed, so the corrected values are the weaker evidence. HAT-P-12b gives 1.75 [0.7, 4.05].
+  changed, so the corrected values are the weaker evidence. HAT-P-12b gives 1.6 [0.6, 3.6].
 - HD 189733b's eclipse gives C/O 0.52 [0.40, 0.61] from NIRCam alone and 0.21 [0.14, 0.28] with MIRI at 5-8 um. With 5-6 um alone added it is 0.49, with 6-8 um alone
   0.47, and with an offset of their own for each half 0.46 [0.39, 0.53]: the low value comes from the two halves of MIRI, which sit 168 [142, 189] ppm apart from any
   clear-sky model. Adding only that misfit to a fake spectrum of C/O 0.5 returns 0.2. A free temperature profile, a two-temperature dayside, a quartz cloud, extra
   water and SO2 do not remove it. It is not saturation: from the raw reads, the first two reads never saturate and the misfit there is about 285 ppm. The detector
   does act below 5.5 um, where the depth changes by 164 +- 43 ppm between the first two pairs of reads. Detector or planet above 5.5 um is open. Use the NIRCam
   value; it agrees with the published 0.43 +0.06 -0.05 (arXiv:2410.22398), and MIRI's authors state errors underestimated "by a factor of ∼2 − 3" (arXiv:2409.11395).
-- Transit and NIRCam eclipse of HD 189733b combined: C/O 0.41, S/C 3.1 [1.7, 5.2] (86 effective draws, below the 200 asked for); the ten-planet mean becomes 3.9
-  [2.7, 5.8] (0.994).
-- WASP-80b's eclipse, all NIRCam and MIRI data to 11.9 um (second model, 281 effective draws, stopped early): C/O 0.155 [0.10, 0.21], O/H 5.7 [4.4, 7.6], S/C not constrained. It
+- Transit and NIRCam eclipse of HD 189733b combined: C/O 0.41, S/C 2.6 [1.3, 4.6] (54 effective draws, below the 200 asked for).
+- WASP-80b's eclipse, all NIRCam and MIRI data to 11.9 um (second model, 281 effective draws, stopped early): C/O 0.155 [0.10, 0.21], O/H 6.4 [4.9, 8.6], S/C not constrained. It
   agrees with the transit's 0.20 [0.11, 0.41] and with the 0.14 of arXiv:2511.13483, not with the 0.48 of arXiv:2506.01800. MIRI pulled HD 189733b's value low, so this one stays open
-  until a NIRCam-only fit. Transit and eclipse combined: C/O 0.14, S/C 5.3 [3.0, 8.9]. With NIRCam's eclipse of HD 189733b as well, the ten-planet mean is 3.7 [2.55, 5.1] (0.993).
+  until a NIRCam-only fit. Transit and eclipse combined: C/O 0.14, S/C 5.6 [3.0, 9.2]. With NIRCam's eclipse of HD 189733b as well, the ten-planet mean is 3.6 [2.4, 5.1] (0.99).
 - Carbon: with C/O 0.55 on all ten the mean is 2.7 [1.9, 3.6] (0.986), and with the highest published C/O of each 2.4 (0.97). So above solar holds and the size, 2.4
   to 5, does not.
 - WASP-39b against published fits, x Lodders 2020: S/H agrees (17.6 [12.6, 23.5] here; 13 to 30 over the five set-ups of arXiv:2403.04825, 5 to 36 over the eight of
@@ -928,19 +929,19 @@ certificates do not quote it.
   are set by the log-uniform priors on each gas; the true S/C fits 6.2 worse, and the best free-gas fit is 7.9 below the true model. One fake; it assumes the full
   chemistry is right.
 - The reverse test misses the other way by about the same factor. Truth: the noiseless spectrum of one constant-gas draw that fits WASP-39b (row 476690; `free_truth.py`), S/C 1.11.
-  Fitted with the second model, whose gases follow equilibrium chemistry: S/C 4.75 [2.5, 8.7], O/H 38 [25, 56], C/O 0.09 [0.06, 0.125] (283 effective draws, stopped early). The true S/C
+  Fitted with the second model, whose gases follow equilibrium chemistry: S/C 4.2 [2.2, 7.7], O/H 43 [28, 63], C/O 0.09 [0.06, 0.125] (283 effective draws, stopped early). The true S/C
   fits 5 worse in ln L, and the best fit misses the fake by chi-square 7.9 over 179 bins. So on one spectrum constant gases give a solar S/C and equilibrium gases about 4, whichever
   made it: WASP-39b's S/C rests on the gases following chemistry. The real spectrum favours the full chemistry (best ln L 1425.7 against 1419.6 for constant gases in the same
   pipeline, ln Z higher by 11, one seed), and gases made by sunlight are not expected to be constant with height [I].
-- The second model on WASP-39b (finished) gives S/C 4.9 [3.1, 7.8] with O/H 32 [22, 48] and C/O 0.11 [0.08, 0.16]: the S/C agrees with the full fit's 4.3, the O/H
+- The second model on WASP-39b (finished) gives S/C 4.4 [2.7, 6.9] with O/H 36 [25, 55] and C/O 0.11 [0.08, 0.16]: the S/C agrees with the full fit's 4.3, the O/H
   (5.8) does not.
-- The same model on the published NIRISS and PRISM spectra of WASP-39b (Carter et al. 2024, PRISM above 2 um) gives S/C 0.53 [0.31, 0.85]. Cause: the two bluest PRISM
+- The same model on the published NIRISS and PRISM spectra of WASP-39b (Carter et al. 2024, PRISM above 2 um) gives S/C 0.47 [0.27, 0.75]. Cause: the two bluest PRISM
   bins, 1.979-2.034 and 2.034-2.088 um, which overlap the saturated part of the detector. That paper puts its saturation at "~0.63-2.06 um", says it makes the transit too shallow, and
   cuts below 2 um; the first bin is 330 ppm (11 of its sigma) too shallow for the best model. `profile_sc*.py` refits everything else at each fixed S/C, for one mix of
-  spectra at a time. Published NIRISS and PRISM, best S/C, chi-square, and ln L lost at 0.5 and 4.3: all 200 bins 0.5, 505 (0, 12.8); without the two bins 4.3, 343 (6.4, 0);
-  without the next two instead 0.5, 497 (0, 12.4); PRISM from 2.2 um 4.3, 337 (8.7, 0); from 2.45 um 4.3, 277 (3.0, 0); from 2.87 um 8 (7.7, 2.7). Other mixes: all of ours 4.3
-  (6.4, 0), published NIRISS and G395H 2 (1.1, 0.3), our NIRISS with published PRISM 0.5 (0, 15.3). The searches stop in local minima, so differences of a few are not
-  meaningful. An independent fit with its own optimiser, at S/C 0.5 and 4.3 only, finds the same: 0.5 is better by 24 in chi-square with all bins, 4.3 by 32 without the four bins at
+  spectra at a time. Published NIRISS and PRISM, best S/C, chi-square, and ln L lost at 0.44 and 3.8: all 200 bins 0.44, 505 (0, 12.8); without the two bins 3.8, 343 (6.4, 0);
+  without the next two instead 0.44, 497 (0, 12.4); PRISM from 2.2 um 3.8, 337 (8.7, 0); from 2.45 um 3.8, 277 (3.0, 0); from 2.87 um 7 (7.7, 2.7). Other mixes: all of ours 3.8
+  (6.4, 0), published NIRISS and G395H 1.8 (1.1, 0.3), our NIRISS with published PRISM 0.44 (0, 15.3). The searches stop in local minima, so differences of a few are not
+  meaningful. An independent fit with its own optimiser, at S/C 0.44 and 3.8 only, finds the same: 0.44 is better by 24 in chi-square with all bins, 3.8 by 32 without the four bins at
   2.0-2.2 um. Without a model, the first bin is 3 sigma low against NIRISS. So a cut at 2.1 um, not 2.0, is needed on this spectrum. The published S/C of arXiv:2403.04825
   (0.6 to 1.5) used NIRISS and PRISM above 2 um; that these two bins set it is inferred, not tested.
 - Free gases against the full fit on the giants where a sulfur gas is seen, S/C: HAT-P-1b 47 and 12, HD 189733b 3.1 and 7.4, WASP-39b 1.1 and 4.3. No steady shift.
@@ -959,13 +960,13 @@ certificates do not quote it.
 
   | Planet | Fit | C/O | S/C, x solar |
   |---|---|---|---|
-  | HD 189733b | one edge | 0.17 [0.06, 0.38] | 9.4 [4.1, 21] |
-  | HD 189733b | two edges | 0.20 [0.08, 0.40] | 9.1 [3.7, 20] |
-  | HD 209458b | one edge | 0.050 [0.032, 0.088] | 0.64 [0.18, 3.2] |
-  | HD 209458b | two edges, average spectrum | 0.051 [0.031, 0.088] | 0.89 [0.20, 4.7] |
-  | HD 209458b | two edges, morning and evening spectra, errors correlated | 0.051 [0.032, 0.093] | 0.73 [0.19, 4.2] |
-  | HD 209458b | two edges, the same, errors independent | 0.063 [0.033, 0.202] | 14 [0.3, 300] |
-  | HD 209458b | one edge, the same, errors independent | 0.177 [0.057, 0.435] | 1.1 [0.1, 14] |
+  | HD 189733b | one edge | 0.17 [0.06, 0.38] | 8.3 [3.6, 19] |
+  | HD 189733b | two edges | 0.20 [0.08, 0.40] | 8.1 [3.3, 18] |
+  | HD 209458b | one edge | 0.050 [0.032, 0.088] | 0.57 [0.16, 2.8] |
+  | HD 209458b | two edges, average spectrum | 0.051 [0.031, 0.088] | 0.79 [0.18, 4.2] |
+  | HD 209458b | two edges, morning and evening spectra, errors correlated | 0.051 [0.032, 0.093] | 0.65 [0.17, 3.7] |
+  | HD 209458b | two edges, the same, errors independent | 0.063 [0.033, 0.202] | 12 [0.3, 270] |
+  | HD 209458b | one edge, the same, errors independent | 0.177 [0.057, 0.435] | 1.0 [0.1, 12] |
 - Verdict: one edge does not bias carbon low (ratio 1.03 on HD 209458b, 1.13 on HD 189733b; the limit was 1.5). The published shift of HD 209458b, 0.12 to
   0.39 (arXiv:2609.16834), is not recovered (0.050 to 0.063).
 - The mean of the published morning and evening spectra matches the average spectrum to 1 ppm, where independent errors would give 73 ppm: their errors
@@ -973,6 +974,7 @@ certificates do not quote it.
 - Fake planets, noiseless, with solar S/O and C/O 0.55, fitted with one edge [M, `fake.py`, `fake2.py`]. S/C read back, x solar: HD 189733b 1.3 [0.6, 2.5]
   when its two edges are alike, 1.3 [0.6, 2.5] when they differ as fitted, 0.4 [0.05, 1.8] when the morning is 500 K cooler; HD 209458b 1.4, 1.4 and 1.0.
   C/O reads 0.41-0.48. Unlike edges do not invent a high S/C or the low C/O; a much cooler morning lowers S/C. Limits: equilibrium gases, and NIRCam wavelengths only.
+  These fakes and their read-back S/C share the gas table's units (1.13 times the Lodders 2020 ones used in the table above).
 
 ### Survey: corrected posteriors
 - Superseded for WASP-96b, TOI-1130b, WASP-15b, HD 189733b, NGTS-2b, WASP-166b, HAT-P-1b, HAT-P-26b and GJ 3470b by "Survey: the fits on the full-rerun spectra".
