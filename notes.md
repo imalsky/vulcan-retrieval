@@ -1016,6 +1016,27 @@ certificates do not quote it.
 - WASP-80b's eclipse, all NIRCam and MIRI data to 11.9 um (second model, 281 effective draws, stopped early): C/O 0.155 [0.10, 0.21], O/H 6.4 [4.9, 8.6], S/C not constrained. It
   agrees with the transit's 0.20 [0.11, 0.41] and with the 0.14 of arXiv:2511.13483, not with the 0.48 of arXiv:2506.01800. MIRI pulled HD 189733b's value low, so this one stays open
   until a NIRCam-only fit. Transit and eclipse combined: C/O 0.14, S/C 5.6 [3.0, 9.2]. With NIRCam's eclipse of HD 189733b as well, the ten-planet mean is 3.6 [2.4, 5.1] (0.99).
+- The full chemistry on both daysides [M, `runs/eclipse/`, NIRCam, `scratch/rock_idea/today/dayside.py`; repeated with separate code]. HD 189733b: S/C 1.1 [0.42, 2.3], C/O 0.56 [0.45, 0.67], O/H 9.4 [6.3, 14]
+  (transit 7.4, 0.22, 3.9). WASP-80b: S/C 0.54 [0.07, 3.0], C/O 0.49 [0.30, 0.70], O/H 6.4 [3.2, 17] (transit 4.3, 0.20, 2.0); with MIRI 0.78, 0.61, 6.9, but MIRI fits poorly (chi-square 58 for 27 bins).
+  No gap reaches 2 sigma, and both daysides want more carbon and less S/C than the transits. One composition for both sides: S/C 2.6 [1.4, 4.6] and 3.8 [2.1, 7.7], and the ten-giant mean goes from 4.0 to
+  3.4 [2.3, 4.7] (0.991), which passes the mark set beforehand (median 2 or more, at least 0.977). With the daysides alone for these two it is 2.5 (0.93). Both WASP-80b fits stopped at the wall budget (1,607 and
+  2,661 effective draws of 3,000); the HD 189733b fit finished. These replace the second model's eclipse values above in the average.
+  Open: on WASP-80b's dayside the second model gives C/O 0.155 and the full chemistry 0.49; refits of the second model with the full fit's noise terms, one change at a time (`ecl_why80.py`), are not in yet.
+- Decided: these two daysides are used in the paper, and two ground-based results are compared in the text, with no new fits: a tentative H2S signal on HD 189733b (arXiv:2603.17574) and a C/O below 1e-3 on
+  HD 209458b (arXiv:2508.09448), against 0.07 [0.03, 0.15] here.
+- Does the survey's own fit invent sulfur? Undecided [M, `scratch/fakes_full/`, marks in `criteria.md`; averages repeated with separate code before the last round]. 60 fakes a giant at the real errors: 24 with the survey's
+  chemistry and 24 with constant gases, both at solar S/C, and 12 with the chemistry at 4 x solar. Each was fitted with the survey's model through an emulator of the spectrum trained on cold solves (four rounds, about 32 GPU hours). Rule:
+  7 giants must give back their own real S/C within 0.1 dex through the emulator, with an ln L error of 1 or less. Six did (HD 189733b, NGTS-2b, WASP-15b, HAT-P-1b, WASP-96b, HAT-P-12b).
+
+  | Mean S/C | True | All ten | The six |
+  |---|---|---|---|
+  | Survey chemistry | 1.0 | 0.94 [0.63, 1.35] | 0.55 [0.28, 1.13] |
+  | Constant gases | 1.0 | 0.99 [0.61, 1.61] | 0.89 [0.44, 1.57] |
+  | Survey chemistry | 4.0 | 3.2 [2.4, 4.3] | 2.3 [1.5, 3.5] |
+  | Real, through the emulator | | 4.7 [3.0, 7.2] | 3.2 [1.5, 6.2] |
+
+  None of 2,000 random ten-giant sets at solar S/C reaches the real mean; of the six, 0.3 and 0.8 %. So there is no sign that the fit invents sulfur on average, and it is not ruled out. By planet the errors are large and go both ways:
+  constant-gas fakes of HD 189733b read 4.8 [2.9, 7.2], so its high value rests on the gases following chemistry; solar fakes of WASP-15b and WASP-96b read 0.2 to 0.3, whichever kind made them.
 - Carbon: with C/O 0.55 on all ten the mean is 2.7 [1.9, 3.6] (0.986), and with the highest published C/O of each 2.4 (0.97). So above solar holds and the size, 2.4
   to 5, does not.
 - WASP-39b against published fits, x Lodders 2020: S/H agrees (17.6 [12.6, 23.5] here; 13 to 30 over the five set-ups of arXiv:2403.04825, 5 to 36 over the eight of
@@ -1527,10 +1548,10 @@ posterior rows; second campaign, two cold runs stopped after 12.7 h (2000 live p
   is a loud stop, then an investigation, never a flag in a report: a guard past its limit, or a spot-check that
   crashed, passed a limit or was skipped by a finished run, ends the run, and its report, with an error once their
   files are written. A run the governor stopped is resumed anyway and its resume makes the check, so a check it had
-  no time for is only recorded; a finished run's resume only makes the check, with the whole wall budget. Both
-  survey runs made before this rule would have stopped on it: `hd189733b_all` (lnR0 16th percentile -0.116 sigma
-  against 0.1) and `wasp39b_all` (both limits). The maintainer first kept the 0.1 sigma limit on the percentile
-  shift after seeing the `hd189733b_all` value, then replaced the statistic on an outside review: the check now
+  no time for is only recorded; a finished run's resume only makes the check, with the whole wall budget. Two
+  survey runs made before this rule would have stopped on it: `wasp39b_soss_powerlaw` (lnR0 16th percentile -0.116 sigma
+  against 0.1) and `wasp39b_all` (both limits); `hd189733b_all` passed (C/O 84th percentile -0.009). The maintainer first kept
+  the 0.1 sigma limit on the percentile shift after seeing the -0.116, then replaced the statistic on an outside review: the check now
   judges the largest shift of the reweighted mean of a chemistry parameter (lnZ, c_o, lnKzz, s_o) at 0.125 sigma,
   and reports the percentile shift and the reweighting's effective-sample share. The largest of 3 x n_dim
   percentile shifts is mostly noise: a percentile of weighted points jumps to the next point when one row gains
