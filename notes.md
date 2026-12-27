@@ -943,7 +943,7 @@ certificates do not quote it.
   constant-gas fit yet]. Best ln L, chemistry minus constant: WASP-80b +19.7, WASP-39b +6.0, NGTS-2b +1.8, WASP-15b +0.2, WASP-96b -0.3, HAT-P-30b -1.0, HAT-P-1b -1.4,
   HD 209458b -2.2, HD 189733b -2.4. ln Z: +26.5, +11.0, +2.3, +5.5, +2.5, +1.3, +1.9, -0.7, +4.1, which also carries the eight wide priors of the constant fits. So seven planets do not
   tell the two apart. WASP-80b's gain is mostly its CS2, which the constant list lacks: with a constant CS2 added (`step.py wasp80b const`) the best ln L is 725.3 against 728.5 for chemistry
-  and ln Z 701.2 against 707.0. So only WASP-39b still prefers chemistry by more than 5 in best ln L. An independent repeat gives the same differences.
+  and ln Z 701.2 against 707.0. So only WASP-39b still prefers chemistry by more than 5 in best ln L. An independent repeat gives the same differences for the fits without CS2.
 - Mean S/C of those nine with constant gases, each over its own prior: 0.8 [0.2, 2.6] x solar without CS2, and 2.4 [0.6, 7.3] (0.74 above solar) once WASP-80b's fit holds CS2 (its S/C is then
   23 [13, 31], with an unlikely 16 % of H2O) [M, `const_mean2.py`; the other eight still lack CS2], against 4.0 [2.35, 6.2] for the full fits of the same nine. Most constant-gas fits hold no
   sulfur measurement (S/C over 2 dex wide on six of nine), so the constant-gas mean is too wide to test the result: it moves between 1.1 and 4.4 when one planet is left out.
@@ -956,7 +956,8 @@ certificates do not quote it.
   without the next two instead 0.44, 497 (0, 12.4); PRISM from 2.2 um 3.8, 337 (8.7, 0); from 2.45 um 3.8, 277 (3.0, 0); from 2.87 um 7 (7.7, 2.7). Other mixes: all of ours 3.8
   (6.4, 0), published NIRISS and G395H 1.8 (1.1, 0.3), our NIRISS with published PRISM 0.44 (0, 15.3). The searches stop in local minima, so differences of a few are not
   meaningful. An independent fit with its own optimiser, at S/C 0.44 and 3.8 only, finds the same: 0.44 is better by 24 in chi-square with all bins, 3.8 by 32 without the four bins at
-  2.0-2.2 um. Without a model, the first bin is 3 sigma low against NIRISS. So a cut at 2.1 um, not 2.0, is needed on this spectrum. The published S/C of arXiv:2403.04825
+  2.0-2.2 um. The full fit with PRISM from 2.2 um (`w39prism22.py`, 800 effective draws) gives S/C 3.5 [2.5, 5.3], O/H 51 [34, 80], C/O 0.083 [0.063, 0.110].
+  Without a model, the first bin is 3 sigma low against NIRISS. So a cut at 2.1 um, not 2.0, is needed on this spectrum. The published S/C of arXiv:2403.04825
   (0.6 to 1.5) used NIRISS and PRISM above 2 um; that these two bins set it is inferred, not tested.
 - Free gases against the full fit on the giants where a sulfur gas is seen, S/C: HAT-P-1b 47 and 12, HD 189733b 3.1 and 7.4, WASP-39b 1.1 and 4.3. No steady shift.
   Full chemistry has the higher ln Z on WASP-39b (by 11), HAT-P-1b (1.9), HAT-P-26b (4.7) and HD 189733b (4.1), one seed each.
