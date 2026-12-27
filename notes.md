@@ -926,14 +926,15 @@ certificates do not quote it.
   chemistry is right.
 - The second model on WASP-39b (finished) gives S/C 4.9 [3.1, 7.8] with O/H 32 [22, 48] and C/O 0.11 [0.08, 0.16]: the S/C agrees with the full fit's 4.3, the O/H
   (5.8) does not.
-- The same model on the published NIRISS and PRISM spectra of WASP-39b (Carter et al. 2024, PRISM above 2 um) gives S/C 0.53 [0.31, 0.85]. Cause: the 19 PRISM bins at
-  2.0-2.87 um (quoted errors about 40 ppm). `profile_sc*.py` refits everything else at each fixed S/C, for one mix of spectra at a time. Best S/C, and ln L lost at 0.5 and 4.3:
-  all of ours 4.3 (6.4, 0), ours without MIRI 4.3 (5.1, 0), our NIRISS and G395H 4.3 (4.5, 0), published NIRISS and G395H 2 (1.1, 0.3), published NIRISS with our G395H 8
-  (2.9, 6.3), published NIRISS and PRISM 0.5 (0, 12.8), ours for NIRISS and published PRISM 0.5 (0, 15.3), published NIRISS and PRISM above 2.87 um 8 (7.7, 2.7). The
-  searches stop in local minima, so differences of a few are not meaningful. The 19 bins cost about 255 in chi-square, so no S/C fits them; with PRISM's errors 1.8 times larger
-  the loss at 4.3 is 3.6. Blurring the model to 2.2 PRISM pixels changes nothing (10.4). In the same paper's tables PRISM and NIRISS disagree over their overlap, chi-square 144 for 32 after one
-  offset, while PRISM and G395H agree (36 for 24, 36 for 28). Which of PRISM and NIRISS is wrong is not shown. The published S/C of arXiv:2403.04825 (0.6 to 1.5) used NIRISS and
-  PRISM; that these bins set it is inferred, not tested.
+- The same model on the published NIRISS and PRISM spectra of WASP-39b (Carter et al. 2024, PRISM above 2 um) gives S/C 0.53 [0.31, 0.85]. Cause: the two bluest PRISM
+  bins, 1.979-2.034 and 2.034-2.088 um, which overlap the saturated part of the detector. That paper puts its saturation at "~0.63-2.06 um", says it makes the transit too shallow, and
+  cuts below 2 um; the first bin is 330 ppm (11 of its sigma) too shallow for the best model. `profile_sc*.py` refits everything else at each fixed S/C, for one mix of
+  spectra at a time. Published NIRISS and PRISM, best S/C, chi-square, and ln L lost at 0.5 and 4.3: all 200 bins 0.5, 505 (0, 12.8); without the two bins 4.3, 343 (6.4, 0);
+  without the next two instead 0.5, 497 (0, 12.4); PRISM from 2.2 um 4.3, 337 (8.7, 0); from 2.45 um 4.3, 277 (3.0, 0); from 2.87 um 8 (7.7, 2.7). Other mixes: all of ours 4.3
+  (6.4, 0), published NIRISS and G395H 2 (1.1, 0.3), our NIRISS with published PRISM 0.5 (0, 15.3). The searches stop in local minima, so differences of a few are not
+  meaningful. An independent fit with its own optimiser, at S/C 0.5 and 4.3 only, finds the same: 0.5 is better by 24 in chi-square with all bins, 4.3 by 32 without the four bins at
+  2.0-2.2 um. Without a model, the first bin is 3 sigma low against NIRISS. So a cut at 2.1 um, not 2.0, is needed on this spectrum. The published S/C of arXiv:2403.04825
+  (0.6 to 1.5) used NIRISS and PRISM above 2 um; that these two bins set it is inferred, not tested.
 - Free gases against the full fit on the giants where a sulfur gas is seen, S/C: HAT-P-1b 47 and 12, HD 189733b 3.1 and 7.4, WASP-39b 1.1 and 4.3. No steady shift.
   Full chemistry has the higher ln Z on WASP-39b (by 11), HAT-P-1b (1.9), HAT-P-26b (4.7) and HD 189733b (4.1), one seed each.
 - Rock is not shown. Gas enriched by iron sulfide evaporating from drifting grains inside about 0.3 au (arXiv:2506.16060) fits O, C and S about as well as accreted
