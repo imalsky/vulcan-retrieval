@@ -858,10 +858,10 @@ certificates do not quote it.
   constant CS2 amount and a free pressure above which CH4 is gone, its best ln L rises from 700.2 to 727.3 (the full fit: 726 to 729.5) and its S/C, CS2 counted, to
   12 [5, 26]. Refitted without CS2 it falls back to 702.2; without the CH4 loss it stays at 724.1. So CS2 carries the difference and the CH4 loss adds 3. CS2 is also
   reported in this planet's transit by another team (arXiv:2604.13168, which does not see it in eclipse). The second model's S/C above counts H2S and OCS only.
-- Mean S/C of the second model over the nine giants done (HAT-P-12b is missing): 1.6 [0.7, 3.2] (0.73 above solar) as first run, against 4.45 [2.7, 7.2] (0.989) for
-  the full fits of the same nine. With WASP-80b's CS2 fit, its CS2 counted, 3.3 [1.7, 5.5] (0.94); also without HD 209458b 3.8 [2.0, 6.3] (0.956), against 4.0 [2.4,
-  6.4] (0.98) for the full fits of those eight. So as first run it does not support an above-solar mean by itself, and two known gaps in it make most of the
-  difference. Both were found after the disagreement was seen and only those two planets were changed, so the corrected values are the weaker evidence.
+- Mean S/C of the second model over the ten giants: 1.8 [0.85, 3.2] (0.79 above solar) as first run, against 4.5 [3.0, 6.7] for the full fits. With WASP-80b's CS2 fit, its
+  CS2 counted and each planet divided by its own prior on S/C, 3.2 [1.85, 4.9] (0.96); also without HD 209458b 3.5 [2.1, 5.4] (0.97). So as first run it does not support an
+  above-solar mean by itself, and two known gaps in it make most of the difference. Both were found after the disagreement was seen and only those two planets were
+  changed, so the corrected values are the weaker evidence. HAT-P-12b gives 1.75 [0.7, 4.05].
 - HD 189733b's eclipse gives C/O 0.52 [0.40, 0.61] from NIRCam alone and 0.21 [0.14, 0.28] with MIRI at 5-8 um. With 5-6 um alone added it is 0.49, with 6-8 um alone
   0.47, and with an offset of their own for each half 0.46 [0.39, 0.53]: the low value comes from the two halves of MIRI, which sit 168 [142, 189] ppm apart from any
   clear-sky model. Adding only that misfit to a fake spectrum of C/O 0.5 returns 0.2. A free temperature profile, a two-temperature dayside, a quartz cloud, extra
@@ -882,6 +882,14 @@ certificates do not quote it.
   chemistry is right.
 - The second model on WASP-39b (finished) gives S/C 4.9 [3.1, 7.8] with O/H 32 [22, 48] and C/O 0.11 [0.08, 0.16]: the S/C agrees with the full fit's 4.3, the O/H
   (5.8) does not.
+- The same model on the published NIRISS and PRISM spectra of WASP-39b (Carter et al. 2024, PRISM above 2 um) gives S/C 0.53 [0.31, 0.85]. Cause: the 19 PRISM bins at
+  2.0-2.87 um (quoted errors about 40 ppm). `profile_sc*.py` refits everything else at each fixed S/C, for one mix of spectra at a time. Best S/C, and ln L lost at 0.5 and 4.3:
+  all of ours 4.3 (6.4, 0), ours without MIRI 4.3 (5.1, 0), our NIRISS and G395H 4.3 (4.5, 0), published NIRISS and G395H 2 (1.1, 0.3), published NIRISS with our G395H 8
+  (2.9, 6.3), published NIRISS and PRISM 0.5 (0, 12.8), ours for NIRISS and published PRISM 0.5 (0, 15.3), published NIRISS and PRISM above 2.87 um 8 (7.7, 2.7). The
+  searches stop in local minima, so differences of a few are not meaningful. The 19 bins cost about 255 in chi-square, so no S/C fits them; with PRISM's errors 1.8 times larger
+  the loss at 4.3 is 3.6. Blurring the model to 2.2 PRISM pixels changes nothing (10.4). In the same paper's tables PRISM and NIRISS disagree over their overlap, chi-square 144 for 32 after one
+  offset, while PRISM and G395H agree (36 for 24, 36 for 28). Which of PRISM and NIRISS is wrong is not shown. The published S/C of arXiv:2403.04825 (0.6 to 1.5) used NIRISS and
+  PRISM; that these bins set it is inferred, not tested.
 - Free gases against the full fit on the giants where a sulfur gas is seen, S/C: HAT-P-1b 47 and 12, HD 189733b 3.1 and 7.4, WASP-39b 1.1 and 4.3. No steady shift.
   Full chemistry has the higher ln Z on WASP-39b (by 11), HAT-P-1b (1.9), HAT-P-26b (4.7) and HD 189733b (4.1), one seed each.
 - Rock is not shown. Gas enriched by iron sulfide evaporating from drifting grains inside about 0.3 au (arXiv:2506.16060) fits O, C and S about as well as accreted
