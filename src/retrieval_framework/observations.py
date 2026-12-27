@@ -188,7 +188,8 @@ def load_real_observations(cfg: C.Config) -> dict[str, Any]:
             )
         sel &= ~drop
     wl, lo, hi, depth, sigma, group = (wl[sel], lo[sel], hi[sel], depth[sel], sigma[sel], group[sel])
-    o = np.argsort(wl)
+    # stable: two visits of one mode share their bins, and the default sort orders ties differently on each processor
+    o = np.argsort(wl, kind="stable")
     groups = list(dict.fromkeys(group[o].tolist()))  # ordered-unique by wavelength
     if cfg.infer_offsets and groups:  # the reference first: groups[0] gets no offset; no bins is refused later
         ref = C.need(cfg.offset_reference, "offset_reference")

@@ -216,6 +216,16 @@ def _correlated_case(tmp_path, **change):
     )
 
 
+def test_two_visits_with_the_same_bins_load_in_the_order_of_combo(tmp_path):
+    """On every processor: numpy's default sort gives tied bins an order that depends on its vector instructions."""
+    _, cfg = _correlated_case(tmp_path)
+    cfg.obs_correlation = None
+    rows = "\n".join(f"{i},{3 + 0.01 * i},{2.995 + 0.01 * i},{3.005 + 0.01 * i},0.1,1e-4,1e-4" for i in range(40))
+    for g in "AB":
+        (tmp_path / f"{g}.csv").write_text(f"i,wl,lo,hi,rprs,el,eh\n{rows}\n")
+    assert OBS.load_real_observations(cfg)["group"].tolist() == ["A", "B"] * 40
+
+
 def _rho(*entries):
     """The case's correlation with ``(row, column, value)`` entries changed."""
     rho = np.array([[1.0, 0.5, 0, 0], [0.5, 1.0, 0, 0], [0, 0, 1.0, 0.5], [0, 0, 0.5, 1.0]])
