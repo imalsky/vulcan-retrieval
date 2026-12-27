@@ -800,6 +800,21 @@ certificates do not quote it.
 - Arrived sulfur-poor in pebbles (S/C below 1/3 solar; arXiv:2303.17622 gives C/S and O/S of 3-20 x solar for pebble models, about stellar for planetesimals): under 0.001 with full chemistry, 0.08 with
   constant gases. Pebbles whose sulfur evaporated, and swallowed rock, are not ruled out [I].
 
+### Survey: hidden SO2 bands, full chemistry against constant gases
+- Tried: hide the nine MIRI bins at 7.0-9.25 um, fit the rest, score ln p(hidden | rest). Constant gases (nine, CS2 included) refitted without the bins; full chemistry from cold solves of the finished
+  fits' draws, reweighted to leave the bins out [M, `scratch/rock_idea/today/hide.py`, `hide_draws.py`, `hide_more.py`, `hide_draws_read.py`, `hide_score.py`, `hide_none.py`; pass marks set before the runs in
+  `criteria.md`; repeated with separate code to 0.01].
+
+  | Planet | Full chemistry (effective draws) | Constant gases | Difference | Constant gases, SO2 out of the hidden bins |
+  |---|---|---|---|---|
+  | WASP-39b | 61.57 +- 0.14 (47) | 63.84 +- 0.02 | -2.3 | 57.3 |
+  | HD 209458b | 69.70 +- 0.15 (31) | 70.19 +- 0.01 | -0.5 | 70.3 |
+  | WASP-80b | 67.75 +- 0.06 (78) | 68.28 +- 0.01 | -0.5 | 68.3 |
+
+- Verdict: failed (pass was a summed gain above 10; it is -3.3, and HAT-P-12b, still running, would need +13). Only WASP-39b's hidden bins hold SO2. There both models predict it, and the chemistry
+  predicts these bins 100-500 ppm deeper than observed with errors of 165-285 ppm, the constant gases 80-210 ppm less so; both are acceptable fits (chi-square 12 and 8 for 9 bins). So the data do not
+  choose between the two kinds of model here, and a sulfur result that needs the chemistry must be stated as resting on it.
+
 ### Survey: trends across the 15 planets
 - Provisional until WASP-107b's new fit is in. Nine fitted quantities (O/H, C/H, S/H, C/O, S/O, S/C, Kzz, Tint, Tirr/Teq) against 13 planet and star properties, a line and the best two-group split each:
   234 tests, each planet's own prior divided out, intrinsic scatter free, 1000 shuffles of the planets [M, `scratch/angles/scan.py`, `look.py`, `extra.py`]. A second search of the table of medians and
