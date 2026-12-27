@@ -92,8 +92,7 @@ accepted steps of the vulcan3 config the specification names
 VULCAN's own convergence test certifies that solve; an uncertified draw is
 rejected, never extended. The WASP-39 b run uses rtol 0.05 within 5000 steps,
 with photolysis every step: on the low-Kzz draws, the default photolysis cadence
-set off the step-size collapses that stalled the solves. The studies, with
-measurements, are summarized in `notes.md` ("Low-Kzz hole", "Design records").
+set off the step-size collapses that stalled the solves.
 
 ## Limits
 

@@ -1,6 +1,6 @@
 # Method
 
-What the retrieval does, with the source of each method. Results and the reasons behind the rules are in `notes.md`.
+What the retrieval does, with the source of each method.
 
 ## Modules
 
@@ -214,12 +214,12 @@ block carries both checks, and the warm caveat states each warning.
   quantile rule, is reported: a percentile of weighted points jumps when one row gains weight, so it is too noisy to
   judge. The share of the rows the reweighting effectively keeps, $(\sum r)^2 / (n \sum r^2)$, fails the check below
   `SPOT_CHECK_MIN_ESS_FRAC`, where a few rows carry the comparison. The check finds a bias of 0.2 sigma in most runs
-  and one of 0.1 sigma in few (notes "Warm starts"). The posterior rows that do not certify cold at the run's
+  and one of 0.1 sigma in few. The posterior rows that do not certify cold at the run's
   `count_max`, frozen ones included, are solved cold once more at `SPOT_CHECK_SECOND_CAP_FACTOR` times it and with
   `atol` at `SPOT_CHECK_SECOND_ATOL` (the maintainer decided both), on a second build of the run's pipeline
   (`chunks.cold_log_l_at_cap`). `atol` is the density below which vulcan3 drops a gas from the step-size error and from
   the certificate. At low Kzz, trace gases near the photochemical front hold a cold start at tiny steps until the cap;
-  with the looser floor the same start takes normal steps and ends on the column the run found (notes "Warm starts").
+  with the looser floor the same start takes normal steps and ends on the column the run found.
   Both are constants of a build, so the run's vulcan3 config is copied into the run directory as
   `spot_check_vulcan_cfg.yaml` with `count_max` and `atol` alone changed, and the build gets the run's own
   observations. It is built only when a row was lost, and it is refused unless the run's case files are the ones its manifest names (`provenance.check_case_file`), its
@@ -247,7 +247,7 @@ block carries both checks, and the warm caveat states each warning.
 Not covered: a change of the joint shape that leaves every marginal (no planet is run both warm and cold), and the
 draws a warm run rejects at its step cap beyond that sample, which are not solved cold per run. In three
 first-campaign runs every such draw, solved cold and put back, moved no 16th, 50th or 84th percentile by more than 0.08
-sigma, and the lower edge of Kzz by 0.07 dex at most (notes "Warm starts"). The draws whose warm start was not physical,
+sigma, and the lower edge of Kzz by 0.07 dex at most. The draws whose warm start was not physical,
 at low Kzz, moved it by up to 0.43 sigma: the start choice above removes them, and the guard counts any left.
 
 ### Startup check

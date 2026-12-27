@@ -2,8 +2,7 @@
 
 This file states the goal of vulcan-retrieval (this repo) and what counts as success or failure. It
 is the yardstick for judging whether the repo, or a run made with it, is ready to be used. It holds
-targets and decisions, not measurements: the evidence lives in notes.md, named here by section
-heading. Only the maintainer changes this file. The forward model's own criteria are in
+targets and decisions, not measurements. Only the maintainer changes this file. The forward model's own criteria are in
 vulcan-forward's `oracle.md`, and the chemistry solver's in vulcan3's.
 
 ## Goal: a correct retrieval with photochemistry solved per draw
@@ -99,8 +98,7 @@ its hardware.
   it was computed in: the molecule list, the cloud model, the network and the tolerances
   (Welbanks & Nixon et al. 2025). Bayes factors are quoted only between runs with the same
   chemistry settings and rejection rule.
-- **Its limits are named.** Reported beside the posterior: what notes "Physics assumptions and
-  limitations" lists (one limb and one illumination geometry, a closed column, a prescribed
+- **Its limits are named.** Reported beside the posterior: the known limits (one limb and one illumination geometry, a closed column, a prescribed
   temperature profile, no condensation, the radius acting in the spectrum only, and a sampled mass that
   the temperature profile does not follow), each with its measured size where one exists.
 

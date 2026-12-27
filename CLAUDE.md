@@ -14,14 +14,13 @@ Layout, Figures, Branches, Behind main and Tests are in the project-root `CLAUDE
 
 ## Docs
 
-Five root docs: `oracle.md` (the maintainer's goal for this repo and what success and failure are: read it before
+Four root docs: `oracle.md` (the maintainer's goal for this repo and what success and failure are: read it before
 planning work and compare a result with it before calling work done; never edit it unasked), `README.md` (the
-maintainer's; never edit it unasked), `notes.md` (the results and reasons behind the
-rules below, by topic section, never a dated history; unless another section is named, the measured reason for a rule is
-in notes "Evidence behind the rules"), `todo.md` (open work: read it first; open or close items in the same pass) and
+maintainer's; never edit it unasked), `todo.md` (open work: read it first; open or close items in the same pass) and
 this file (directions only). A decision is "the maintainer decided". Any other hand-written `.md` file goes in `docs/`.
-Name a notes section by its heading. Before proposing a solver, sampler or speed change, read notes "Approaches tried" and
-"Ideas not adopted". Format: the `doc-upkeep` skill; policy: the project-root `CLAUDE.md`.
+This repo has no `notes.md`: the private notes are the one `notes.md` in the workspace root, outside every repository.
+Search them before proposing a solver, sampler or speed change, and write results there. Never commit, copy, quote or
+describe them here. Format: the `doc-upkeep` skill; policy: the project-root `CLAUDE.md`.
 
 ## Setup and commands
 
@@ -49,13 +48,13 @@ Name a notes section by its heading. Before proposing a solver, sampler or speed
   `JAX_PLATFORMS=cpu`). Full tier: add `-m "slow or not slow"`; a single slow file or node id needs `-m slow`. The full
   tier holds the job path end to end (`run_nautilus` on the smoke case) and the production case's build: run it when the
   maintainer asks. Run the job-path test by itself on CPU cores nothing else uses (`taskset`), not inside `-n 8`: its
-  job runs threaded BLAS and collapses on shared cores (notes "HPC (NAS GH200) and daw", CPU cores).
+  job runs threaded BLAS and collapses on shared cores.
 - Mark a test `slow` if it builds a real pipeline (`build_pipeline` on a real config); claims that share one heavy build
   stay in one test (xdist builds a fixture per worker).
 - Lint and types: `uvx pre-commit run --all-files`; size limits: `python3 tools/check_size_limits.py`. CI runs both and
   the normal tier, with the 80 % coverage floor; lint before a push.
 - On daw: tests and single chemistry runs on CPU. A batched run uses one GPU with the `fast` solver, so the lanes are
-  `cold_lanes` as given: use the daw variant spec in notes "HPC (NAS GH200) and daw".
+  `cold_lanes` as given: use the daw variant spec (search the private notes).
 
 ### On NAS
 
@@ -68,7 +67,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - Submit with `python tools/submit.py runs/<case>/<name>.yaml [more specs] [--nodes N] [--resume] [--dry-run]` from the
   activated env: it validates each spec, builds the qsub line and records the submission under each `<out dir>/jobs/`;
   the job refuses a spec edited after submission. One job holds `--nodes` nodes (1 unless given, up to the queue's node
-  limit: notes "HPC (NAS GH200) and daw", queues) and each node makes one run at a time: the i-th spec goes to node i
+  limit) and each node makes one run at a time: the i-th spec goes to node i
   modulo the node count, and `--dry-run` prints which node gets which specs. Every node is held until the job ends, so
   give the nodes loads of similar length. The bootstrap, the kernel test and the GPU checks (`tools/check_nas.pbs -v
   CHECK=e2e`, the end-to-end ladder) go through `qsub -W "group_list=${PBS_GROUP:?}" [-v ...] tools/<script>.pbs`. Never
@@ -79,8 +78,7 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 - No allocation, account or user path in a spec or a tracked script. Command buffers and every other XLA flag are the
   spec's `runtime.xla_flags` (off is the empty `--xla_gpu_enable_command_buffer=`, not an absent flag). Never `module
   load cuda` in a JAX process on the node. Never resume a checkpoint on changed physics or a changed target.
-- Recipes (queues, login, k-table fetch, env, profiling): notes "HPC (NAS GH200) and daw". The production runs and
-  the checkout they run from: notes "Current state".
+- Before work on the NAS, search the private notes.
 
 ## Rules
 
@@ -118,12 +116,12 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
 
 - `run_nautilus` on the stock nautilus-sampler pinned in pyproject is the only sampler.
 - Every survey spec samples the temperature profile as the four Guillot numbers `Tirr`, `log10kappa`, `log10gamma` and
-  `Tint`, never the temperature at 1 bar (`tp_deep_param: T1bar`), and its report quotes none (the maintainer decided;
-  notes "Design records"). `tests/test_run_spec.py` holds every file of `runs/survey/` to it.
+  `Tint`, never the temperature at 1 bar (`tp_deep_param: T1bar`), and its report quotes none (the maintainer decided).
+  `tests/test_run_spec.py` holds every file of `runs/survey/` to it.
 - A spec states `sampler.warm_starts`. With `true` each solve continues from the nearest certified column
   whose start is physical (the engine's `warm_start_ok`; never the nearest alone), so the likelihood depends on the
   evaluation order. Every warm run checks itself: a guard on its tally and a cold spot-check of its rows at its end
-  (`warm_checks`; `docs/method.md` "Warm starts"; notes "Warm starts"). A posterior row counts as lost cold only if a
+  (`warm_checks`; `docs/method.md` "Warm starts"). A posterior row counts as lost cold only if a
   second cold solve at a higher cap and a looser trace-gas floor loses it too (the maintainer decided both); that
   solve changes no likelihood, and its floor (`SPOT_CHECK_SECOND_ATOL`) is never the run's own. A guard past its
   limit, or a spot-check that crashed, passed a limit or was skipped by a finished run, ends the run, and its report,
@@ -131,10 +129,10 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   after the run. Never raise their limits to pass a run.
 - The chemistry policy is the case's vulcan3 config's: one program per draw, at its `rtol` within its `count_max`
   accepted steps, and only its VULCAN certificate keeps a draw. A second program (a presolve chain) needs a full-run A/B
-  first (notes "Design records"); the cold re-solve of a frozen warm start is not one (the maintainer decided).
+  first; the cold re-solve of a frozen warm start is not one (the maintainer decided).
 - `count_max` is the certifying cap: a draw that does not certify within it is rejected (log L = -inf), never extended.
   Do not raise the cap without a measured reason. A column frozen at `dt_min` is not a rejection: `run_nautilus` re-solves a frozen warm row cold, then checks
-  each chunk's `termination_reason` and aborts on a cold freeze (notes "Design records"); `nautilus_report` and the forward
+  each chunk's `termination_reason` and aborts on a cold freeze; `nautilus_report` and the forward
   checks abort on any freeze in the draws they re-solve; only a warm run's end-of-run spot-check counts a frozen row
   as not certified.
 - The run target is every Config key outside `provenance.TARGET_FREE_KEYS`, the bytes of the case's vulcan3 config,
@@ -170,8 +168,8 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   range (`constants.T_CHEM_MAX_K`) on the chemistry grid, is rejected
   (`pipeline.tp_valid` / `sample_prior_u`; window: `constants.T_EDGE_INSET_K` inside the opacity tables' range).
 - The elemental map is the only abundance map; do not add another. A `prior_c_o` edge above C/O = 1 is a gas-phase
-  C/O with graphite ignored: report a posterior there only as carbon-rich (notes "Evidence behind the rules").
-- No minichem and no self-made or pruned network; any published upstream network may be used (notes "Design records").
+  C/O with graphite ignored: report a posterior there only as carbon-rich.
+- No minichem and no self-made or pruned network; any published upstream network may be used.
 - The network and its `atom_list` are the case's vulcan3 config's, and neither has a default (`provenance.run_case`
   refuses a file without one). They are import-frozen: every entry point that rebuilds a run calls
   `config_schema.export_network(cfg)` (the engine's `select_network`, which imports jax: after `export_runtime`) before
@@ -197,23 +195,20 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   states it.
 - The `mie` cloud is the engine's aerosol table, not the retired deck: one condensate (`mie_species`), its
   size-distribution width (`mie_ln_sigma`) and two sampled parameters. The table is built once, offline, into
-  `data/aerosol/` (untracked; the command is in notes "HPC (NAS GH200) and daw"), `validate_env` checks it and the run
+  `data/aerosol/` (untracked), `validate_env` checks it and the run
   target holds its hash. Keep `prior_log10r_mie` inside the table: `validate_config` and the build refuse a wider one.
-  A second condensate, a cloud top or a free width is the maintainer's decision (notes "Design records", the
-  maximalist survey).
+  A second condensate, a cloud top or a free width is the maintainer's decision.
 - `art_pbtm_bar`, the RT bottom, has no default: every spec states it above the case's chemistry bottom.
-- Drop an RT molecule only with a recorded `validation/opacity_leave_one_out.py --states` bound below the gate (notes
-  "Physics assumptions and limitations"). The engine refuses a band that lacks H2O, CO2, CO, CH4 or NH3 and warns for
-  HCN, H2S, SO2, C2H2, OCS or SO (vulcan-forward `constants.CORE_MOLECULE_BANDS_UM`). No spec key leaves one out.
-- Change `art_nlayer` or the model top only when the ladder gates pass (`oracle.md` "The RT grid is converged"; notes
-  "Design records").
+- Drop an RT molecule only with a recorded `validation/opacity_leave_one_out.py --states` bound below the gate. The
+  engine refuses a band that lacks H2O, CO2, CO, CH4 or NH3 and warns for HCN, H2S, SO2, C2H2, OCS or SO (vulcan-forward `constants.CORE_MOLECULE_BANDS_UM`). No spec key leaves one out.
+- Change `art_nlayer` or the model top only when the ladder gates pass (`oracle.md` "The RT grid is converged").
 - Compare two AD routes by `max|dg| / max|g|`, never componentwise.
 
 ### Evidence and condensation
 
 - `logZ_box` is the zero-filled box evidence (every rejected draw has log L = -inf), so it depends on `count_max` and
   the rtol: cross-model Bayes factors only at matched solver settings, with the rejection fractions shown. No evidence
-  field "corrected" for the T-P window (notes "Approaches tried").
+  field "corrected" for the T-P window.
 - One seed per run (the maintainer decided). nautilus reports no logZ error, so a quoted logZ says it is from one seed,
   and no evidence claim rests on it: `oracle.md` asks for cold starts and three seeds for such a claim.
 - Condensation works in T-varying forward models through the engine (`vulcan_forward.vulcan_chem.build_chem_model`), but
@@ -231,12 +226,12 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   The certificate has no pass/fail verdict: read its caveats, a warm run's guard warnings, its spot-check and the
   fit's chi-square at the quoted errors among them. Quote the paper's quantities from its `derived` block, never
   re-derived by hand; the WASP-39b run `wasp39_test1`, which sampled T1bar, is reported against its accepted joint
-  prior (notes "Physics assumptions and limitations"). Forward checks at a run's draws: `validation/posterior_forward_check.py`.
+  prior. Forward checks at a run's draws: `validation/posterior_forward_check.py`.
 - Quote posterior numbers from the weighted points (`theta`, `log_w`) in `nautilus_posterior.npz`, never its
   equal-weight `samples` (`oracle.md` "Its numbers are the posterior's own"). With `integrate_nuisance` the offsets and
   inflations are the file's `nuisance` arrays, not `theta`.
-- Before publishing a number, read notes "Physics assumptions and limitations" and report beside the posterior what it
-  lists. A finished GPU run's numbers go into notes "Runs" before any of them is reported.
+- Before publishing a number, report beside the posterior the limits that `oracle.md` names ("Its limits are named"). A
+  finished GPU run's numbers go into the private notes before any of them is reported.
 - The GPU validation set (`validation/elemental_audit.py`, `resolution_ladder.py`, `top_pressure_ladder.py`) runs at the
   maintainer's call; nothing reads its artifacts automatically.
 
@@ -256,5 +251,3 @@ Run these only when the maintainer explicitly asks for NAS work; otherwise give 
   the glossary.
 - `docs/architecture.md` (the data flow of a run, the refusal points, process state, the output layout), `docs/api.md`
   (the commands and the Python entry points), `docs/settings.md` (every spec key and environment variable).
-- notes: "Current state" (versions, pins, production setup and runs), "Runs", "Design records", "HPC (NAS GH200) and
-  daw", "Superseded designs".
