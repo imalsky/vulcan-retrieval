@@ -957,8 +957,15 @@ certificates do not quote it.
   (6.4, 0), published NIRISS and G395H 1.8 (1.1, 0.3), our NIRISS with published PRISM 0.44 (0, 15.3). The searches stop in local minima, so differences of a few are not
   meaningful. An independent fit with its own optimiser, at S/C 0.44 and 3.8 only, finds the same: 0.44 is better by 24 in chi-square with all bins, 3.8 by 32 without the four bins at
   2.0-2.2 um. The full fit with PRISM from 2.2 um (`w39prism22.py`, 800 effective draws) gives S/C 3.5 [2.5, 5.3], O/H 51 [34, 80], C/O 0.083 [0.063, 0.110].
-  Without a model, the first bin is 3 sigma low against NIRISS. So a cut at 2.1 um, not 2.0, is needed on this spectrum. The published S/C of arXiv:2403.04825
-  (0.6 to 1.5) used NIRISS and PRISM above 2 um; that these two bins set it is inferred, not tested.
+  Without a model, the first bin is 3 sigma low against NIRISS. So a cut at 2.1 um, not 2.0, is needed on this spectrum.
+- Constant gases on that same published spectrum (`const_second.py`, `const_cs2.py`, 800 effective draws each): S/C 0.13 [0.02, 0.32] with the two bins and 0.78 [0.50, 1.32] without them. So
+  the two bins pull S/C down 6 to 7 times under either assumption, and without them constant gases alone return the 0.6 to 1.5 of arXiv:2403.04825 (NIRISS and PRISM above 2 um, gases
+  free): its low S/C does not need the bad bins. Both models put the same sulfur in the gas (about 7e-4 by number); the second model holds 5 times less carbon (0.4 % against 1.9 %
+  of CO), so the S/C of WASP-39b turns on the CO amount. On the 196 common bins the constant gases fit better, best ln L about 1498.6 against 1489.1, with 3 more parameters; chi-square is 311
+  and 330, so neither fits to the quoted errors. The second model is equilibrium chemistry quenched at one height, not the photochemical model, which has not been run on this spectrum. An
+  independent repeat agrees with all of these numbers.
+- The gas table of the second model is interpolated in C/O between coarse nodes: the atoms counted in its gases give S/C about 12 % higher and C/O about 11 % lower than its parameters say
+  [M, the independent repeat, at WASP-39b's values]. The S/C values quoted here are the parameters'.
 - Free gases against the full fit on the giants where a sulfur gas is seen, S/C: HAT-P-1b 47 and 12, HD 189733b 3.1 and 7.4, WASP-39b 1.1 and 4.3. No steady shift.
   Full chemistry has the higher ln Z on WASP-39b (by 11), HAT-P-1b (1.9), HAT-P-26b (4.7) and HD 189733b (4.1), one seed each.
 - Rock is not shown. Gas enriched by iron sulfide evaporating from drifting grains inside about 0.3 au (arXiv:2506.16060) fits O, C and S about as well as accreted
