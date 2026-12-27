@@ -1031,18 +1031,24 @@ certificates do not quote it.
   fits 5 worse in ln L, and the best fit misses the fake by chi-square 7.9 over 179 bins. So on one spectrum constant gases give a solar S/C and equilibrium gases about 4, whichever
   made it: WASP-39b's S/C rests on the gases following chemistry. The real spectrum favours the full chemistry (best ln L 1425.7 against 1419.6 for constant gases in the same
   pipeline, ln Z higher by 11, one seed), and gases made by sunlight are not expected to be constant with height [I].
+- Cause of that miss: methane [M, `scratch/fakes_full/why_fake39c.py`: least-squares refits with one gas at a time freed from equilibrium, S/C held at 1.11 or free; repeated with separate code]. The fake holds almost none
+  (1e-11.4) and equilibrium at its temperature makes visible amounts, so the second model lowers C/O and raises water, with H2S and SO2 3 times too high beside it. With CH4 free the true S/C costs 0.5 in chi-square
+  (0.1 in the repeat) instead of 4; with CO2, CO or H2O free it still costs 2.6 to 5.
+- Two more constant-gas fakes read by the second model miss the same way [M, `simple.py`]: HD 189733b, true 1.22, reads 4.2 [1.4, 10]; HAT-P-1b, true 1.21, reads 6.1 [1.3, 14].
 - Letting H2S and SO2 change once with height does not settle which is right [M, `step.py`, survey pipeline, noiseless WASP-39b fakes, 1500 effective draws each]: H2S may be up to 8 dex
   poorer above one free pressure and SO2 up to 8 dex poorer below it. Prior divided out, the full-chemistry fake (S/C 5.4) reads 20 [2.3, 290] and the constant-gas fake (1.11) reads 60 [2.8, 890].
   Both truths lie inside the 95 % ranges, but both ranges are wider than the factor 10 set beforehand as no information, because sulfur below the step is barely seen. So with sulfur free in height
   a WASP-39b spectrum does not fix S/C by itself, and the chemistry supplies the link [I]. The real spectrum and the other planets were not fitted this way.
-- Constant gases against full chemistry on nine of the ten giants [M, `const_mean.py`: the fits of `scratch/free_fit` against the survey's, same spectra; one seed each; HAT-P-12b has no
-  constant-gas fit yet]. Best ln L, chemistry minus constant: WASP-80b +19.7, WASP-39b +6.0, NGTS-2b +1.8, WASP-15b +0.2, WASP-96b -0.3, HAT-P-30b -1.0, HAT-P-1b -1.4,
+- Constant gases against full chemistry on nine of the ten giants [M, `const_mean.py`: the fits of `scratch/free_fit` against the survey's, same spectra; one seed each; HAT-P-12b
+  below]. Best ln L, chemistry minus constant: WASP-80b +19.7, WASP-39b +6.0, NGTS-2b +1.8, WASP-15b +0.2, WASP-96b -0.3, HAT-P-30b -1.0, HAT-P-1b -1.4,
   HD 209458b -2.2, HD 189733b -2.4. ln Z: +26.5, +11.0, +2.3, +5.5, +2.5, +1.3, +1.9, -0.7, +4.1, which also carries the eight wide priors of the constant fits. So seven planets do not
   tell the two apart. WASP-80b's gain is mostly its CS2, which the constant list lacks: with a constant CS2 added (`step.py wasp80b const`) the best ln L is 725.3 against 728.5 for chemistry
   and ln Z 701.2 against 707.0. So only WASP-39b still prefers chemistry by more than 5 in best ln L. An independent repeat gives the same differences for the fits without CS2.
 - Mean S/C of those nine with constant gases, each over its own prior: 0.8 [0.2, 2.6] x solar without CS2, and 2.4 [0.6, 7.3] (0.74 above solar) once WASP-80b's fit holds CS2 (its S/C is then
   23 [13, 31], with an unlikely 16 % of H2O) [M, `const_mean2.py`; the other eight still lack CS2], against 4.0 [2.35, 6.2] for the full fits of the same nine. Most constant-gas fits hold no
   sulfur measurement (S/C over 2 dex wide on six of nine), so the constant-gas mean is too wide to test the result: it moves between 1.1 and 4.4 when one planet is left out.
+- HAT-P-12b's constant-gas fit (CS2 included): S/C 0.8 [0.03, 2.5], best ln L 1404.8 against 1406.5 for chemistry. All ten giants with constant gases: 1.9 [0.6, 5.2] (0.73 above solar), 1.1 to 3.1 with one
+  planet left out [M, `const_mean3.py`]. Same verdict: too wide to test the result.
 - The second model on WASP-39b (finished) gives S/C 4.4 [2.7, 6.9] with O/H 36 [25, 55] and C/O 0.11 [0.08, 0.16]: the S/C agrees with the full fit's 4.3, the O/H
   (5.8) does not.
 - The same model on the published NIRISS and PRISM spectra of WASP-39b (Carter et al. 2024, PRISM above 2 um) gives S/C 0.47 [0.27, 0.75]. Cause: the two bluest PRISM
