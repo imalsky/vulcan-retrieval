@@ -914,6 +914,13 @@ certificates do not quote it.
   CS2 counted and each planet divided by its own prior on S/C, 2.8 [1.6, 4.3] (0.95); also without HD 209458b 3.0 [1.8, 4.7] (0.96). So as first run it does not support an
   above-solar mean by itself, and two known gaps in it make most of the difference. Both were found after the disagreement was seen and only those two planets were
   changed, so the corrected values are the weaker evidence. HAT-P-12b gives 1.6 [0.6, 3.6].
+- The second model's CS2-counted S/C of WASP-80b is not evidence of extra sulfur [M, `fair_second.py wasp80b_fake1`]. A fake WASP-80b from the full photochemical model at exactly solar S/C
+  (O/H 1.4, C/O 0.35 absolute; one noise draw at the real errors) comes back at S/C 6.3 [2.8, 13.8], close to the real planet's 10.6 [4.4, 23], with O/H about 120 x solar, C/O 0.045 and a constant
+  CS2 of 6e-4. Its oxygen is wrong by a factor of 80, so its CS2 and carbon are too. The S/C without CS2 is 0.85 [0.22, 4.1]. So neither the 9 [4, 21] nor the 2.8 mean above supports the full fits.
+- The same additions (free CS2, CH4 and H2S removed above a free pressure) on every giant, WASP-39b still running [M, `fair_read.py`, 800 effective draws each]: S/C without CS2 counted HD 189733b
+  10 [4, 23], HAT-P-30b 2.0 [0.1, 20], NGTS-2b 1.9 [0.1, 22], HD 209458b 1.7 [0.3, 114], WASP-15b 0.27 [0.03, 2.3], WASP-80b 2.5 [0.3, 15], HAT-P-1b 24 [5, 100], WASP-96b 0.83 [0.1, 6.3],
+  HAT-P-12b 6.8 [1.6, 34]. Mean of the nine 6.3 [2.2, 20], 0.96 above solar; the size moves between 4 and 8 with how the prior is divided out (independent repeat). Fakes at solar S/C read 0.71
+  [0.12, 7.0] (HD 189733b) and 0.85 (WASP-80b), so the control holds so far for this version. With CS2 counted the mean is 7.5 but that version fails its control on WASP-80b: do not quote it.
 - HD 189733b's eclipse gives C/O 0.52 [0.40, 0.61] from NIRCam alone and 0.21 [0.14, 0.28] with MIRI at 5-8 um. With 5-6 um alone added it is 0.49, with 6-8 um alone
   0.47, and with an offset of their own for each half 0.46 [0.39, 0.53]: the low value comes from the two halves of MIRI, which sit 168 [142, 189] ppm apart from any
   clear-sky model. Adding only that misfit to a fake spectrum of C/O 0.5 returns 0.2. A free temperature profile, a two-temperature dayside, a quartz cloud, extra
