@@ -776,20 +776,20 @@ certificates do not quote it.
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
 
 ### Survey: the ten-giant averages under another set of sulfur reactions
-- Provisional: few draws, more are being solved. Random posterior draws solved again, cold, with photochem's rates for 63 shared sulfur reactions and its 26 others added (the network of the
-  table above), each planet's shift read by reweighting and by the covariance of the change in ln L with the quantity [M, `scratch/rock_idea/today/phot.py`, `net_means.py`; 5-22 draws a
-  planet; WASP-80b and HD 209458b from the fits made before the shared MIRI errors]. No refit.
+- Random posterior draws solved again, cold, with photochem's rates for 63 shared sulfur reactions and its 26 others added (the network of the table above), each planet's shift read by reweighting and
+  by the covariance of the change in ln L with the quantity [M, `scratch/rock_idea/today/phot.py`, `phot_new.py`, `net_means2.py`; 12-48 draws a planet, 11-32 effective; repeated with separate code].
+  No refit.
 
   | Shift applied | Mean S/C, x solar | P(below solar) | Mean S/H, x solar | P(below solar) |
   |---|---|---|---|---|
-  | none | 4.1 [2.7, 5.9] | 0.008 | 13.7 [8.7, 20.5] | 0.0003 |
-  | reweighted if 10 effective draws, else covariance | 3.8 [2.5, 5.4] | 0.011 | 12.4 [7.8, 18.7] | 0.0004 |
-  | the lower of the two on every planet | 3.1 [2.2, 4.4] | 0.010 | 10.8 [6.3, 16.4] | 0.001 |
-  | the lower of the two, less its error, on every planet | 2.3 [1.5, 3.3] | 0.037 | 6.3 [3.2, 11.1] | 0.012 |
-  | 0.5 dex lower on every planet | 1.3 [0.9, 1.9] | 0.27 | 4.3 [2.8, 6.5] | 0.009 |
+  | none | 4.1 [2.7, 5.9] | 0.008 | 13.7 [9.0, 20.3] | 0.0003 |
+  | reweighted (every planet has 10 effective draws) | 3.9 [2.6, 5.7] | 0.009 | 13.9 [9.2, 20.9] | 0.0002 |
+  | the lower of the two on every planet | 3.6 [2.3, 5.4] | 0.012 | 13.9 [9.2, 20.9] | 0.0002 |
+  | 0.5 dex lower on every planet | 1.3 [0.9, 1.9] | 0.27 | 4.3 [2.8, 6.4] | 0.008 |
 
-- S/C by planet, dex, reweighted / covariance: WASP-39b -0.08 / -0.27 (median ln L change -3.8), HD 209458b -0.24 / -0.32, HAT-P-1b -0.10 / -0.40, WASP-80b -0.06 / +0.50 (inconclusive, 2.8
-  effective draws), HAT-P-12b -0.06 / -0.09 (5 draws); the other five move by 0.10 or less.
+- S/C by planet, dex, reweighted / covariance: WASP-39b -0.14 +- 0.05 / -0.23 +- 0.08 (median ln L change -3.7), HD 209458b -0.04 +- 0.07 / -0.03 +- 0.25, HAT-P-1b +0.13 +- 0.09 / +0.20 +- 0.21,
+  WASP-80b +0.09 +- 0.07 / +0.50 +- 0.21 (median ln L change -2.3), WASP-15b +0.10 +- 0.06 / +0.08 +- 0.06; the other five move by less than 0.1 in both. An earlier reading from 5-22 draws a planet
+  gave HD 209458b -0.24 / -0.32 and HAT-P-1b -0.10 / -0.40: too few effective draws.
 - Verdict: the averages stay above solar. Not covered: both sets share the thermodynamic data, the photolysis and the carbon reactions, and a fit could move to parameters the draws do not reach.
 
 ### Survey: elements per hydrogen of the ten giants
@@ -810,8 +810,9 @@ certificates do not quote it.
   | WASP-39b | 61.57 +- 0.14 (47) | 63.84 +- 0.02 | -2.3 | 57.3 |
   | HD 209458b | 69.70 +- 0.15 (31) | 70.19 +- 0.01 | -0.5 | 70.3 |
   | WASP-80b | 67.75 +- 0.06 (78) | 68.28 +- 0.01 | -0.5 | 68.3 |
+  | HAT-P-12b | 64.41 +- 0.09 | 63.50 +- 0.03 | +0.9 | not run |
 
-- Verdict: failed (pass was a summed gain above 10; it is -3.3, and HAT-P-12b, still running, would need +13). Only WASP-39b's hidden bins hold SO2. There both models predict it, and the chemistry
+- Verdict: failed (pass was a summed gain above 10; it is -2.4). Only WASP-39b's hidden bins hold SO2. There both models predict it, and the chemistry
   predicts these bins 100-500 ppm deeper than observed with errors of 165-285 ppm, the constant gases 80-210 ppm less so; both are acceptable fits (chi-square 12 and 8 for 9 bins). So the data do not
   choose between the two kinds of model here, and a sulfur result that needs the chemistry must be stated as resting on it.
 
