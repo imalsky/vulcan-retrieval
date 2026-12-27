@@ -775,6 +775,31 @@ certificates do not quote it.
 - HAT-P-26b would read S/O 0.32 [0.10, 1.17] x solar against 0.89 [0.36, 2.65] in the fit; the free retrieval of Gressier+2025
   (arXiv:2509.16082) gives 0.19 [0.08, 0.56], our conversion of its O/S.
 
+### Survey: the ten-giant averages under another set of sulfur reactions
+- Provisional: few draws, more are being solved. Random posterior draws solved again, cold, with photochem's rates for 63 shared sulfur reactions and its 26 others added (the network of the
+  table above), each planet's shift read by reweighting and by the covariance of the change in ln L with the quantity [M, `scratch/rock_idea/today/phot.py`, `net_means.py`; 5-22 draws a
+  planet; WASP-80b and HD 209458b from the fits made before the shared MIRI errors]. No refit.
+
+  | Shift applied | Mean S/C, x solar | P(below solar) | Mean S/H, x solar | P(below solar) |
+  |---|---|---|---|---|
+  | none | 4.1 [2.7, 5.9] | 0.008 | 13.7 [8.7, 20.5] | 0.0003 |
+  | reweighted if 10 effective draws, else covariance | 3.8 [2.5, 5.4] | 0.011 | 12.4 [7.8, 18.7] | 0.0004 |
+  | the lower of the two on every planet | 3.1 [2.2, 4.4] | 0.010 | 10.8 [6.3, 16.4] | 0.001 |
+  | the lower of the two, less its error, on every planet | 2.3 [1.5, 3.3] | 0.037 | 6.3 [3.2, 11.1] | 0.012 |
+  | 0.5 dex lower on every planet | 1.3 [0.9, 1.9] | 0.27 | 4.3 [2.8, 6.5] | 0.009 |
+
+- S/C by planet, dex, reweighted / covariance: WASP-39b -0.08 / -0.27 (median ln L change -3.8), HD 209458b -0.24 / -0.32, HAT-P-1b -0.10 / -0.40, WASP-80b -0.06 / +0.50 (inconclusive, 2.8
+  effective draws), HAT-P-12b -0.06 / -0.09 (5 draws); the other five move by 0.10 or less.
+- Verdict: the averages stay above solar. Not covered: both sets share the thermodynamic data, the photolysis and the carbon reactions, and a fit could move to parameters the draws do not reach.
+
+### Survey: elements per hydrogen of the ten giants
+- Means x solar [M, `formation.py`; recomputed by a second script], full chemistry: O/H 6.0 [4.4, 8.5], C/H 3.1 [1.9, 5.1], S/H 13.6 [8.8, 20.4] (P below solar under 0.001; 15 [9, 23] with each
+  planet's own prior divided out). So the prior does not make the S/H result, and leaving out any planet keeps it (at most 0.003).
+- Constant gases, nine giants: O/H 51 [34, 72] (cut by the grid's upper end), S/H 8.9 [2.8, 19] as is, but 6.2 [1.8, 15] with the prior divided out (P below solar 0.08). Most of those fits do not
+  measure sulfur. So atmospheres of disk gas alone are disfavoured by oxygen under both models, and by sulfur clearly only with full chemistry.
+- Arrived sulfur-poor in pebbles (S/C below 1/3 solar; arXiv:2303.17622 gives C/S and O/S of 3-20 x solar for pebble models, about stellar for planetesimals): under 0.001 with full chemistry, 0.08 with
+  constant gases. Pebbles whose sulfur evaporated, and swallowed rock, are not ruled out [I].
+
 ### Survey: sulfur and the methane of WASP-80b
 - Provisional until WASP-107b's new fit is in. Posterior atmospheres solved again, cold, with a hundredth of their S/O, all else kept [M,
   `scratch/sulfur_methane/nosulfur.py`; 6 draws a planet, 4 on HAT-P-1b and 3 on GJ 3470b, all certified]. WASP-80b: at 1e-5 bar
