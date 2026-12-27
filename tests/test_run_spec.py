@@ -133,6 +133,7 @@ def _write(path: Path, doc) -> Path:
             for planet in (
                 "gj3470b",
                 "hatp1b",
+                "hatp11b",
                 "hatp12b",
                 "hatp26b",
                 "hatp30b",
