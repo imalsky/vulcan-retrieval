@@ -803,7 +803,7 @@ certificates do not quote it.
 ### Survey: hidden SO2 bands, full chemistry against constant gases
 - Tried: hide the nine MIRI bins at 7.0-9.25 um, fit the rest, score ln p(hidden | rest). Constant gases (nine, CS2 included) refitted without the bins; full chemistry from cold solves of the finished
   fits' draws, reweighted to leave the bins out [M, `scratch/rock_idea/today/hide.py`, `hide_draws.py`, `hide_more.py`, `hide_draws_read.py`, `hide_score.py`, `hide_none.py`; pass marks set before the runs in
-  `criteria.md`; repeated with separate code to 0.01].
+  `criteria.md`; the first three planets repeated with separate code to 0.01].
 
   | Planet | Full chemistry (effective draws) | Constant gases | Difference | Constant gases, SO2 out of the hidden bins |
   |---|---|---|---|---|
