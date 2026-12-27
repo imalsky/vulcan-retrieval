@@ -852,12 +852,16 @@ certificates do not quote it.
   1 to 6 on HAT-P-30b. The last five add width, not evidence. The H2S loss falls to 0.2 (HAT-P-1b) and 4 (HD 189733b) if each instrument also gets a free quadratic
   trend.
 - A second model (equilibrium gases with a quench pressure, free H2S scale, free SO2; petitRADTRANS) agrees within 0.5 sigma on six of the seven planets done and
-  gives 0.08 [0.02, 0.45] on WASP-80b against 5.0 [2.3, 12.9]. HD 209458b, not finished, gives 0.5 [0.2, 3.0] against 12 [1.6, 29], 1.2 sigma apart. Cause there: the
+  gives 0.08 [0.02, 0.45] on WASP-80b against 5.0 [2.3, 12.9]. HD 209458b gives 0.5 [0.14, 2.7] against 12 [1.6, 29], 1.2 sigma apart. Cause there: the
   second model keeps H2S to the top. Raising its draws to S/C 12 costs 2.6 in ln L (median), and 0 once H2S is gone above 1 mbar, as photolysis leaves it; S/C 0.5,
   12 and 30 then fit equally well, so this planet hardly constrains S/C. The WASP-80b cause: carbon disulfide, which the second model lacked. Refitted with a free,
   constant CS2 amount and a free pressure above which CH4 is gone, its best ln L rises from 700.2 to 727.3 (the full fit: 726 to 729.5) and its S/C, CS2 counted, to
   12 [5, 26]. Refitted without CS2 it falls back to 702.2; without the CH4 loss it stays at 724.1. So CS2 carries the difference and the CH4 loss adds 3. CS2 is also
   reported in this planet's transit by another team (arXiv:2604.13168, which does not see it in eclipse). The second model's S/C above counts H2S and OCS only.
+- Mean S/C of the second model over the nine giants done (HAT-P-12b is missing): 1.6 [0.7, 3.2] (0.73 above solar) as first run, against 4.45 [2.7, 7.2] (0.989) for
+  the full fits of the same nine. With WASP-80b's CS2 fit, its CS2 counted, 3.3 [1.7, 5.5] (0.94); also without HD 209458b 3.8 [2.0, 6.3] (0.956), against 4.0 [2.4,
+  6.4] (0.98) for the full fits of those eight. So as first run it does not support an above-solar mean by itself, and two known gaps in it make most of the
+  difference. Both were found after the disagreement was seen and only those two planets were changed, so the corrected values are the weaker evidence.
 - HD 189733b's eclipse gives C/O 0.52 [0.40, 0.61] from NIRCam alone and 0.21 [0.14, 0.28] with MIRI at 5-8 um. With 5-6 um alone added it is 0.49, with 6-8 um alone
   0.47, and with an offset of their own for each half 0.46 [0.39, 0.53]: the low value comes from the two halves of MIRI, which sit 168 [142, 189] ppm apart from any
   clear-sky model. Adding only that misfit to a fake spectrum of C/O 0.5 returns 0.2. A free temperature profile, a two-temperature dayside, a quartz cloud, extra
