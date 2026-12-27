@@ -838,7 +838,8 @@ certificates do not quote it.
 - arXiv:2611.26548 (20 planets, transit) shows C/S and O/S against temperature, finds no significant trend, gives no mean S/C, and finds C/O to depend strongly on the retrieval.
 
 ### Survey: tests of the giants' mean S/C
-- Provisional until the three refits are in. Pass marks were written before the fits, `scratch/rock_idea/today/criteria.md`. "Giants" are the ten planets above 0.2
+- Provisional until the HD 209458b and WASP-107b refits are in. WASP-80b's final fit gives S/C 4.3 [2.1, 10.8] (5.0 before)
+  and moves the ten-planet mean from 4.6 to 4.5 [3.0, 6.7] (0.996); all 15 stay at 2.2. The numbers below are from before it. Pass marks were written before the fits, `scratch/rock_idea/today/criteria.md`. "Giants" are the ten planets above 0.2
   Jupiter masses, a cut chosen after the values were seen. x solar throughout; [M] unless tagged. Quantiles are now read at cell centres, so the mean is 4.6 [3.1,
   6.8].
 - With no cut, all 15 give 2.2 [1.4, 3.5] (0.94 above solar) and 3.0 [1.8, 4.7] (0.97) without the two planets added for their SO2 (WASP-107b, GJ 3470b). These are
