@@ -2096,7 +2096,7 @@ HPC
     times past certification moves both the same way without joining them, so no choice of route fixes it. On the
     old 10 bar bottom the same mode gave up to 354 ppm on 3 of 14 draws; the 100 bar bottom shrank it to the cool
     corner. A floor on T(100 bar) (somewhere in 1071-1506 K) would remove it, as a new rejection rule; not adopted.
-- TrES-4b is dropped from the survey (the maintainer decided): the fixed-mass rule needs one published mass, and the
+- TrES-4b is not one of the 15 planets (the maintainer decided); it is fitted as an added planet and reported apart ("Survey: tres4b_all"): the fixed-mass rule needs one published mass, and the
   published masses differ by a factor 1.85 (0.498 M_J, Bonomo et al. 2017; 0.92 M_J in older solutions), which sets the
   gravity and so the scale height the retrieval reads.
 - Two-stage solve. With a moving T-P the hydrostatic density rebuild makes the fixed point forget the initial inventory
