@@ -696,6 +696,7 @@ certificates do not quote it.
   against the two fits' -2.55 (124 effective rows; the survey repo's `records/retrieval_method_checks/reweighting/`, `scripts/miri_shared_back.py`, `results/miri_shared_back_hd209458b.log`). S/O follows the MIRI level: at an offset of
   -400 to -300 ppm both fits give S/O 1.1, but the old errors held 97 % of the weight below -300 and the new ones 9 %, and above -100 ppm S/O is 0.07 to 0.10. The posterior now has a second cloud solution, large grains at
   offsets above -50 ppm (20 % of the weight), that the old errors excluded. S/O is flat down to its prior's lower end (43 % of the weight below 0.1 x solar, 12 % before), so its median depends on the prior.
+  The run's gravity, 870 cm/s2, is 6 % below the transit's 928 (the mass and the star's radius come from different papers); with 928 O/H moves by -0.13, C/O +0.03, S/O +0.13 and Kzz +0.14 widths (survey notes, "Fresh search for problems in the 12 finished fits").
   Kzz leans on its lower prior end. Draws the chemistry rejects sit there: an estimated 3 to 6 % of the posterior's weight is missing [E, from the end check's 100 rejected rows], which would move O/H, C/O and S/O by at most 0.02 widths and log10 Kzz
   by at most 0.1 dex.
 - What moved WASP-80b [M, the first fit's 9,818 rows rescored with one change at a time, no chemistry solved again; the survey repo's
