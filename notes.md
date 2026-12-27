@@ -811,6 +811,9 @@ certificates do not quote it.
 - Arrived sulfur-poor in pebbles (S/C below 1/3 solar; arXiv:2303.17622 gives C/S and O/S of 3-20 x solar for pebble models, about stellar for planetesimals): under 0.001 with full chemistry, 0.08 with
   constant gases. Pebbles whose sulfur evaporated, and swallowed rock, are not ruled out [I].
 
+- With TrES-4b (0.50 Jupiter masses, an added planet) as the eleventh giant [M, `scratch/fakes_full/eleven.py`]: O/H 5.1 [3.6, 7.4], C/H 2.6 [1.7, 4.2], S/H 9.8 [5.5, 15.7], S/C 3.7 [2.4, 5.2] (P below solar 0.0004, 0.027,
+  0.0016, 0.009); the scatter in O/H goes from 0.29 to 0.40 dex. TrES-4b's own O/H is about solar, so the argument against disk gas alone holds for the giants on average, not for each planet.
+
 ### Survey: hidden SO2 bands, full chemistry against constant gases
 - Tried: hide the nine MIRI bins at 7.0-9.25 um, fit the rest, score ln p(hidden | rest). Constant gases (nine, CS2 included) refitted without the bins; full chemistry from cold solves of the finished
   fits' draws, reweighted to leave the bins out [M, `scratch/rock_idea/today/hide.py`, `hide_draws.py`, `hide_more.py`, `hide_draws_read.py`, `hide_score.py`, `hide_none.py`; pass marks set before the runs in
