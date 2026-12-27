@@ -140,6 +140,7 @@ def _write(path: Path, doc) -> Path:
                 "hd209458b",
                 "ngts2b",
                 "toi1130b",
+                "tres4b",
                 "wasp15b",
                 "wasp80b",
                 "wasp107b",
