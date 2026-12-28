@@ -117,13 +117,8 @@ def _write(path: Path, doc) -> Path:
 @pytest.mark.parametrize(
     ("case", "name", "n_dim"),
     [  # the WASP-39b case and the survey integrate their nuisances out
-        *[
-            (RUN_DIR.name, n, d)
-            for n, d in (
-                ("wasp39_test1", 12),
-                ("smoke", 8),
-            )
-        ],
+        (RUN_DIR.name, "wasp39_test1", 12),
+        (RUN_DIR.name, "smoke", 8),
         *[  # the survey: 11 parameters, 2 more for the Mie cloud where a MIRI band is fitted, 1 for the sampled mass
             (
                 "survey",
@@ -139,6 +134,7 @@ def _write(path: Path, doc) -> Path:
                 "hatp30b",
                 "hd189733b",
                 "hd209458b",
+                "ltt9779b",
                 "ngts2b",
                 "toi1130b",
                 "tres4b",
