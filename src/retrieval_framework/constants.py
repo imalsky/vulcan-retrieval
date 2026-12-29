@@ -81,17 +81,16 @@ LODDERS2020_LOG_EPS = {"C": 8.47, "N": 7.85, "O": 8.73, "S": 7.15}
 # Exploration ends when the live set holds this share of the evidence.
 F_LIVE = 0.03
 # Enlargement of each bounding ellipsoid, per dimension: 1.3 cut the posterior mean error from 0.10-0.14 sd to
-# 0.02-0.08 sd against nautilus's 1.1 (notes "Sampler").
+# 0.02-0.08 sd against nautilus's 1.1.
 ENLARGE_PER_DIM = 1.3
 # nautilus's default: four ReLU networks, hidden layers 100-50-20.
 N_NETWORKS = 4
-# The exploration phase's points are dropped from the posterior: keeping them biased logZ by -0.206 (notes "Do not
-# retry").
+# The exploration phase's points are dropped from the posterior: keeping them biased logZ by -0.206.
 DISCARD_EXPLORATION = True
-# Live points per bound update: nautilus's n_update is n_live // N_LIVE_PER_UPDATE (notes "Sampler").
+# Live points per bound update: nautilus's n_update is n_live // N_LIVE_PER_UPDATE.
 N_LIVE_PER_UPDATE = 2
 # In-window cold draws a log10 Kzz decade needs before none certifying refuses the run: 0 of 30 bounds that decade's
-# certified fraction below 10 % at 95 % (notes "Design records", launch guards).
+# certified fraction below 10 % at 95 %.
 STARTUP_MIN_DRAWS = 30
 # A rejected draw's log-likelihood is this finite sentinel on device; run_nautilus maps it to -inf. Anything at or below
 # REJECT_BELOW is a rejection.
@@ -101,7 +100,7 @@ REJECT_BELOW = -1.0e29
 # follow the network selection. tests/test_run_nautilus_main.py compares the two.
 TERM_DT_MIN_FROZEN = 4
 # Anchors tried, nearest first, for a warm start that is physical: of the starts the nearest anchor cannot give, 97-98 %
-# come from one of the 4 nearest (notes "Warm starts").
+# come from one of the 4 nearest.
 WARM_START_TRIES = 8
 # The nearest-anchor search shortlists with a k-d tree, then ranks by exact squared distances. A shortlist is kept once
 # its farthest tree distance squared exceeds the k-th exact one by this relative margin, far above the tree's float64
@@ -109,51 +108,50 @@ WARM_START_TRIES = 8
 ANCHOR_SHORTLIST_MARGIN = 1.0e-9
 ANCHOR_SHORTLIST_FACTOR = 4
 # A warm run warns when more than this share of its in-window warm rows had no physical start among the anchors tried:
-# 7 of 17,424 warm rows (0.04 %) in the GPU test of the start choice (notes "Warm starts").
+# 7 of 17,424 warm rows (0.04 %) in the GPU test of the start choice.
 WARM_NONE_WARN_FRAC = 0.005
 # The end-of-run spot-check of a warm run: rows rejected at the step cap, and posterior rows drawn by weight to fill
 # the rest of one batch, solved cold (1484 posterior rows on a GH200 run's 1584). Its cost is estimated as the run's
-# first cold batch; posterior rows cost more per row than prior draws, and SPOT_CHECK_END_MARGIN_S covers that (notes
-# "Warm starts"). The posterior rows are never fewer than this: at 200 rows one two-state row moved the
-# worst shift by 0.5 sigma, and its bootstrap error was 0.22 sigma against the 0.1 limit (notes "Runs", wasp39b_all).
+# first cold batch; posterior rows cost more per row than prior draws, and SPOT_CHECK_END_MARGIN_S covers that.
+# The posterior rows are never fewer than this: at 200 rows one two-state row moved the worst shift by 0.5 sigma, and
+# its bootstrap error was 0.22 sigma against the 0.1 limit (wasp39b_all).
 SPOT_CHECK_POSTERIOR_ROWS = 200
 SPOT_CHECK_REJECTED_ROWS = 100
 # The spot-check warns when reweighting by the cold likelihood moves the mean of one of these chemistry parameters by
 # more than this many posterior sigma. On the WASP-39b posterior and its measured cold-warm differences the limit
 # gives 1.4 % false alarms and finds 93 % of a 0.2 sigma tilt; the largest percentile shift over every parameter, the
-# statistic judged before, gave 78 % false alarms at 0.1 (notes "Warm starts").
+# statistic judged before, gave 78 % false alarms at 0.1.
 SPOT_CHECK_SHIFT_PARAMS = ("lnZ", "c_o", "lnKzz", "s_o")
 SPOT_CHECK_SHIFT_SIGMA = 0.125
 # The spot-check warns when the reweighting effectively keeps less than this share of the rows certified cold: a few
 # rows then carry the comparison, and a mean can stay put while a percentile moves by half a sigma. The share was 0.31
-# at the 1 % point of bias-free trials on the WASP-39b posterior, the hardest case measured (notes "Warm starts").
+# at the 1 % point of bias-free trials on the WASP-39b posterior, the hardest case measured.
 SPOT_CHECK_MIN_ESS_FRAC = 0.1
 # The spot-check warns when more than this estimated share of its posterior rows does not certify cold, since its shift
-# is then measured on few rows: the first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the posterior rows
-# (notes "Warm starts", "What the 0.1 sigma gate measured"), and 15 % is about 3 sigma of the 200-draw binomial noise
-# above the worst (200 draws are the fewest the check makes).
+# is then measured on few rows: the first campaign's cold re-solve at cap 5000 lost 4.3-8.6 % of the posterior rows,
+# and 15 % is about 3 sigma of the 200-draw binomial noise above the worst (200 draws are the fewest the check makes).
 SPOT_CHECK_LOST_WARN_FRAC = 0.15
 # The spot-check's posterior rows that do not certify cold at the run's step cap are solved cold again at this many
 # times the cap, and only a row that fails again counts against SPOT_CHECK_LOST_WARN_FRAC (the maintainer decided).
 # At the survey's cap of 10000 this is 30000, the cap at which 17 of 19 rows certified that the first campaign's cold
-# re-solve at cap 5000 lost on WASP-39b and HD 209458b, and 191 of WASP-107b's 200 spot-check rows (notes "Warm
-# starts"). Its cost is estimated, not measured, as this many times the run's first cold batch per batch of rows: a
-# batch lasts as long as its slowest row, and these rows ran to the cap.
+# re-solve at cap 5000 lost on WASP-39b and HD 209458b, and 191 of WASP-107b's 200 spot-check rows.
+# Its cost is estimated, not measured, as this many times the run's first cold batch per batch of rows: a batch lasts as
+# long as its slowest row, and these rows ran to the cap.
 SPOT_CHECK_SECOND_CAP_FACTOR = 3
 # cm^-3. The density below which a gas sets neither the step nor the certificate in that second solve (vulcan3's
 # ``atol``, 0.1 in the survey's configs). At low Kzz trace gases near the photochemical front hold a fresh start at tiny
 # steps, so it reaches the step cap far from steady state. At this floor 156 of 158 such rows of three planets certify,
-# on the run's own column (notes "Warm starts"). It is 2e-8 of the gas at 1e-7 bar and 1500 K, and less below.
+# on the run's own column. It is 2e-8 of the gas at 1e-7 bar and 1500 K, and less below.
 SPOT_CHECK_SECOND_ATOL = 1.0e4
 # s. A PBS job's wall ends this long after the run's governor (tools/submit.py), for the posterior, the summary and
 # the spot-check, which runs only if its estimated end is SPOT_CHECK_END_MARGIN_S before that wall. On the survey's runs
 # the estimate is at most 9409 s, the check took at most 7774 s, and nautilus, which stops only between batches, ended
-# at most about 760 s past the governor (the maintainer decided on 4 h; notes "Warm starts").
+# at most about 760 s past the governor (the maintainer decided on 4 h).
 JOB_HEADROOM_S = 14400
 SPOT_CHECK_END_MARGIN_S = 1800
 # Trapezoid nodes in log10 b for an integrated noise inflation. On the WASP-39b case's bins the error against brute
 # force falls as h^2: 3.6e-3 nats at 513 nodes in the worst case tried (b piled at its floor), <= 5e-5 on realistic
-# spectra (notes "Design records", the integrated nuisances).
+# spectra.
 NUISANCE_NODES = 2049
 # Guillot f: 1/4 is the whole-planet average of the irradiation.
 GUILLOT_F = 0.25
@@ -162,7 +160,7 @@ GUILLOT_F = 0.25
 T_EDGE_INSET_K = 20.0
 # K. The chemistry grid reads no opacity table, so it reaches below the RT bottom with its own ceiling: the top of the
 # NASA-9 fits' upper segment (1000-6000 K, McBride et al. 2002, NASA/TP-2002-211556), from which the reverse rates
-# come. A deep layer above the opacity window stays in equilibrium (notes "Design records", the chemistry bottom).
+# come. A deep layer above the opacity window stays in equilibrium.
 T_CHEM_MAX_K = 6000.0
 # A data source needs at least this many observed bins inside the model band.
 MIN_REAL_BINS = 4
@@ -177,7 +175,7 @@ LSF_R_SAFETY = 2.0
 # Kzz weights near the prior floor are taken at these multiples of the specification's prior_lnKzz lower edge.
 KZZ_FLOOR_MULTIPLES = (1.5, 2.0)
 # K: a column colder than this at the chemistry bottom carries that bottom's error against a deeper one (tens of ppm
-# and more; notes "Design records", the chemistry bottom), so the report gives the posterior weight below it.
+# and more), so the report gives the posterior weight below it.
 COLD_BOTTOM_T_K = 1450.0
 # A specification's baseline_metallicity_solar may differ from its case file's O_H over the Lodders O by this relative
 # amount: the case files round <X>_H to three significant figures (at most 0.5 %), and a wrong case is off by factors.
@@ -201,7 +199,7 @@ NOT_A_TABLE_ABSORBER = (
 
 # A chunk this many times slower per solver iteration than the run's best chunk of its mode is reported in the log.
 # On a CPU another job on the run's cores does this: 8x measured, against up to 2.5x between chunks of one run on a
-# loaded machine (notes "HPC (NAS GH200) and daw").
+# loaded machine.
 SLOW_CHUNK_FACTOR = 5.0
 # Floor for a denominator or log argument that may be exactly zero.
 UNDERFLOW_DENOM = 1e-300

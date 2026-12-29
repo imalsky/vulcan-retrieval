@@ -131,7 +131,7 @@ class Anchors:
         """Return each query's nearest anchor whose warm start is physical, among its ``k`` nearest.
 
         A guess built from another draw's column can be no physical state for this draw while the next nearest column
-        gives one (notes "Warm starts").
+        gives one.
 
         Parameters
         ----------

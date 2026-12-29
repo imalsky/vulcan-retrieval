@@ -290,7 +290,7 @@ def compare(args) -> int:
     ok_b = b["certified"][ib] & (b["logL"][ib] > constants.REJECT_BELOW)
     both = ok_a & ok_b
     mism = common[ok_a != ok_b]
-    # A draw at the count_max edge flips on roundoff alone (production vs shuffled, notes "Design records"), so a
+    # A draw at the count_max edge flips on roundoff alone (production vs shuffled), so a
     # mismatch fails only among the good fits, judged on the side that certifies it.
     La_all, Lb_all = a["logL"][ia], b["logL"][ib]
     best = max(La_all[ok_a].max(initial=-np.inf), Lb_all[ok_b].max(initial=-np.inf))

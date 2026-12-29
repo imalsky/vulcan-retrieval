@@ -2,7 +2,7 @@
 
 Neither changes the likelihood. A guard past its limit, or a spot-check that crashed, passed a limit or was skipped by
 a finished run, ends the run and its report with an error, once their files are written. docs/method.md "Warm starts"
-states them; notes.md "Warm starts" holds the measurements behind their limits.
+states them; constants.py gives the reason for each limit.
 """
 
 from __future__ import annotations
@@ -177,7 +177,7 @@ def _spot_check(
     capped = _rejected_at_cap(out / "rejected", u.shape[1])
     n_capped = min(constants.SPOT_CHECK_REJECTED_ROWS, len(capped))
     # The posterior rows fill the rest of one cold batch: the batch costs the same, and the shift's sampling error
-    # falls with the rows (notes "Warm starts").
+    # falls with the rows.
     idx = rng.choice(len(w), size=max(constants.SPOT_CHECK_POSTERIOR_ROWS, n_batch - n_capped), p=w)
     capped = capped[rng.choice(len(capped), size=n_capped, replace=False)]
     drawn_ok = np.isfinite(log_l[idx]) & np.isfinite(u[idx]).all(axis=1)  # u: the point the cold solve is given
@@ -211,7 +211,7 @@ def _spot_check(
     atomic_savez(out / SPOT_ROWS_FILE, **rows)  # before the second solve, so a crash in it leaves these rows
     # A posterior row lost at the run's step cap, by the cap, a stall or a freeze, counts as lost only if a second
     # cold solve, at a higher cap and a looser floor for trace gases, does not certify it either (the maintainer
-    # decided both; notes "Warm starts").
+    # decided both).
     sent = ~np.isfinite(l_cold)
     estimate2 = constants.SPOT_CHECK_SECOND_CAP_FACTOR * first_cold * math.ceil(sent.sum() / n_batch)
     left = seconds_left - (time.perf_counter() - t0)
@@ -231,7 +231,7 @@ def _spot_check(
         atomic_savez(out / SPOT_ROWS_FILE, **rows)
     seconds2 = round(time.perf_counter() - t2, 1)
     # A row certified only in the second solve joins the shift: the lost-row limit exists because the shift is then
-    # measured on few rows, and the rows lost at the run's cap sit low in Kzz (notes "Warm starts").
+    # measured on few rows, and the rows lost at the run's cap sit low in Kzz.
     judged = _judge(idx, l_run, np.where(sent, l_second, l_cold), l_capped, (theta, w, names, log_l), cap)
     # Kept apart from all the rows' difference, which the few rows of the second solve hardly move.
     dl_second = (l_second - l_run)[np.isfinite(l_second)]
@@ -265,8 +265,8 @@ def _judge(
 
     theta, w, names, log_l = posterior
     # Every posterior row certified warm. The shift compares only the rows that also certified cold, in either cold
-    # solve, the same rows on both sides: a row lost cold would shift the quantiles by its absence alone (notes "Warm
-    # starts"), so it is counted apart.
+    # solve, the same rows on both sides: a row lost cold would shift the quantiles by its absence alone,
+    # so it is counted apart.
     ok = np.isfinite(l_cold)
     dl = l_cold[ok] - l_run[ok]
     rew = np.exp(dl - dl.max()) if ok.any() else dl
@@ -289,7 +289,7 @@ def _judge(
     }
     worst = max(shifts, key=lambda k: abs(shifts[k])) if shifts else None
     # Judged: the shift of each chemistry parameter's mean. A percentile of weighted points jumps to the next point
-    # when one row gains weight, so the largest of 3 x n_dim percentile shifts is mostly noise (notes "Warm starts").
+    # when one row gains weight, so the largest of 3 x n_dim percentile shifts is mostly noise.
     judged = [j for j, name in enumerate(names) if name in constants.SPOT_CHECK_SHIFT_PARAMS and sd[j] > 0]
     if not judged:
         raise ValueError(

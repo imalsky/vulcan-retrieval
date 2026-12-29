@@ -28,8 +28,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _artifact
 
-# A dropped species may move the depth by at most this many ppm in any bin (the maintainer decided; notes
-# "Design records", absorber screen).
+# A dropped species may move the depth by at most this many ppm in any bin (the maintainer decided).
 LOO_GATE_PPM = 10.0
 
 

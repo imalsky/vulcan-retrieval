@@ -282,7 +282,7 @@ def make_loglike(
             if anchors is not None and len(anchors) > 0:
                 warm = True
                 # A guess built from another draw's column can be no physical state for this draw, which the solve
-                # ends at step zero: the start is the nearest anchor that gives one (notes "Warm starts").
+                # ends at step zero: the start is the nearest anchor that gives one.
                 ok = partial(pipe.warm_start_ok_batch, Uj)
                 idx, dist, rank = anchors.nearest_physical(Zc[:, :k], ok, constants.WARM_START_TRIES, np.asarray(act))
                 for key, n in (("warm_start_moved", rank > 0), ("warm_start_none", rank < 0)):

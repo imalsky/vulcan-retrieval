@@ -34,7 +34,7 @@
 #   VULCAN_SCRATCH   cache root (default /nobackup/$USER/.vulcan)
 #   NVCC             the node's CUDA 12 compiler for the ffi kernel (default the shared toolkit's)
 #   NVCC_ARCH        its target architecture (default sm_90)
-# Profiling is not part of this job (notes "HPC (NAS GH200) and daw", profiling).
+# Profiling is not part of this job.
 #
 # Live log:  tail -f <out_dir>/jobs/<jobid>.log   (the PBS .OU lands beside it at job end)
 # After a finished run: python -m retrieval_framework.nautilus_report <out_dir> [--spectra N]
